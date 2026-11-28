@@ -1,0 +1,21 @@
+[project]
+name = "worms-reconstruction"
+version = "0.1.0"
+description = "Reverse engineering of Worms (Team17, 1995/96, DOS) and a hybrid native runner for it"
+requires-python = ">=3.11"
+dependencies = [
+  "dos-emulator",
+  "capstone>=5.0",
+  "unicorn>=2.0",
+  "pygame-ce>=2.4",
+  "numpy",
+]
+
+[tool.uv]
+package = false
+
+# The 386 flat-mode machine is still moving in the local checkout, so the
+# emulator is that checkout. STATUS.md names the commit measurements were
+# taken against; pin it here once the checkout is clean.
+[tool.uv.sources]
+dos-emulator = { path = "../../dos_emulator", editable = true }

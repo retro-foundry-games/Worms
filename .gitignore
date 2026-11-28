@@ -1,0 +1,20 @@
+__pycache__/
+.venv/
+out/
+*.o
+*.snap
+*.snap.sp
+
+# The game itself: the GOG install of Worms United (Team17). Not ours, never
+# tracked. See README.md for how to make this directory from the installer.
+game/
+setup_*.exe
+setup_*.bin
+.unpack-*/
+
+# Everything the runner's Makefile builds.
+runner/worms
+runner/wormsn
+runner/obj/
+debug/
+*.wav
