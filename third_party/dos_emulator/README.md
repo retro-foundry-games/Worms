@@ -3,9 +3,9 @@
 `src/runner/`, kept here as `runner/`, and `LICENSE` of
 <https://github.com/borancar/dos_emulator>, unmodified, at commit
 
-    f58c84632aa9a195fef90a5df6f746004d49f881
+    2ad08a34f7121edef6193f1ff3a0458412bb92cb
 
-GPL-2.0-only. `runner/README.md` there is its manual; the paths it gives are
+GPL-2.0-or-later. `runner/README.md` there is its manual; the paths it gives are
 dos_emulator's. It is built with the Lua in `../lua`.
 
 Do not edit these files here: change them in dos_emulator, commit, and take
