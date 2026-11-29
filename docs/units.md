@@ -75,14 +75,12 @@ reconstructed:
 | `unit_11041d.c` | 0x11041d-0x1160a9 | jumps to 0x111478/9, the last from 0x115e1e |
 | `unit_1160a9.c` | 0x1160a9-0x116d51 | jumps back into 0x1160a9, 0x11614b, 0x116210 and 0x116820, the last from 0x116bbf; 0x116c8f jumps into 0x116c1f |
 | `unit_116d51.c` | 0x116d51-0x1183b9 | 0x117cb7 and 0x1180c2 jump into 0x117e20 |
-| `unit_1183b9.c` | 0x1183b9-0x11e77f | jumps to 0x118495-0x118499 in 0x118413, the last from 0x11e6d6; also to the call at 0x119781 in 0x11969a, to the epilogue at 0x11917c in 0x118e53, to the one in 0x11b566, and among the routines that choose a weapon |
+| `unit_1183b9.c` | 0x1183b9-0x1203b1 | jumps to 0x118495-0x118499 in 0x118413, the last from 0x11e6d6; also to the call at 0x119781 in 0x11969a, to the epilogue at 0x11917c in 0x118e53, to the one in 0x11b566, and among the routines that choose a weapon; later ones from 0x11e77f to 0x11cfe9, from 0x11eb40, 0x11ef72 and 0x11f2dd to the epilogue in 0x11b566, and from 0x11f2dd on to 0x118498, the last from 0x1202d9 |
 
-Batches still apart continue `unit_1183b9.c`'s unit, and their tail jumps
-cannot match until they are merged: `unit_11e77f.c` (0x11e77f ends in a jump to
-0x11d672 in 0x11cfe9; 0x11eb40 and 0x11ef72 to the epilogue in 0x11b566),
-`unit_11f2dd.c` (to 0x11b560 and 0x118499), `unit_11f943.c` (0x11fc4a, 0x11fd16
-and 0x1200d1 to 0x118498) and the 0x1202d9 of `unit_1202d9.c` (to 0x118495).
-`unit_1204e4.c` is apart from them: 0x1205b1 ends in a jump forward to
+The table of bounds above ends that range at 0x120435. That tie came from
+0x120417 being unlisted: 0x120435 jumps to its start, so the last tie is
+0x1202d9's jump to 0x118495. `unit_120417.c` (0x120417-0x1204e4) and
+`unit_1204e4.c` are apart from the unit: 0x1205b1 ends in a jump forward to
 0x12118d.
 
 The code object holds strings at 0x1203b1-0x120417, between 0x1202d9 and the
@@ -91,6 +89,16 @@ nothing calls: it is the 91 bytes the map does not reach in the span of
 0x11e77f), 0x120417 (reached by 0x120435's jump) nor 0x12043c (no caller
 found). `bytematch.py` needs them, and 0x1203b1 for the strings, in
 `UNLISTED`.
+
+The unit from 0x120579 is reconstructed in batches still apart:
+`unit_1204e4.c`, `unit_120718.c`, `unit_120a30.c`, `unit_120d73.c`,
+`unit_12145d.c` and `unit_121a9b.c` (to 0x121fb1). Their jumps into each other
+cannot match until they are merged. It looks compiled with `-ox`: 0x120a30,
+0x120aa3, 0x120c75 and 0x121ca1 match only with it, and `unit_120a30.c` and
+`unit_121a9b.c` take it. Open: 0x120842, in `unit_120718.c`, matches only with
+the default `-oax` (40 bytes differ with `-ox`). One unit has one set of flags,
+so either its form matches by another route than the original's or the unit's
+bounds are wrong; merging these files has to settle it.
 
 A file also holds the routines after its last tie, to where the next file
 starts; nothing shows that they are in the same unit, or that they are not:
@@ -124,6 +132,15 @@ too (bytes differing, before and after): 0x11bfa1 986, 987; 0x11cfe9 966, 964;
 
 An earlier merge, of the batches 0x113216-0x114de0 into `unit_11041d.c`,
 changed no status either (45 of 80 matched).
+
+Merging the batches 0x11e77f-0x1202d9 into `unit_1183b9.c` loses no match and
+gains three: 0x11ef72, 0x11f6a8 and 0x1202d9. With 0x1202d9 out of their file,
+0x120435 matches too, in `unit_120417.c`. Of the rest, 0x11eb40 went from 27
+bytes differing to 21 (7 after reordering three declarations), and these
+changed besides: 0x11e77f 492, 489; 0x11f2dd 90, 84; 0x11f765 46, 47; 0x11f8c7
+42, 40; 0x11fc4a 107, 105; 0x1200d1 2, 5, which now differs only in sharing
+`add esp, 0xc` and the jump with 0x11e77f, whose own end the original does not
+have.
 
 A call of a function the same file defines may have no linker field either,
 the compiler having resolved it itself. `bytematch.py` masks its distance, as it does a

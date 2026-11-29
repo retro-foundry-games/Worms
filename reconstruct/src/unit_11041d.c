@@ -95,8 +95,6 @@ extern int32_t dat_16dd7f;
 extern int32_t dat_16dd83;
 extern int32_t dat_16dd87;
 extern int32_t dat_16dd8b;
-extern uint8_t dat_16e03b[4][16];
-extern int32_t dat_16e07c[4];
 extern char *dat_16e0e0[];
 extern queue_state_t dat_16f364;
 /* Per team: the value shown and the value it moves to. */
@@ -120,7 +118,6 @@ extern uint8_t dat_241910[], dat_2419ab[], dat_2420f0[], dat_242210[], dat_2428d
 extern uint8_t dat_2429f0[];
 extern uint8_t dat_2684f0[];
 extern uint8_t dat_26def0[];
-extern int32_t dat_3354c8;
 extern int32_t dat_3354cc;
 extern int32_t dat_3354ec, dat_3354f8;
 

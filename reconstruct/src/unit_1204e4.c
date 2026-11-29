@@ -5,7 +5,7 @@
 
 #include "worms.h"
 
-extern int32_t dat_171cd8, dat_171ce0, dat_171ce4, dat_171ce8, dat_171cec;
+extern int32_t dat_171ce8, dat_171cec;
 
 void sub_1204e4(int target);
 
@@ -78,8 +78,9 @@ void sub_120593(void)
  * of dat_3350b0, either scaled by the level out of 255 or moved that far
  * towards the palette at dat_171cd0. At the target, a fade to a palette makes
  * what is shown the one at dat_3350b0. The original reloads a global between
- * the arms, which ours does only with -ox (no function here matches for that
- * flag, so the unit keeps the default), and jumps to 0x12118d at the end. */
+ * the arms, which ours does only with -ox, the flag its translation unit looks
+ * compiled with (docs/units.md; no function in this file needs it to match),
+ * and jumps to 0x12118d at the end. */
 void sub_1205b1(void)
 {
     int step, i;

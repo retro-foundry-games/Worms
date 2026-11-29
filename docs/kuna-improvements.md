@@ -507,6 +507,29 @@ disassembly past the `ret` shows it.
 - 0x120579: `sub_1204e4(0xff,0)` for a function of one argument, the 0 being
   what EDX holds for the store before it.
 
+- 0x120842: `sub_14a1db(src,dst,10)` loses the fourth argument, `xor ecx,ecx`
+  at 0x1208d6, which the callee tests (`or ecx,ecx` at 0x14a1e9). The signed
+  `/ 32` and `% 32` print as `(v3 + (v3 >> 0x1f) * -0x20) - (unsigned
+  int)((v3 >> 0x1f) << 4 < 0)) >> 5`, and `sub_1207ed` gets an invented second
+  argument.
+- 0x120f49: the first `sub_120aa3(0x90,0x5a)` loses its third argument, the
+  string loaded into EBX at 0x120f59, before the call of 0x1208f1, which takes
+  two and preserves it; that call is given the string as an invented third.
+- 0x120d73 (of entry 34): `sub_13d102(dat_338b84,0xff);
+  sub_13d13e(sub_110096(0x10),0xff,0x1615a1)` for `sub_13d102();
+  sub_110096(0x10,0xff); sub_13d13e();`: EDX, set at 0x120f09 for 0x110096
+  across a call that preserves it, goes to the wrong call, and the result of a
+  function without one is nested as an argument. 0x1213e0 does the same with
+  `sub_120cc6(sub_12128d(),0)` for two calls without arguments.
+
+- 0x12145d (of entry 34): `sub_120510(0xffffffff,0x80,0xff)` for a function
+  without arguments; EDX and EBX are loaded at 0x12165a-0x121661 for the
+  `sub_13b472` after it. `sub_120c75` and `sub_120d09` each gain an argument.
+- 0x12194a (of entry 27): the third parameter, EBX, is an unset local `v2`
+  that every test reads, and the signature has two parameters.
+- 0x121ca1: `sub_127cb1(sub_121a2b(),0)` for two calls without arguments, 0
+  being what EDX holds for the store after them.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x112a53 (`mov [0x3389e8],edx; jmp 0x11a21b`) kuna passes EAX through to

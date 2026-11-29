@@ -242,3 +242,26 @@ pitches are inferred).
   cleared and set by each step. 0x171ce4 is set by 0x12051a, which starts a
   fade of the shown palette to black: 0x1204c9 returns whether that fade has
   reached level 0.
+
+## Screens of text and the team list (0x120969-0x121f16)
+
+- 0x343cfc: 32 entries of 0x14 bytes (`label_t`), a line of text on the
+  320x168 view at 0x34a3bc: x, y, width, height, text. 0x120969 stores one,
+  0x120b1c returns the one that holds a point (from entry 1), 0x120bd1 copies
+  its rectangle back from the picture at 0x1dcf50. 0x3590ac is the last entry
+  in use. `dat_343c7c[32]` counts highlights per entry; a highlighted line is
+  drawn from the font's second sheet (0x171d11). The arrays follow each other:
+  `dat_343c3c[16]`, `dat_343c7c[32]`, the entries, the faded palette at
+  0x343f7c and the font at 0x34437c.
+- 0x1709e0: 16 records of 0xaa bytes (`rec1709e0_t`): five names of 18 bytes
+  (the team's, 8 shown; four worms', 16), copied by 0x12174c into
+  `dat_16e03b` and `dat_16df3a`; then four arrays of five int32_t at 0x5a,
+  0x6e, 0x82 and 0x96, one element per name (0x121a9b, 0x121df5). The one at
+  0x82 holds whether the name is not blank (its first element: whether the
+  team can be chosen). `dat_170a62` of `unit_120a30.c` is that word.
+- 0x1717c8: 16 records of six int32_t, one per team; 0x121069 prints the ones
+  at 0, 4, 0xc, 0x10 and the difference of the last two, 0x121194 sorts by
+  0x14 and 0. 0x171728 and 0x171778 hold an int32_t per team (0x121df5 sets 3
+  and 100); 0x171728 selects one of the four lines of `dat_171d6c`.
+- 0x171d7c: 16 `char *`, the table's lines. 0x171dc4: five `char *`, the
+  lines in which a team's names are edited, from their 14th character.

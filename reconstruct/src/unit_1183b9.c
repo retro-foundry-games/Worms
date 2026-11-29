@@ -1,5 +1,6 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x1183b9-0x11e77f. Part of the
- * translation unit whose epilogue is in 0x118413 (docs/units.md). */
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x1183b9-0x1203b1. Part of the
+ * translation unit whose epilogue is in 0x118413 (docs/units.md), as far as
+ * its last tie, 0x1202d9's jump to it. */
 #include <stdint.h>
 #include <stdlib.h>
 
@@ -30,6 +31,13 @@ void sub_11a5a8(void);
 void sub_11a768(void);
 void sub_11a88a(void);
 extern void sub_12b62c(void);
+void sub_11e77f(int worm);
+void sub_11eae5(int x, int y);
+void sub_11eb40(int worm, int n);
+int sub_11ef72(int worm, int n);
+int sub_11f2dd(int worm, int n);
+void sub_11f4d7(int x, int y);
+void sub_11f6a8(int worm);
 
 extern int32_t dat_16f6d4, dat_171b7c;
 
@@ -2962,4 +2970,785 @@ void sub_11e6d6(int worm)
         && dat_33706a.field_04d8[worm].field_14 < 0)
         sub_12f526(picture, dat_2addb0, x, y, 16, 14, 320, 960);
     dat_33706a.field_1a72 = (dat_33706a.field_1a72 + 1) % 3;
+}
+
+/* 0x11e77f: one tick of a worm that flies sideways across the landscape
+ * (inferred): whoever is just ahead is thrown and hurt, once; after it has hit
+ * the landscape it blows up; and at the landscape's sides it is taken out. It
+ * draws the picture 0x11dbf1 chose along the way. The original keeps a second
+ * copy of worm * 0xac on the stack, in a 4 bytes larger frame, holds other
+ * values in EDI and EBP, and ends in a jump into 0x11cfe9, which drops that
+ * frame, where ours has an end of its own. */
+void sub_11e77f(int worm)
+{
+    const uint8_t *picture;
+    int x, y, offset;
+
+    offset = 0;
+    dat_33706a.field_1864 = 0;
+    x = dat_33706a.field_04d8[worm].field_18 / 512;
+    y = dat_33706a.field_04d8[worm].field_1c / 512 - 6;
+    picture = dat_16f6d8;
+    if (dat_33706a.field_04d8[worm].field_30 == -1)
+        x -= 12;
+    else
+        offset = 8;
+    if (sub_12d870((x + 5 + dat_33706a.field_04d8[worm].field_30
+                              * (dat_16f6e4 + 8)) << 9,
+                   (y + 2 + dat_16f6e8) << 9, 0x1400, 0x1400) != 0
+        && dat_33706a.field_04d8[dat_33706a.field_18be].field_38 == 0) {
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_38 = 1;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_10 =
+            dat_33706a.field_04d8[worm].field_30 * 0x600;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_14 = -0xa00;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_30 =
+            dat_33706a.field_04d8[worm].field_30;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_1c -= 0x200;
+        sub_11f494(dat_33706a.field_18be, 30);
+        sub_13b472(11, sub_118357(dat_33706a.field_1876), 0x80,
+                   dat_33706a.field_1876);
+    }
+    if (dat_33706a.field_190e != 0) {
+        dat_33706a.field_1912++;
+        if (SOLID(x + offset, y + 6)) {
+            if (dat_33706a.field_190e > 0)
+                dat_33706a.field_190e = 2;
+            if (dat_33706a.field_190e <= 0 || dat_33706a.field_1912 > 25) {
+                sub_12b335(dat_33706a.field_04d8[worm].field_18 - 0x3000,
+                           dat_33706a.field_04d8[worm].field_1c - 0x4000,
+                           0x26, 0x32, 0);
+                dat_33706a.field_190e = 0;
+                dat_33706a.field_18fa = 0;
+                dat_33706a.field_04d8[worm].field_18 = 0;
+                dat_33706a.field_04d8[worm].field_64 = 0;
+                dat_33706a.field_04d8[worm].field_68 = 0;
+                dat_33706a.field_188a = 16;
+                dat_33706a.field_18ce = 0;
+            }
+        } else if (dat_33706a.field_190e == 2 && dat_33706a.field_1912 > 25) {
+            dat_33706a.field_190e = -dat_33706a.field_190e;
+        }
+    }
+    sub_12ae82(x, y, dat_33706a.field_04d8[worm].field_10,
+               dat_33706a.field_04d8[worm].field_14);
+    x += dat_16f6dc * dat_33706a.field_04d8[worm].field_30;
+    y += dat_16f6e0;
+    if (x > 0 && x < 952 && y > 8 && y < 382) {
+        sub_12f526(picture, dat_2addb0, x, y - 2, 16, 14, 320, 960);
+    } else {
+        if (x <= 0)
+            sub_12f526(picture, dat_2addb0, -2, y - 2, 16, 14, 320, 960);
+        dat_33706a.field_04d8[worm].field_18 = 0x78200;
+        sub_11849f(worm);
+    }
+    dat_33706a.field_1864 = 0xffff;
+}
+
+/* 0x11eae5: marks the point of the 320x168 view that shows (x, y) of the
+ * landscape. Nothing calls it. */
+void sub_11eae5(int x, int y)
+{
+    x -= dat_33706a.field_1b32 / 4;
+    y -= dat_33706a.field_1b36 / 4;
+    if (x > 0 && x < 320 && y > 0 && y < 168)
+        dat_25b2f0[y * 320 + x] = 1;
+}
+
+/* 0x11eb40: one tick of a worm that tunnels along (inferred), level, uphill or
+ * downhill by the aim, with entry n of the table at 0x16e1dc its
+ * animation: whoever is just ahead is thrown back and hurt by field_70 of the
+ * current worm, and at every whole frame from the seventh on it draws into the
+ * landscape and the worm drops. The original multiplies field_18be and loads
+ * the current worm's field_70 through other registers, and reloads n into EDX
+ * where ours takes EAX; 7 bytes differ. */
+void sub_11eb40(int worm, int n)
+{
+    const uint8_t *picture;
+    int box_x, box_y, left, frame_row, step_y, step_x, slope, x, y, direction;
+    int facing;
+
+    box_y = -3;
+    dat_33706a.field_1872++;
+    facing = dat_33706a.field_04d8[worm].field_30;
+    slope = 0;
+    dat_33706a.field_1902 = 0;
+    if (facing == 1) {
+        picture = dat_201db0[690];
+        left = -2;
+        box_x = 6;
+    } else {
+        picture = dat_26edf0[690];
+        left = -14;
+        box_x = -6;
+    }
+    frame_row = (dat_33706a.field_04d8[worm].field_00 / 16
+                 - dat_16e1dc[n].field_00) * 16 - 96;
+    if (facing == 1) {
+        step_x = 7;
+        step_y = 9;
+    } else {
+        step_x = 5;
+        step_y = 9;
+    }
+    if (facing == 1
+        && dat_33706a.field_1896 <= -16) {
+        dat_33706a.field_1902 = 0x400;
+        slope = 2;
+        frame_row += 80;
+        box_y = 0;
+        left += facing;
+        step_x = 5;
+        step_y = 10;
+    }
+    if (facing == 1
+        && dat_33706a.field_1896 >= 16) {
+        dat_33706a.field_1902 = -0x400;
+        slope = -1;
+        box_y = -8;
+        frame_row += 160;
+        left -= 3;
+        step_x = 10;
+        step_y = 13;
+    }
+    if (facing == -1
+        && dat_33706a.field_1896 >= 16) {
+        dat_33706a.field_1902 = -0x400;
+        slope = -1;
+        box_y = -8;
+        frame_row += 160;
+        left += 3;
+        step_x = 2;
+        step_y = 11;
+    }
+    if (facing == -1
+        && dat_33706a.field_1896 <= -16) {
+        dat_33706a.field_1902 = 0x400;
+        slope = 2;
+        frame_row += 80;
+        left--;
+        box_y = 0;
+        step_x = 8;
+        step_y = 11;
+    }
+    x = dat_33706a.field_04d8[worm].field_20 / 512;
+    y = dat_33706a.field_04d8[worm].field_24 / 512;
+    if (sub_12d870((x + box_x) << 9, (y + box_y) << 9, 0x600, 0x1400) != 0) {
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_38 = 1;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_00 = 0;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_1c -= 0x200;
+        if (dat_33706a.field_04d8[dat_33706a.field_18be].field_18
+            < WORM.field_18)
+            direction = -1;
+        else
+            direction = 1;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_10 =
+            direction * 0x300;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_30 = direction;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_14 = -0x180;
+        sub_11f494(dat_33706a.field_18be, WORM.field_70);
+        sub_13b472(sub_128021(0, 2) + 3, sub_118357(worm), 255, worm);
+    }
+    if ((dat_16e1dc[n].field_00 + 6) * 16
+        == dat_33706a.field_04d8[worm].field_00)
+        sub_13b472(44, sub_118357(worm), 32, worm);
+    if ((dat_16e1dc[n].field_00 + 6) * 16
+            <= dat_33706a.field_04d8[worm].field_00
+        && (dat_33706a.field_04d8[worm].field_00 & 15) == 0) {
+        dat_33706a.field_18fe = 0x600;
+        x = dat_33706a.field_04d8[worm].field_20 / 512 + left;
+        y = dat_33706a.field_04d8[worm].field_24 / 512 - 11 + slope;
+        sub_12f526(picture + frame_row, dat_2addb0, x, y, 16, 13, 320, 960);
+        x += step_x;
+        y += step_y;
+        if (slope == 0)
+            y += 4;
+        if (sub_12a374(worm, x, y) == 0 || y > 382)
+            dat_33706a.field_18da = 1;
+    }
+}
+
+/* 0x11ef72: one tick of the animation of a worm, entry n of the table at
+ * 0x16e1dc: runs what the weapons do while it plays, plays their sounds,
+ * advances it, goes on to the next at its end (0x11d67a) and lets the weapon
+ * act at its frame. Entry 0 stands for the one numbered by the weapon.
+ * Returns the frame. */
+int sub_11ef72(int worm, int n)
+{
+    int frame;
+
+    if (worm != dat_33706a.field_1876
+        || (worm == dat_33706a.field_1876 && WORM.field_04 != 0))
+        dat_33706a.field_1b12 = 50;
+    if (dat_33706a.field_04d8[worm].field_48 == 16
+        && dat_33706a.field_18da != 0
+        && dat_33706a.field_04d8[worm].field_00 != 0)
+        sub_11eb40(worm, n);
+    if (dat_33706a.field_04d8[worm].field_48 == 20
+        && dat_33706a.field_18da != 0)
+        sub_11e490(worm, n);
+    if (dat_33706a.field_19d2 != 0 && WORM.field_14 != 0)
+        sub_11e6d6(worm);
+    if (dat_33706a.field_04d8[worm].field_48 == 31
+        && dat_33706a.field_18fa != 0)
+        sub_11e77f(worm);
+    if (dat_33706a.field_04d8[worm].field_04 == 13
+        && (dat_16e1dc[n].field_00 + 28) * 16
+               == dat_33706a.field_04d8[worm].field_00)
+        sub_13b472(10, sub_118357(worm), 255, worm);
+    if (dat_33706a.field_04d8[worm].field_04 == 25
+        && (dat_16e1dc[n].field_00 + 6) * 16
+               == dat_33706a.field_04d8[worm].field_00)
+        sub_13b472(52, sub_118357(worm), 255, worm);
+    if (dat_33706a.field_04d8[worm].field_04 == 15
+        && (dat_16e1dc[n].field_00 + 5) * 16
+               == dat_33706a.field_04d8[worm].field_00) {
+        if (dat_33706a.field_1872 > 500) {
+            if (sub_128021(0, 1) == 0)
+                sub_13b472(28, sub_118357(worm), 255, worm);
+            else
+                sub_13b472(48, sub_118357(worm), 255, worm);
+        } else if (dat_33706a.field_1872 > 150) {
+            sub_13b472(34, sub_118357(worm), 255, worm);
+        }
+    }
+    if (dat_33706a.field_04d8[worm].field_04 == 0) {
+        dat_33706a.field_04d8[worm].field_00 +=
+            dat_16e1dc[dat_33706a.field_04d8[worm].field_48].field_08;
+        dat_33706a.field_04d8[worm].field_9c =
+            dat_16e1dc[dat_33706a.field_04d8[worm].field_48].field_0c;
+        dat_33706a.field_04d8[worm].field_a0 =
+            dat_16e1dc[dat_33706a.field_04d8[worm].field_48].field_10;
+    } else {
+        dat_33706a.field_04d8[worm].field_00 += dat_16e1dc[n].field_08;
+        dat_33706a.field_04d8[worm].field_9c = dat_16e1dc[n].field_0c;
+        dat_33706a.field_04d8[worm].field_a0 = dat_16e1dc[n].field_10;
+    }
+    if (dat_16e1dc[n].field_08 > 0) {
+        if (dat_33706a.field_04d8[worm].field_00 < dat_16e1dc[n].field_00 * 16)
+            dat_33706a.field_04d8[worm].field_00 = dat_16e1dc[n].field_00 * 16;
+        if (dat_33706a.field_04d8[worm].field_00 >= dat_16e1dc[n].field_04 * 16)
+            n = sub_11d67a(worm);
+    } else {
+        if (dat_33706a.field_04d8[worm].field_00 < dat_16e1dc[n].field_04 * 16)
+            dat_33706a.field_04d8[worm].field_00 = dat_16e1dc[n].field_00 * 16;
+        if (dat_33706a.field_04d8[worm].field_00 - 4
+            <= dat_16e1dc[n].field_04 * 16)
+            n = sub_11d67a(worm);
+    }
+    frame = dat_33706a.field_04d8[worm].field_00 / 16;
+    if (dat_16e1dc[n].field_14 * 16 <= dat_33706a.field_04d8[worm].field_00
+        && dat_33706a.field_188a != 16)
+        sub_11dddb(n);
+    return frame;
+}
+
+/* 0x11f2dd: one tick of a worm's walking animation (inferred), the entry of the
+ * table at 0x16e1dc numbered by its weapon, at field_50 times its speed. At
+ * its first frame the worm's position is taken over, and there or when the
+ * worm has turned 0x12a346 is asked about it. Returns the frame. n is not
+ * read: the caller passes 0, having chosen this over 0x11ef72 for it. The
+ * original keeps worm * 0xac in ESI at first and holds other values in other
+ * registers throughout. */
+int sub_11f2dd(int worm, int n)
+{
+    int weapon, frame, x, out0, out1;
+
+    weapon = dat_33706a.field_04d8[worm].field_48;
+    dat_33706a.field_04d8[worm].field_00 +=
+        dat_16e1dc[weapon].field_08 * dat_33706a.field_04d8[worm].field_50;
+    if (dat_33706a.field_04d8[worm].field_00 < dat_16e1dc[weapon].field_00 * 16)
+        dat_33706a.field_04d8[worm].field_00 =
+            dat_16e1dc[weapon].field_00 * 16;
+    if (dat_33706a.field_04d8[worm].field_00
+        >= dat_16e1dc[weapon].field_04 * 16)
+        dat_33706a.field_04d8[worm].field_00 =
+            dat_16e1dc[weapon].field_00 * 16;
+    if (dat_33706a.field_04d8[worm].field_00
+        == dat_16e1dc[weapon].field_00 * 16) {
+        dat_33706a.field_04d8[worm].field_20 =
+            dat_33706a.field_04d8[worm].field_18;
+        dat_33706a.field_04d8[worm].field_24 =
+            dat_33706a.field_04d8[worm].field_1c;
+    }
+    if (dat_33706a.field_04d8[worm].field_00
+            == dat_16e1dc[weapon].field_00 * 16
+        || dat_33706a.field_04d8[worm].field_30
+            != dat_33706a.field_04d8[worm].field_34) {
+        x = dat_33706a.field_04d8[worm].field_18 / 512;
+        dat_33706a.field_04d8[worm].field_2c =
+            sub_12a346(worm, x, dat_33706a.field_04d8[worm].field_1c / 512,
+                       &out0, &out1, dat_33706a.field_04d8[worm].field_30);
+    }
+    frame = dat_33706a.field_04d8[worm].field_00 / 16;
+    dat_33706a.field_04d8[worm].field_9c = dat_16e1dc[weapon].field_0c;
+    dat_33706a.field_04d8[worm].field_a0 = dat_16e1dc[weapon].field_10;
+    if (worm == dat_33706a.field_1876) {
+        frame += dat_33706a.field_190a;
+        if (dat_33706a.field_190a == 5)
+            dat_33706a.field_04d8[worm].field_a0 += 3;
+        if (dat_33706a.field_190a == 10)
+            dat_33706a.field_04d8[worm].field_a0--;
+        dat_33706a.field_190a = 0;
+    }
+    return frame;
+}
+
+/* 0x11f494: adds to the damage a worm has taken. With field_1b0e set, one that
+ * has taken as much as its energy is finished at once: field_60 marks it
+ * (inferred). */
+void sub_11f494(int worm, int damage)
+{
+    dat_33706a.field_04d8[worm].field_68 += damage;
+    if (dat_33706a.field_1b0e != 0
+        && dat_33706a.field_04d8[worm].field_68
+            >= dat_33706a.field_04d8[worm].field_64) {
+        dat_33706a.field_04d8[worm].field_64 = 0;
+        dat_33706a.field_04d8[worm].field_68 = 0;
+        dat_33706a.field_04d8[worm].field_60 = 1;
+    }
+}
+
+/* 0x11f4d7: what the current worm's rush (inferred), with the worm at (x, y) in
+ * 1/512 pixel, does to a worm just ahead: that one is thrown up and away,
+ * lifted if it has no landscape just above its position, and hurt by field_70.
+ * It also leaves where it happened in field_18ea to field_18f6. */
+void sub_11f4d7(int x, int y)
+{
+    int offset;
+
+    offset = -0x1200;
+    if (WORM.field_30 > 0)
+        offset = 0x800;
+    if (sub_12d870(x + offset, y - 0x800, 0x1000, 0x4000) != 0) {
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_38 = 1;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_10 =
+            WORM.field_30 * 0x300;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_14 = -0x400;
+        dat_33706a.field_1864 = 0;
+        if (!SOLID(dat_33706a.field_04d8[dat_33706a.field_18be].field_18 / 512,
+                   dat_33706a.field_04d8[dat_33706a.field_18be].field_1c / 512
+                       - 2))
+            dat_33706a.field_04d8[dat_33706a.field_18be].field_1c -= 0x400;
+        dat_33706a.field_1864 = 0xffff;
+        dat_33706a.field_04d8[dat_33706a.field_18be].field_30 =
+            WORM.field_30;
+        dat_33706a.field_18f6 = 0x204e20;
+        dat_33706a.field_18ea = WORM.field_18;
+        if (WORM.field_30 <= 0)
+            dat_33706a.field_18ea -= 0x1c00;
+        dat_33706a.field_18ee = WORM.field_1c + 0xe00;
+        dat_33706a.field_18f2 = 1;
+        sub_11f494(dat_33706a.field_18be, WORM.field_70);
+        sub_13b472(11, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    }
+}
+
+/* 0x11f6a8: takes over the position of a worm that is moving, running the
+ * rush at animation 27, and moves it on while field_18fa is set. */
+void sub_11f6a8(int worm)
+{
+    if (dat_33706a.field_04d8[worm].field_3c != 0
+        || dat_33706a.field_04d8[worm].field_04 != 0
+        || dat_33706a.field_04d8[worm].field_38 != 0) {
+        dat_33706a.field_04d8[worm].field_20 =
+            dat_33706a.field_04d8[worm].field_18;
+        dat_33706a.field_04d8[worm].field_24 =
+            dat_33706a.field_04d8[worm].field_1c;
+        if (dat_33706a.field_04d8[worm].field_04 == 27)
+            sub_11f4d7(dat_33706a.field_04d8[worm].field_18,
+                       dat_33706a.field_04d8[worm].field_1c);
+    }
+    if (dat_33706a.field_18fa != 0) {
+        dat_33706a.field_04d8[worm].field_18 +=
+            dat_33706a.field_04d8[worm].field_10;
+        if (dat_33706a.field_04d8[worm].field_48 == 31)
+            dat_33706a.field_04d8[worm].field_1c +=
+                dat_33706a.field_04d8[worm].field_14;
+        dat_33706a.field_04d8[worm].field_20 =
+            dat_33706a.field_04d8[worm].field_18;
+        dat_33706a.field_04d8[worm].field_24 =
+            dat_33706a.field_04d8[worm].field_1c;
+    }
+}
+
+/* 0x11f765: counts field_1916 down, and looks over the worms still in the game:
+ * the first at animation 10 starts it again, with a call of 0x11825b, and
+ * ends the loop; those before it without energy have field_78 set. The
+ * original enters the loop by a jump to its test; no ordinary loop form tried
+ * does. */
+void sub_11f765(void)
+{
+    int i;
+
+    if (dat_33706a.field_1916 != 0) {
+        dat_33706a.field_1b12 = 50;
+        dat_33706a.field_1916--;
+    }
+    i = 0;
+    while (i < 16) {
+        if (dat_33706a.field_04d8[i].field_18 != 0) {
+            if (dat_33706a.field_04d8[i].field_04 == 10) {
+                sub_11825b();
+                dat_33706a.field_1b12 = 50;
+                dat_33706a.field_1916 = 128;
+                i = 16;
+            } else if (dat_33706a.field_04d8[i].field_64 == 0) {
+                dat_33706a.field_04d8[i].field_78 = 1;
+            }
+        }
+        i++;
+    }
+}
+
+/* 0x11f7e4: notes that the current worm has hurt worm dat_17222c - 1
+ * (inferred): sets flags for what is remarkable about it, and leaves in the
+ * victim's field_74 who it was. */
+void sub_11f7e4(void)
+{
+    int victim;
+
+    victim = dat_17222c - 1;
+    if (dat_33706a.field_1abe == 0 && victim / 4 != dat_33706a.field_187a)
+        dat_33706a.field_1abe = 1;
+    if (victim == dat_33706a.field_1876)
+        dat_33706a.field_1ab2 = 1;
+    if (victim / 4 == dat_33706a.field_187a) {
+        dat_33706a.field_1ab6 = 1;
+    } else {
+        if (sub_128021(0, 1) == 0) {
+            dat_16f6f0 = victim;
+            dat_33706a.field_1ac6 = 1;
+        }
+        if (dat_172230 == WORM.field_70)
+            dat_33706a.field_1aaa = 1;
+    }
+    if (victim == dat_33706a.field_1ada) {
+        dat_16f6f8 = dat_33706a.field_1ada;
+        dat_33706a.field_1ad6 = 1;
+    }
+    dat_33706a.field_1ada = victim;
+    dat_33706a.field_04d8[victim].field_74 = dat_33706a.field_1876;
+}
+
+/* 0x11f8c7: sets dat_343658 if the other worms still in the game together lose
+ * more than the current one: of each, its damage up to its energy. The
+ * original keeps field_1876 in EBP over the loop and its own share in ESI. */
+void sub_11f8c7(void)
+{
+    int i, own, others;
+
+    others = 0;
+    own = WORM.field_68 > WORM.field_64 ? WORM.field_64 : WORM.field_68;
+    dat_343658 = 0;
+    for (i = 0; i < 16; i++) {
+        if (dat_33706a.field_04d8[i].field_18 != 0
+            && i != dat_33706a.field_1876)
+            others += dat_33706a.field_04d8[i].field_68
+                              > dat_33706a.field_04d8[i].field_64
+                          ? dat_33706a.field_04d8[i].field_64
+                          : dat_33706a.field_04d8[i].field_68;
+    }
+    if (others > own)
+        dat_343658 = 1;
+}
+
+/* 0x11f943: when a turn's damage has been dealt, picks the remark about it by
+ * the flags 0x11f7e4 and others left (inferred), says it in the current worm's
+ * name or that of one of the worms noted, and calls 0x11825b. Some weapons and
+ * field_1a1e rule some of the remarks out. */
+void sub_11f943(void)
+{
+    int pick;
+
+    if (dat_17222c > 0)
+        sub_11f7e4();
+    if (WORM.field_48 == 38 || WORM.field_48 == 36 || WORM.field_48 == 67
+        || WORM.field_48 == 54 || WORM.field_48 == 47
+        || WORM.field_48 == 39) {
+        dat_33706a.field_1ace = 0;
+        dat_33706a.field_1aaa = 0;
+        dat_33706a.field_1aa2 = 0;
+    }
+    if (dat_33706a.field_1a1e != 0) {
+        dat_33706a.field_1aa2 = 0;
+        dat_33706a.field_1ac6 = 0;
+        dat_33706a.field_1ad6 = 0;
+        dat_33706a.field_1aaa = 0;
+    }
+    if (dat_33706a.field_1abe == 1) {
+        sub_13b472(60, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+        dat_33706a.field_1abe = -1;
+    } else if (dat_33706a.field_1ab2 != 0 && dat_343658 == 0) {
+        sub_13b472(15, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    } else if (dat_33706a.field_1ab6 != 0 && dat_33706a.field_1ab2 == 0) {
+        if (sub_128021(0, 1) == 0)
+            sub_13b472(2, sub_118357(dat_33706a.field_1876), 255,
+                       dat_33706a.field_1876);
+        else
+            sub_13b472(19, sub_118357(dat_33706a.field_1876), 255,
+                       dat_33706a.field_1876);
+    } else if (dat_33706a.field_1aa2 != 0) {
+        sub_13b472(54, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    } else if (dat_33706a.field_1aae != 0) {
+        sub_13b472(38, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    } else if (dat_33706a.field_1aaa != 0) {
+        sub_13b472(9, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    } else if (dat_33706a.field_1ad2 != 0) {
+        sub_13b472(0, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    } else if (dat_33706a.field_1ac2 != 0) {
+        sub_13b472(57, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    } else if (dat_33706a.field_1ad6 != 0) {
+        sub_13b472(39, sub_118357(dat_33706a.field_1876), 255, dat_16f6f8);
+    } else if (dat_33706a.field_1aca != 0) {
+        sub_13b472(24, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    } else if (dat_33706a.field_1ace == 1) {
+        sub_13b472(41, sub_118357(dat_33706a.field_1876), 255, dat_16f6f4);
+    } else if (dat_33706a.field_1ac6 != 0) {
+        pick = sub_128021(0, 2);
+        if (pick == 0)
+            sub_13b472(27, sub_118357(dat_33706a.field_1876), 255,
+                       dat_16f6f0);
+        if (pick == 1)
+            sub_13b472(35, sub_118357(dat_33706a.field_1876), 255,
+                       dat_16f6f0);
+        if (pick == 2)
+            sub_13b472(36, sub_118357(dat_33706a.field_1876), 255,
+                       dat_16f6f0);
+    }
+    sub_11825b();
+}
+
+/* 0x11fc4a: deals out the damage the worms have taken: each one's energy drops
+ * by it, to 0 at least, with what 0x11138d and 0x11129c do about that, and
+ * field_6c starts the display of it. At the first call field_1b0e is set, which
+ * makes later damage that takes a worm's energy finish it (0x11f494), and
+ * before that the remark is made. The original loads the damage before
+ * clearing field_60 and shares the constants among other registers. */
+void sub_11fc4a(void)
+{
+    int i, lost;
+
+    sub_11f8c7();
+    for (i = 0; i < 16; i++) {
+        dat_33706a.field_04d8[i].field_60 = 0;
+        if (dat_33706a.field_04d8[i].field_68 != 0) {
+            if (dat_33706a.field_04d8[i].field_68
+                >= dat_33706a.field_04d8[i].field_64) {
+                lost = dat_33706a.field_04d8[i].field_64;
+                dat_33706a.field_04d8[i].field_64 = 0;
+                dat_33706a.field_1a1e = 1;
+            } else {
+                lost = dat_33706a.field_04d8[i].field_68;
+                dat_33706a.field_04d8[i].field_64 -=
+                    dat_33706a.field_04d8[i].field_68;
+            }
+            dat_33706a.field_04d8[i].field_68 = 0;
+            sub_11138d(i);
+            dat_33706a.field_04d8[i].field_6c = 0x9600;
+            sub_11129c(i, lost);
+            dat_33706a.field_1b12 = 50;
+            dat_16f6a0[i / 4] = 1;
+        }
+    }
+    if (dat_33706a.field_1b0e == 0)
+        sub_11f943();
+    dat_16f398 = 0;
+    dat_33706a.field_1b0e = 1;
+    dat_33706a.field_1a82 = 0;
+}
+
+/* 0x11fd16: one tick of all 16 worms: says goodbye to one that died, counts
+ * down the damage display, starts the death of one without energy and a fall,
+ * runs the animation of each that is doing something, moves it and chooses its
+ * picture in the two sheets. The original reuses field_04 for the 0 it stores
+ * when a worm dies, where ours reuses the value of an earlier test, and sums
+ * the picture's offset in EBX. */
+void sub_11fd16(void)
+{
+    int i, n, frame, row_column, dead;
+
+    dead = dat_33706a.field_1a22;
+    if (dat_33706a.field_1a62 != 0) {
+        if (--dat_33706a.field_1a62 == 0) {
+            sub_11825b();
+            if (sub_128021(0, 1) == 0)
+                sub_13b472(1, sub_118357(dead), 255, dead);
+            else
+                sub_13b472(47, sub_118357(dead), 255, dead);
+        }
+    }
+    if (WORM.field_50 != 0) {
+        if (WORM.field_2c > 0x4000)
+            dat_33706a.field_190a = 5;
+        if (WORM.field_2c < -0x4000)
+            dat_33706a.field_190a = 10;
+    } else {
+        dat_33706a.field_190a = 0;
+    }
+    sub_11f765();
+    for (i = 0; i < 16; i++) {
+        if (dat_33706a.field_04d8[i].field_18 != 0
+            && (dat_33706a.field_04d8[i].field_10 != 0
+                || dat_33706a.field_04d8[i].field_04 != 0
+                || dat_33706a.field_04d8[i].field_3c != 0
+                || dat_33706a.field_04d8[i].field_38 != 0
+                || dat_33706a.field_04d8[i].field_50 != 0
+                || dat_33706a.field_04d8[i].field_14 != 0
+                || dat_33706a.field_04d8[i].field_78 != 0
+                || dat_33706a.field_04d8[i].field_00 != 0
+                || dat_33706a.field_04d8[i].field_6c != 0)) {
+            if (dat_33706a.field_04d8[i].field_78 != 0)
+                dat_33706a.field_04d8[i].field_78--;
+            if (dat_33706a.field_04d8[i].field_6c != 0
+                && dat_33706a.field_04d8[i].field_28 == 0
+                && dat_33706a.field_04d8[i].field_10 == 0
+                && dat_33706a.field_04d8[i].field_38 == 0
+                && dat_33706a.field_191e == 0
+                && (dat_33706a.field_04d8[i].field_04 == 15
+                    || dat_33706a.field_04d8[i].field_04 == 0)) {
+                dat_33706a.field_1b12 = 50;
+                dat_33706a.field_04d8[i].field_6c -= 0x170;
+                if (dat_33706a.field_04d8[i].field_6c <= 0) {
+                    dat_33706a.field_04d8[i].field_6c = 0;
+                    dat_33706a.field_04d8[i].field_60 = 0;
+                }
+            }
+            if (dat_33706a.field_04d8[i].field_64 == 0
+                && dat_33706a.field_04d8[i].field_04 == 0
+                && dat_33706a.field_04d8[i].field_10 == 0
+                && dat_33706a.field_04d8[i].field_6c == 0
+                && dat_33706a.field_1916 == 0) {
+                dat_33706a.field_04d8[i].field_00 = 0;
+                dat_33706a.field_04d8[i].field_04 = 10;
+                dat_33706a.field_1916 = 128;
+                sub_11a30c(dat_16419e, i, 50);
+                dat_33706a.field_1a22 = i;
+                dat_33706a.field_1a62 = 48;
+            }
+            if (dat_33706a.field_04d8[i].field_3c == 0
+                && dat_33706a.field_04d8[i].field_14 > 0x300
+                && dat_33706a.field_04d8[i].field_38 == 0
+                && dat_33706a.field_04d8[i].field_04 == 0)
+                dat_33706a.field_04d8[i].field_3c = 64;
+            if (dat_33706a.field_04d8[i].field_3c != 0
+                || dat_33706a.field_04d8[i].field_38 != 0) {
+                frame = sub_11d980(i);
+            } else {
+                n = dat_33706a.field_04d8[i].field_04;
+                if (n == 0 && dat_33706a.field_04d8[i].field_50 == 0) {
+                    dat_33706a.field_04d8[i].field_00 = 0;
+                    dat_33706a.field_04d8[i].field_20 =
+                        dat_33706a.field_04d8[i].field_18;
+                    dat_33706a.field_04d8[i].field_24 =
+                        dat_33706a.field_04d8[i].field_1c;
+                }
+                if (dat_33706a.field_04d8[i].field_10 == 0
+                    && dat_33706a.field_04d8[i].field_28 == 0 && n == 0)
+                    n = sub_11da8d(i);
+                if (n != 0)
+                    frame = sub_11ef72(i, n);
+                else
+                    frame = sub_11f2dd(i, n);
+                if (i == dat_33706a.field_1876) {
+                    if (dat_33706a.field_19ca != 0
+                        && dat_33706a.field_04d8[i].field_04 == 0
+                        && dat_33706a.field_04d8[i].field_48 != 6) {
+                        dat_33706a.field_04d8[i].field_9c = 0;
+                        frame = 0;
+                        dat_33706a.field_04d8[i].field_a0 = 0;
+                    }
+                    if (dat_342bd8[0x39] != 0 && dat_33706a.field_1872 != 0
+                        && dat_33706a.field_18ce != 0
+                        && dat_33706a.field_04d8[i].field_04 == 0
+                        && (dat_33706a.field_04d8[i].field_48 == 4
+                            || dat_33706a.field_04d8[i].field_48 == 36)) {
+                        dat_33706a.field_04d8[i].field_9c = 0;
+                        dat_33706a.field_04d8[i].field_a0 = -3;
+                        frame = 500;
+                    }
+                }
+            }
+            sub_11f6a8(i);
+            row_column = frame / 20 * (16 * 320) + frame % 20 * 16;
+            dat_33706a.field_04d8[i].field_a4 =
+                (dat_33706a.field_04d8[i].field_30 > 0 ? dat_201db0[0]
+                                                       : dat_26edf0[0])
+                + row_column;
+            sub_12a1eb(i);
+            dat_33706a.field_04d8[i].field_a8 = dat_201db0[0] + row_column;
+        }
+    }
+}
+
+/* 0x1200d1: draws what is shown over a worm: its name and its energy, from
+ * pictures kept per worm in the sheet at 0x1c6a50, three to a row, and, while
+ * field_6c runs, the damage rising above them. Only the end differs: the
+ * original has its own `add esp, 0xc` and jumps to the epilogue in 0x118413,
+ * where ours jumps to the two in 0x11e77f. */
+void sub_1200d1(int worm)
+{
+    int rise, width;
+
+    if (dat_33706a.field_04d8[worm].field_6c != 0) {
+        rise = 75 - dat_33706a.field_04d8[worm].field_6c / 512;
+        if (rise > 40)
+            rise = 40;
+        sub_118076(dat_1c6a50 + 26 * 320 + 20 + worm / 3 * (12 * 320)
+                       + worm % 3 * 100,
+                   dat_33706a.field_04d8[worm].field_18 / 512
+                       - ((3 - dat_33706a.field_04d8[worm].field_5c) * 5 / 2
+                          + 7),
+                   dat_33706a.field_04d8[worm].field_1c / 512 - rise - 14,
+                   15, 6);
+    }
+    width = dat_33706a.field_04d8[worm].field_54 * 5;
+    sub_118076(dat_1c6a50 + 20 * 320 + worm / 3 * (12 * 320)
+                   + worm % 3 * 100,
+               dat_33706a.field_04d8[worm].field_18 / 512
+                   - width / 2,
+               dat_33706a.field_04d8[worm].field_1c / 512 - 20, width, 6);
+    sub_118076(dat_1c6a50 + 26 * 320 + worm / 3 * (12 * 320)
+                   + worm % 3 * 100,
+               dat_33706a.field_04d8[worm].field_18 / 512
+                   - ((3 - dat_33706a.field_04d8[worm].field_58) * 5 / 2 + 7),
+               dat_33706a.field_04d8[worm].field_1c / 512 - 14, 15, 6);
+}
+
+/* 0x1202d9: draws the 16 worms from the sheet of this frame's picture,
+ * field_a8, or from the mirrored one for a worm that faces left, and calls
+ * 0x1200d1 for one without field_60 while field_1b1e is 0x10000. The current
+ * worm is left out while field_191e is set. */
+void sub_1202d9(void)
+{
+    uint8_t *picture;
+    int i, x, y, left;
+
+    for (i = 0; i < 16; i++) {
+        if (dat_33706a.field_04d8[i].field_18 != 0) {
+            if (dat_33706a.field_04d8[i].field_60 == 0
+                && dat_33706a.field_1b1e == 0x10000)
+                sub_1200d1(i);
+            picture = dat_33706a.field_04d8[i].field_a8;
+            if (dat_33706a.field_04d8[i].field_30 > 0) {
+                left = 3 - dat_33706a.field_04d8[i].field_9c;
+            } else {
+                left = dat_33706a.field_04d8[i].field_9c + 13;
+                picture = picture - dat_201db0[0] + dat_26edf0[0];
+            }
+            x = dat_33706a.field_04d8[i].field_20 / 512 - left;
+            y = dat_33706a.field_04d8[i].field_a0
+                + (dat_33706a.field_04d8[i].field_24 / 512 - 12);
+            if (i != dat_33706a.field_1876 || dat_33706a.field_191e == 0)
+                sub_118076(picture, x, y, 16, 16);
+        }
+    }
 }

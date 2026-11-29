@@ -1004,9 +1004,13 @@ void sub_1204a0(void);
 int sub_1204c9(void);
 /* 0x171cd4 */
 extern int32_t dat_171cd4;
+/* 0x171ce4 */
+extern int32_t dat_171ce4;
 /* 0x3575bc: 256 palette entries of 4 bytes. */
 extern uint8_t dat_3575bc[0x400];
 
+/* 0x120510 */
+void sub_120510(void);
 /* 0x12056c */
 void sub_12056c(void);
 /* 0x120579 */
@@ -1017,6 +1021,117 @@ void sub_120593(void);
 void sub_1205b1(void);
 /* 0x171cd0: the palette a fade goes to, 0 for one that scales (0x1205b1). */
 extern uint8_t *dat_171cd0;
+
+/* 0x120718 */
+void sub_120718(int target);
+/* 0x120842: draws a string in the 10-pixel font into a 320-wide buffer. */
+void sub_120842(uint8_t *dst, char *text);
+/* 0x12092c */
+void sub_12092c(int x, int y, char *text);
+/* 0x120969 */
+void sub_120969(int n, int x, int y, char *text);
+/* 0x171cd8, 0x171ce0: a fade's target level and the time of its last step. */
+extern int32_t dat_171cd8, dat_171ce0;
+/* 0x171d11: which of the font's sheets 0x120842 draws with. */
+extern int32_t dat_171d11;
+/* 0x3354c8 */
+extern int32_t dat_3354c8;
+/* 0x34a3bc: a 320x168 view that text is drawn into. */
+extern uint8_t dat_34a3bc[];
+
+/* A line of text on the view, where 0x120969 put it. Entry 0 is not used by
+ * the routines that go through them. */
+typedef struct {
+    int32_t x, y, width, height;
+    char *text;
+} label_t;
+typedef char label_size[sizeof(label_t) == 0x14 ? 1 : -1];
+/* 0x343cfc */
+extern label_t dat_343cfc[32];
+/* 0x3590ac: the last entry of dat_343cfc in use. */
+extern int32_t dat_3590ac;
+
+/* 0x1208f1 */
+void sub_1208f1(int y, char *text);
+/* 0x120a30 */
+void sub_120a30(int y, char *text);
+/* 0x120aa3 */
+void sub_120aa3(int x, int y, char *text);
+/* 0x120b1c */
+int sub_120b1c(int x, int y);
+/* 0x120b92 */
+void sub_120b92(int n);
+/* 0x120d09 */
+void sub_120d09(int n);
+/* 0x120bd1 */
+void sub_120bd1(int n);
+/* 0x120c75 */
+void sub_120c75(int n, int add);
+/* 0x120cc6 */
+void sub_120cc6(void);
+/* 0x120d4b */
+int sub_120d4b(void);
+/* 0x127cb1: clears the highlights of dat_343cfc, and copies the 320x168
+ * picture at 0x1dcf50 over the view. */
+void sub_127cb1(void);
+/* 0x171cc4, 0x171cc8: two int32_t that each screen sets as it is drawn. */
+extern int32_t dat_171cc4, dat_171cc8;
+/* 0x171cf0 to 0x171d1d: each screen sets these as it is drawn; 0x171cfc takes
+ * the time, dat_33706a.field_1b1a. */
+extern int32_t dat_171cf0, dat_171cf4, dat_171cf8, dat_171cfc;
+extern int32_t dat_171d1d;
+
+/* 16 records of 0xaa bytes, one per team of a list (inferred). 0x171d7c's
+ * lines take the first 8 bytes. name[0] is the team's, 8 characters; the other
+ * four its worms', 16. The four int32_t of each name are cleared with it;
+ * named[n] is whether name n is not blank, except that 0x121a9b sets named[0],
+ * the same word as field_82, for the team as a whole. field_00 and field_82
+ * are the flat names unit_120d73.c uses. */
+#pragma pack(1)
+typedef struct {
+    union {
+        char field_00[0x82];
+        struct {
+            char name[5][0x12];
+            int32_t field_5a[5];
+            int32_t field_6e[5];
+        };
+    };
+    union {
+        int32_t field_82;
+        int32_t named[5];
+    };
+    int32_t field_96[5];
+} rec1709e0_t;
+#pragma pack()
+typedef char rec1709e0_size[sizeof(rec1709e0_t) == 0xaa ? 1 : -1];
+/* 0x1709e0 */
+extern rec1709e0_t dat_1709e0[16];
+
+/* 0x171728 and 0x171778: an int32_t per team of dat_1709e0 each. */
+extern int32_t dat_171728[], dat_171778[];
+/* 0x1719a8: 0 or 1, chosen on the screen 0x12128d draws (inferred). */
+extern int32_t dat_1719a8;
+/* 0x343c3c: the teams in the order 0x12128d shows them. */
+extern int32_t dat_343c3c[16];
+/* 0x3590a0, 0x3590a4, 0x3590a8: on that screen, how many teams are chosen, a
+ * bit for each, and the page of 8 shown. */
+extern int32_t dat_3590a0, dat_3590a4, dat_3590a8;
+extern char dat_16161c[], dat_161625[];
+/* 0x16e03b: the four team names; 0x16e07c: each one's width in pixels. */
+extern uint8_t dat_16e03b[4][16];
+extern int32_t dat_16e07c[4];
+/* 0x12128d */
+void sub_12128d(void);
+
+/* 0x171d21: the team of dat_1709e0 whose names the lines of 0x171dc4 show. */
+extern int32_t dat_171d21;
+extern char *dat_171dc4[5];
+/* 0x121a2b */
+void sub_121a2b(void);
+
+/* 0x1dcf50: the picture without the text, 320 wide. */
+extern uint8_t dat_1dcf50[];
 
 /* A point of the 960-wide landscape is solid if its pixel is not 128 or its
  * 2x2 cell has one of the bits in dat_33706a.field_1864. */
