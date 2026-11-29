@@ -203,7 +203,8 @@ the callee reads before writing, which needs the callee's body.
 
 ## 17. Two routines printed as one when the second has no caller
 
-0x113d25 (a string length, 14 bytes after 0x113c99's `ret`) is in no code map
+0x113d25 (a loop counting up to EAX, 14 bytes after 0x113c99's `ret`; first
+read as a string length, which it is not: it touches no memory) is in no code map
 and nothing calls it by address. Not a kuna fault; recorded because only the
 disassembly past the `ret` shows it.
 

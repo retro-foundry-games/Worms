@@ -22,7 +22,7 @@ extern int sub_13c459(void);
 /* 0x113b27: moves two values a step towards their targets. */
 void sub_113b27(void)
 {
-    if (dat_33706a.field_18b6 != dat_33706a.field_188a) {
+    if (dat_33706a.field_188a != dat_33706a.field_18b6) {
         if (dat_33706a.field_18b6 > dat_33706a.field_188a) {
             dat_33706a.field_18b6 -= 2;
             if (dat_33706a.field_18b6 < dat_33706a.field_188a)
@@ -33,7 +33,7 @@ void sub_113b27(void)
                 dat_33706a.field_18b6 = dat_33706a.field_188a;
         }
     }
-    if (dat_33706a.field_18ae != dat_33706a.field_18aa) {
+    if (dat_33706a.field_18aa != dat_33706a.field_18ae) {
         if (dat_33706a.field_18ae > dat_33706a.field_18aa)
             dat_33706a.field_18ae--;
         else
@@ -41,7 +41,8 @@ void sub_113b27(void)
     }
 }
 
-/* 0x113b8e */
+/* 0x113b8e: the body agrees; its exits use the shared 0x111478 epilogue,
+ * which is unavailable in this standalone unit. */
 void sub_113b8e(void)
 {
     if (dat_342c10 != 0)
@@ -75,22 +76,27 @@ void sub_113b8e(void)
 /* 0x113c99: a blinking 48x8 sign. */
 void sub_113c99(void)
 {
+    uint8_t *p;
+
     dat_16f388++;
     dat_16f388 &= 63;
     if (dat_17206b >= 0 && dat_16dcc3 == 0) {
-        if (dat_16f388 < 32)
-            sub_118117(&dat_201db0[48][272], dat_25b2f0, 136, 100, 48, 8, 320, 320);
-        else
-            sub_118117(&dat_201db0[56][272], dat_25b2f0, 136, 100, 48, 8, 320, 320);
+        if (dat_16f388 < 32) {
+            p = dat_201db0[0];
+            sub_118117(p + 48 * 320 + 272, dat_25b2f0, 136, 100, 48, 8, 320, 320);
+        } else {
+            p = dat_201db0[0];
+            sub_118117(p + 56 * 320 + 272, dat_25b2f0, 136, 100, 48, 8, 320, 320);
+        }
     }
 }
 
-/* 0x113d25: a string's length. The code map does not list it. */
-int sub_113d25(const char *s)
+/* 0x113d25: counts up to limit. The code map does not list it. */
+int sub_113d25(int limit)
 {
     int n;
 
-    for (n = 0; s[n] != 0; n++)
+    for (n = 0; n < limit; n++)
         ;
     return n;
 }
@@ -113,7 +119,9 @@ void sub_113d7b(void)
     sub_110010(0, dat_1719cc * 255 / 10);
 }
 
-/* 0x113daa: times the weapon message and handles the pause key. */
+/* 0x113daa: times the weapon message and handles the pause key. A postincrement
+ * fill makes everything but the exits agree, but stays out under the matching
+ * rules; the original exits jump to the shared 0x111478 epilogue. */
 void sub_113daa(void)
 {
     int i;
@@ -182,7 +190,8 @@ void sub_113f98(void)
     int i;
 
     dat_16f3a4 = 1;
-    for (dat_16f3ac = 0; dat_16f3a4 != 0 && dat_16f3ac < 128; dat_16f3ac++) {
+    dat_16f3ac = 0;
+    while (dat_16f3a4 != 0 && dat_16f3ac < 128) {
         if (dat_16f3ac < 64) {
             sub_113137();
         } else {
@@ -194,6 +203,7 @@ void sub_113f98(void)
         for (i = 0; i < 14; i++)
             dat_16433c[i] = dat_164313[i];
         sub_112e3c(dat_16dd2f);
+        dat_16f3ac++;
     }
     if (dat_16dd37 != 0) {
         dat_16f3a8 = 0;
