@@ -57,7 +57,8 @@ extern int sub_14a340(const char *a, const char *b);
 void sub_113635(void);
 void sub_113934(void);
 
-/* 0x113216: one key of the landscape code being typed. */
+/* 0x113216: one key of the landscape code being typed. The mode-3 assignment
+ * is tail-merged, and the shared 0x111478 epilogue is unavailable here. */
 void sub_113216(void)
 {
     int c;
@@ -172,7 +173,8 @@ void sub_113216(void)
     dat_3354e4 = 1;
 }
 
-/* 0x113635: sets the 16 worms up. */
+/* 0x113635: sets the 16 worms up. Field scheduling and the signed i / 4
+ * differ, and the original jumps to the shared 0x111478 epilogue. */
 void sub_113635(void)
 {
     int i;
@@ -252,7 +254,8 @@ void sub_1137fb(void)
     dat_33706a.field_1208[3][21] = dat_171ba8;
 }
 
-/* 0x11383f: keeps the counts that are -1 and zeroes the rest. */
+/* 0x11383f: keeps the counts that are -1 and zeroes the rest. Its final
+ * stores tail-merge into 0x1137fb; the original uses EDX and its own ret. */
 void sub_11383f(void)
 {
     int i;
@@ -276,7 +279,8 @@ void sub_11383f(void)
     dat_33706a.field_1208[3][21] = n;
 }
 
-/* 0x113896: adds the stock counts that are not -1. */
+/* 0x113896: adds the stock counts that are not -1. Loop/final register
+ * allocation and the shared 0x111478 epilogue differ. */
 void sub_113896(void)
 {
     int i;
@@ -297,7 +301,8 @@ void sub_113896(void)
     }
 }
 
-/* 0x113934: clears what a round leaves behind. */
+/* 0x113934: clears what a round leaves behind. Some fills become __STOSB or
+ * __STOSD, and register allocation and the 0x111478 epilogue differ. */
 void sub_113934(void)
 {
     int i;

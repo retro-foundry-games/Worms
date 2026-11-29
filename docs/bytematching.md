@@ -98,3 +98,6 @@ overrides that with a `/* wcc-flags: ... */` line.
 | No stack-check calls (`-s`) | none of the 781 routines before the runtime block begins `push imm; call` |
 | Struct assignment is `mov ecx, dwords; rep movsd; movsw` (`F3`) | 0x11041d. An intrinsic `memcpy` is `F2` with `shr ecx, 2` instead |
 | The original pads nothing between 0x11041d, 0x110437 and 0x110456; every flag set tried that gives these bytes aligns the next function | open. The comparison is per function, so padding does not enter it |
+| Reordering two independent stores can prevent a backward tail merge | 0x113216: putting `dat_16f3a8 = 3` before `dat_16dd37 = 1` makes the body agree and leaves 11 differing bytes; the original order stays because the unavailable 0x111478 epilogue still prevents a match |
+| Cross-function tail merging can reuse the preceding function's stores | 0x11383f jumps to 0x113829 in 0x1137fb for its final four stores; a four-team loop keeps the value in EDX but remains a loop, so the plain stores stay |
+| Caching a repeated global can change its final value register without fixing the loop | 0x113896: a local `n` reduces the diff from 50 to 28 bytes and changes the final value from EBP to EAX; the loop and external epilogue remain open, so the direct form stays |
