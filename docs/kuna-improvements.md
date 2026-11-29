@@ -608,6 +608,19 @@ disassembly past the `ret` shows it.
 - 0x125636 (of entry 31): `dat_171cf8 = dat_16dd07;` is printed ahead of the
   test of `dat_16dd07`; the original stores that register only on the arm where
   it is 0 (0x1256b3).
+- 0x125fa7 (of entry 30): the function ends in `jmp 0x125f22` (0x125fec), two
+  instructions ahead of 0x125edd's last call. It prints with three parameters
+  it does not have, and the call as `sub_120aa3(0xa0,0x96,0x161611,v1,a1,a2)`.
+- 0x1261ba: `sub_126189(sub_121c0d(),v2,v1)` for two calls without arguments,
+  and `sub_121be1(v3,v2,v1)` there and at 0x1261f9. 0x126423 assigns the
+  result of `sub_126256`, which has none, and carries it to its stores of
+  `dat_171d25`. 0x126783 prints `sub_120d4b(v2,v1)` for a call without
+  arguments, and 0x126a11 `sub_120cdd(v2,v2,dat_171d1d)` for one argument and
+  leftovers for the screens' ticks, which take none.
+- 0x12605b (of entry 12): `mov [0x16dd3f], ebp` (0x126136), on the arm where
+  EBP, loaded from 0x171d29, is 0, prints as `dat_16dd3f = dat_171d29;`.
+- 0x126d38: `sub_126d38` prints with three parameters it does not have, which
+  it passes to the call of `sub_126cee`, a function without any.
 
 ## 36. A tail call that was turned into running on hides the callee
 
@@ -674,6 +687,30 @@ disassembly past the `ret` shows it.
   `builtin_memcpy` at 0x123037, entry 3's case). The destinations are right.
 - Cost: 30 lines for three initialisations of automatic arrays.
 - Idea: print `rep movs` with a constant count as a copy wherever it points.
+
+## 41. Of two globals added to address a byte, the index is taken for the pointer
+
+- Seen at 0x126256: 0x359098 holds a pointer (0x126083 stores a line's address
+  plus 13 there) and 0x171d2d an index into it. The additions (0x1262ac,
+  0x1262e9-0x1262f1) print as `v4 = &dat_171d2d[dat_359098]` and
+  `v1 = &dat_171d2d[-1]; dat_171d2d = v1; v1[dat_359098] = ' ';`: the index is
+  a `char *`, so is every local that holds it, and the byte read from the
+  keyboard is compared as `(char *)0x20 <= v4`.
+- Cost: every use of the cursor reads as pointer arithmetic on the wrong
+  object; the types of two globals have to be worked out from 0x12605b.
+- Idea: where one operand of the sum is only ever stepped by 1 and compared
+  with small values, make the other the base.
+
+## 42. A conditional jump to another function prints as that function's body
+
+- Seen at 0x126bac: its last test is `cmp [0x171d1d], 0x2e; je 0x125ff1; ret`
+  (0x126ce0-0x126cec), a tail call. It prints as `if (dat_171d1d != 0x2e)
+  return;` followed by all of 0x125ff1's body: eight stores and the call of
+  `sub_125fa7`.
+- Cost: the function reads as setting up a screen itself, and 0x125ff1, which
+  the code map did not list, is not named anywhere.
+- Idea: a jump to an address that opens with a prologue, from outside the
+  function's own frame, is a tail call; print the call.
 
 ## Seen to be right where the first reading doubted it
 

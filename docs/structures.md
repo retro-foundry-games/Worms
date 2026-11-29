@@ -362,8 +362,9 @@ pitches are inferred).
 - 0x34369c: 16 records of 48 bytes, one per worm, indexed by `i` and `i * 0xac`
   side by side (0x125821, stride 0x30 at 0x1259b2). Their end, 0x34399c, is
   where the password's line lies. 0x125821 reads +4, +8, +0x18, +0x1c, +0x20,
-  +0x24, +0x28 and +0x2c as int32_t; 0x126d38 writes +0 and +0x18, and
-  0x126f6c reads and writes more (not typed yet). Twelve int32_t, none named.
+  +0x24, +0x28 and +0x2c as int32_t; 0x126d38 writes +0 (from the worm's
+  field_64) and +0x18, 0x126f12 sets +0x18 to 1 and clears all the others but
+  +0, and 0x126f6c reads and writes more (not typed yet). Twelve int32_t, none named.
 - Of a team's record at 0x1709e0, +0x6e takes the sum of a record's +0x28,
   +0x5a of its +4, and +0x96 is counted, each for names 1 to 4 (0x125991).
 - Lines with a number in them, written in place: 0x17209a (+13, +16),
@@ -379,3 +380,21 @@ pitches are inferred).
 - In the original, 0x125370 writes the mission's number from 1 into 0x1720cb
   and from 0 into 0x1720ad, the line for after a time out (0x1253c4 has no
   `inc`).
+
+## Typing a team's names (0x125ff1-0x126bac)
+
+- 0x171d29: the line being typed into, 1 to 5, or 0. 0x359098: a `char *` to
+  its name, `dat_171dc4[n - 1] + 13`; 0x359094: 8 for line 1, else 16;
+  0x171d2d: the cursor's index. 0x1721b4 is set when a key changed the line
+  (nothing found clears it); 0x1721b0 counts down ticks without keys.
+- 0x171a50, 14 bytes per team: an int32_t at 0, the number of the team's flag
+  (0 to 7, 0x126646; 0x1263bd draws the 13x14 picture 16 pixels times it into
+  0x200c30), then at 4 the 8 characters that 0x1266ac copies from a name of
+  `dat_342dd8`. The last 2 bytes are not seen used. It is declared as
+  `char[][14]` in `worms.h`; it should be a struct of these.
+- 0x171d31 holds at +7 the three digits of the team's `dat_171778`, 75 to 500
+  in steps of 25.
+- 0x342bf9 and 0x342c0a are the keys of scan codes 0x21 and 0x32 in
+  `dat_342bd8`, 0x342c02 and 0x342c0e the shift keys.
+- The front end's tick, 0x126a11, switches on `dat_171d1d`, the screen, 1 to
+  46, through the table at 0x126959.

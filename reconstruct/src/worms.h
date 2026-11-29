@@ -1299,4 +1299,105 @@ extern rec34369c_t dat_34369c[16];
      ((dat_2addb0[(y) * 960 + (x)] != 128) |                              \
       (dat_196350[(y) / 2][(x) / 2] & dat_33706a.field_1864)))
 
+/* 0x14a29d: writes a formatted string; its arguments go on the stack. */
+int sub_14a29d(char *buf, const char *format, ...);
+/* 0x1720ef: the number of the match's rounds; it lies before the line of
+ * 0x124cac. */
+extern int32_t dat_1720ef;
+/* 0x161730, 0x161809, 0x16184f, 0x1618f8: lines of text the screens show. */
+extern char dat_161730[], dat_161809[], dat_16184f[], dat_1618f8[];
+
+/* 0x121926: whether the n characters are all spaces. */
+int sub_121926(const char *text, int n);
+/* 0x12194a: whether a name that is not blank is taken by an entry other than
+ * (team, entry). */
+int sub_12194a(const char *name, int team, int entry);
+/* 0x121a9b */
+void sub_121a9b(void);
+/* 0x121be1, 0x121c0d: show and erase the line at 0x161638. */
+void sub_121be1(void);
+void sub_121c0d(void);
+/* 0x125fa7 */
+void sub_125fa7(void);
+/* 0x171d29: the line of the screen being typed into, from 1, or 0. */
+extern int32_t dat_171d29;
+
+/* 0x120cdd: moves the highlight to entry n. */
+void sub_120cdd(int n);
+/* 0x12051a, 0x121ca1, 0x121df5, and the screens' ticks. */
+void sub_12051a(void);
+void sub_121ca1(void);
+void sub_121df5(void);
+void sub_1223c2(void);
+void sub_12145d(void);
+void sub_121fb1(void);
+void sub_122701(void);
+void sub_122b48(void);
+void sub_122d5e(void);
+void sub_123099(void);
+void sub_123212(void);
+void sub_123607(void);
+void sub_1236c3(void);
+void sub_1239dd(void);
+void sub_123e51(void);
+void sub_1241d5(void);
+void sub_12456b(void);
+void sub_124750(void);
+void sub_124896(void);
+void sub_124986(void);
+void sub_124e5a(void);
+void sub_1250c5(void);
+void sub_125636(void);
+void sub_1257b7(void);
+void sub_125d4e(void);
+void sub_125f6f(void);
+void sub_12602b(void);
+/* 0x171d31, 0x171dd8: lines of the screen of a team's names (and 0x171df1).
+ * 0x171d6c: four lines of text, one per value of dat_171728. */
+extern char dat_171d31[], dat_171dd8[], dat_171df1[];
+extern char *dat_171d6c[4];
+/* 0x161687: a pattern of file names (inferred from 0x116cd4). */
+extern char dat_161687[];
+
+/* 0x126256: one tick of typing into a line of the screen of a team's names.
+ * 0x12605b: starts typing into line 1 to 5. 0x1261ba: stops typing unless the
+ * name is taken, and returns whether it stopped. */
+void sub_126256(void);
+void sub_12605b(int line);
+int sub_1261ba(void);
+
+/* 0x135992: a number from low to high (inferred: a random one). */
+int sub_135992(int low, int high);
+/* 0x16dce3 */
+extern int32_t dat_16dce3;
+/* 0x16dd07: whether the mission was won (inferred). */
+extern int32_t dat_16dd07;
+extern int32_t dat_16dceb, dat_16dce7;
+/* 0x171b90: a setting of the second page of the options. */
+extern int32_t dat_171b90;
+/* The screens' openers that 0x126bac calls, and 0x122122. */
+void sub_120d73(void);
+void sub_120f49(void);
+void sub_121ead(void);
+void sub_12494c(void);
+void sub_123974(void);
+void sub_122366(void);
+void sub_122670(void);
+void sub_12364a(void);
+void sub_122b0e(void);
+void sub_1213e0(void);
+void sub_125f35(void);
+void sub_122f06(void);
+void sub_1231b4(void);
+void sub_121f16(void);
+void sub_1235c8(void);
+void sub_125cb4(void);
+void sub_122cf0(void);
+void sub_123deb(void);
+void sub_124187(void);
+void sub_1243ec(void);
+void sub_124711(void);
+void sub_125ff1(void);
+void sub_122122(void);
+
 #endif
