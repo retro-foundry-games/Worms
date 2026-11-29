@@ -1,5 +1,21 @@
 # Status
 
+## Matching (`uv run python tools/statustable.py --write`; keep it current)
+
+| | Functions | Bytes | Share of functions | Share of bytes |
+|---|---:|---:|---:|---:|
+| Game functions in total (runtime library excluded) | **783** | 238,221 | 100.0% | 100.0% |
+| Byte-matched (identical to the original) | **19** | 2,147 | 2.4% | 0.9% |
+| Bytes agree, some references unchecked | **3** | 1,101 | 0.4% | 0.5% |
+| Reconstructed, not matched | **28** | 8,197 | 3.6% | 3.4% |
+| Not reconstructed yet | **733** | 226,776 | 93.6% | 95.2% |
+
+- A function's bytes are its span in the code map, which includes a jump table that follows it.
+- No reconstructed C is part of either machine: the game runs on its original code. No reconstructed function has been run against the original.
+- A match shows bytes, not that names, types or prototypes are right.
+
+<!-- end of the generated table -->
+
 *Last updated 2026-11-29.*
 
 Reconstruction of **Worms** (Team17, 1995) from `game/BIN/WRMS.EXE`, as a
@@ -61,18 +77,10 @@ landscape preview, play.
 
 ## Byte matching
 
-As of `e06a96e` (2026-11-29), `uv run python tools/bytematch.py` over
-`reconstruct/src/`: 50 functions in `0x11041d`-`0x113216`.
-
-| result | functions | what it says |
-| --- | --- | --- |
-| MATCH | 18 | the bytes and every checked linker reference agree |
-| UNVERIFIED | 3 | the bytes agree; jump table references are not checked yet |
-| DIFF | 29 | reconstructed from the disassembly, not matched and **never run**: their behaviour is a reading |
-
-A match shows bytes, not that types, names or prototypes are right (0x112a53
-matched with a wrong one). Nothing reconstructed is part of either machine, and
-none of the 937 routines is verified by running it against the original.
+The counts are in the table at the top. The reconstruction so far is the run
+`0x11041d`-`0x113216`. What does not match was reconstructed from the
+disassembly, so its behaviour is a reading. 0x112a53 matched with a wrong
+prototype.
 
 - **Types** (`reconstruct/src/worms.h`, `docs/structures.md`): the 0x1b4e-byte
   game state at `0x33706a` is one packed struct. Most meanings are inferred.
