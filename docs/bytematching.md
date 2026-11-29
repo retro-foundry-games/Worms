@@ -48,6 +48,7 @@ overrides that with a `/* wcc-flags: ... */` line.
 | A call repeated in both arms of an `if` and merged by the compiler is not the same as one call after it | 0x110b94: the second argument is built in EDX in one arm and `jmp`s to the shared call |
 | Jump tables lie before their function, so a function's code map span ends with the next function's table and its table fields are `UNVERIFIED` | 0x110a20, 0x110b58 |
 | 0x110477 ends in `jmp 0x111478`, the epilogue of a later function: both are in one translation unit | 0x110999 |
+| 0x110477's store targets/order/values and 0x11099e's arithmetic agree, but their register allocation differs; declaration types, temporaries, pointer forms, optimization subsets and 10.0a-10.6 did not resolve it | open: 449 and 93 differing bytes respectively; adding the later unit supplies 0x110477's shared epilogue but not its register allocation |
 | 0x1110f9, 0x11115c and 0x111245 match with `-oax -s -5r`; 0x111245 does not with `-oaxt` | `reconstruct/src/unit_110fe9.c` |
 | 0x110fe9 recomputes `index * 0xac` for every access; no option or version (10.0a-10.6) tried so far keeps the compiler from reusing it | open |
 | 0x111915 matches with `-oax -s -5r` | `reconstruct/src/unit_11158f.c` |
