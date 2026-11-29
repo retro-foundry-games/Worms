@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """MSCDEX, the CD-ROM redirector, for one drive: INT 2Fh AH=15h and the
 device-driver requests it forwards (AX=1510h).
 

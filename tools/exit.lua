@@ -1,4 +1,4 @@
--- Quit through the game's own Exit to DOS. In runner/:
+-- Quit through the game's own Exit to DOS. In hybrid/:
 --     WORMS_SCRIPT=../tools/exit.lua ./wormsn
 assert(worms.wait_open("back1", 90, 0), "the game did not load BACK1")
 worms.wait(5)

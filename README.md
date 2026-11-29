@@ -2,7 +2,7 @@
 
 The DOS version of Worms (Team17, 1995), from `BIN/WRMS.EXE`, as a native
 runner: the game's own code executes on the host CPU, and only what talked to
-DOS, DPMI and the hardware is replaced with C. See [runner/README.md](runner/README.md)
+DOS, DPMI and the hardware is replaced with C. See [hybrid/README.md](hybrid/README.md)
 to build, play and script it, [STATUS.md](STATUS.md) for where the work stands and
 [CLAUDE.md](CLAUDE.md) for how it is done.
 
@@ -46,13 +46,13 @@ is for (SHA-256 `ecac1ea4...eb58a54`) and never writes over an existing
 **4. Build and play:**
 
 ```sh
-cd runner
+cd hybrid
 make
 ./wormsn
 ```
 
 Click in the window to give the game the mouse; Ctrl+Alt takes it back.
-[runner/README.md](runner/README.md) has the rest. `make wormsn` builds just
+[hybrid/README.md](hybrid/README.md) has the rest. `make wormsn` builds just
 the game, without needing Unicorn.
 
 ## The reference emulator
@@ -67,3 +67,18 @@ git clone git@github.com:borancar/dos_emulator.git ../../dos_emulator
 uv sync
 uv run python tools/run.py    # the unmodified game under the emulator
 ```
+
+## Licence
+
+Our work here, the tools and the reconstructed code alike, is free software:
+you can redistribute it and/or modify it under the terms of the GNU General
+Public License, **version 2 or (at your option) any later version**
+(SPDX: `GPL-2.0-or-later`). See [LICENSE](LICENSE). It comes with no warranty.
+
+What that does not cover:
+
+- **Worms itself** is Team17's. None of the game is in this repository, and
+  this licence grants no rights to it.
+- **`third_party/`** keeps its own terms: Lua is MIT, and dos_emulator's runner
+  is `GPL-2.0-or-later`.
+

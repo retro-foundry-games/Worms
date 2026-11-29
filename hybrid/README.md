@@ -65,4 +65,4 @@ The runner's own are in its manual. For this game:
 ## Licences
 
 The game is Team17's. Nothing of it is here: the runner reads the player's own
-copy at start-up. This directory and the runner are GPL-2.0; Lua is MIT.
+copy at start-up. This directory and the vendored runner are GPL-2.0-or-later; Lua is MIT.

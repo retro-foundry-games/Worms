@@ -11,7 +11,7 @@ and only the IO is ours.
 
 **The runner** is dos_emulator's C runner, vendored in
 `third_party/dos_emulator` (its `README.md` names the commit), with
-`runner/game.c`.
+`hybrid/game.c`.
 
 **The instrument:** `dos_emulator`'s Python package at 7a1f618 or later. Its
 `src/` there is what the reference results here were taken with; the
@@ -59,6 +59,20 @@ landscape preview, play.
   run. By eye the text and logo agree; they have not been compared apart from
   the scenery.
 
+## Byte matching
+
+No function is reconstructed yet. What is in place:
+
+- **The runtime library** in `WRMS.EXE` is nearest to Watcom 10.0a. With library
+  fixup fields masked (their targets are not checked), 10.0a's register
+  convention libraries explain 98.1 % of `0x14a28a`-`0x153907`; 10.5 explains
+  46.6 % and 10.6 45.5 %, neither any byte 10.0a does not. 733 bytes are
+  unexplained, 462 of them at `0x152b78`. The scripts that measured this are
+  not in the repository.
+- **`tools/wcc.py`** compiles a test program with 10.0a, 10.5 and 10.6. Nothing
+  compares an object with the binary yet, and neither the compiler that built
+  the game's code nor its flags are established.
+
 ## Open
 
 - **No whole-frame pixel match with the reference.** The theme (one of 14)
@@ -79,7 +93,7 @@ landscape preview, play.
 
 ## Known deviations
 
-`runner/README.md` lists them. The native build has no breakpoints, watches or
+`hybrid/README.md` lists them. The native build has no breakpoints, watches or
 block trace: reproduce under `worms`. Lua has no breakpoints in either.
 
 ## Next

@@ -1,4 +1,4 @@
--- From a fresh start into a match, two teams. In runner/:
+-- From a fresh start into a match, two teams. In hybrid/:
 --     WORMS_SCRIPT=../tools/match.lua ./wormsn
 -- The game keeps running when the script ends. Loading is waited for by the
 -- files it opens; the screens that open none are given fixed times.

@@ -20,9 +20,9 @@ Destruction Derby's (`../DestructionDerby`), in three stages:
    `WormsMachine` in `tools/run.py`. A new service shows up as `[unhandled]`
    in either machine (`WORMS_STRICT=1` stops the runner at the first): read
    the routine that asked, answer it.
-2. **`runner/worms`** - the IO layer in C, the CPU under Unicorn. The
+2. **`hybrid/worms`** - the IO layer in C, the CPU under Unicorn. The
    debuggable build.
-3. **`runner/wormsn`** - the same IO layer, the CPU the host's. `int` and port
+3. **`hybrid/wormsn`** - the same IO layer, the CPU the host's. `int` and port
    instructions fault into it and interrupts are signals.
 
 The C runner is dos_emulator's, vendored in `third_party/dos_emulator`.
@@ -40,8 +40,9 @@ address (`docs/executable.md`). Every tool reaches the emulator through
 - **SDL3 for the window, input and sound. Always.** Never a platform library.
 - Hex for addresses, decimal for quantities.
 - Comments state the constraint and nothing else.
-- No licence header on anything derived from the binary. The guest code is
-  Team17's; our tooling is GPL-2.0.
+- Our work is GPL-2.0-or-later, tools and reconstructions alike (`README.md`
+  says so). It does not cover Team17's game. No licence header on anything
+  derived from the binary.
 - The runner has no command line. Developer switches are `WORMS_*` variables.
 - Scripted and interactive control of the runner is Lua.
 - Third-party sources are vendored in `third_party/` at the repository's
@@ -53,7 +54,7 @@ address (`docs/executable.md`). Every tool reaches the emulator through
 
 ## The runner
 
-`runner/game.c` and `runner/Makefile` are this project's. Everything else is
+`hybrid/game.c` and `hybrid/Makefile` are this project's. Everything else is
 `third_party/dos_emulator/runner` (its `README.md`).
 
 - **Never edit the vendored files.** A missing service or hook goes into
@@ -71,6 +72,7 @@ address (`docs/executable.md`). Every tool reaches the emulator through
 | `tools/disasm.py ADDR` | 32-bit disassembly with strings |
 | `third_party/.../tools/codemap.py` | `--exe game/BIN/WRMS.EXE`: recursive descent; `--ints`, `--json out/codemap.json` |
 | `tools/run.py` | the reference; `--control-socket out/ctl.sock` to drive it |
+| `tools/wcc.py [-I DIR] FLAGS SRC.c -fo=OBJ` | compile with Watcom 10.0a (`--version 10.5`, `10.6`) through `tools/pe_run`; needs `~/git/compilers` and a built `~/git/win32_layer` |
 | `tools/mscdex.py`, `tools/sb16.py` | what the reference adds to `dos_emulator` |
 | `tools/ref.sh LOG SHOTS EVERY` | a headless reference run with screenshots |
 | `tools/drive.py SOCK cmd...` | the reference's control-socket client |
@@ -89,10 +91,18 @@ AF_UNIX. Its `screen` command returns black in Mode X; use `snap`.
 
 ## Tracing a fault to its function
 
-Reproduce it under `runner/worms`, then give the log to `trapmap.py log`.
+Reproduce it under `hybrid/worms`, then give the log to `trapmap.py log`.
 `WORMS_TRACE`, `WORMS_BREAK`, `WORMS_WATCH` and `WORMS_DUMP` are `worms`
 only. `wormsn` prints registers, stack and the last interrupts delivered,
 which the same tool reads.
+
+## Byte matching
+
+Reconstructed functions are matched against the bytes in `WRMS.EXE`. The
+runtime linked into it is nearest to Watcom 10.0a's `CLIB3R.LIB` (98.1 % of the
+runtime block, against 46.6 % for 10.5, library fixups masked). That does not
+show which compiler built the game's own code, and no compiler flags are
+established.
 
 ## Traps this project has already hit
 

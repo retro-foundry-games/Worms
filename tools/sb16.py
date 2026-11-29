@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """The SB16's DMA commands on top of dos_emulator's Sound Blaster.
 
 Commands B0h-BFh (16-bit) and C0h-CFh (8-bit) take a mode byte and a 16-bit

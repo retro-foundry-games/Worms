@@ -65,7 +65,7 @@ then the scenery above row 168 varies.
 
 ## What the native runner traps on
 
-`runner/wormsn`, 80 seconds headless from start into a match, counted by
+`hybrid/wormsn`, 80 seconds headless from start into a match, counted by
 instruction:
 
 | trap | count |

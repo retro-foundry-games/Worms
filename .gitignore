@@ -13,8 +13,8 @@ setup_*.bin
 .unpack-*/
 
 # Everything the runner's Makefile builds.
-runner/worms
-runner/wormsn
-runner/obj/
+hybrid/worms
+hybrid/wormsn
+hybrid/obj/
 debug/
 *.wav

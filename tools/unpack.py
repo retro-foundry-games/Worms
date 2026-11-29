@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Make game/ from GOG's "Worms United" Windows installer.
 
     python3 tools/unpack.py [INSTALLER.exe] [--into DIR]
