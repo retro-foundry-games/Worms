@@ -10,28 +10,29 @@ typedef struct {
     int32_t pitch;
     uint8_t *dst;
 } bar_t;
+STATIC_ASSERT(bar_t_size, sizeof(bar_t) == 0x0c);
 
 extern int32_t dat_16dcd3;
 /* Per team: the value shown and the value it moves to. */
 extern int32_t dat_16f378, dat_16f37c;
 extern bar_t dat_174f00[6];
-extern uint8_t dat_201db0[];
+extern uint8_t dat_201db0[784][320];
 extern uint8_t dat_23f24b[], dat_240170[], dat_240290[], dat_241130[], dat_2411cb[];
 extern uint8_t dat_241910[], dat_2419ab[], dat_2420f0[], dat_242210[], dat_2428d0[];
 extern uint8_t dat_2429f0[];
-extern uint8_t dat_26edf0[];
+extern uint8_t dat_26edf0[784][320];
 
 extern int sub_135992(int low, int high);
 
 void sub_111ea0(const uint8_t *src, uint8_t *dst, int width, int height, int pitch);
 void sub_11250a(int start, int split, int left, int right, const uint8_t *src, uint8_t *dst);
 
-/* 0x111dc5 */
+/* 0x111dc5: the body agrees; the original jumps to the epilogue at 0x1128ba. */
 void sub_111dc5(const uint8_t *src, uint8_t *dst)
 {
     int start;
     int end;
-    int x, y;
+    int y, x;
 
     if (dat_33706a.field_188a != dat_33706a.field_18c6 && dat_33706a.field_188a != 17 && dat_33706a.field_18ce != 0) {
         dat_33706a.field_18c6 = dat_33706a.field_18b6;
@@ -51,14 +52,15 @@ void sub_111dc5(const uint8_t *src, uint8_t *dst)
     }
 }
 
-/* 0x111ea0: copies a rectangle out of a 288-wide source. */
+/* 0x111ea0: copies a rectangle out of a 288-wide source. Some local stack
+ * slots differ, and the original jumps to the epilogue at 0x11190f. */
 void sub_111ea0(const uint8_t *src, uint8_t *dst, int width, int height, int pitch)
 {
     const uint8_t *s;
     uint8_t *d;
     int dwords;
     int words;
-    int x, y;
+    int y, x;
 
     dwords = width & ~3;
     words = width & ~1;
@@ -84,15 +86,17 @@ void sub_111ea0(const uint8_t *src, uint8_t *dst, int width, int height, int pit
     }
     if (words < width) {
         s = src + words;
+        d = dst;
         for (y = 0; y < height; y++) {
-            dst[words] = *s;
+            d[words] = *s;
             s += 288;
-            dst += pitch;
+            d += pitch;
         }
     }
 }
 
-/* 0x111fc8: draws the bars marked in dat_16f378. */
+/* 0x111fc8: draws the bars marked in dat_16f378. Shared-value scheduling and
+ * register allocation differ; the original epilogue is at 0x111478. */
 void sub_111fc8(void)
 {
     uint8_t *dst;
@@ -136,7 +140,8 @@ void sub_111fc8(void)
     dat_16f378 = 0;
 }
 
-/* 0x1121b2: moves *shown towards *total and marks the bar for redrawing. */
+/* 0x1121b2: moves *shown towards *total and marks the bar for redrawing.
+ * Step registers and the timeout store's scheduling still differ. */
 void sub_1121b2(int32_t *shown, int32_t *total, int slot, uint8_t *dst, int pitch, int rate,
                 int full)
 {
@@ -169,7 +174,9 @@ void sub_1121b2(int32_t *shown, int32_t *total, int slot, uint8_t *dst, int pitc
     }
 }
 
-/* 0x112282: totals field_64 (energy, inferred) over each team's four worms. */
+/* 0x112282: totals field_64 (energy, inferred) over each team's four worms.
+ * Total/clamp registers differ (including an extra EBP save), and the original
+ * jumps to the epilogue at 0x111478. */
 void sub_112282(void)
 {
     int i;
@@ -198,7 +205,7 @@ void sub_112282(void)
         dat_16dcff[3].field_04 = 10;
 }
 
-/* 0x1123b8 */
+/* 0x1123b8: the body agrees; the original jumps to the epilogue at 0x1128ba. */
 void sub_1123b8(uint8_t *dst, int pitch)
 {
     int rate;
@@ -242,49 +249,49 @@ void sub_11250a(int start, int split, int left, int right, const uint8_t *src, u
     const uint8_t *b;
     int x, y;
 
-    a = src + left;
-    b = src + right;
     for (y = 0; y < 6; y++) {
+        a = src + left;
         for (x = start; x < split; x++)
             dst[x] = a[x];
+        b = src + right;
         for (x = split; x < 58; x++)
             dst[x] = b[x];
         dst += 320;
-        a += 320;
-        b += 320;
+        src += 320;
     }
 }
 
-/* 0x1125a1 */
+/* 0x1125a1: the body agrees; the original jumps to the epilogue at 0x1128ba. */
 void sub_1125a1(const uint8_t *src, uint8_t *dst)
 {
     int start;
     int value;
 
     if (dat_33706a.field_18aa != dat_33706a.field_18ca) {
-        start = dat_33706a.field_18b2;
         dat_33706a.field_18ca = dat_33706a.field_18ae;
-        if (dat_33706a.field_195a != 0)
-            value = dat_33706a.field_18ae * 58 / dat_33706a.field_195a;
-        else
+        start = dat_33706a.field_18b2;
+        if (dat_33706a.field_195a == 0)
             value = 0;
+        else
+            value = dat_33706a.field_18ae * 58 / dat_33706a.field_195a;
         dst += 0xdc00;
-        if (value > 0) {
-            if (value > 58)
-                value = 58;
-            sub_11250a(start, value, 0x7ba, 58, src, dst + 255);
-            sub_11250a(start, 58, 0, 0x780, src, dst + 165);
-        } else {
+        if (value <= 0) {
             value = -value;
             if (value > 58)
                 value = 58;
             sub_11250a(start, 58 - value, 0, 0x780, src, dst + 165);
             sub_11250a(start, 0, 0x7ba, 58, src, dst + 255);
+        } else {
+            if (value > 58)
+                value = 58;
+            sub_11250a(start, value, 0x7ba, 58, src, dst + 255);
+            sub_11250a(start, 58, 0, 0x780, src, dst + 165);
         }
     }
 }
 
-/* 0x11267e: mirrors 784 rows of twenty 16-pixel cells, cell by cell. */
+/* 0x11267e: mirrors 784 rows of twenty 16-pixel cells, cell by cell. Row/cell
+ * temporaries and bounds differ, and the original epilogue is at 0x111587. */
 void sub_11267e(void)
 {
     int x, y;
@@ -293,7 +300,7 @@ void sub_11267e(void)
     for (y = 0; y < 784; y++) {
         for (i = 0; i < 20; i++) {
             for (x = 0; x < 16; x++)
-                dat_26edf0[y * 320 + i * 16 + x] = dat_201db0[y * 320 + i * 16 + 15 - x];
+                dat_26edf0[y][i * 16 + x] = dat_201db0[y][i * 16 + 15 - x];
         }
     }
 }

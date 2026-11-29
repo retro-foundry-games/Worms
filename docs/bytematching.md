@@ -85,6 +85,9 @@ overrides that with a `/* wcc-flags: ... */` line.
 | A postincrement in the subscript of the last queue-field access reproduces the old-index store, increment and following reload | 0x111989 matches with the queue state typed as one 20-byte struct; the same pattern alone does not resolve 0x1119dd |
 | The cell map is a 2D array of 480 `uint16_t` columns, not a flat array | 0x1116ed: the 2D type gives the original `y / 2 * 960` addressing; mask operands and output/loop allocation remain open |
 | 0x1124be matches with `-oax -s -5r` | `reconstruct/src/unit_111dc5.c` |
+| Initializing each derived source pointer immediately before the loop that consumes it gives the original strength-reduced source base and two derived pointers | 0x11250a matches; initializing both before the first loop leaves an extra pointer copy |
+| Local declaration order can select source/destination registers without changing the loop | `int y, x` makes 0x111dc5's body agree; `int x, y` swaps the second loop's pointers |
+| Reversing both the sign branch and the zero-divisor branch reproduces the original layout | 0x1125a1's body agrees; only its external epilogue differs |
 | The code map lists no routine at 0x110e85 or 0x111ea0; `bytematch.py` splits those spans itself (`UNLISTED`) | `push ebx; push ecx` at 0x110e85, `push esi` at 0x111ea0 |
 | `-oax -s -5r` also gives 0x112857, 0x1129b6, 0x112a53, 0x112a5e (650 bytes), 0x112d10, 0x112d8f and 0x1131b2 | `unit_1126f3.c`, `unit_112a5e.c` |
 | `#pragma intrinsic(strcat)` gives the inline `repne scasb` and pairwise copy | 0x1131b2 |
