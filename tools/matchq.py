@@ -131,7 +131,9 @@ def prompt_for(job, before, fresh):
             f"Now:\n{todo}\n\n"
             f"Check with: uv run python tools/bytematch.py {job['unit']} --diff\n"
             "Edit only that unit, reconstruct/symbols.txt and docs/bytematching.md (what you learned about "
-            "the compiler). When done, reply with one line per function: matched, or what still differs.")
+            "the compiler). Before you reply, undo in every function that is not MATCH any rewrite you tried only "
+            "for its bytes (docs/bytematching.md, Rules). Then reply with one line per function: matched, or what "
+            "still differs.")
 
 
 def run_job(job):
