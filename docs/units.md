@@ -98,6 +98,9 @@ starts the next range. When merging them: `dat_3435e4` is `volatile` in
 `unit_115b19.c` and not in `unit_1152d1.c`, and they repeat `dat_3575bc` and a
 few externs.
 
+`unit_116379.c`, `unit_11666b.c` and `unit_1169c7.c` continue the range at
+0x1160a9, to 0x116d51.
+
 ## Which copy of the shared tail is kept
 
 The original has the epilogue `pop ebp; pop edi; pop esi; pop edx; pop ecx;

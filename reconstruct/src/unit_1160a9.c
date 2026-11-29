@@ -1,8 +1,7 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x1160a9-0x116379. The start of
  * the next range of docs/units.md: no shared tail ties it to unit_11041d.c's
  * translation unit. 0x1161e6,
- * which uses pushf and cli, is left out. The code map does not list 0x116210:
- * until bytematch.py's UNLISTED does, it reads as unchecked. */
+ * which uses pushf and cli, is left out. */
 #include <conio.h>
 #include <dos.h>
 #include <stdint.h>
@@ -22,13 +21,16 @@ STATIC_ASSERT(packed_t_size, sizeof(packed_t) == 0x0c);
 /* The text of the checksum failure. */
 extern char dat_16058c[];
 
-/* Shared with the timer interrupt: its count, and two accumulators in 1/65536
- * with their increments. */
-extern volatile uint32_t dat_3435e8;
-extern volatile uint32_t dat_3435ec, dat_3435f0, dat_3435f8, dat_3435fc;
+/* The timer interrupt's own: its count, and two accumulators in 1/65536 with
+ * their increments. Set up before it is installed. */
+extern uint32_t dat_3435e8;
+extern uint32_t dat_3435ec, dat_3435f0, dat_3435f8, dat_3435fc;
+/* The tick counter the timer interrupt advances. */
 extern volatile int32_t dat_3435e4;
-/* The key buffers' read and write positions. */
-extern volatile int32_t dat_3435d8, dat_3435dc, dat_3435e0, dat_3435f4;
+/* The key buffers' read and write positions; the keyboard interrupt uses the
+ * second buffer's. */
+extern volatile int32_t dat_3435d8, dat_3435dc;
+extern int32_t dat_3435e0, dat_3435f4;
 extern uint8_t dat_338bb8[16];
 /* The timer interrupt installed, and the one it replaced. */
 extern void (__interrupt __far *dat_343606)(void);
@@ -156,7 +158,8 @@ void __interrupt __far sub_116210(void)
     }
 }
 
-/* 0x11628d: installs the timer interrupt. */
+/* 0x11628d: installs the timer interrupt. Differs as long as the variables it
+ * sets up are plain; volatile would match, but they are not shared yet then. */
 void sub_11628d(void)
 {
     dat_3435f8 = 0xb1c7;
@@ -192,7 +195,8 @@ void sub_116339(void)
     dat_3435dc = dat_3435d8;
 }
 
-/* 0x11634e: takes the next key of the first buffer, 0 if there is none. */
+/* 0x11634e: takes the next key of the first buffer, 0 if there is none. Differs
+ * with plain positions; no interrupt uses them, so they are not volatile. */
 uint8_t sub_11634e(void)
 {
     uint8_t key;

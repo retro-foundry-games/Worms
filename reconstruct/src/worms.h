@@ -641,7 +641,7 @@ void sub_11524c(void);
 /* 0x1152d1 */
 void sub_1152d1(void);
 /* 0x11666b */
-void sub_11666b(const char *name, void *dst);
+int sub_11666b(const char *name, void *dst);
 /* 0x120718 */
 void sub_120718(int arg);
 /* 0x110477 */

@@ -20,7 +20,9 @@ names what the original's names; `UNVERIFIED` means one could not be checked.
 - **The C stays a program.** No inline assembly, no `#pragma aux` with code
   bytes, no `volatile`, dead statement or cast whose only job is to move a
   byte. `volatile` is for what an interrupt handler shares with other code,
-  shown by both sides' accesses. A function that does not match stays as readable, correct C, with the
+  shown by both sides' accesses; setting a variable up before the handler is
+  installed is not sharing it. A function that does not match stays as
+  readable, correct C, with the
   closest form kept and a comment saying what differs. The closest form means
   the closest that still reads as the program: a rewrite tried for its bytes
   that did not reach `MATCH` is undone, however many bytes it gained (a
@@ -68,6 +70,9 @@ convention); the source says `sub_110437`.
 
 `tools/bytematch.py` compiles with Watcom 10.0a and `-zq -oax -s -5r`. A unit
 overrides that with a `/* wcc-flags: ... */` line.
+A unit that needs a DOS-only type from `<dos.h>` adds `-bt=dos`: without it
+`struct find_t` has a 256-byte name, and 0x116cd4's frame is 0x2c bytes
+(`unit_1169c7.c`).
 
 | finding | evidence |
 | --- | --- |
@@ -118,4 +123,8 @@ overrides that with a `/* wcc-flags: ... */` line.
 | A call of the function that follows, in tail position, becomes running on into it | 0x11632f matches as a call of `sub_116339` |
 | Reversing the checksum's XOR operands and using an empty-step `for` fix its body and loop entry, but not end-pointer initialization | 0x116122 remains DIFF, so the original form stays |
 | A typed packed-header pointer keeps the source live for its length read | 0x11614b loses the reload, but the original's early `dst` copy is still optimized away; the direct form stays |
+| An alias's position among local declarations can control both preserved argument registers and call-setup scheduling | 0x1167a4 matches with `int size` before `FILE *file` and `size = length` before `fopen`; after `file`, the mode-string load splits the saved arguments |
+| Reusing an explicit temporary for global-to-global copies can select EAX and its short absolute forms | 0x11686a matches with `value` loaded from and stored to each mouse global; direct assignments use EDX and add 16 bytes |
+| Typing the three contiguous PCX globals as one record preserves the row-width reload and reproduces the row decoder's frame and body | 0x116bbf; its external epilogue at 0x1161dd remains DIFF |
+| A fixed-size fill can match as a `do ... while` over a cursor and end pointer | 0x116cd4 matches with `p = name`, `end = p + sizeof(dat_342dd8)` and `*p++ = ' '`; its counted loop does not |
 

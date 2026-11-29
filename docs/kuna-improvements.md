@@ -267,6 +267,28 @@ disassembly past the `ret` shows it.
 - Idea: recognise `iretd` after `popal` as an interrupt frame, and print DX:EAX
   stored as dword and word as one far pointer.
 
+## 23. Parameters passed straight through are dropped from caller and callee (extends 5, 18)
+
+- 0x116b3b takes three arguments (EAX, EDX, EBX: `lea ecx,[eax+ebx]` at
+  0x116b3e). It prints with two, and the third as a local `v9` that is read and
+  never set: `v3 = (char *)(a0 + v9);`.
+- Its caller 0x116c1f moves its own third and fourth arguments into those
+  registers (`mov edx,ebx; mov ebx,ecx`, 0x116c25) and prints
+  `sub_116b3b(a0);`, with two parameters of its own instead of four. 0x116c8f
+  the same.
+- Workaround: take the signature from the callee's reads and the moves before
+  each call.
+- Idea: a register the callee reads before writing is a parameter, and the
+  moves that fill it in a caller are uses.
+
+## 24. What a loop's exit condition proves is not used
+
+- 0x116b8c, `xor eax,ecx` after a loop left on `cmp eax,ecx; jne`: EAX is the
+  index of the next loop and is 0. It prints as
+  `v4 = (unsigned int)v6 ^ (unsigned int)v3;`.
+- Workaround: read it as `i = 0`.
+- Idea: after an exit on equality, fold the two registers' `xor` to 0.
+
 ## Recurrences of 16
 
 - 0x114de0: `sub_114847(v3,v1,v4);` for a call of a function without
@@ -274,6 +296,10 @@ disassembly past the `ret` shows it.
 - 0x115477: `sub_118053(a1,0xa0000,a1,a0,a2);` for a two-argument copy, which
   also gives 0x115477 a third parameter it does not have.
 - 0x1152d1: `sub_1169a1(v1);` for the argumentless page flip.
+- 0x116aa0: nearly every call gets leftover registers as arguments, among them
+  `sub_13d13e(sub_116086(),v1,0x100);`. Its `xor ah,1` on the byte
+  `dat_335510` prints as a `CONCAT11` of the previous call's result `^ 0x100`.
+- 0x116cd4: `sub_14b263(v6,v5)` for `_dos_findnext(&found)`.
 
 ## Seen to be right where the first reading doubted it
 
