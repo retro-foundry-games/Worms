@@ -208,6 +208,73 @@ read as a string length, which it is not: it touches no memory) is in no code ma
 and nothing calls it by address. Not a kuna fault; recorded because only the
 disassembly past the `ret` shows it.
 
+## 18. A callee that passes EAX through loses the value (extends 5, 16)
+
+- Seen at 0x115b73: `xor eax,eax; call 0x14a3ff; call 0x13fd6a; mov edx,eax`
+  prints `sub_14a3ff(0); v1 = sub_13fd6a();`. 0x13fd6a is `cmp [flag],0; je L;
+  mov eax,[value]; L: ret`: its argument is its result on one path, so the
+  first call's result reaches the seed through it.
+- Cost: reads as if the first call's result were thrown away; written so, the
+  program would seed from nothing whenever no recording plays.
+- Idea: a register live through a callee to its `ret` and read by the caller
+  is both argument and result; that needs the callee's body.
+
+## 19. A far function pointer argument makes parameters out of nothing
+
+- Seen at 0x115e1e: `mov eax,0x11609b; mov edx,cs; call 0x14a486` prints
+  `v4 = (a1 & 0xffff0000) | (v6 & 0xffff); sub_14a486(0x11609b,v4);`, and the
+  function, which takes nothing, gets three parameters `a0, a1, a2`: the
+  upper half of EDX counts as input, then travels as `v4`, `v5` into the later
+  calls (`sub_116820(v4,v5)`, `sub_11628d(v4,v5,a2)`).
+- Workaround: read `mov edx, cs` as the segment of a `__far` pointer
+  (`_harderr`).
+- Idea: take a 32-bit `mov` from a segment register as writing all of the
+  register; print an offset with CS as a far code pointer.
+
+## 20. `retf` goes unremarked
+
+- Seen at 0x11609b, which ends both paths in `retf`: prints as an ordinary
+  `unsigned int sub_11609b(unsigned short a0)`.
+- Cost: nothing says the function must be `__far`; compiled as printed it
+  returns with `ret`.
+- Idea: mark the function far in its prototype.
+
+## 21. Watcom's `__CHP` prints as a call taking the integer
+
+- Seen at 0x115ab4: `fild; fsqrt; call 0x14a3e2; fistp` (an inline `sqrt`, the
+  call being the runtime's rounding toward zero before the store) prints `v6 =
+  SQRT((long double)v2); sub_14a3e2(v2); v7 =
+  x87_float_to_int32(v6,v5);`, with `fpucontrolword v5`.
+- Workaround: read it as `(int)sqrt(v2)`; with `<math.h>` that is what compiles
+  to these instructions.
+- Idea: recognise `__CHP` (it rounds ST0 to an integer, no argument) and fold
+  the three into a conversion.
+
+## 22. An interrupt handler's frame is not recognised
+
+- Seen at 0x116210, Watcom's `__interrupt` function (`pushal; push ds; push es;
+  push fs; push gs; mov ebp,esp; cld; call __GETDS` ... `pop gs` ... `popal;
+  iretd`): prints `unsigned int sub_116210(unsigned int a0,unsigned int a1)`
+  with `sub_14a830();` for `__GETDS`, `return a0;`, and
+  `sub_14a846(dat_34360c, (a1 & 0xffff0000) | (uint16_t)dat_343610)` for
+  `_chain_intr` of a 6-byte far pointer.
+- Cost: two parameters, a return value and half of a pointer that are not
+  there. The same at 0x11628d, where the far pointer `_dos_getvect` returns in
+  DX:EAX prints as `dat_34360c = sub_14a85f(8); dat_343610 =
+  (unsigned short)a1;`, `a1` being a parameter invented for DX.
+- Workaround: write `void __interrupt __far f(void)` with `<dos.h>`; 0x11628d
+  then matches.
+- Idea: recognise `iretd` after `popal` as an interrupt frame, and print DX:EAX
+  stored as dword and word as one far pointer.
+
+## Recurrences of 16
+
+- 0x114de0: `sub_114847(v3,v1,v4);` for a call of a function without
+  arguments.
+- 0x115477: `sub_118053(a1,0xa0000,a1,a0,a2);` for a two-argument copy, which
+  also gives 0x115477 a third parameter it does not have.
+- 0x1152d1: `sub_1169a1(v1);` for the argumentless page flip.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x112a53 (`mov [0x3389e8],edx; jmp 0x11a21b`) kuna passes EAX through to

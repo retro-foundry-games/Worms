@@ -19,7 +19,8 @@ names what the original's names; `UNVERIFIED` means one could not be checked.
   `reconstruct/include/`: say what is needed there in your reply instead.
 - **The C stays a program.** No inline assembly, no `#pragma aux` with code
   bytes, no `volatile`, dead statement or cast whose only job is to move a
-  byte. A function that does not match stays as readable, correct C, with the
+  byte. `volatile` is for what an interrupt handler shares with other code,
+  shown by both sides' accesses. A function that does not match stays as readable, correct C, with the
   closest form kept and a comment saying what differs. The closest form means
   the closest that still reads as the program: a rewrite tried for its bytes
   that did not reach `MATCH` is undone, however many bytes it gained (a
@@ -108,3 +109,13 @@ overrides that with a `/* wcc-flags: ... */` line.
 | Flat indexing can reproduce a team-row scale that the equivalent 2D access does not | 0x114662: `team * 22 + weapon` in row zero gives the original shifts, but the initial jump and fallback registers still differ, so the direct typed access stays |
 | Caching a global used after calls may shorten a large routine without resolving its allocation | 0x1140ee: caching `dat_16dcc3` removes 12 bytes but chooses EDX rather than ESI and leaves widespread allocation differences; the direct form stays |
 | Extra saved registers can enable unwanted cross-function epilogue merging | 0x114847 tail-merges into 0x114817 and loses its own final sound call/returns; local order and flat stock indexing do not remove ESI/EBP, so the direct form stays |
+| The order of an `if`'s arms is the order of the code: the arm the original falls into is the first one | 0x1152d1 matches with `dat_172929 == 0` as the condition |
+| `(abs(x) & ~0x1ff) != 0` gives `test eax, 0xfffffe00`; `abs(x) >> 9` gives `sar; test` | 0x1157b1 (open for other reasons) |
+| `(int)sqrt(x)` with `<math.h>` gives `fild; fsqrt; call __CHP; fistp` under the default flags | 0x115ab4 (open: registers) |
+| A counter the timer interrupt advances matches when declared `volatile`, which the program needs for its wait loop; with the early `return` written as an `if`/`else` | 0x115da3 |
+| `void __interrupt __far` gives Watcom's handler frame, and `_dos_getvect`, `_dos_setvect` and `_chain_intr` of `<dos.h>` the far-pointer calls (named in `symbols.txt`). The interrupt's counters declared `volatile` keep their stores in source order and are updated in memory | 0x11628d matches; 0x116210 differs only in `out 0x20, al`, where `#pragma intrinsic(outp)` gives `out dx, al` |
+| Reading `**p` and advancing `*p` in two statements loads the pointer once; `*(*p)++` gives a `lea` and a second register | 0x1160ed matches; 0x1160a9 still swaps two registers |
+| A call of the function that follows, in tail position, becomes running on into it | 0x11632f matches as a call of `sub_116339` |
+| Reversing the checksum's XOR operands and using an empty-step `for` fix its body and loop entry, but not end-pointer initialization | 0x116122 remains DIFF, so the original form stays |
+| A typed packed-header pointer keeps the source live for its length read | 0x11614b loses the reload, but the original's early `dst` copy is still optimized away; the direct form stays |
+

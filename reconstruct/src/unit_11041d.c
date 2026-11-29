@@ -1,4 +1,4 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x11041d-0x113216: part of one
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x11041d-0x114de0: part of one
  * translation unit (docs/units.md). */
 #include <stdint.h>
 #include <string.h>
@@ -38,6 +38,27 @@ typedef struct {
     uint8_t pad_04[0x122];
 } entry_t;
 
+typedef struct {
+    int32_t field_00;
+    uint8_t pad_04[0x14];
+} rec35a9b0_t;
+STATIC_ASSERT(rec35a9b0_t_size, sizeof(rec35a9b0_t) == 0x18);
+
+#pragma pack(1)
+typedef struct {
+    int32_t field_00;
+    uint8_t pad_04[0x0e];
+} rec1d0f50_t;
+#pragma pack()
+STATIC_ASSERT(rec1d0f50_t_size, sizeof(rec1d0f50_t) == 0x12);
+
+typedef struct {
+    int32_t field_00, field_04, field_08, field_0c;
+} rec1fd0b0_t;
+STATIC_ASSERT(rec1fd0b0_t_size, sizeof(rec1fd0b0_t) == 0x10);
+
+/* The words a landscape can be asked for by, and two further codes are among
+ * the text below. */
 /* File names, in the data object. */
 extern char dat_160046[], dat_160057[], dat_160068[], dat_16007a[], dat_16008c[];
 extern char dat_16009c[];
@@ -60,18 +81,14 @@ extern char dat_160477[], dat_160482[], dat_160495[];
 /* Message templates and their fixed parts, 40 characters each. */
 extern char dat_164175[], dat_16419e[], dat_1641c7[];
 extern char dat_16427e[], dat_1642a7[], dat_1642d0[];
-extern char dat_164313[], dat_16433c[], dat_1642f9[];
 /* Lines of 40 characters and a terminator: the weapon names and the source
  * they are copied from. */
-extern char dat_164374[][41];
 extern char dat_164775[][41];
 extern int32_t dat_165307, dat_16530b;
-extern int32_t dat_16dcb3, dat_16dcb7, dat_16dcbf;
+extern int32_t dat_16dcb7;
 extern int32_t dat_16dccf;
-extern int32_t dat_16dcd3;
 extern int32_t dat_16dd3b;
-extern int32_t dat_16dd4b;
-extern int32_t dat_16dd57, dat_16dd5b, dat_16dd73, dat_16dd7b, dat_16dd8f, dat_16ddb3;
+extern int32_t dat_16dd7b, dat_16dd8f, dat_16ddb3;
 extern int32_t dat_16dd6f;
 extern int32_t dat_16dd7f;
 extern int32_t dat_16dd83;
@@ -82,19 +99,15 @@ extern int32_t dat_16e07c[4];
 extern char *dat_16e0e0[];
 extern queue_state_t dat_16f364;
 /* Per team: the value shown and the value it moves to. */
-extern int32_t dat_16f378, dat_16f37c;
-extern int32_t dat_16f398, dat_16f3a4, dat_16f628, dat_16f692, dat_16f6b8, dat_16f6fc;
-extern int32_t dat_1719c0;
-extern int32_t dat_1719cc;
+extern int32_t dat_16f378;
+extern int32_t dat_16f398, dat_16f692, dat_16f6b8;
 extern int32_t dat_17223c;
-extern int32_t dat_1727f8;
 extern entry_t dat_172964[];
 extern int32_t dat_1745f6;
 extern bar_t dat_174f00[6];
 extern message_t dat_174f48[4];
 extern uint8_t dat_174f90[];
 extern uint16_t dat_196350[][480];
-extern uint8_t dat_1c6a50[];
 extern uint8_t dat_1c8350[];
 extern uint8_t dat_1cdd50[];
 extern uint8_t dat_1cdda0[];
@@ -103,14 +116,12 @@ extern uint8_t dat_1cde40[];
 extern uint8_t dat_1ea290[];
 extern char dat_1fcf90[];
 extern uint8_t dat_1fd530[];
-extern uint8_t dat_201db0[784][320];
 extern uint8_t dat_201ea0[];
 extern uint8_t dat_22c820[];
 extern uint8_t dat_22dc10[];
 extern uint8_t dat_23f24b[], dat_240170[], dat_240290[], dat_241130[], dat_2411cb[];
 extern uint8_t dat_241910[], dat_2419ab[], dat_2420f0[], dat_242210[], dat_2428d0[];
 extern uint8_t dat_2429f0[];
-extern uint8_t dat_2430b0[];
 extern uint8_t dat_243fb0[];
 extern uint8_t dat_2684f0[];
 extern uint8_t dat_26def0[];
@@ -118,42 +129,25 @@ extern uint8_t dat_26edf0[784][320];
 extern uint8_t dat_2addb0[];
 extern uint8_t dat_30c8b0[];
 extern uint8_t dat_320cb0[];
-extern uint8_t dat_3350b0[];
 extern int32_t dat_3354c8;
-extern int32_t dat_3354cc, dat_3354d8, dat_3354dc, dat_3354e0, dat_3354e8;
-extern int32_t dat_3354e4, dat_3354ec, dat_3354f8, dat_3354fc, dat_33550c;
-extern int32_t dat_3354f0, dat_3354f4, dat_335500, dat_335504, dat_335508;
-extern int32_t dat_335514;
+extern int32_t dat_3354cc, dat_3354e8;
+extern int32_t dat_3354ec, dat_3354f8;
+extern int32_t dat_335500;
 extern uint8_t dat_342dd8[][8];
 
-extern void sub_110010(int from, int to);
-extern void sub_110096(int track, int level);
-extern void sub_113635(void);
-extern void sub_113934(void);
-extern void sub_1144c0(void);
-extern void sub_11451c(void);
-extern void sub_114578(void);
-extern void sub_1145d4(void);
-extern void sub_1146e1(void);
-extern void sub_114f76(int y);
 extern void sub_11630c(void);
 extern void sub_1164ee(void);
 extern int sub_11655b(const char *name);
 extern int sub_116590(const char *name);
-extern void sub_11666b(const char *name, void *dst);
 extern void sub_11691b(void);
-extern void sub_1169c7(void);
 extern void sub_116cd4(const char *pattern);
 extern void sub_118053(const uint8_t *src, uint8_t *dst);
 extern void sub_118076(void *sprite, int x, int y, int width, int height);
-extern void sub_11870d(void);
 extern void sub_120453(int arg);
 extern void sub_1204a0(void);
 extern void sub_12056c(void);
-extern void sub_120718(int arg);
 extern void sub_126d38(void);
 extern void sub_1276dd(int y);
-extern int sub_128021(int low, int high);
 extern void sub_129753(void);
 extern void sub_129a13(int seed);
 extern void sub_12a334(void);
@@ -167,12 +161,113 @@ extern void sub_13c408(void);
 extern int sub_13c459(void);
 extern void sub_13fe04(void);
 extern void sub_14744a(const uint8_t *src, uint8_t *dst);
-extern void sub_147572(const uint8_t *src, uint8_t *dst, int width, int height);
 extern void sub_14a122(const uint8_t *src, uint8_t *dst);
 extern int sub_14a29d(char *buf, const char *fmt, ...);
 extern int sub_14a2e3(const char *fmt, ...);
 extern void sub_14a306(int status);
+extern char dat_16049a[];
+extern char dat_1604a1[];
+extern char dat_1604a6[];
+extern char dat_1604ad[];
+extern char dat_1604b4[];
+extern char dat_1604ba[];
+extern char dat_1604c0[];
+extern char dat_1604c6[];
+extern char dat_1604ce[];
+extern char dat_1604d3[];
+extern char dat_1604d9[];
+extern char dat_1604dd[];
+extern char dat_1604e3[];
+extern char dat_1604eb[];
+extern char dat_1604f5[];
+extern char dat_1604fa[];
+extern char dat_1604fe[];
+extern char dat_1640fa[];
+extern char dat_164101[];
+extern char dat_164117[];
+extern char dat_164123[];
+extern char dat_16414c[];
+extern char dat_164322[];
+extern char dat_164365[];
+extern char dat_1646fa[];
+extern char dat_164b9f[];
+extern char dat_164bc8[];
+extern char dat_164ec4[];
+extern int32_t dat_16dcdf;
+extern int32_t dat_16dce3;
+extern int32_t dat_16dd4f;
+extern int32_t dat_16dd53;
+extern int32_t dat_16dd5f;
+extern int32_t dat_16dd63;
+extern int32_t dat_16dd77;
+extern int32_t dat_16ddb7;
+extern char *dat_16e124[];
+extern int32_t dat_16f384;
+extern int32_t dat_16f388;
+extern int32_t dat_16f38c;
+extern int32_t dat_16f394;
+extern int32_t dat_16f3ac;
+extern int32_t dat_16f3b0;
+extern int32_t dat_16f60c;
+extern int32_t dat_16f610;
+extern int32_t dat_16f614;
+extern int32_t dat_16f618;
+extern int32_t dat_16f6a0;
+extern int32_t dat_16f6a4;
+extern int32_t dat_16f6a8;
+extern int32_t dat_16f6ac;
+extern int32_t dat_16f6b4;
+extern int32_t dat_1719e4[21];
+extern int32_t dat_171b68;
+extern int32_t dat_171b6c;
+extern int32_t dat_171b70;
+extern int32_t dat_171ba0;
+extern int32_t dat_171ba4;
+extern int32_t dat_171ba8;
+extern int32_t dat_172308;
+extern rec1d0f50_t dat_1d0f50[1024];
+extern uint8_t dat_1d5750[];
+extern int32_t dat_1fd090[8];
+extern rec1fd0b0_t dat_1fd0b0[8];
+extern uint8_t dat_205820[];
+extern uint8_t dat_22c7f0[];
+extern uint8_t dat_25c1f8[];
+extern int32_t dat_3354b0;
+extern int32_t dat_3354b4;
+extern int32_t dat_3354d4;
+extern uint8_t dat_342bf1;
+extern uint8_t dat_342c0a;
+extern uint8_t dat_342c10;
+extern uint8_t dat_342c11;
+extern uint8_t dat_342c23;
+extern uint8_t dat_342c25;
+extern rec35a9b0_t dat_35a9b0[128];
+extern int32_t dat_35b5b0[8];
+extern int32_t dat_35b8fc;
+extern void sub_11632f(void);
+extern uint8_t sub_11634e(void);
+extern int sub_118357(int worm);
+extern void sub_11862a(void);
+extern void sub_118ac6(void);
+extern void sub_11a30c(char *text, int n, int time);
+extern void sub_11a326(const char *text);
+extern void sub_11a349(char *text);
+extern void sub_11a51b(void);
+extern void sub_11a9d8(void);
+extern void sub_120579(void *data);
+extern void sub_129dd7(void);
+extern void sub_129eb7(void);
+extern void sub_13b472(int sound, int pan, int volume, int worm);
+extern void sub_13c425(int arg);
+extern int sub_14a340(const char *a, const char *b);
 
+void sub_113635(void);
+void sub_1144c0(void);
+void sub_11451c(void);
+void sub_114578(void);
+void sub_1145d4(void);
+void sub_1146e1(void);
+void sub_114662(void);
 void sub_11138d(int n);
 void sub_111915(const char *text, uint8_t *dst);
 void sub_111ea0(const uint8_t *src, uint8_t *dst, int width, int height, int pitch);
@@ -1312,8 +1407,8 @@ void sub_1128c0(const uint8_t *src, uint8_t *dst)
     }
 }
 
-/* 0x112904: the body agrees; the jump to the shared epilogue at 0x111479
- * differs, as 0x11138d's does. */
+/* 0x112904: the body agrees. The original jumps to the shared epilogue in
+ * 0x11138d; this build keeps that tail in 0x114737 and jumps there. */
 void sub_112904(void)
 {
     if (dat_335510 == 0) {
@@ -1480,7 +1575,7 @@ void sub_112d8f(void)
 }
 
 /* 0x112e3c: sets a round up. The shared 0x3a0 value uses ECX instead of EBX,
- * and the jump to the shared epilogue at 0x111478 differs. */
+ * and the jump to the shared epilogue reaches another copy (see 0x112904). */
 void sub_112e3c(int seed)
 {
     int i;
@@ -1616,4 +1711,952 @@ void sub_1131b2(char *name)
     strcat(dat_1fcf90, dat_160495);
     if (dat_1727f8 == 0 && sub_116590(dat_1fcf90) != 0)
         dat_16dd7b = 1;
+}
+
+/* 0x113216: one key of the landscape code being typed. The mode-3 assignment
+ * is tail-merged, and the shared epilogue reached is another copy. */
+void sub_113216(void)
+{
+    int c;
+    int i;
+
+    if (dat_33706a.field_18a2 == 0)
+        return;
+    c = sub_11634e();
+    if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || c == 1 || c == ' ') {
+        if (c != 1) {
+            if (dat_33706a.field_18a6 >= 10)
+                dat_33706a.field_18a6 = 9;
+            dat_164313[dat_33706a.field_18a6] = c;
+            if (dat_33706a.field_18a6 < 10)
+                dat_33706a.field_18a6++;
+        }
+        sub_111915(dat_1642f9, dat_1c6a50);
+    }
+    if (c == 8 && dat_33706a.field_18a6 != 0) {
+        if (dat_33706a.field_18a6 != 9 || (uint8_t)dat_164313[dat_33706a.field_18a6] == ' ')
+            dat_33706a.field_18a6--;
+        dat_164313[dat_33706a.field_18a6] = ' ';
+        sub_111915(dat_1642f9, dat_1c6a50);
+    }
+    if (c == '\n') {
+        dat_16dd3f = 0;
+        dat_16f3a8 = -1;
+        dat_33706a.field_18a2 = 0;
+        dat_16dd6b = 1;
+        dat_164313[dat_33706a.field_18a6] = 0;
+        dat_16433c[dat_33706a.field_18a6] = 0;
+        sub_113934();
+        dat_16dd2f = sub_128055(dat_164313);
+        if (!sub_14a340(dat_16049a, dat_164313)) {
+            dat_16f3a8 = 0;
+            sub_11319f();
+        } else if (!sub_14a340(dat_1604a1, dat_164313)) {
+            dat_16f3a8 = 2;
+            sub_11319f();
+        } else if (!sub_14a340(dat_1604a6, dat_164313)) {
+            dat_16f3a8 = 1;
+            sub_11319f();
+        } else if (!sub_14a340(dat_1604ad, dat_164313)) {
+            dat_16f3a8 = 4;
+            sub_11319f();
+        } else if (!sub_14a340(dat_1604b4, dat_164313)) {
+            dat_16f3a8 = 3;
+            sub_11319f();
+        } else if (!sub_14a340(dat_1604ba, dat_164313)) {
+            dat_16f3a8 = 5;
+            sub_11319f();
+        } else if (!sub_14a340(dat_1604c0, dat_164313)) {
+            dat_16f3a8 = 6;
+            sub_11319f();
+        } else if (!sub_14a340(dat_1604c6, dat_164313)) {
+            dat_16f3a8 = 7;
+            sub_11319f();
+        } else if (!sub_14a340(dat_1604ce, dat_164313)) {
+            dat_16f3a8 = 8;
+            sub_11319f();
+        } else if (!sub_14a340(dat_1604d3, dat_164313)) {
+            dat_16f3a8 = 9;
+            sub_11319f();
+        } else if (!sub_14a340(dat_1604d9, dat_164313)) {
+            dat_16dd37 = 1;
+            dat_16f3a8 = 3;
+            sub_11319f();
+        } else if (dat_171ba4 == 0) {
+            if (!sub_14a340(dat_1604dd, dat_164313)) {
+                dat_16f3a8 = 10;
+                sub_11319f();
+            } else if (!sub_14a340(dat_1604e3, dat_164313)) {
+                dat_16f3a8 = 11;
+                sub_11319f();
+            } else if (!sub_14a340(dat_1604eb, dat_164313)) {
+                dat_16f3a8 = 12;
+                sub_11319f();
+            } else if (!sub_14a340(dat_1604f5, dat_164313)) {
+                dat_16f3a8 = 13;
+                sub_11319f();
+            }
+        }
+        if (!sub_14a340(dat_1604fa, dat_164313)) {
+            dat_16f3a8 = -1;
+            sub_113137();
+            dat_16dd2f = sub_128055(dat_164313);
+        } else if (!sub_14a340(dat_1604fe, dat_164313)) {
+            for (i = 0; i < 14; i++)
+                dat_16433c[i] = dat_164313[i] = dat_3354bc[i];
+            dat_16dd2f = sub_128055(dat_164313);
+        } else if (dat_171ba4 == 0) {
+            sub_1131b2(dat_164313);
+        }
+        if (dat_16f3a8 == -1) {
+            for (i = 0; i < 14;)
+                dat_16433c[i++] = ' ';
+            for (i = 0; i < 14; i++)
+                dat_16433c[i] = dat_164313[i];
+            sub_112e3c(dat_16dd2f);
+            if (dat_16f3a4 != 0)
+                sub_113f98();
+            dat_33706a.field_1872 = 0x225;
+            dat_33706a.field_1b16 = 1;
+            dat_33706a.field_1a8e = 0;
+        } else {
+            dat_16dd33 = 1;
+        }
+        dat_16dd6b = 0;
+    }
+    dat_33550c = 0x1400;
+    dat_3354fc = 100;
+    dat_3354e4 = 1;
+}
+
+/* 0x113635: sets the 16 worms up. Field scheduling and the signed i / 4
+ * differ, and so does the copy of the shared epilogue reached. */
+void sub_113635(void)
+{
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        dat_33706a.field_04d8[i].field_a4 = dat_201db0[0];
+        dat_33706a.field_04d8[i].field_a8 = dat_201db0[0];
+        dat_33706a.field_04d8[i].field_18 = 1;
+        dat_33706a.field_04d8[i].field_20 = 1;
+        dat_33706a.field_04d8[i].field_70 = 50;
+        dat_33706a.field_04d8[i].field_24 = 10;
+        dat_33706a.field_04d8[i].field_00 = 0;
+        dat_33706a.field_04d8[i].field_04 = 0;
+        dat_33706a.field_04d8[i].field_08 = 0;
+        dat_33706a.field_04d8[i].field_1c = 0;
+        dat_33706a.field_04d8[i].field_9c = 0;
+        dat_33706a.field_04d8[i].field_a0 = 0;
+        dat_33706a.field_04d8[i].field_28 = 0;
+        dat_33706a.field_04d8[i].field_30 = 0;
+        dat_33706a.field_04d8[i].field_34 = 0;
+        dat_33706a.field_04d8[i].field_3c = 0;
+        dat_33706a.field_04d8[i].field_44 = 0;
+        dat_33706a.field_04d8[i].field_50 = 0;
+        dat_33706a.field_04d8[i].field_10 = 0;
+        dat_33706a.field_04d8[i].field_4c = 0;
+        dat_33706a.field_04d8[i].field_68 = 0;
+        dat_33706a.field_04d8[i].field_6c = 0;
+        dat_33706a.field_04d8[i].field_38 = 0;
+        dat_33706a.field_04d8[i].field_60 = 0;
+        dat_33706a.field_04d8[i].field_7c = 0;
+        dat_33706a.field_04d8[i].field_84 = 0;
+        dat_33706a.field_04d8[i].field_80 = 0;
+        dat_33706a.field_04d8[i].field_90 = 0;
+        dat_33706a.field_04d8[i].field_94 = 0;
+        dat_33706a.field_04d8[i].field_98 = 0;
+        dat_33706a.field_04d8[i].field_14 = 0x100;
+        dat_33706a.field_04d8[i].field_48 = 4;
+        dat_33706a.field_04d8[i].field_74 = -1;
+        dat_33706a.field_04d8[i].field_64 = dat_16dcef[i / 4];
+        dat_33706a.field_04d8[i].field_78 = 16;
+        dat_33706a.field_04d8[i].field_88 = 150;
+        dat_33706a.field_04d8[i].field_8c = 1;
+    }
+    dat_33706a.field_189a = 150;
+    dat_33706a.field_199a = 1;
+    dat_16f6a0 = 0;
+    dat_16f6a4 = 0;
+    dat_16f6a8 = 0;
+    dat_33706a.field_19e2[0] = 3;
+    dat_33706a.field_19e2[1] = 3;
+    dat_33706a.field_19e2[2] = 3;
+    dat_33706a.field_19e2[3] = 3;
+    dat_16f6ac = 0;
+    dat_33706a.field_187a = (sub_128021(0, dat_16dcd3 - 1) - 1) & 3;
+    sub_118ac6();
+    dat_33706a.field_04d8[dat_33706a.field_1876].field_48 = 0;
+    dat_33706a.field_197e = 0;
+    dat_33706a.field_1982 = dat_164374[0];
+    sub_11147f();
+    sub_11158f();
+}
+
+/* 0x1137fb: every team gets the 22 stock counts. */
+void sub_1137fb(void)
+{
+    int i;
+
+    for (i = 0; i < 21; i++) {
+        dat_33706a.field_1208[0][i] = dat_1719e4[i];
+        dat_33706a.field_1208[1][i] = dat_1719e4[i];
+        dat_33706a.field_1208[2][i] = dat_1719e4[i];
+        dat_33706a.field_1208[3][i] = dat_1719e4[i];
+    }
+    dat_33706a.field_1208[0][21] = dat_171ba8;
+    dat_33706a.field_1208[1][21] = dat_171ba8;
+    dat_33706a.field_1208[2][21] = dat_171ba8;
+    dat_33706a.field_1208[3][21] = dat_171ba8;
+}
+
+/* 0x11383f: keeps the counts that are -1 and zeroes the rest. Its final
+ * stores tail-merge into 0x1137fb; the original uses EDX and its own ret. */
+void sub_11383f(void)
+{
+    int i;
+    int n;
+
+    for (i = 0; i < 21; i++) {
+        n = dat_1719e4[i];
+        if (n != -1)
+            n = 0;
+        dat_33706a.field_1208[0][i] = n;
+        dat_33706a.field_1208[1][i] = n;
+        dat_33706a.field_1208[2][i] = n;
+        dat_33706a.field_1208[3][i] = n;
+    }
+    n = dat_171ba8;
+    if (n != -1)
+        n = 0;
+    dat_33706a.field_1208[0][21] = n;
+    dat_33706a.field_1208[1][21] = n;
+    dat_33706a.field_1208[2][21] = n;
+    dat_33706a.field_1208[3][21] = n;
+}
+
+/* 0x113896: adds the stock counts that are not -1. Loop/final register
+ * allocation and the copy of the shared epilogue reached differ. */
+void sub_113896(void)
+{
+    int i;
+
+    for (i = 0; i < 21; i++) {
+        if (dat_1719e4[i] != -1) {
+            dat_33706a.field_1208[0][i] += dat_1719e4[i];
+            dat_33706a.field_1208[1][i] += dat_1719e4[i];
+            dat_33706a.field_1208[2][i] += dat_1719e4[i];
+            dat_33706a.field_1208[3][i] += dat_1719e4[i];
+        }
+    }
+    if (dat_171ba8 != -1) {
+        dat_33706a.field_1208[0][21] += dat_171ba8;
+        dat_33706a.field_1208[1][21] += dat_171ba8;
+        dat_33706a.field_1208[2][21] += dat_171ba8;
+        dat_33706a.field_1208[3][21] += dat_171ba8;
+    }
+}
+
+/* 0x113934: clears what a round leaves behind. Some fills become __STOSB or
+ * __STOSD, and register allocation and the epilogue reached differ. */
+void sub_113934(void)
+{
+    int i;
+
+    sub_11870d();
+    dat_16f6b4 = -1;
+    sub_110456();
+    sub_129dd7();
+    dat_16f390 = 0;
+    dat_33706a.field_1ada = 16;
+    dat_16f37c = 0;
+    dat_33706a.field_18d6 = 1;
+    dat_33706a.field_18ce = 1;
+    dat_33706a.field_1b12 = 0;
+    dat_16dcdf = 100;
+    sub_129eb7();
+    sub_113635();
+    sub_11267e();
+    for (i = 0; i < 0x3200; i++)
+        dat_1c5150[i] = 0x80;
+    dat_3354d4 = 0x50000;
+    sub_111c5c();
+    sub_1169c7();
+    dat_33706a.field_1abe = 0;
+    dat_33706a.field_1986 = 0;
+    dat_35b8fc = sub_128021(2, 5);
+    dat_172308 = 0;
+    dat_33706a.field_1986 = 0;
+    dat_33706a.field_198a = 0;
+    dat_33706a.field_199a = 1;
+    for (i = 0; i < 4; i++)
+        dat_33706a.field_1af2[i] = 0;
+    for (i = 0; i < 10; i++)
+        dat_33706a.field_0000[i].field_00 = 0;
+    for (i = 0; i < 8; i++)
+        dat_33706a.field_0fc8[i].field_00 = 0;
+    dat_33706a.field_0fc8[9].field_00 = 0;
+    for (i = 0; i < 32; i++)
+        dat_33706a.field_1368[i].field_00 = 0;
+    for (i = 11; i < 16; i++)
+        dat_33706a.field_0fc8[i].field_00 = 0;
+    for (i = 0; i < 8; i++)
+        dat_1fd090[i] = 0;
+    for (i = 0; i < 8; i++)
+        dat_35b5b0[i] = 0;
+    for (i = 0; i < 128; i++)
+        dat_35a9b0[i].field_00 = 0;
+    dat_33706a.field_1768[0].field_00 = 0;
+    for (i = 0; i < 24; i++) {
+        dat_33706a.field_0118[i].field_00 = 0;
+        dat_33706a.field_0118[i].field_10 = 0;
+        dat_33706a.field_0118[i].field_14 = 0;
+        dat_33706a.field_0118[i].field_18 = 0;
+        dat_33706a.field_0118[i].field_20 = 0;
+    }
+    for (i = 0; i < 1024; i++)
+        dat_1d0f50[i].field_00 = 0;
+    for (i = 0; i < 8; i++) {
+        dat_1fd0b0[i].field_00 = 0x41;
+        dat_1fd0b0[i].field_04 = 0x42;
+        dat_1fd0b0[i].field_08 = 0x43;
+        dat_1fd0b0[i].field_0c = 0x44;
+    }
+}
+
+/* 0x113b27: moves two values a step towards their targets. */
+void sub_113b27(void)
+{
+    if (dat_33706a.field_188a != dat_33706a.field_18b6) {
+        if (dat_33706a.field_18b6 > dat_33706a.field_188a) {
+            dat_33706a.field_18b6 -= 2;
+            if (dat_33706a.field_18b6 < dat_33706a.field_188a)
+                dat_33706a.field_18b6 = dat_33706a.field_188a;
+        } else {
+            dat_33706a.field_18b6 += 2;
+            if (dat_33706a.field_18b6 > dat_33706a.field_188a)
+                dat_33706a.field_18b6 = dat_33706a.field_188a;
+        }
+    }
+    if (dat_33706a.field_18aa != dat_33706a.field_18ae) {
+        if (dat_33706a.field_18ae > dat_33706a.field_18aa)
+            dat_33706a.field_18ae--;
+        else
+            dat_33706a.field_18ae++;
+    }
+}
+
+/* 0x113b8e: the body agrees; its exits reach another copy of the shared
+ * epilogue (see 0x112904). */
+void sub_113b8e(void)
+{
+    if (dat_342c10 != 0)
+        return;
+    if (dat_16dcc3 == 0 && dat_16dccb == 0 && dat_16f390 == 0) {
+        if (dat_342c0a != 0 && dat_33706a.field_1b1e == 0x10000 && dat_33706a.field_1858 == 0)
+            dat_33706a.field_1858 = 1;
+        if (dat_342c0a != 0 && dat_33706a.field_1b1e == 0x20000 && dat_33706a.field_1858 == 0)
+            dat_33706a.field_1858 = 2;
+    }
+    if (dat_33706a.field_1858 == 0)
+        return;
+    if (dat_33706a.field_1858 == 1) {
+        dat_33706a.field_1b1e += 0x600;
+        if (dat_33706a.field_1b1e >= 0x20000) {
+            dat_33706a.field_1858 = 0;
+            dat_33706a.field_1b1e = 0x20000;
+        }
+    } else {
+        dat_33706a.field_1b1e -= 0x600;
+        if (dat_33706a.field_1b1e <= 0x10000) {
+            dat_33706a.field_1858 = 0;
+            dat_33706a.field_1b1e = 0x10000;
+        }
+    }
+    if (dat_342c0a == 0)
+        sub_11862a();
+    dat_33706a.field_187e = 0;
+}
+
+/* 0x113c99: a blinking 48x8 sign. */
+void sub_113c99(void)
+{
+    uint8_t *p;
+
+    dat_16f388++;
+    dat_16f388 &= 63;
+    if (dat_17206b >= 0 && dat_16dcc3 == 0) {
+        if (dat_16f388 < 32) {
+            p = dat_201db0[0];
+            sub_118117(p + 48 * 320 + 272, dat_25b2f0, 136, 100, 48, 8, 320, 320);
+        } else {
+            p = dat_201db0[0];
+            sub_118117(p + 56 * 320 + 272, dat_25b2f0, 136, 100, 48, 8, 320, 320);
+        }
+    }
+}
+
+/* 0x113d25: counts up to limit. The code map does not list it. */
+int sub_113d25(int limit)
+{
+    int n;
+
+    for (n = 0; n < limit; n++)
+        ;
+    return n;
+}
+
+/* 0x113d33: one step of the volume fade. */
+void sub_113d33(void)
+{
+    if (dat_16f38c != 0)
+        dat_16f38c--;
+    if (dat_16f38c != 0) {
+        if (dat_1719cc * 255 / 10 > dat_16f38c)
+            sub_13c425(dat_1719cc * 255 / 10 - dat_16f38c);
+    }
+}
+
+/* 0x113d7b */
+void sub_113d7b(void)
+{
+    dat_16f38c = 0;
+    sub_110010(0, dat_1719cc * 255 / 10);
+}
+
+/* 0x113daa: times the weapon message and handles the pause key. A postincrement
+ * fill makes everything but the exits agree, but stays out under the matching
+ * rules; the exits reach another copy of the shared epilogue. */
+void sub_113daa(void)
+{
+    int i;
+
+    sub_13d102();
+    sub_113d33();
+    sub_13d13e();
+    if (dat_16dda7 != 0) {
+        dat_16dda7--;
+        if (dat_16dda7 == 0) {
+            sub_11a326(dat_33706a.field_1982);
+            dat_16dd63 = -1;
+            if (dat_17278c == 0)
+                dat_3354fc = -1;
+        }
+    }
+    if (dat_33706a.field_18d6 == 0 || dat_33706a.field_18a2 != 0 || dat_16dcc3 != 0
+        || dat_17278c != 0)
+        return;
+    if (dat_16f394 != 0)
+        dat_16f394--;
+    if (dat_16f390 != 0)
+        dat_3354fc = 50;
+    if (dat_342bf1 != 0 && dat_16f394 == 0) {
+        dat_16f390 ^= 1;
+        dat_16f394 = 12;
+        if (dat_16f390 == 0) {
+            sub_13d102();
+            sub_13c3d9();
+            sub_113d7b();
+            sub_13d13e();
+            dat_33706a.field_04d8[dat_33706a.field_1876].field_84 = 1;
+            sub_11a326(dat_164123);
+            dat_16dda7 = 50;
+        } else {
+            dat_16dda7 = 0;
+            sub_110fe9();
+            for (i = 0; i < 16; i++)
+                dat_164101[i] = ' ';
+            for (i = 0; i < dat_33706a.field_04d8[dat_33706a.field_1876].field_54; i++)
+                dat_164101[i] = dat_16df3a[dat_33706a.field_1876][i];
+            for (i = 0; i < 10; i++)
+                dat_164117[i] = dat_16433c[i];
+            sub_11a326(dat_1640fa);
+            sub_13d102();
+            sub_110010(sub_13c459(), 0);
+            sub_13c3ad();
+            sub_13d13e();
+        }
+    }
+}
+
+/* 0x113f55 */
+void sub_113f55(void)
+{
+    if (dat_16f398 != 0 && dat_16dcc3 == 0) {
+        dat_16f398 = (dat_16f398 & 7) + 1;
+        if (dat_16f398 > 3)
+            sub_147572(dat_205820, dat_25c1f8, 16, 18);
+    }
+}
+
+/* 0x113f98: tries up to 128 landscape codes while dat_16f3a4 stays set. */
+void sub_113f98(void)
+{
+    int i;
+
+    dat_16f3a4 = 1;
+    dat_16f3ac = 0;
+    while (dat_16f3a4 != 0 && dat_16f3ac < 128) {
+        if (dat_16f3ac < 64) {
+            sub_113137();
+        } else {
+            dat_164313[0] = (dat_164313[0] - 45) % 10 + '0';
+            dat_164313[1] = (dat_164313[1] - 41) % 10 + '0';
+            dat_164313[2] = (dat_164313[2] - 45) % 10 + '0';
+        }
+        dat_16dd2f = sub_128055(dat_164313);
+        for (i = 0; i < 14; i++)
+            dat_16433c[i] = dat_164313[i];
+        sub_112e3c(dat_16dd2f);
+        dat_16f3ac++;
+    }
+    if (dat_16dd37 != 0) {
+        dat_16f3a8 = 0;
+        dat_16dd37 = 0;
+    }
+}
+
+/* 0x114080: centres one of 45 texts in a 40-character line and queues it.
+ * The plain fill becomes __STOSB; postincrement loops fix that and the loop
+ * layouts, but swap the name/count registers, so the plain form stays. */
+void sub_114080(void)
+{
+    const char *name;
+    const char *end;
+    int n;
+    int pos;
+
+    name = dat_16e124[sub_128021(0, 45)];
+    for (n = 0; n < 40; n++)
+        dat_164ec4[n] = ' ';
+    for (n = 0, end = name; *end != 0; end++)
+        n++;
+    pos = (40 - n) / 2;
+    end = name + n;
+    while (name != end)
+        dat_164ec4[pos++] = *name++;
+    sub_11a30c(dat_164ec4, 0, 200);
+}
+
+/* 0x1140ee: the screen between two rounds. Register allocation and stores
+ * differ; caching dat_16dcc3 removes loads but not the mismatch. The
+ * copy of the shared epilogue reached differs too. */
+void sub_1140ee(int seed)
+{
+    int i;
+
+    if (dat_16f3b0 != 0) {
+        dat_16f3b0--;
+        dat_3354dc = 0;
+    }
+    if (dat_16dcbb != 0) {
+        dat_16dcbb = 0;
+        dat_16dd47 = 0;
+        dat_16dd67 = 0;
+        dat_16dd4b = 176;
+        sub_13d102();
+        dat_16ddb7 = -1;
+        sub_110010(sub_13c459(), 0);
+        sub_13c408();
+        sub_13d13e();
+    }
+    if (dat_16dccb == 0 || dat_16dcc3 != 0)
+        return;
+    if (dat_16f384 == 0 && dat_342c11 != 0 && dat_33706a.field_18a2 == 0 && dat_17278c == 0) {
+        sub_11632f();
+        dat_16dce3 = dat_16dcc3;
+        dat_16dd3f = 1;
+        dat_33706a.field_18a2 = 1;
+        for (i = 26; i < 40; i++)
+            dat_1642f9[i] = ' ';
+        dat_164313[0] = '?';
+        sub_111915(dat_1642f9, dat_1c6a50);
+        dat_33706a.field_18a6 = 0;
+    } else if (dat_33706a.field_18a2 == 0 && dat_16dcc3 == 0 && dat_17206b >= 0) {
+        sub_11a349(dat_164322);
+        dat_3354fc = 1;
+    } else if (dat_17278c != 0) {
+        dat_16dccb = dat_33706a.field_1872 = 99;
+    } else {
+        dat_16dccb = dat_33706a.field_1872 = 0x225;
+    }
+    if (dat_16f384 == 0 && (dat_342c25 != 0 || dat_3354dc != 0 || dat_16dd33 != 0)
+        && dat_33706a.field_18a2 == 0) {
+        dat_16f3b0 = 10;
+        if (dat_3354dc != 0 && dat_171ba0 != 0 && dat_16dce3 == 2)
+            dat_16dce3 = dat_33706a.field_18a2;
+        for (i = 0; i < 14; i++)
+            dat_164365[i] = dat_164313[i];
+        dat_16dd33 = 0;
+        sub_113137();
+        seed = sub_128055(dat_164313);
+        for (i = 0; i < 14; i++)
+            dat_16433c[i] = dat_164313[i];
+        dat_16dd6b = 1;
+        if (dat_16ddaf == 0)
+            sub_1152d1();
+        if (dat_16f3a8 < 0) {
+            sub_112e3c(seed);
+            if (dat_16f3a4 != 0)
+                sub_113f98();
+        } else {
+            sub_113f98();
+        }
+        dat_16dd6b = 0;
+        if (dat_16f6fc != 0)
+            dat_16f384 = 1;
+        if (dat_17278c != 0)
+            dat_16dccb = dat_33706a.field_1872 = 99;
+        else
+            dat_16dccb = dat_33706a.field_1872 = 0x225;
+        dat_33706a.field_1b16 = 1;
+        dat_33706a.field_1a8e = 0;
+    }
+    if (dat_33706a.field_18a2 != 0)
+        return;
+    dat_16dccb--;
+    if (dat_16dccb != 0 && dat_3354e0 == 0 && dat_342c23 == 0)
+        return;
+    sub_13d102();
+    if (dat_17278c != 0) {
+        if (dat_16dd77 != 0)
+            sub_110096(17, 255);
+        else
+            sub_110096(16, 255);
+    } else if (dat_16dd8f != -1) {
+        sub_110096(18, 255);
+        dat_16dd8f = -1;
+    } else {
+        sub_110096(dat_3354d0, 255);
+    }
+    sub_13d13e();
+    dat_16f384 = 0;
+    dat_16dd77 = 0;
+    dat_33706a.field_185c = 1;
+    dat_16dccb = 0;
+    dat_33706a.field_1872 = dat_33706a.field_18d2;
+    dat_33706a.field_1a8e = 100;
+    dat_33706a.field_1858 = 2;
+    sub_120579(dat_174f90);
+    dat_3354fc = 1;
+    dat_3354e4 = 1;
+    sub_114080();
+    sub_11a30c(dat_164175, dat_33706a.field_1876, 50);
+    for (i = 0; i < 12; i++)
+        dat_3354bc[i] = dat_164313[i];
+    dat_3354b8 = 25;
+    dat_16dda7 = 350;
+}
+
+/* 0x1144c0: entry 5 takes entry 25 or 28, by a flag of the current worm. */
+void sub_1144c0(void)
+{
+    int from;
+
+    if (dat_33706a.field_04d8[dat_33706a.field_1876].field_90 != 0)
+        from = 25;
+    else
+        from = 28;
+    dat_16f3b4[5].text = dat_16f3b4[from].text;
+    dat_16f3b4[5].select = dat_16f3b4[from].select;
+    dat_16f3b4[5].icon = dat_16f3b4[from].icon;
+    dat_16f3b4[5].weapon = dat_16f3b4[from].weapon;
+}
+
+/* 0x11451c */
+void sub_11451c(void)
+{
+    int from;
+
+    if (dat_33706a.field_04d8[dat_33706a.field_1876].field_94 != 0)
+        from = 24;
+    else
+        from = 27;
+    dat_16f3b4[3].text = dat_16f3b4[from].text;
+    dat_16f3b4[3].select = dat_16f3b4[from].select;
+    dat_16f3b4[3].icon = dat_16f3b4[from].icon;
+    dat_16f3b4[3].weapon = dat_16f3b4[from].weapon;
+}
+
+/* 0x114578 */
+void sub_114578(void)
+{
+    int from;
+
+    if (dat_33706a.field_04d8[dat_33706a.field_1876].field_98 != 0)
+        from = 26;
+    else
+        from = 29;
+    dat_16f3b4[9].text = dat_16f3b4[from].text;
+    dat_16f3b4[9].select = dat_16f3b4[from].select;
+    dat_16f3b4[9].icon = dat_16f3b4[from].icon;
+    dat_16f3b4[9].weapon = dat_16f3b4[from].weapon;
+}
+
+/* 0x1145d4: turns the cheat on. */
+void sub_1145d4(void)
+{
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        dat_33706a.field_04d8[i].field_90 = 1;
+        dat_33706a.field_04d8[i].field_94 = 1;
+        dat_33706a.field_04d8[i].field_98 = 1;
+    }
+    sub_11451c();
+    sub_1144c0();
+    sub_114578();
+    if (dat_16dd73 == 0)
+        sub_11a349(dat_164b9f);
+    dat_16dd73 = 1;
+    dat_33706a.field_1208[0][20] = -1;
+    dat_33706a.field_1208[1][20] = -1;
+    dat_33706a.field_1208[2][20] = -1;
+    dat_33706a.field_1208[3][20] = -1;
+    dat_33706a.field_1208[0][19] = -1;
+    dat_33706a.field_1208[1][19] = -1;
+    dat_33706a.field_1208[2][19] = -1;
+    dat_33706a.field_1208[3][19] = -1;
+}
+
+/* 0x114662: takes the first of 19 entries whose weapon the team has, or the
+ * skipped turn. Team-row scaling, the loop's initial jump and fallback register
+ * allocation differ; the direct typed access stays. */
+void sub_114662(void)
+{
+    int saved;
+    int i;
+
+    saved = dat_17278c;
+    dat_17278c = 1;
+    for (i = 0; i < 19; i++) {
+        if (dat_33706a.field_1208[dat_33706a.field_187a][dat_16f3b4[i].weapon] != 0) {
+            dat_16f3b4[i].select();
+            break;
+        }
+    }
+    if (i == 19) {
+        sub_11a9d8();
+        dat_33706a.field_197e = 61;
+        dat_33706a.field_1982 = dat_1646fa;
+    }
+    dat_17278c = saved;
+}
+
+/* 0x1146e1: turns the cheat off. */
+void sub_1146e1(void)
+{
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        dat_33706a.field_04d8[i].field_90 = 0;
+        dat_33706a.field_04d8[i].field_94 = 0;
+        dat_33706a.field_04d8[i].field_98 = 0;
+    }
+    sub_11451c();
+    sub_1144c0();
+    sub_114578();
+    if (dat_16dd73 != 0) {
+        sub_11a349(dat_164bc8);
+        sub_114662();
+    }
+    dat_16dd73 = 0;
+}
+
+/* 0x114737: opens the weapon panel, or closes it. Store scheduling and register
+ * allocation differ, and this build keeps the unit's shared epilogue here
+ * where the original jumps to 0x111478. */
+void sub_114737(void)
+{
+    if (dat_16dd43 == 0) {
+        dat_16f60c = dat_33706a.field_1b1a;
+        dat_33706a.field_1b4a = 1;
+        dat_16dd43 = 1;
+        dat_16dd4f = 0;
+        dat_16dd53 = 0;
+        dat_16dd5f = 0;
+        dat_16dd67 = 1;
+        dat_16dda7 = 0;
+        dat_3354e4 = 1;
+        dat_33706a.field_04d8[dat_33706a.field_1876].field_50 = 0;
+        dat_33706a.field_1b16 = 1;
+        dat_16dd63 = -1;
+        dat_33706a.field_197a = 0;
+        dat_3354fc = -1;
+        dat_16dd47 = -2;
+        dat_33706a.field_18de = 0;
+        dat_33550c = 0x1400;
+    } else {
+        dat_16dd47 = 2;
+        dat_16dd53 = 1;
+    }
+    sub_13b472(30, sub_118357(dat_33706a.field_1876), 255, dat_33706a.field_1876);
+}
+
+/* 0x114817: puts the panel away at once. */
+void sub_114817(void)
+{
+    dat_16dda7 = 0;
+    dat_16dd47 = 0;
+    dat_16dd43 = 0;
+    dat_16dd67 = 0;
+    dat_16dd53 = 0;
+    dat_16dd4b = 176;
+}
+
+/* 0x114847: takes the entry under the cursor, if it may be taken. Extra saved
+ * registers and team-row scaling differ, and its final sound call and exits
+ * tail-merge into 0x114737; the original keeps its own. Reordered locals and flat indexing did
+ * not resolve that, so the direct form stays. */
+void sub_114847(void)
+{
+    int icon;
+    int weapon;
+
+    icon = dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].icon;
+    weapon = dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon;
+    if (icon < 0 && weapon != -1)
+        return;
+    if (icon < 0)
+        return;
+    if (weapon != -1 && dat_33706a.field_1208[dat_33706a.field_187a][weapon] == 0)
+        return;
+    if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon == 10
+        && dat_171b6c * dat_16dcd3 > dat_33706a.field_1b42)
+        return;
+    if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon == 11
+        && dat_171b68 * dat_16dcd3 > dat_33706a.field_1b42)
+        return;
+    if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon == 1
+        && dat_171b70 * dat_16dcd3 > dat_33706a.field_1b42)
+        return;
+    dat_16dda7 = 0;
+    dat_16dd47 = 2;
+    dat_16dd43 = 0;
+    dat_33706a.field_1a8e = 50;
+    dat_16dd53 = 0;
+    dat_33706a.field_188a = 16;
+    dat_3354e8 = 1;
+    dat_3354e0 = 1;
+    dat_342c11 = 0;
+    if (dat_16dcc3 != 0) {
+        sub_11a51b();
+    } else if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].icon >= 0) {
+        dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].select();
+        dat_33706a.field_199e = 0;
+    }
+    sub_13b472(30, sub_118357(dat_33706a.field_1876), 255, dat_33706a.field_1876);
+}
+
+/* 0x114a32: draws the page's 12 icons, the one under the cursor blinking.
+ * Loop addressing and register allocation differ, as does the copy of the
+ * shared epilogue reached. */
+void sub_114a32(void)
+{
+    int i;
+    int blink;
+
+    if (dat_16f614 == 0)
+        return;
+    for (i = 0; i < 12; i++) {
+        if (dat_16f3b4[dat_16dd4f * 12 + i].icon >= 0) {
+            blink = 0;
+            if (dat_16dd4f * 12 + i == dat_16dd4f * 12 + dat_16dd5f && dat_16dd47 == 0
+                && dat_16f610 < 8)
+                blink = 0x3c00;
+            sub_118117(dat_1d5750 + dat_16f3b4[dat_16dd4f * 12 + i].icon + blink,
+                       dat_25b2f0, 16 + i * 24, dat_16dd4b, 24, 24, 320, 320);
+        }
+    }
+    dat_16f614 = 0;
+}
+
+/* 0x114ae1: slides the panel. Three closing-state stores are scheduled
+ * differently, and the exits reach another copy of the shared epilogue. */
+void sub_114ae1(void)
+{
+    int ticks;
+
+    ticks = dat_33706a.field_1b1a - dat_16f60c;
+    dat_16f60c = dat_33706a.field_1b1a;
+    if (ticks == 0)
+        ticks = 1;
+    dat_16dd4b += ticks * dat_16dd47;
+    if (dat_16dd4b < 132) {
+        dat_16dd47 = 0;
+        dat_16dd4b = 132;
+    }
+    if (dat_16dd4b > 176) {
+        dat_16dd4b = 176;
+        if (dat_16dd53 != 0 && dat_33706a.field_1872 != 0) {
+            dat_16dd47 = -2;
+            dat_16dd63 = -1;
+            dat_16dd4f = (dat_16dd4f + 1) & 1;
+        } else {
+            dat_16dd47 = 0;
+            dat_16dd67 = 0;
+            if (dat_33706a.field_1872 == 0) {
+                dat_16dd43 = 0;
+                dat_16dd53 = 0;
+                dat_16dd4f = 0;
+                dat_33706a.field_18ce = 0;
+                sub_11a30c(dat_16414c, 0, 50);
+                dat_33706a.field_1b12 = 50;
+                dat_33706a.field_199e = 1;
+                dat_33706a.field_1a7e = 1;
+                sub_13b472(45, sub_118357(dat_33706a.field_1876), 255,
+                           dat_33706a.field_1876);
+            }
+        }
+    }
+    dat_16f614 = 1;
+    dat_16f610 = (dat_16f610 + 1) & 15;
+}
+
+/* 0x114c24: draws the pointer. */
+void sub_114c24(void)
+{
+    if (dat_16f618 != 0) {
+        sub_118117(dat_22c7f0, dat_25b2f0, dat_3354b4, dat_3354b0, 16, 13, 320, 320);
+        dat_16f618 = 0;
+    }
+}
+
+/* 0x114c65: follows the pointer over the panel. Call/store scheduling differs,
+ * as does the copy of the shared epilogue reached. */
+void sub_114c65(void)
+{
+    int x;
+    int y;
+
+    if (dat_16dd57 < 0x40)
+        dat_16dd57 = 0x40;
+    if (dat_16dd57 > 0x4a0)
+        dat_16dd57 = 0x4a0;
+    if (dat_16dd5b < 0)
+        dat_16dd5b = 0;
+    if (dat_16dd5b > 0x48)
+        dat_16dd5b = 0x48;
+    x = dat_16dd57 / 4;
+    y = dat_16dd5b / 4 + dat_16dd4b;
+    dat_3354c8 = 0;
+    if (dat_16dcc3 == 0) {
+        dat_3354b4 = x;
+        dat_3354b0 = y;
+        dat_16f618 = 1;
+    }
+    dat_16dd5f = (x - 16) / 24;
+    if (dat_16dd5f != dat_16dd63 || dat_16dcdf != 0) {
+        dat_16dd63 = dat_16dd5f;
+        if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].field_0c == 0
+            && dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].weapon != -1) {
+            dat_33706a.field_197e = dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].weapon;
+            dat_33706a.field_1982 = dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].text;
+            sub_11a21b(dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].text);
+        }
+        sub_11a349(dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].text);
+        dat_3354fc = -1;
+    }
+    if (dat_16dcdf != 0)
+        dat_16dcdf--;
 }

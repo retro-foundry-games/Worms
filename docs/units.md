@@ -80,20 +80,31 @@ Until it does, a matcher cannot finish these three alone.
 jumps of 0x112904 and 0x112e3c to 0x111478/9 do not yet reach equal code,
 because 0x11138d, which holds that tail, does not match.
 
-## Files that continue it
+## Merged files
 
-A batch decompiled while the file before it is queued gets its own file, to be
-merged once both jobs are done: `unit_113216.c` onwards continue
-`unit_11041d.c`'s translation unit.
+`unit_11041d.c` holds 0x11041d-0x114de0: the batches 0x113216-0x114de0 were
+decompiled into files of their own while it was queued and merged afterwards.
+Compared function by function, the merge changed no status (45 of 80 match).
+These changed (bytes differing, before and after): 0x11158f 117, 114; 0x11162c
+104, 105; 0x111fc8 290, 291; 0x112282 174, 172; 0x1126f3 154, 152; 0x112904 2,
+4; 0x112e3c 5, 7; 0x113216 224, 221; 0x113896 50, 51; 0x113b8e 15, 12;
+0x113daa 89, 102. 0x111ea0, 0x112282, 0x113896, 0x113934 and 0x113b8e now have
+the original's length.
 
-Queued files after the first: `unit_113216.c` (0x113216-0x113b27),
-`unit_113b27.c` (0x113b27-0x114080), `unit_114080.c` (0x114080-0x114737) and
-`unit_114737.c` (0x114737-0x114de0). When merging them into
-`unit_11041d.c`:
+A later batch gets its own file again while it is queued: `unit_114de0.c`,
+`unit_1152d1.c` and `unit_115b19.c` continue this unit, to 0x116054 at least
+(`unit_115b19.c` runs on to 0x1160a9, past the last tie). `unit_1160a9.c`
+starts the next range. When merging them: `dat_3435e4` is `volatile` in
+`unit_115b19.c` and not in `unit_1152d1.c`, and they repeat `dat_3575bc` and a
+few externs.
 
-- `worms.h` gained declarations that `unit_11041d.c` and the earlier files of
-  this list still repeat for themselves. The repeats agree and compile; drop
-  them.
-- 0x113d25, in `unit_113b27.c`, is a routine the code map does not list. It
-  needs a line in `bytematch.py`'s `UNLISTED`; until then 0x113c99 is compared
-  over both.
+## Which copy of the shared tail is kept
+
+The original has the epilogue `pop ebp; pop edi; pop esi; pop edx; pop ecx;
+pop ebx; ret` of the unit in 0x11138d, and functions before and after jump to
+it. Ours keeps one copy too, but where depends on what else the file holds:
+with 0x11041d-0x113216, or with any prefix of the merged file ending at or
+before 0x114817, the jumps reach the copy in 0x11158f; with all of
+0x11041d-0x114de0 they reach one in 0x114737. So 0x112904 and 0x113b8e, which
+differ only in those jumps, cannot match while the copy is elsewhere. What
+chooses the copy is not known; 0x11138d and 0x11158f do not match yet.

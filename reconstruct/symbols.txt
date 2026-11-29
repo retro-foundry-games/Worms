@@ -1,1 +1,7 @@
 # name address - for what is not named sub_<address> or dat_<address>.
+# Runtime routines: each is byte for byte the public of that name (with Watcom's
+# decoration) in 10.0a's DOS CLIB3R.LIB, linker fields masked.
+_dos_getvect 0x14a85f
+_dos_setvect 0x14a893
+_chain_intr 0x14a846
+_GETDS 0x14a830

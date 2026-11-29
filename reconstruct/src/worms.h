@@ -464,6 +464,73 @@ extern char dat_3354bc[];
 /* 0x3354dc */
 extern int32_t dat_3354dc;
 
+/* An entry of the weapon panel, two pages of 12 at 0x16f3b4. The names are
+   inferred. */
+typedef struct {
+    char *text;
+    void (*select)(void);
+    int32_t icon;          /* offset of its picture, none if negative */
+    int32_t field_0c;
+    int32_t weapon;        /* -1 if it is not a weapon */
+} panel_entry_t;
+STATIC_ASSERT(panel_entry_t_size, sizeof(panel_entry_t) == 0x14);
+/* 0x16f3b4 */
+extern panel_entry_t dat_16f3b4[];
+
+/* 0x16dcdb */
+extern int32_t dat_16dcdb;
+/* 0x16dd43: the weapon panel is open, inferred */
+extern int32_t dat_16dd43;
+/* 0x16dd47: the panel's slide speed, inferred */
+extern int32_t dat_16dd47;
+/* 0x16f6fc */
+extern int32_t dat_16f6fc;
+/* 0x3354b8 */
+extern int32_t dat_3354b8;
+/* 0x3354d8 */
+extern int32_t dat_3354d8;
+/* 0x3354e0 */
+extern int32_t dat_3354e0;
+
+/* 0x16dd57: the panel pointer, in quarter pixels, inferred */
+extern int32_t dat_16dd57;
+/* 0x16dd5b */
+extern int32_t dat_16dd5b;
+/* 0x16dd67 */
+extern int32_t dat_16dd67;
+/* 0x16ddaf */
+extern int32_t dat_16ddaf;
+/* 0x2430b0 */
+extern uint8_t dat_2430b0[];
+/* 0x3350b0 */
+extern uint8_t dat_3350b0[];
+/* 0x3354f0 */
+extern int32_t dat_3354f0;
+/* 0x3354f4 */
+extern int32_t dat_3354f4;
+/* 0x335504 */
+extern int32_t dat_335504;
+/* 0x335508 */
+extern int32_t dat_335508;
+/* 0x335514 */
+extern int32_t dat_335514;
+
+/* 0x1c5150 */
+extern uint8_t dat_1c5150[];
+
+/* 0x16dcb3 */
+extern int32_t dat_16dcb3;
+/* 0x16dcbb */
+extern int32_t dat_16dcbb;
+/* 0x16dcbf */
+extern int32_t dat_16dcbf;
+/* 0x16f628: the CD's path from the environment */
+extern char *dat_16f628;
+/* 0x1719c0 */
+extern int32_t dat_1719c0;
+/* 0x1727f8 */
+extern int32_t dat_1727f8;
+
 /* Functions more than one unit uses. */
 
 /* 0x110456 */
@@ -533,5 +600,75 @@ int sub_128055(const char *text);
 void sub_147572(const uint8_t *src, uint8_t *dst, int width, int height);
 /* 0x110096 */
 void sub_110096(int track, int level);
+/* 0x1110f9 */
+void sub_1110f9(void);
+/* 0x1124be */
+void sub_1124be(void);
+/* 0x114737 */
+void sub_114737(void);
+/* 0x114847 */
+void sub_114847(void);
+/* 0x114ae1 */
+void sub_114ae1(void);
+/* 0x114c65 */
+void sub_114c65(void);
+/* 0x114f76 */
+void sub_114f76(int y);
+/* 0x11115c */
+void sub_11115c(void);
+/* 0x11118a */
+void sub_11118a(void);
+/* 0x111dc5 */
+void sub_111dc5(const uint8_t *src, uint8_t *dst);
+/* 0x111fc8 */
+void sub_111fc8(void);
+/* 0x1125a1 */
+void sub_1125a1(const uint8_t *src, uint8_t *dst);
+/* 0x113c99 */
+void sub_113c99(void);
+/* 0x113f55 */
+void sub_113f55(void);
+/* 0x114a32 */
+void sub_114a32(void);
+/* 0x114c24 */
+void sub_114c24(void);
+/* 0x1150fc */
+void sub_1150fc(void);
+/* 0x1151c1 */
+void sub_1151c1(void);
+/* 0x11524c */
+void sub_11524c(void);
+/* 0x1152d1 */
+void sub_1152d1(void);
+/* 0x11666b */
+void sub_11666b(const char *name, void *dst);
+/* 0x120718 */
+void sub_120718(int arg);
+/* 0x110477 */
+void sub_110477(void);
+/* 0x112d10 */
+void sub_112d10(void);
+/* 0x113216 */
+void sub_113216(void);
+/* 0x113934 */
+void sub_113934(void);
+/* 0x11103b */
+void sub_11103b(void);
+/* 0x113b27 */
+void sub_113b27(void);
+/* 0x113b8e */
+void sub_113b8e(void);
+/* 0x113daa */
+void sub_113daa(void);
+/* 0x1140ee: the argument, dat_16dd2f at both calls, is not read */
+void sub_1140ee(int seed);
+/* 0x11561e */
+void sub_11561e(void);
+/* 0x1152a7 */
+void sub_1152a7(void);
+/* 0x1155ee */
+void sub_1155ee(void);
+/* 0x1157b1 */
+void sub_1157b1(void);
 
 #endif

@@ -44,7 +44,8 @@ FLAGS = ["-zq", "-oax", "-s", "-5r"]
 
 # Routines the code map does not list, nothing calling them by address:
 # unsplit, their bytes count as the routine before them.
-UNLISTED = (0x110e85, 0x111ea0, 0x113d25)
+UNLISTED = (0x110e85, 0x111ea0, 0x113d25, 0x115477, 0x115502, 0x115591, 0x115a95, 0x115ab4,
+            0x11609b, 0x116210)
 
 # What a compiler or linker puts between functions.
 FILLERS = [bytes.fromhex(h) for h in (

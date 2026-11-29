@@ -97,8 +97,7 @@ The meaning of the other records is not known; they are `rec<size>_t`.
   0x164374, and 0x114c65 a panel entry's first member, which 0x11a349 shows).
 - 0x16f3b4, outside the state: 20-byte entries `{text, handler, icon,
   field_0c, weapon}`, two pages of 12 (confirmed stride and members used; the
-  names are inferred). `unit_114080.c` and `unit_114737.c` each declare it,
-  under different type names; it moves to `worms.h` when both jobs are done.
+  names are inferred): `panel_entry_t` in `worms.h`.
 
 ## Outside the state
 
@@ -109,6 +108,20 @@ The meaning of the other records is not known; they are `rec<size>_t`.
 - Structures only one unit uses stay in that unit until a second one needs
   them: `bar_t` (12 bytes, 0x174f00), `message_t` (0x174f48) and the 294-byte
   records at 0x172964.
+
+## Outside the state, from 0x114de0 on
+
+- 0x342bd8: 256 bytes, the keys by scan code, copied once a tick from the 256 at
+  0x342cd8, which the keyboard handler writes (confirmed: the copy at 0x116054;
+  that the indices are scan codes is inferred from 0xf, Tab, switching on what
+  0x38, Alt, and 0x32, M, do). The units' single bytes (`dat_342c10` and the
+  rest) lie inside it; not yet declared as one array in `worms.h`.
+- 0x37fb28: 13-byte records indexed by `dat_37fcfc`; the first dword is a tick
+  the main loop may run to while `dat_1727f8` is set (stride and that member
+  confirmed; a recording being played back is inferred).
+- 0x174b00: `int32_t[256]`, the squares (confirmed: 0x115a95).
+- 0x16f628: a `char *`, what `getenv("WORMSCD")` returns (inferred from the
+  name and from its use as a `%s` argument).
 
 ## Shared functions
 
