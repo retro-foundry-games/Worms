@@ -559,6 +559,8 @@ extern int32_t dat_16dcc7, dat_16dcdf, dat_16dd6f;
 extern int32_t dat_16f6b0, dat_16f6bc, dat_16f6c0, dat_16f6c4, dat_16f6cc;
 /* 0x171b68, 0x171b6c, 0x171b70 */
 extern int32_t dat_171b68, dat_171b6c, dat_171b70;
+/* 0x171b7c, 0x171b80, 0x171b8c: more of the second page of the options. */
+extern int32_t dat_171b7c, dat_171b80, dat_171b8c;
 /* 0x335518 */
 extern int32_t dat_335518;
 
@@ -1192,6 +1194,50 @@ void sub_121a2b(void);
 
 /* 0x1dcf50: the picture without the text, 320 wide. */
 extern uint8_t dat_1dcf50[];
+
+/* 0x120fde: clears the teams' counts. */
+void sub_120fde(void);
+/* 0x161651: "NEXT". */
+extern char dat_161651[];
+/* 0x171a44: a switch of the options (the last of the first page). */
+extern int32_t dat_171a44;
+
+/* The 25 challenge missions. The constants at 0x13feb7 to 0x14012b read
+ * more of a record than is typed here. */
+#pragma pack(1)
+typedef struct {
+    int32_t number;
+    char *title;
+    char *text[8];
+    char *name;
+    uint8_t field_2c[0xd6 - 0x2c];
+    char *password;
+    uint8_t field_da[0x126 - 0xda];
+} mission_t;
+#pragma pack()
+STATIC_ASSERT(mission_t_size, sizeof(mission_t) == 0x126);
+STATIC_ASSERT(mission_t_name, offsetof(mission_t, name) == 0x28);
+STATIC_ASSERT(mission_t_password, offsetof(mission_t, password) == 0xd6);
+/* 0x17293c: 25 records, up to 0x1745f2. */
+extern mission_t dat_17293c[25];
+/* 0x1745f6: the mission chosen, from 0. */
+extern int32_t dat_1745f6;
+/* 0x16157f: "CHALLENGE MODE". */
+extern char dat_16157f[];
+
+/* 0x124a85: counts a tick of the round and of the whole time. */
+void sub_124a85(void);
+/* 0x124b89: also sets dat_172073 if the result is 0. Returns the seconds left
+ * of dat_17206b's ticks (inferred). */
+int sub_124b89(void);
+/* 0x16dd77 */
+extern int32_t dat_16dd77;
+/* 0x171ee8: numbers of music tracks (inferred), 0x110096's first argument. */
+extern int32_t dat_171ee8[17];
+
+/* 0x1719bc: the options' time of a round, 5 to 35; 35 is none (it shows as
+ * "OFF" and the time does not run). */
+extern int32_t dat_1719bc;
 
 /* A point of the 960-wide landscape is solid if its pixel is not 128 or its
  * 2x2 cell has one of the bits in dat_33706a.field_1864. */

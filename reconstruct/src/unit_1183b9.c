@@ -23,7 +23,6 @@ extern char dat_164bf1[], dat_164bfe[];
 extern void sub_130479(int arg, int y);
 extern void sub_1339da(void);
 extern void sub_13295e(void);
-extern int sub_124b89(void);
 extern void sub_131c49(int arg);
 extern int sub_13962e(void);
 void sub_11a5a8(void);
@@ -38,10 +37,9 @@ int sub_11f2dd(int worm, int n);
 void sub_11f4d7(int x, int y);
 void sub_11f6a8(int worm);
 
-extern int32_t dat_16f6d4, dat_171b7c;
+extern int32_t dat_16f6d4;
 
 extern void sub_134a2f(void);
-extern int32_t dat_171b80, dat_171b8c;
 /* One step of a flight from (old_x, old_y) towards (*x, *y), inferred: both
  * move *x and *y and return whether something was hit. */
 extern int sub_12a406(int worm, int *x, int *y, int old_x, int old_y,

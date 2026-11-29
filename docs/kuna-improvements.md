@@ -443,6 +443,13 @@ disassembly past the `ret` shows it.
   the function's 816 bytes, are absent from the output; only the loop's frame
   and the code after it are printed, and that as unreachable from the switch.
   0x122519's table, indexed through a plain register, comes out whole.
+- 0x1239dd, 0x123e51 and 0x1241d5: the ticks of the three option pages, each
+  `jmp dword ptr cs:[ecx or esi + TABLE]` with the register stepping by 4
+  beside the loop's counter (0x123a69, 0x123ecc, 0x124252). Each prints
+  `(**(void (**)(void))(v1 * 4 + TABLE))(); // jump-as-call` and a `return`:
+  11, 11 and 5 cases, every setting the pages change, are missing.
+  0x123755, 0x123d01 and 0x124011, whose tables are indexed through EAX or
+  EDX scaled in the instruction or by `shl`, come out whole.
 
 ## Recurrences of 16
 
@@ -567,6 +574,24 @@ disassembly past the `ret` shows it.
   as nested branches (entry 29).
 - 0x1220a0: the second `sub_120aa3(0xf0)` of the loop loses two of its three
   arguments, and `sub_12204e`, which takes one, gets three.
+- 0x12364a: `sub_1208f1(0x4e,0x16177b,0x1615bb)` gives a two-argument call the
+  string that `mov ebx` (0x12367c) loads for the next `sub_120aa3`, which
+  then loses it. 0x1236c3: `sub_120fde(1,v1)` for a call without arguments.
+- 0x1238e2, 0x123d95 and 0x124127: the call of `sub_120aa3` in the loop prints
+  as `sub_120aa3(0xa0)`, with the line's y (EDX) and string (EBX) both gone,
+  while `sub_123755`, `sub_123d01` and `sub_124011`, which take one argument,
+  get the y and the string of the previous round as a second and third.
+- 0x123c02, 0x123c31 and 0x123c75 (of entry 27): EBX, the line's number, is an
+  unset `v2` and each prints with two parameters; `--assert 'param
+  0x123c02::2 EBX int line'` puts it right.
+- 0x123e51: `sub_120b1c(dat_171cc4,dat_171cc8,v3,v2)` for two arguments.
+- 0x124300, 0x124426 (of entry 14): each `push; push; call 0x14a29d; add esp,
+  8` loses both pushed strings, `sub_14a29d()` at 0x124426 and
+  `sub_14a29d(v2,0x34399c,v3)` with leftovers at 0x124300, where the
+  `sub_120aa3` calls also lose the line (EBX). Its inline `strcat` prints as
+  in entry 15.
+- 0x124808: `sub_13d13e(sub_110096(dat_171f20,v2),v2,v1)` for
+  `sub_110096(dat_171f20, v2); sub_13d13e();`.
 
 ## 36. A tail call that was turned into running on hides the callee
 
@@ -599,6 +624,19 @@ disassembly past the `ret` shows it.
 - Workaround: take the slot's other accesses from the disassembly.
 - Idea: merge a word access at offset 2 of a dword slot into the slot, and
   print the step as `+= 0x10000`.
+
+## 38. A result is dropped when the function leaves through another's epilogue
+
+- Seen at 0x124456: the loop keeps `strcmp`'s result in EAX, and both exits
+  are conditional jumps into the epilogue of 0x123755 (`jge 0x1238de` at
+  0x124465, `je 0x1238de` at 0x12446d). It prints as `void sub_124456(void)`
+  with the result in a local `v2` that nothing reads after the loop, although
+  the caller printed from 0x124499 tests it (`if (!sub_124456())`, `test eax,
+  eax` at 0x124547).
+- Cost: the function reads as having no result.
+- Workaround: `--assert 'return 0x124456::EAX int'`, which gives `return v2;`.
+- Idea: where a caller in the image reads EAX after the call, keep it as the
+  result; follow a jump into another function's epilogue as a return.
 
 ## Seen to be right where the first reading doubted it
 

@@ -157,6 +157,13 @@ matches only if the layout gives the original's distance, byte for byte, as in
 0x11a5bc (checked by hand: it reaches 0x11a6a8+0x17 in both, whose call names
 0x11a431).
 
+The unit from 0x120579 goes on past 0x123607: the functions of
+`unit_123607.c` to `unit_1247b3.c` (to 0x124bba) are compiled with its `-ox`
+and jump among its epilogues, back as far as 0x12074d (0x123e51's to
+0x1207a4). Their jump tables at 0x123729, 0x1239b1, 0x123e25, 0x123fe9,
+0x123ffd and 0x1241c1 are indexed through a scaled register or follow one
+another, and the code map does not list them (`UNLISTED_TABLES`).
+
 ## Jumps into another function
 
 `bytematch.py` masks the distance of a jump out of a function and checks that

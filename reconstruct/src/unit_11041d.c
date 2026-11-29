@@ -35,11 +35,6 @@ typedef struct {
 } bar_t;
 STATIC_ASSERT(bar_t_size, sizeof(bar_t) == 0x0c);
 
-/* 294-byte records whose first field is a name. */
-typedef struct {
-    char *name;
-    uint8_t pad_04[0x122];
-} entry_t;
 
 typedef struct {
     int32_t field_00;
@@ -100,8 +95,6 @@ extern queue_state_t dat_16f364;
 /* Per team: the value shown and the value it moves to. */
 extern int32_t dat_16f378;
 extern int32_t dat_17223c;
-extern entry_t dat_172964[];
-extern int32_t dat_1745f6;
 extern bar_t dat_174f00[6];
 extern message_t dat_174f48[4];
 extern uint8_t dat_174f90[];
@@ -168,7 +161,6 @@ extern int32_t dat_16dd4f;
 extern int32_t dat_16dd53;
 extern int32_t dat_16dd5f;
 extern int32_t dat_16dd63;
-extern int32_t dat_16dd77;
 extern int32_t dat_16ddb7;
 extern char *dat_16e124[];
 extern int32_t dat_16f384;
@@ -237,7 +229,6 @@ extern void sub_134879(void);
 extern char dat_160503[], dat_160519[], dat_16052f[], dat_160543[], dat_160557[];
 extern char dat_16056b[];
 extern int32_t dat_16ddab;
-extern int32_t dat_171a44;
 extern uint8_t *dat_172929;
 /* The squares of 0 to 255. */
 extern int32_t dat_174b00[256];
@@ -280,7 +271,6 @@ extern void sub_11bfa1(void);
 extern void sub_11cfe9(void);
 extern void sub_11fd16(void);
 extern void sub_123037(void);
-extern void sub_124a85(void);
 extern void sub_127a8d(void);
 extern void sub_128003(uint32_t seed);
 extern void sub_12acc2(void);
@@ -1649,10 +1639,10 @@ void sub_112e3c(int seed)
     sub_113635();
     dat_16dd8f = -1;
     if (dat_16f6fc != 0) {
-        sub_1131b2(dat_172964[dat_1745f6].name);
+        sub_1131b2(dat_17293c[dat_1745f6].name);
         if (dat_16dd7b != 0) {
             sub_14a29d(dat_164313, dat_160477);
-            sub_14a29d(dat_164313, dat_172964[dat_1745f6].name);
+            sub_14a29d(dat_164313, dat_17293c[dat_1745f6].name);
             for (i = 0; i < 14; i++)
                 dat_16433c[i] = dat_164313[i];
         }

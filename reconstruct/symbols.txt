@@ -20,3 +20,4 @@ _STOSB 0x14a8c0
 _dos_findfirst 0x14b246
 _dos_findnext 0x14b263
 _dos_findclose 0x14b27f
+strcmp 0x14a340

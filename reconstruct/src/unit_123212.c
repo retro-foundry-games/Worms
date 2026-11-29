@@ -89,7 +89,7 @@ void sub_123212(void)
  * and ends in a jump to the epilogue in 0x121a9b. */
 void sub_12334b(void)
 {
-    int team, worm, i, j, n, swapped;
+    int team, worm, i, j, n;
     rank_t swap;
 
     n = 0;

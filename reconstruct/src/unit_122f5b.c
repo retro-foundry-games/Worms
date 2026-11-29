@@ -78,21 +78,22 @@ void sub_12307c(void)
 }
 
 /* 0x123099: one tick of the screen with a button held: lines 1 to 3 choose
- * what is to be done; lines 5 and 6 leave the screen. The original's code is
- * the same but for its registers (the 14 the loop stores is in ECX, which it
- * also saves, ours in EDI) and its jumps to the epilogue at 0x12118d, in
- * 0x121069. */
+ * what is to be done; lines 5 and 6 leave the screen. Only the jumps differ:
+ * the original's go to 0x1224f0, in 0x1223c2, and to the epilogue at 0x12118d,
+ * in 0x121069. */
 void sub_123099(void)
 {
     int i;
 
     if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        for (i = 0; i < 3; i++) {
+        i = 0;
+        while (i < 3) {
             if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
                 dat_171f77 = i;
                 dat_171cf8 = 0;
                 dat_171d1d = 14;
             }
+            i++;
         }
         if (sub_120b1c(dat_171cc4, dat_171cc8) == 5) {
             dat_171cf8 = 0;

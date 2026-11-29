@@ -106,8 +106,22 @@ The meaning of the other records is not known; they are `rec<size>_t`.
   `dat_16dcef` is an `int32_t[4]` before it. The grouping is inferred: the
   instructions address these by constant address only.
 - Structures only one unit uses stay in that unit until a second one needs
-  them: `bar_t` (12 bytes, 0x174f00), `message_t` (0x174f48) and the 294-byte
-  records at 0x172964.
+  them: `bar_t` (12 bytes, 0x174f00) and `message_t` (0x174f48).
+
+## The challenge missions (0x17293c-0x1745f2)
+
+- 25 records of 0x126 bytes, `mission_t` in `worms.h`. 25 of them end at
+  0x1745f2, where a separate int32_t flag lies (0x13fe87, 0x120d8e), with the
+  chosen mission's number from 0 behind it at 0x1745f6.
+- +0 is the number from 1 (the data), which puts the base at 0x17293c and not
+  at 0x172940; +4 a title and +8 eight lines of text (0x124300 draws them),
+  +0x28 a name (0x112f44), +0xd6 the password that 0x124456 compares what was
+  typed with and 0x124300 shows.
+- The rest is not typed: 0x13fe80 copies fields from +0x2c to +0x122 into the
+  options, the teams and the starting stocks, among them 8 and five times 16
+  characters of names from +0x3c and +0x44.
+- 0x34399c is the line 0x124300 builds with `sprintf`; the password being typed
+  is its 10th character on (0x124499, 0x124456), after "PASSWORD:".
 
 ## Outside the state, from 0x114de0 on
 
@@ -322,3 +336,23 @@ pitches are inferred).
   at 25. 0x171f7f: int32_t, ticks until the screen closes. 0x171f7b: the
   action pending, its countdown in the high half.
 
+
+## The option pages (0x123607-0x1243ec)
+
+- 0x171fa3, 0x171fcf: eleven `char *` each, the first and second page's lines;
+  0x171ffb: five, the third's. A value is written from the 25th to the 30th
+  character of a line. The third ends where 0x17200f lies.
+- The pages' settings are int32_t between 0x1719ac and 0x1719c8, at 0x171a3c to
+  0x171a44, and from 0x171b68 to 0x171ba4, all inside the saved block. Every
+  instruction names its setting by a constant address, so nothing shows the
+  runs to be arrays.
+- 0x338940 (`field_18d6`) gates the round's tick (0x124a85); 0x33893c
+  (`field_18d2`) takes 50 times `dat_1719c0`.
+
+## The rankings of the challenge mode (0x124426-0x1247b3)
+
+- 0x171bb0: ten records of 24 bytes, in the saved block: a name (8 bytes of it
+  are shown; its size, 16, is what is left before +0x10), an int32_t shown in 5
+  characters and an int32_t shown as a percentage of 25 (0x12460d).
+- 0x172017, 0x17203f: ten `char *` each, the two screens' lines; 0x17200f: an
+  int32_t, whether the password is being typed; 0x172013: its length.

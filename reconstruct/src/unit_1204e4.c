@@ -52,9 +52,9 @@ extern int32_t dat_171d29;
 /* Lines of text the screens show. */
 extern char dat_160b55[], dat_161514[], dat_161526[], dat_16153b[],
     dat_161545[], dat_161550[], dat_16155c[], dat_161569[], dat_161571[],
-    dat_16157f[], dat_16158e[], dat_1615a1[], dat_1615ae[], dat_1615c2[],
+    dat_16158e[], dat_1615a1[], dat_1615ae[], dat_1615c2[],
     dat_1615da[], dat_1615f3[], dat_161616[], dat_16162e[], dat_161633[],
-    dat_161638[], dat_16164c[], dat_161651[], dat_161656[], dat_16165c[];
+    dat_161638[], dat_16164c[], dat_161656[], dat_16165c[];
 
 extern void sub_13fd91(void);
 extern void sub_1263bd(void);
