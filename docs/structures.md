@@ -48,7 +48,7 @@ the next one's lowest displacement is.
 | 0x04d8 | 0x337542 | 172 x 16 | confirmed | confirmed: 0x12ca67 (`cmp ecx, 0x10`), 0x1158bd (0xac0) |
 | 0x0f98 | 0x338002 | 12 x 4 | confirmed | confirmed: 0x110456 |
 | 0x0fc8 | 0x338032 | 36 x 16 | confirmed | inferred: 16 fit before 0x338272. 0x113934 clears 8 from the first (0x113a2c), element 9 alone, and 5 from element 11 (0x113a5a), so it may be several objects |
-| 0x1208 | 0x338272 | int32 [4][22] | confirmed: 88 and 4 | confirmed: 0x1137fb fills four rows, 21 from `dat_1719e4` and the 22nd from `dat_171ba8` |
+| 0x1208 | 0x338272 | int32 [88], 22 per team | confirmed: 88 and 4 | confirmed: 0x1137fb fills four rows, 21 from `dat_1719e4` and the 22nd from `dat_171ba8` |
 | 0x1368 | 0x3383d2 | 32 x 32 | confirmed | confirmed: searches at 0x130eeb, 0x130f56 (0x400) |
 | 0x1768 | 0x3387d2 | 44 x 1 | confirmed: indexed by 44 | inferred: only one fits. The loops at 0x1158c5 use index 0 only |
 | 0x1794 | 0x3387fe | 24 x 8 | confirmed | confirmed: 0x12b35a (0xc0) |
@@ -88,7 +88,7 @@ The meaning of the other records is not known; they are `rec<size>_t`.
 
 ### Teams' stock and the weapon panel
 
-- `field_1208[team][weapon]` is what each team has of each weapon, -1 for
+- `field_1208[team * 22 + weapon]` is what each team has of each weapon, -1 for
   unlimited (inferred: 0x113896 adds to all but the -1 entries; 0x114847 lets
   an entry be taken only when its count is not 0).
 - 0x113635 stores 0x201db0 in worm `field_a4` and `field_a8`: pointers
@@ -122,6 +122,36 @@ The meaning of the other records is not known; they are `rec<size>_t`.
 - 0x174b00: `int32_t[256]`, the squares (confirmed: 0x115a95).
 - 0x16f628: a `char *`, what `getenv("WORMSCD")` returns (inferred from the
   name and from its use as a `%s` argument).
+
+## The view (unit_116d51.c)
+
+- State fields (use inferred): `field_1b1e` the zoom, 65536 to one (bounded to
+  1..0x20000 by 0x117cb7); `field_1b22`/`field_1b26` the view's corner in the
+  landscape; `field_1b32`/`field_1b36` the view's centre in quarter pixels, less
+  (160, 84), moved towards `field_1b2a`/`field_1b2e` by a fraction `field_1b3a`
+  chooses (0x117e20); `field_1966`, `field_1972`, `field_196a`, `field_196e`
+  the screen shake's size, phase and y and x offsets (0x117f9d).
+- 0x243fb0: five banks of eight water frames of 18 rows of 132 bytes (confirmed
+  strides 0x948 and 0x4a40; five banks end exactly at 0x25b2f0, the view's
+  buffer).
+- 0x2addb0 landscape, 960 wide; 0x30c8b0 and 0x320cb0 two layers 324 wide
+  (confirmed as the pitches passed to 0x1402cc and 0x142cf0).
+- 0x1658af: an unaligned `int32_t[256]`, read at `phase` and `phase + 80`.
+
+## Turns (unit_118053.c to unit_11994a.c)
+
+- 0x1cfb50: 20-byte entries `{sprite, x, y, width, height}`, `dat_3354d8` of
+  them, drawn last first by 0x1180c2 (confirmed).
+- 0x16f6a0: `int32_t[4]`, indexed by team (confirmed: 0x11849f writes
+  `[worm / 4]`, 0x11941c reads `[dat_16f6b0]`). `unit_11041d.c` declares four
+  separate globals there; they should become this array in `worms.h` when that
+  unit is next edited.
+- 0x16e1dc: 24-byte records indexed by a worm's `field_04` (stride confirmed;
+  only the first dword is read by 0x11994a). 0x16e08c: `int32_t` per weapon,
+  the column of the stock in its panel line.
+- Worm fields seen with 0x11994a: `field_04` is the action `field_48` leads to
+  (inferred), `field_94`/`field_98` are cleared for all four worms of a team
+  when a weapon's stock runs out.
 
 ## Shared functions
 

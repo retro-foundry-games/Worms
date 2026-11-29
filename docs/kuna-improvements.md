@@ -289,8 +289,90 @@ disassembly past the `ret` shows it.
 - Workaround: read it as `i = 0`.
 - Idea: after an exit on equality, fold the two registers' `xor` to 0.
 
+## 25. Parameter names of an asserted callee land on the caller's locals
+
+- Seen at 0x116d51, with `--assert 'prototype 0x1402cc int __cdecl f(int a,
+  int b, ..., int l)'` (needed by entry 14; with it all seven calls and their
+  12 arguments agree with the pushes): the caller's output has locals called
+  `a` (the first layer pointer, `edi | stack`) and `j` (a scroll column),
+  names that exist only in the callee's prototype.
+- Cost: they read as if chosen for the caller.
+- Idea: do not carry a callee's parameter names to a value that is not only
+  that argument.
+
+## 26. Two stores to globals are printed in the other order
+
+- Seen at 0x117f64-0x117f96 in 0x117e20: `mov [0x338b9c],ebp; mov
+  [0x338ba0],ebx` prints as `dat_338ba0 += ...;` before `dat_338b9c += ...;`.
+- Cost: none here, the two being independent; the order is wrong all the same
+  and matters for a shared or overlapping target.
+- Workaround: take the store order from the disassembly.
+- Idea: keep the order of memory stores.
+
+## 27. A parameter in EBX is lost wherever the function does not save EBX (extends 23)
+
+- A `watcall` callee does not save a register it takes a parameter in. With the
+  spec of entry 8, such an EBX parameter becomes an unset local: at 0x118076
+  (`mov [eax*4+0x1cfb58],ebx` prints the store of `v3; // ebx`, and four
+  parameters of five), at 0x118117 (`x`, in the clipping tests), at 0x1181f6
+  (the inner loop's width) and at 0x117290 (the zoom it divides by). 0x116b3b
+  (entry 23) is the same. EAX, EDX and ECX parameters came out in all of them.
+- Cost: loop bounds and stored values that nothing sets; callers drop the
+  argument too.
+- Workaround: `--assert 'prototype 0x118076 void f(int src, int x, int y, int
+  w, int h)'`, which brings the parameter back.
+- Idea: find why EBX, listed both as an input and as unaffected like ECX, is
+  not taken as an input.
+
+## 28. A global stored just before is propagated until an access vanishes
+
+- Seen at 0x1197ed: it stores 0 in the 16-bit mask `[0x3388ce]` and then, twice
+  a turn of its loop, tests `pixel != 128 | cell[y/2][x/2] & mask`, loading the
+  mask each time (0x11988d-0x1198be reads `[ebp+eax*2+0x196350]` and
+  `[0x3388ce]`). Kuna prints the pixel test alone: the read of the cell map at
+  0x196350 is nowhere in the output, nor is the mask after its store.
+- Cost: right in value and wrong as a reconstruction: the source tests the map
+  (the same macro as elsewhere), and C written from the output lacks a table
+  access the program makes.
+- Workaround: compare the data addresses in the output with those in the
+  disassembly.
+- Idea: an option to keep loads of globals, or a note where an expression with
+  a memory operand folds away.
+
+## 29. A sparse switch stays a tree of comparisons, and loses what it leaves in EAX
+
+- Seen at 0x11994a: a `switch` over 19 values of a worm's field (Watcom's binary
+  tree of `cmp eax,N; jb; jbe`, no table) prints as nested `if`s several deep
+  with `<` and `<=` pairs, in which a single case is hard to find; the cases'
+  source order, which the order of the code gives, is lost.
+- In the case for 11, `call 0x12ba66` at 0x119d54 follows only compares of EAX:
+  EAX holds 11, and 0x12ba66 reads it (`mov edx,eax` at 0x12ba6c, `mov
+  [0x338196],eax` at 0x12ba84). It prints as `v4 = sub_12ba66();`.
+- Cost: the argument is a constant the program passes and the output does not
+  show; case 56 passes its value with an explicit `mov eax,0x38`, which does
+  come out.
+- Workaround: list the compare tree's targets from the disassembly, sort the
+  cases by target, and read each callee's entry.
+- Idea: rebuild the switch from the compare tree; on each leaf the switch value
+  is known, in registers passed to calls too.
+
 ## Recurrences of 16
 
+- 0x11a3d5 (of entry 27): EBX, where the 12 bytes are written, is an unset
+  `v3` and the function prints with two parameters of three.
+- 0x11969a: `sub_13b472(50, sub_118357(worm), 255, worm)` prints as
+  `sub_13b472(0x32,sub_118357(dat_3388e0,v3,0xff))`.
+- 0x11941c: the two `sub_13b472` calls print as one `sub_13b472(v2,v1)` after
+  the `if`, with EBX and ECX gone. ECX is where the arms differ: the current
+  worm in one (`mov ecx,[0x3388e0]` at 0x11945b), `dat_16f6b0 * 4` left there
+  from the array index in the other. At 0x118e53 `sub_13b472(66, pan, 64,
+  worm)` prints as `sub_13b472(0x42,sub_118357(dat_3388e0,v2,0x40,v1))`; its
+  `sub_11a30c` call there loses the third argument (EBX, entry 27); and
+  0x118b57, which takes nothing, gets three parameters.
+- 0x11849f: each of the four `sub_118357(worm)` calls gets four arguments,
+  `(a0,a1,0xff,a0)`, which are what `sub_13b472` takes after it (EBX 255, ECX
+  the worm); `sub_13b472` itself prints with two, and the function gets a
+  second parameter.
 - 0x114de0: `sub_114847(v3,v1,v4);` for a call of a function without
   arguments.
 - 0x115477: `sub_118053(a1,0xa0000,a1,a0,a2);` for a two-argument copy, which

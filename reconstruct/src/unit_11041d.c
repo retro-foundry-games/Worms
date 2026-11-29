@@ -212,10 +212,6 @@ extern int32_t dat_16f60c;
 extern int32_t dat_16f610;
 extern int32_t dat_16f614;
 extern int32_t dat_16f618;
-extern int32_t dat_16f6a0;
-extern int32_t dat_16f6a4;
-extern int32_t dat_16f6a8;
-extern int32_t dat_16f6ac;
 extern int32_t dat_16f6b4;
 extern int32_t dat_1719e4[21];
 extern int32_t dat_171b68;
@@ -951,7 +947,7 @@ void sub_111915(const char *text, uint8_t *dst)
 }
 
 /* 0x111989: queues a message. The second argument is not used. */
-void sub_111989(char *text, int unused, int n, int time)
+void sub_111989(char *text, uint8_t *unused, int n, int time)
 {
     dat_174f48[dat_16f364.field_00].n = n;
     dat_174f48[dat_16f364.field_00].text = text;
@@ -1876,14 +1872,14 @@ void sub_113635(void)
     }
     dat_33706a.field_189a = 150;
     dat_33706a.field_199a = 1;
-    dat_16f6a0 = 0;
-    dat_16f6a4 = 0;
-    dat_16f6a8 = 0;
+    dat_16f6a0[0] = 0;
+    dat_16f6a0[1] = 0;
+    dat_16f6a0[2] = 0;
     dat_33706a.field_19e2[0] = 3;
     dat_33706a.field_19e2[1] = 3;
     dat_33706a.field_19e2[2] = 3;
     dat_33706a.field_19e2[3] = 3;
-    dat_16f6ac = 0;
+    dat_16f6a0[3] = 0;
     dat_33706a.field_187a = (sub_128021(0, dat_16dcd3 - 1) - 1) & 3;
     sub_118ac6();
     dat_33706a.field_04d8[dat_33706a.field_1876].field_48 = 0;
@@ -1899,15 +1895,15 @@ void sub_1137fb(void)
     int i;
 
     for (i = 0; i < 21; i++) {
-        dat_33706a.field_1208[0][i] = dat_1719e4[i];
-        dat_33706a.field_1208[1][i] = dat_1719e4[i];
-        dat_33706a.field_1208[2][i] = dat_1719e4[i];
-        dat_33706a.field_1208[3][i] = dat_1719e4[i];
+        dat_33706a.field_1208[i] = dat_1719e4[i];
+        dat_33706a.field_1208[22 + i] = dat_1719e4[i];
+        dat_33706a.field_1208[44 + i] = dat_1719e4[i];
+        dat_33706a.field_1208[66 + i] = dat_1719e4[i];
     }
-    dat_33706a.field_1208[0][21] = dat_171ba8;
-    dat_33706a.field_1208[1][21] = dat_171ba8;
-    dat_33706a.field_1208[2][21] = dat_171ba8;
-    dat_33706a.field_1208[3][21] = dat_171ba8;
+    dat_33706a.field_1208[21] = dat_171ba8;
+    dat_33706a.field_1208[43] = dat_171ba8;
+    dat_33706a.field_1208[65] = dat_171ba8;
+    dat_33706a.field_1208[87] = dat_171ba8;
 }
 
 /* 0x11383f: keeps the counts that are -1 and zeroes the rest. Its final
@@ -1921,18 +1917,18 @@ void sub_11383f(void)
         n = dat_1719e4[i];
         if (n != -1)
             n = 0;
-        dat_33706a.field_1208[0][i] = n;
-        dat_33706a.field_1208[1][i] = n;
-        dat_33706a.field_1208[2][i] = n;
-        dat_33706a.field_1208[3][i] = n;
+        dat_33706a.field_1208[i] = n;
+        dat_33706a.field_1208[22 + i] = n;
+        dat_33706a.field_1208[44 + i] = n;
+        dat_33706a.field_1208[66 + i] = n;
     }
     n = dat_171ba8;
     if (n != -1)
         n = 0;
-    dat_33706a.field_1208[0][21] = n;
-    dat_33706a.field_1208[1][21] = n;
-    dat_33706a.field_1208[2][21] = n;
-    dat_33706a.field_1208[3][21] = n;
+    dat_33706a.field_1208[21] = n;
+    dat_33706a.field_1208[43] = n;
+    dat_33706a.field_1208[65] = n;
+    dat_33706a.field_1208[87] = n;
 }
 
 /* 0x113896: adds the stock counts that are not -1. Loop/final register
@@ -1943,17 +1939,17 @@ void sub_113896(void)
 
     for (i = 0; i < 21; i++) {
         if (dat_1719e4[i] != -1) {
-            dat_33706a.field_1208[0][i] += dat_1719e4[i];
-            dat_33706a.field_1208[1][i] += dat_1719e4[i];
-            dat_33706a.field_1208[2][i] += dat_1719e4[i];
-            dat_33706a.field_1208[3][i] += dat_1719e4[i];
+            dat_33706a.field_1208[i] += dat_1719e4[i];
+            dat_33706a.field_1208[22 + i] += dat_1719e4[i];
+            dat_33706a.field_1208[44 + i] += dat_1719e4[i];
+            dat_33706a.field_1208[66 + i] += dat_1719e4[i];
         }
     }
     if (dat_171ba8 != -1) {
-        dat_33706a.field_1208[0][21] += dat_171ba8;
-        dat_33706a.field_1208[1][21] += dat_171ba8;
-        dat_33706a.field_1208[2][21] += dat_171ba8;
-        dat_33706a.field_1208[3][21] += dat_171ba8;
+        dat_33706a.field_1208[21] += dat_171ba8;
+        dat_33706a.field_1208[43] += dat_171ba8;
+        dat_33706a.field_1208[65] += dat_171ba8;
+        dat_33706a.field_1208[87] += dat_171ba8;
     }
 }
 
@@ -2409,19 +2405,19 @@ void sub_1145d4(void)
     if (dat_16dd73 == 0)
         sub_11a349(dat_164b9f);
     dat_16dd73 = 1;
-    dat_33706a.field_1208[0][20] = -1;
-    dat_33706a.field_1208[1][20] = -1;
-    dat_33706a.field_1208[2][20] = -1;
-    dat_33706a.field_1208[3][20] = -1;
-    dat_33706a.field_1208[0][19] = -1;
-    dat_33706a.field_1208[1][19] = -1;
-    dat_33706a.field_1208[2][19] = -1;
-    dat_33706a.field_1208[3][19] = -1;
+    dat_33706a.field_1208[20] = -1;
+    dat_33706a.field_1208[42] = -1;
+    dat_33706a.field_1208[64] = -1;
+    dat_33706a.field_1208[86] = -1;
+    dat_33706a.field_1208[19] = -1;
+    dat_33706a.field_1208[41] = -1;
+    dat_33706a.field_1208[63] = -1;
+    dat_33706a.field_1208[85] = -1;
 }
 
 /* 0x114662: takes the first of 19 entries whose weapon the team has, or the
- * skipped turn. Team-row scaling, the loop's initial jump and fallback register
- * allocation differ; the direct typed access stays. */
+ * skipped turn. The loop's initial jump and fallback register allocation
+ * differ. */
 void sub_114662(void)
 {
     int saved;
@@ -2430,7 +2426,7 @@ void sub_114662(void)
     saved = dat_17278c;
     dat_17278c = 1;
     for (i = 0; i < 19; i++) {
-        if (dat_33706a.field_1208[dat_33706a.field_187a][dat_16f3b4[i].weapon] != 0) {
+        if (dat_33706a.field_1208[dat_33706a.field_187a * 22 + dat_16f3b4[i].weapon] != 0) {
             dat_16f3b4[i].select();
             break;
         }
@@ -2505,9 +2501,9 @@ void sub_114817(void)
 }
 
 /* 0x114847: takes the entry under the cursor, if it may be taken. Extra saved
- * registers and team-row scaling differ, and its final sound call and exits
- * tail-merge into 0x114737; the original keeps its own. Reordered locals and flat indexing did
- * not resolve that, so the direct form stays. */
+ * registers differ, and its final sound call and exits tail-merge into
+ * 0x114737; the original keeps its own. Reordering the locals did not resolve
+ * that. */
 void sub_114847(void)
 {
     int icon;
@@ -2519,7 +2515,7 @@ void sub_114847(void)
         return;
     if (icon < 0)
         return;
-    if (weapon != -1 && dat_33706a.field_1208[dat_33706a.field_187a][weapon] == 0)
+    if (weapon != -1 && dat_33706a.field_1208[dat_33706a.field_187a * 22 + weapon] == 0)
         return;
     if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon == 10
         && dat_171b6c * dat_16dcd3 > dat_33706a.field_1b42)

@@ -21,7 +21,9 @@ names what the original's names; `UNVERIFIED` means one could not be checked.
   bytes, no `volatile`, dead statement or cast whose only job is to move a
   byte. `volatile` is for what an interrupt handler shares with other code,
   shown by both sides' accesses; setting a variable up before the handler is
-  installed is not sharing it. A function that does not match stays as
+  installed is not sharing it. No subscript runs past its declared bounds: if
+  one would match, the declared type is suspect, so change it and rematch every
+  unit. A function that does not match stays as
   readable, correct C, with the
   closest form kept and a comment saying what differs. The closest form means
   the closest that still reads as the program: a rewrite tried for its bytes
@@ -111,9 +113,9 @@ A unit that needs a DOS-only type from `<dos.h>` adds `-bt=dos`: without it
 | Assigning the graphics array base to a local pointer in each branch preserves the original base-plus-offset addressing | 0x113c99 matches; direct constant array subscripts fold to one immediate address |
 | A separate `while` condition can preserve top-tested exits and division-constant hoisting where the equivalent `for` rotates the loop | 0x113f98 matches; `for (;;)` with a top `break` fixes the layout but not constant placement |
 | Declaration order does not always affect allocation | All 120 orders of 0x114080's five locals give the same 107 bytes; postincrement loops fix the fill and layouts but swap the name/count registers, so the plain form stays |
-| Flat indexing can reproduce a team-row scale that the equivalent 2D access does not | 0x114662: `team * 22 + weapon` in row zero gives the original shifts, but the initial jump and fallback registers still differ, so the direct typed access stays |
+| The weapon stock is one array indexed `team * 22 + weapon`, not `[4][22]`: the 2D type scales the team's row first | 0x119661 and 0x1197ab match; 0x118bed, 0x118e53 and 0x11994a come much closer, a few other DIFFs differ in a byte or so more (0x114847 in 18), and no match is lost |
 | Caching a global used after calls may shorten a large routine without resolving its allocation | 0x1140ee: caching `dat_16dcc3` removes 12 bytes but chooses EDX rather than ESI and leaves widespread allocation differences; the direct form stays |
-| Extra saved registers can enable unwanted cross-function epilogue merging | 0x114847 tail-merges into 0x114817 and loses its own final sound call/returns; local order and flat stock indexing do not remove ESI/EBP, so the direct form stays |
+| Extra saved registers can enable unwanted cross-function epilogue merging | 0x114847 tail-merges into 0x114817 and loses its own final sound call/returns; local order does not remove ESI/EBP, so the direct form stays |
 | The order of an `if`'s arms is the order of the code: the arm the original falls into is the first one | 0x1152d1 matches with `dat_172929 == 0` as the condition |
 | `(abs(x) & ~0x1ff) != 0` gives `test eax, 0xfffffe00`; `abs(x) >> 9` gives `sar; test` | 0x1157b1 (open for other reasons) |
 | `(int)sqrt(x)` with `<math.h>` gives `fild; fsqrt; call __CHP; fistp` under the default flags | 0x115ab4 (open: registers) |
@@ -128,3 +130,13 @@ A unit that needs a DOS-only type from `<dos.h>` adds `-bt=dos`: without it
 | Typing the three contiguous PCX globals as one record preserves the row-width reload and reproduces the row decoder's frame and body | 0x116bbf; its external epilogue at 0x1161dd remains DIFF |
 | A fixed-size fill can match as a `do ... while` over a cursor and end pointer | 0x116cd4 matches with `p = name`, `end = p + sizeof(dat_342dd8)` and `*p++ = ' '`; its counted loop does not |
 
+| A byte compared and then copied is read twice in the source: `if (*s != 128) *d = *s;` | 0x1181f6 matches; through an `int` local it spills |
+| A queue's top entry read through the global count in every subscript gives displacement addressing; a pointer to the entry adds the base | 0x1180c2: only its jump to another unit's epilogue differs |
+| `>= 0x801` and `> 0x800` do not compile alike: `cmp 0x801; jl` against `cmp 0x800; jle` | 0x11941c |
+| A shift count that four separate `if`s set is an `int`; as a `char` the stores are 8-bit | 0x117e20 matches with `int shift` |
+| The cases of a sparse `switch` lie in source order, so the order of the code gives it | 0x11994a: with that order 2254 of 2257 bytes in length, not matched |
+| A separate result local can preserve the input register and the original division/subtraction schedule | 0x1183b9 matches with `column` and `result`; reusing the parameter keeps its quotient in EBX and allocates the rest differently |
+| An explicit end index can let a signed indexed loop strength-reduce its index away | 0x118897 matches with `end = team * 4 + 4`; repeating `team * 4 + 4` in the loop keeps both the index and a pointer |
+| Explicit condition labels can reproduce loop-entry jumps, but cross-function suffix sharing can still select the wrong owner | 0x118413, 0x118a3e and 0x118ac6: under `-ox` their bodies agree, but 0x118413 jumps forward to 0x118ac6's suffix instead of owning the epilogue the others share, so the plain forms stay |
+| Computing a final value before intervening flag stores can fix the whole body without fixing suffix ownership | 0x11862a: a `y` local gives every body instruction and only the shared-jump displacement differs; the direct form stays because the function remains DIFF |
+| Moving a repeated `1` before two zero stores, and storing a call's result in its true branch can jointly fix a large routine except for one register | 0x118e53: these forms leave only `xor ebp, ebp` where the original has `xor edx, edx`; declaration order, scope, `register` and `-ox` do not change it, so the direct form stays |

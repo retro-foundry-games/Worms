@@ -101,6 +101,14 @@ few externs.
 `unit_116379.c`, `unit_11666b.c` and `unit_1169c7.c` continue the range at
 0x1160a9, to 0x116d51.
 
+From 0x116d51 the batches are `unit_116d51.c` (to 0x118053), `unit_118053.c`,
+`unit_1183b9.c`, `unit_118b57.c`, `unit_119612.c` and `unit_11994a.c` (to
+0x11a431). Ties they cross: 0x1180c2 ends in a jump into 0x117e20, and
+routines up to 0x11a21b end in jumps to the epilogue at 0x118495-0x118499 in
+0x118413 (0x11849f, 0x118a3e, 0x118ac6, 0x118bed, 0x119182, 0x11941c,
+0x11969a, 0x1197ed, 0x11994a, 0x11a21b), so the files from `unit_1183b9.c` on
+have to be merged before those can match.
+
 ## Which copy of the shared tail is kept
 
 The original has the epilogue `pop ebp; pop edi; pop esi; pop edx; pop ecx;

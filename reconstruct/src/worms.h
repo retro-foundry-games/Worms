@@ -162,7 +162,7 @@ typedef struct {
     worm_t field_04d8[16];              /* 0x337542 */
     rec0c_t field_0f98[4];              /* 0x338002 */
     rec24_t field_0fc8[16];             /* 0x338032 */
-    int32_t field_1208[4][22];          /* 0x338272: [team][weapon], meaning inferred */
+    int32_t field_1208[4 * 22];          /* 0x338272: [team * 22 + weapon], meaning inferred */
     rec20_t field_1368[32];             /* 0x3383d2 */
     rec2c_t field_1768[1];              /* 0x3387d2 */
     rec18_t field_1794[8];              /* 0x3387fe */
@@ -531,6 +531,43 @@ extern int32_t dat_1719c0;
 /* 0x1727f8 */
 extern int32_t dat_1727f8;
 
+/* 0x16f698, 0x16f69c: added to the row of the layer behind the landscape and
+   of the one behind that (use of the layers inferred). */
+extern int32_t dat_16f698, dat_16f69c;
+/* 0x243fb0: the water's frames (unit_116d51.c). */
+extern uint8_t dat_243fb0[];
+/* 0x2addb0: the landscape, 960 wide. */
+extern uint8_t dat_2addb0[];
+/* 0x30c8b0, 0x320cb0: the two layers behind it, 324 wide. */
+extern uint8_t dat_30c8b0[], dat_320cb0[];
+
+/* 0x16f6c8: what 0x12acc2 is to do, inferred */
+extern int32_t dat_16f6c8;
+
+/* 0x16419e, 0x1641c7: messages */
+extern char dat_16419e[], dat_1641c7[];
+/* 0x16f6b4, 0x16f6b8 */
+extern int32_t dat_16f6b4, dat_16f6b8;
+/* 0x172250 */
+extern int32_t dat_172250;
+
+/* 0x16dcc7, 0x16dcdf, 0x16dd6f */
+extern int32_t dat_16dcc7, dat_16dcdf, dat_16dd6f;
+/* 0x16f6b0-0x16f6cc */
+extern int32_t dat_16f6b0, dat_16f6bc, dat_16f6c0, dat_16f6c4, dat_16f6cc;
+/* 0x171b68, 0x171b6c, 0x171b70 */
+extern int32_t dat_171b68, dat_171b6c, dat_171b70;
+/* 0x335518 */
+extern int32_t dat_335518;
+
+/* 0x196350: the cell map, one cell to 2x2 pixels of the landscape. */
+extern uint16_t dat_196350[][480];
+
+/* 0x16f6d0 */
+extern int32_t dat_16f6d0;
+/* 0x342c11: the key of scan code 0x39, inside the keys at 0x342bd8 */
+extern uint8_t dat_342c11;
+
 /* Functions more than one unit uses. */
 
 /* 0x110456 */
@@ -670,5 +707,100 @@ void sub_1152a7(void);
 void sub_1155ee(void);
 /* 0x1157b1 */
 void sub_1157b1(void);
+/* 0x117a77 */
+void sub_117a77(const uint8_t *src, uint8_t *dst, int x, int y, int width,
+                int height);
+/* 0x117cb7 */
+void sub_117cb7(void);
+/* 0x117de8 */
+void sub_117de8(void);
+/* 0x117e20 */
+void sub_117e20(void);
+/* 0x117f9d */
+void sub_117f9d(void);
+/* 0x118053 */
+void sub_118053(const uint8_t *src, uint8_t *dst);
+/* 0x118076 */
+void sub_118076(void *sprite, int x, int y, int width, int height);
+/* 0x1180c2 */
+void sub_1180c2(void);
+/* 0x11825b */
+void sub_11825b(void);
+/* 0x1182c7 */
+void sub_1182c7(void);
+/* 0x1182e5 */
+void sub_1182e5(void);
+/* 0x118323 */
+void sub_118323(void);
+/* 0x118357 */
+int sub_118357(int worm);
+/* 0x112a5e */
+void sub_112a5e(void);
+/* 0x114817 */
+void sub_114817(void);
+/* 0x1183b9 */
+int sub_1183b9(int x);
+/* 0x118413 */
+void sub_118413(void);
+/* 0x11849f */
+void sub_11849f(int worm);
+/* 0x11862a */
+void sub_11862a(void);
+/* 0x118897 */
+int sub_118897(int team);
+/* 0x1188e8 */
+void sub_1188e8(void);
+/* 0x118975 */
+void sub_118975(void);
+/* 0x118a3e */
+int sub_118a3e(void);
+/* 0x118ac6 */
+void sub_118ac6(void);
+/* 0x16f6a0: one per team. */
+extern int32_t dat_16f6a0[4];
+/* 0x111989: queues a message; it does not read its second argument. */
+void sub_111989(char *text, uint8_t *unused, int n, int time);
+/* 0x11a30c: calls 0x111989 with these unless dat_17278c is set */
+void sub_11a30c(char *text, int n, int time);
+/* 0x129dd7 */
+void sub_129dd7(void);
+/* 0x13b472: plays a sound */
+void sub_13b472(int sound, int pan, int volume, int worm);
+/* 0x1144c0 */
+void sub_1144c0(void);
+/* 0x11451c */
+void sub_11451c(void);
+/* 0x114578 */
+void sub_114578(void);
+/* 0x118b57 */
+void sub_118b57(void);
+/* 0x118bed */
+void sub_118bed(void);
+/* 0x118e53 */
+void sub_118e53(void);
+/* 0x119182 */
+void sub_119182(void);
+/* 0x11941c */
+void sub_11941c(void);
+/* 0x119612 */
+void sub_119612(void);
+/* 0x119661 */
+void sub_119661(void);
+/* 0x11969a */
+void sub_11969a(void);
+/* 0x1197ab */
+void sub_1197ab(void);
+/* 0x1197ed */
+int sub_1197ed(void);
+/* 0x11994a */
+void sub_11994a(void);
+/* 0x11a326 */
+void sub_11a326(const char *text);
+/* 0x11a349 */
+void sub_11a349(char *text);
+/* 0x11a38d */
+void sub_11a38d(int fuse, char *line, int column);
+/* 0x11a3d5 */
+void sub_11a3d5(int bounce, char *line, char *at);
 
 #endif
