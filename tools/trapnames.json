@@ -1,0 +1,20 @@
+{
+  "names": {
+    "0x11691b": "unchain to Mode X and clear the planes",
+    "0x116210": "timer ISR (INT 08h)",
+    "0x116420": "keyboard ISR (INT 09h)",
+    "0x13a900": "sound ISR (INT 0Fh): repoint DMA, acknowledge, mix",
+    "0x13adca": "start the sound DMA (guess)",
+    "0x13b968": "MSCDEX request through DPMI 0300h",
+    "0x13ea65": "network setup; stores getenv(\"WORMSCFG\")",
+    "0x14a42c": "getenv (Watcom)",
+    "0x14a830": "load DS from a word in the code segment (Watcom)",
+    "0x14a85f": "get a vector (Watcom: INT 21h AH=35h / AX=2502h)",
+    "0x14a893": "set a vector (Watcom: INT 21h AH=25h / AX=2504h)"
+  },
+  "handlers": [
+    "0x116210",
+    "0x116420",
+    "0x13a900"
+  ]
+}

@@ -9,12 +9,23 @@ hybrid native runner.
 (`docs/executable.md`). The game's code is not transcribed: it runs as it is,
 and only the IO is ours.
 
-**The instrument:** `dos_emulator` at 41a61ba. Most results here were taken
-with uncommitted changes in its working tree (`__init__.py`, `emulator.py`,
-`flat.py`, and an untracked `pmw1.py`) that are not this project's. The
-reference has also been taken into a match on the commit alone.
+**The runner** is dos_emulator's C runner, vendored in
+`third_party/dos_emulator` (its `README.md` names the commit), with
+`runner/game.c`.
+
+**The instrument:** `dos_emulator`'s Python package at 7a1f618 or later. Its
+`src/` there is what the reference results here were taken with; the
+reference has also been taken into a match on 41a61ba. 7a1f618 and the
+runner's commit are on dos_emulator's `c-runner` branch, not yet pushed.
 
 ## Done - and what was checked
+
+Checked again on the vendored runner: `match.lua` in both builds, headless and
+through SDL's dummy drivers; `exit.lua` in both, with `WORMS.CFG` unchanged;
+a line typed into the Lua shell; `WORMS_BREAK` and `WORMS_SITES` with
+`trapmap.py`; the code map's figures; the team select comparison. In a run
+into a match the only unanswered services are four refused EXECs. The other
+results below are from the runner it replaced.
 
 Input was scripted or typed into the Lua shell. "Reaches a match" means main menu, team select,
 landscape preview, play.
@@ -35,14 +46,16 @@ landscape preview, play.
   leave the game running; bad addresses are Lua errors; an abandoned line is
   dropped; exit statuses; a second runner, a stale socket and an ordinary
   file at the socket's path. Not checked: that the game receives
-  `worms.key`, and that a write to code takes effect under `worms`.
+  what the game does with `worms.key` (a key was seen to reach its INT 09h
+  handler), and that a write to code takes effect under `worms`.
 - **`tools/unpack.py`** makes, from the GOG installer, the same 603 files as
   the `game/` the other results were taken with, byte for byte.
 - **The tracing tools work**: `WORMS_BREAK`, `WORMS_DUMP`, `WORMS_WATCH`,
-  `WORMS_SITES`, and `tools/trapmap.py log` and `sites`.
+  `WORMS_SITES`, and `trapmap.py log` and `sites`.
 - **Team select, pixels, same theme** (`SNOW`). Reference against `wormsn`:
-  the bottom panel, rows 168-199, is identical; 10,657 pixels differ, all in
-  rows 19-167, where the scenery shows. Two `wormsn` runs of the same theme
+  the bottom panel, rows 168-199, is identical; 10,016 pixels differ with the
+  vendored runner (10,657 with the runner it replaced), all above row 168,
+  where the scenery shows. With the replaced runner, two `wormsn` runs of the same theme
   differ by 11,562 pixels in the same rows, so the scenery varies from run to
   run. By eye the text and logo agree; they have not been compared apart from
   the scenery.
@@ -55,14 +68,14 @@ landscape preview, play.
   device, and nobody has heard the sound.
 - **No whole match has been played.** Services that only a later screen asks
   for are still unanswered.
-- **Keys sent from Lua are untested**, and so is the block trace that
+- **What the game does with keys sent from Lua is untested**, and so is the block trace that
   `WORMS_TRACE` prints with a fault.
 - **The landscape preview prints `GENERATED LANDSCAPE : <number>`.** It may be
   the seed behind the scenery; not followed up.
 - **`wormsn`'s timer signal arrives late at times**: 47 gaps over 50 ms in one
   80 s headless run. Not investigated.
 - **What the game passes to EXEC** has not been read.
-- Most routine names in `tools/trapmap.py` are `sub_xxxxxx`; the guesses say
+- Most routines have no name in `tools/trapnames.json`; the guesses there say
   so.
 
 ## Known deviations
@@ -79,7 +92,7 @@ block trace: reproduce under `worms`. Lua has no breakpoints in either.
 
 ## For the shared instrument
 
-Nothing in `../../dos_emulator` was changed. Candidates to move there:
+Candidates to move into dos_emulator's Python package:
 
 - `tools/mscdex.py`, an MSCDEX drive from a cue sheet;
 - `tools/sb16.py`, the SB16 DMA commands, and the reload of the 8237's current
@@ -88,11 +101,12 @@ Nothing in `../../dos_emulator` was changed. Candidates to move there:
 
 ## Found in Destruction Derby's runner
 
-Read from the code this one was copied from; not changed or reproduced there.
+Its own copy of the runner, read from its code; nothing there was changed.
+The vendored runner has the fixes.
 
 - `backend_native.c` patches the instruction that ends a `cli` section before
   it has run. Here that skipped a `popfd` and crashed.
-- `main.c` builds the PSP before `backend_init` assigns the environment's
-  selector. Here that made every `getenv` fail.
+- Its Unicorn build writes the environment's selector into the PSP before
+  `backend_init` assigns it. Its native build writes it again itself.
 - Its scratch-copy handling of several-plane VGA writes loses a store of the
   value already in the copy.

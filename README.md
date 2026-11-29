@@ -6,7 +6,8 @@ DOS, DPMI and the hardware is replaced with C. See [runner/README.md](runner/REA
 to build, play and script it, [STATUS.md](STATUS.md) for where the work stands and
 [CLAUDE.md](CLAUDE.md) for how it is done.
 
-`third_party/` holds vendored sources: Lua, which the runner is built with.
+`third_party/` holds vendored sources: dos_emulator's C runner, and Lua, which
+it is built with.
 
 ## Getting started
 

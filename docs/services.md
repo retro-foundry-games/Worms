@@ -34,7 +34,7 @@ the status word has the done bit. IOCTL requests are built from 0x13BA92.
 Both machines answer 1500h, 150Bh, 150Ch, 150Dh and 1510h, the IOCTL inputs
 for position, channels, device status, volume size, media change, disc and
 track information, Q channel and audio status, and the play, stop, resume and
-seek requests: `tools/mscdex.py` and `runner/cd.c`.
+seek requests: `tools/mscdex.py` and the runner's `cd.c`.
 
 ## The sound card
 
@@ -80,5 +80,5 @@ instruction:
 | `in` 0x22E (card acknowledge) | 5,437 |
 | single steps | 2,517 |
 
-Run with `WORMS_SITES=file` and give the file to `tools/trapmap.py sites` to
-see them by routine.
+Run with `WORMS_SITES=file` and give the file to the runner's `trapmap.py
+sites` to see them by routine.

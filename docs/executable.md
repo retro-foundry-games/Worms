@@ -23,16 +23,16 @@ Entry 0x14A564, stack top 0x381200, automatic data object 2. Fixups: 13,607
 
 **Every address in this project is a linear address after loading**: LE base
 plus 0x100000. `tools/worms.py` has `dos_emulator.le.LE` write
-`out/WRMS.img`, in which offset N is linear address N, and `runner/le.c` maps
+`out/WRMS.img`, in which offset N is linear address N, and the runner's `le.c` maps
 the same bytes at the same addresses. Keep the two agreeing.
 
 ## The code map
 
-`tools/codemap.py` (recursive descent from the entry) reaches 71,702
+The runner's `tools/codemap.py` (recursive descent from the entry) reaches 71,702
 instructions, 246,335 of 276,743 code bytes (89.0 %): 936 call targets and 8
 jump tables of 131 entries, with 23 seed candidates. Interrupt handlers are
 installed by address, so the map folds them into whatever precedes them;
-`tools/trapmap.py` splits them out:
+`tools/trapnames.json` lists them for `trapmap.py` to split out:
 
 | handler | vector |
 | --- | --- |
