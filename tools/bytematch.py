@@ -90,7 +90,8 @@ def address_of(name, table):
 
 
 # A table indexed through a scaled register, which the code map does not follow.
-UNLISTED_TABLES = {0x111fb0: 6, 0x1224fd: 7, 0x1226e5: 7}
+UNLISTED_TABLES = {0x111fb0: 6, 0x1224fd: 7, 0x1226e5: 7, 0x123729: 11, 0x1239b1: 11,
+                   0x123e25: 11, 0x123fe9: 5, 0x123ffd: 5, 0x1241c1: 5}
 
 
 def jump_tables():
@@ -138,7 +139,16 @@ def same_table(module, seg_index, offset, start, end, addr, original, image, tab
             return f"entry {i} reaches {addr + ours - start:#x}, original {theirs:#x}"
     after = entries.get(offset + 4 * tables[original])
     if after is not None and after.target[0] & 3 == 0 and after.target[1] == seg_index:
-        return f"our table is longer than {tables[original]} entries"
+        # unless the next table starts here in both: this function uses it, and
+        # it is then compared in its own right
+        follows = original + 4 * tables[original]
+        used = follows in tables and any(
+            f.seg == seg_index and start <= f.off < end and not f.self_rel and f.target[1] == seg_index
+            and struct.unpack_from("<i", seg.data, f.off)[0] + f.disp == offset + 4 * tables[original]
+            and struct.unpack_from("<I", image, addr + f.off - start)[0] == follows
+            for f in module.fixups)
+        if not used:
+            return f"our table is longer than {tables[original]} entries"
     return None
 
 
