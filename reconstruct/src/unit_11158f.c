@@ -10,14 +10,24 @@ typedef struct {
     int32_t n;
     int32_t time;
 } message_t;
+STATIC_ASSERT(message_t_size, sizeof(message_t) == 0x0c);
 
 extern int32_t dat_16e07c[4];
 extern char *dat_16e0e0[];
 extern uint8_t dat_16e03b[4][16];
-extern int32_t dat_16f364, dat_16f368, dat_16f36c, dat_16f370, dat_16f374;
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+    int32_t field_0c;
+    int32_t field_10;
+} queue_state_t;
+STATIC_ASSERT(queue_state_t_size, sizeof(queue_state_t) == 0x14);
+
+extern queue_state_t dat_16f364;
 extern int32_t dat_17223c;
 extern message_t dat_174f48[4];
-extern uint16_t dat_196350[];
+extern uint16_t dat_196350[][480];
 extern uint8_t dat_1c6a50[];
 extern uint8_t dat_1cdd50[];
 extern uint8_t dat_1cdda0[];
@@ -40,9 +50,10 @@ void sub_111915(const char *text, uint8_t *dst);
 #define SOLID(x, y)                                                       \
     ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
      ((dat_2addb0[(y) * 960 + (x)] != 128) |                              \
-      (dat_196350[(y) / 2 * 480 + (x) / 2] & dat_33706a.field_1864)))
+      (dat_196350[(y) / 2][(x) / 2] & dat_33706a.field_1864)))
 
-/* 0x11158f */
+/* 0x11158f: the original has a byte-fill loop where this build calls
+ * __STOSB; its loop registers differ and its epilogue is at 0x111478. */
 void sub_11158f(void)
 {
     const uint8_t *font;
@@ -61,7 +72,8 @@ void sub_11158f(void)
     }
 }
 
-/* 0x11162c */
+/* 0x11162c: y/width temporaries use different registers, and the original
+ * shares the epilogue at 0x111478 outside this unit. */
 void sub_11162c(int y)
 {
     sub_118117(dat_1cdd50, dat_25b2f0, 18, y - 6, dat_16e07c[0], 6, 320, 320);
@@ -70,7 +82,8 @@ void sub_11162c(int y)
     sub_118117(dat_1cde40, dat_25b2f0, 304 - dat_16e07c[3], y + 15, dat_16e07c[3], 6, 320, 320);
 }
 
-/* 0x1116ed: four steps of dx along the ground from (x, y). */
+/* 0x1116ed: four steps of dx along the ground from (x, y). The cell-map
+ * addressing agrees; mask operands and output/loop registers still differ. */
 int sub_1116ed(int x, int y, int *out_x, int *out_y, int dx)
 {
     int i;
@@ -119,15 +132,15 @@ void sub_111915(const char *text, uint8_t *dst)
 /* 0x111989: queues a message. The second argument is not used. */
 void sub_111989(char *text, int unused, int n, int time)
 {
-    dat_174f48[dat_16f364].text = text;
-    dat_174f48[dat_16f364].n = n;
-    dat_174f48[dat_16f364].time = time;
-    dat_16f364++;
-    dat_16f364 %= 4;
-    dat_16f368++;
+    dat_174f48[dat_16f364.field_00].n = n;
+    dat_174f48[dat_16f364.field_00].text = text;
+    dat_174f48[dat_16f364.field_00++].time = time;
+    dat_16f364.field_00 %= 4;
+    dat_16f364.field_04++;
 }
 
-/* 0x1119dd: shows the oldest queued message. */
+/* 0x1119dd: shows the oldest queued message. Queue/rendering locals use
+ * different registers and stack slots; the epilogue at 0x111478 is external. */
 void sub_1119dd(void)
 {
     char *text;
@@ -136,12 +149,12 @@ void sub_1119dd(void)
     int pos;
     int i;
 
-    text = dat_174f48[dat_16f36c].text;
-    n = dat_174f48[dat_16f36c].n;
-    time = dat_174f48[dat_16f36c].time;
-    dat_16f36c++;
-    dat_16f36c %= 4;
-    dat_16f370++;
+    text = dat_174f48[dat_16f364.field_08].text;
+    n = dat_174f48[dat_16f364.field_08].n;
+    time = dat_174f48[dat_16f364.field_08].time;
+    dat_16f364.field_08++;
+    dat_16f364.field_08 %= 4;
+    dat_16f364.field_0c++;
     if (text == dat_164175) {
         pos = (40 - (dat_33706a.field_04d8[n].field_54 + 8)) / 2;
         for (i = 0; i < 40; i++)
@@ -174,25 +187,26 @@ void sub_1119dd(void)
     dat_3354fc = time;
 }
 
-/* 0x111c5c: one tick of the message line. */
+/* 0x111c5c: one tick of the message line. Several globals use different
+ * registers, and the original shares the external epilogue at 0x111478. */
 void sub_111c5c(void)
 {
-    if (dat_16f368 > dat_16f370 && (dat_3354e4 == 2 || dat_16f374 == 0)) {
-        dat_16f374 = 1;
+    if (dat_16f364.field_04 > dat_16f364.field_0c && (dat_3354e4 == 2 || dat_16f364.field_10 == 0)) {
+        dat_16f364.field_10 = 1;
         sub_1119dd();
     } else if (dat_3354e4 == 2) {
         if (dat_17278c) {
-            dat_16f374 = 0;
+            dat_16f364.field_10 = 0;
             dat_3354f8 %= 16;
             sub_111915(dat_16e0e0[++dat_3354f8], dat_1c6a50);
             dat_3354fc = 100;
         } else {
-            dat_16f374 = 0;
+            dat_16f364.field_10 = 0;
         }
     }
     if (dat_3354fc == -1)
-        dat_16f374 = 0;
-    if (dat_16f374 && dat_3354fc != -1)
+        dat_16f364.field_10 = 0;
+    if (dat_16f364.field_10 && dat_3354fc != -1)
         dat_33706a.field_1b12 = 50;
     if (dat_3354e4 == 1 && dat_3354fc > 0)
         dat_3354fc--;

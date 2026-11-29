@@ -82,6 +82,8 @@ overrides that with a `/* wcc-flags: ... */` line.
 | Source statement order can change register allocation | 0x11129c: the 24 orders of its four initialisations give 37 to 212 differing bytes (open) |
 | A plain byte fill loop compiles to a call to `__STOSB`; the original has the loop. `a[i++]` with an empty loop step keeps the loop, but the function still differs, so the plain form stays | open: 0x11147f |
 | 0x111915 matches with `-oax -s -5r` | `reconstruct/src/unit_11158f.c` |
+| A postincrement in the subscript of the last queue-field access reproduces the old-index store, increment and following reload | 0x111989 matches with the queue state typed as one 20-byte struct; the same pattern alone does not resolve 0x1119dd |
+| The cell map is a 2D array of 480 `uint16_t` columns, not a flat array | 0x1116ed: the 2D type gives the original `y / 2 * 960` addressing; mask operands and output/loop allocation remain open |
 | 0x1124be matches with `-oax -s -5r` | `reconstruct/src/unit_111dc5.c` |
 | The code map lists no routine at 0x110e85 or 0x111ea0; `bytematch.py` splits those spans itself (`UNLISTED`) | `push ebx; push ecx` at 0x110e85, `push esi` at 0x111ea0 |
 | `-oax -s -5r` also gives 0x112857, 0x1129b6, 0x112a53, 0x112a5e (650 bytes), 0x112d10, 0x112d8f and 0x1131b2 | `unit_1126f3.c`, `unit_112a5e.c` |

@@ -11,8 +11,9 @@ A queued unit belongs to the matcher until its job is reported done: edit it
 before that and one of you loses the work. The matcher does not commit; whoever
 commits verifies first. One worker only: a second one exits.
 
-Quotas on the matcher's context, in tokens: past SOFT the next job starts a
-fresh Kimi session; past HARD the running job is killed.
+Quotas on the matcher's context, in tokens. SOFT: a job starts a fresh Kimi
+session unless the old one has room for a whole job under it. HARD: the running
+job is killed.
 
 State is in out/matchq/. The worker prints one line per event.
 """
@@ -34,6 +35,7 @@ STOP, LOCK = STATE / "stop", STATE / "worker.lock"
 KIMI = Path(os.environ.get("KIMI", "~/.kimi-code/bin/kimi")).expanduser()
 KIMI_HOME = Path("~/.kimi-code").expanduser()
 SOFT, HARD = 400_000, 600_000
+JOB_GROWTH = 120_000          # what one job has added to a context, at most
 JOB_SECONDS = 3600
 
 # What a job may not change: the judge, its compiler, and everything that is not
@@ -138,8 +140,8 @@ def run_job(job):
         return {"result": tally(before), "note": "already matched: not sent to Kimi"}
     saved = json.loads(SESSION.read_text()) if SESSION.exists() else {}
     session = saved.get("session")
-    if session and saved.get("context", 0) >= SOFT:
-        say(f"context {saved['context'] // 1000}k is past the soft quota: new session")
+    if session and saved.get("context", 0) + JOB_GROWTH >= SOFT:
+        say(f"context {saved['context'] // 1000}k leaves no room for a job under the soft quota: new session")
         session = None
     head, files = snapshot()
     log = STATE / "logs" / f"job-{job['id']}.log"
