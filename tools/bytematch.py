@@ -149,16 +149,18 @@ def epilogue(code, at):
 
 
 def shared_jumps(module, seg_index, publics, start, end, addr, span, image, table, sizes):
-    """Offsets, in the function, of the distances of its jumps into another
-    function that reach what the original's reach. The distance is right only
-    when every function in between has the original's length."""
+    """Offsets, in the function, of the distances of its jumps and calls into
+    another function that reach what the original's reach. The distance is right
+    only when every function in between has the original's length. A call must
+    reach a function's start."""
     from capstone import Cs, CS_ARCH_X86, CS_MODE_32
     seg = module.segments[seg_index]
     relocated = {f.off for f in module.fixups if f.seg == seg_index}
     ours = {i.address: i for i in Cs(CS_ARCH_X86, CS_MODE_32).disasm(bytes(seg.data[start:end]), 0)}
     found = set()
     for at, i in ours.items():
-        if not i.mnemonic.startswith("j") or not i.op_str.startswith("0x") and not i.op_str.isdigit():
+        if not (i.mnemonic.startswith("j") or i.mnemonic == "call") \
+                or not i.op_str.startswith("0x") and not i.op_str.isdigit():
             continue
         target = (start + int(i.op_str, 0)) & 0xffffffff
         if start <= target < end or any(start + at + k in relocated for k in range(i.size)):
@@ -170,7 +172,7 @@ def shared_jumps(module, seg_index, publics, start, end, addr, span, image, tabl
         if span is not None and addr <= theirs < addr + span:
             continue
         owner = max(((s, n) for s, n in publics if s <= target), default=None)
-        if owner is None:
+        if owner is None or i.mnemonic == "call" and owner[0] != target:
             continue
         if address_of(owner[1], table) != max((a for a in sizes if a <= theirs), default=None):
             continue                                    # another function

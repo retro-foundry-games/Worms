@@ -114,10 +114,11 @@ and 0x11941c (107 to 114 of 184). No other status changed. These changed
 An earlier merge, of the batches 0x113216-0x114de0 into `unit_11041d.c`,
 changed no status either (45 of 80 matched).
 
-0x115b99 differs only in two displacements: its final jump (below) and its call
-of 0x116086, which the same file now defines. The compiler resolves such a call
-itself, with no linker field, so `bytematch.py` compares the distance
-literally, as it does not for jumps into another function.
+A call of a function the same file defines has no linker field either: the
+compiler resolves it itself. `bytematch.py` masks its distance, as it does a
+jump's, only where both calls reach the start of the same function by address.
+What is left of 0x115b99 is its final jump (below). It does not accept a shared
+tail that itself makes a call.
 
 ## Which copy of the shared tail is kept
 
