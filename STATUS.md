@@ -4,11 +4,11 @@
 
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
-| Game functions in total (runtime library excluded) | **784** | 237,673 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **45** | 5,670 | 5.7% | 2.4% |
+| Game functions in total (runtime library excluded) | **791** | 237,673 | 100.0% | 100.0% |
+| Byte-matched (identical to the original) | **67** | 7,903 | 8.5% | 3.3% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **35** | 12,781 | 4.5% | 5.4% |
-| Not reconstructed yet | **704** | 219,222 | 89.8% | 92.2% |
+| Reconstructed, not matched | **46** | 16,035 | 5.8% | 6.7% |
+| Not reconstructed yet | **678** | 213,735 | 85.7% | 89.9% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
 - No reconstructed C is part of either machine: the game runs on its original code. No reconstructed function has been run against the original.
@@ -78,7 +78,7 @@ landscape preview, play.
 ## Byte matching
 
 The counts are in the table at the top. The reconstruction so far is the run
-`0x11041d`-`0x114de0`; `docs/units.md` has what is known of its translation
+`0x11041d`-`0x116379`, but for 0x1161e6 (`pushf`, `cli`); `docs/units.md` has what is known of its translation
 unit. What does not match was reconstructed from the
 disassembly, so its behaviour is a reading. 0x112a53 matched with a wrong
 prototype.
