@@ -71,28 +71,28 @@ overrides that with a `/* wcc-flags: ... */` line.
 | finding | evidence |
 | --- | --- |
 | Three functions match with 10.0a and the flags above | `reconstruct/src/unit_11041d.c`. They do not tell `-4r` from `-3r` or `-5r` |
-| `-ot` is off in 0x110a38-0x110b94: `-oax -s -5r` (or `-4r`, `-ox`) gives these bytes and `-oaxt` does not; `-or` (reordering) is on | `unit_110477.c`: 0x110a38 and 0x110b0a differ in nothing and 0x110b94's 753 bytes of code agree; without `-or` (`-oa`, `-ol`) 0x110b94 does not |
+| `-ot` is off in 0x110a38-0x110b94: `-oax -s -5r` (or `-4r`, `-ox`) gives these bytes and `-oaxt` does not; `-or` (reordering) is on | `unit_11041d.c`: 0x110a38 and 0x110b0a differ in nothing and 0x110b94's 753 bytes of code agree; without `-or` (`-oa`, `-ol`) 0x110b94 does not |
 | A call repeated in both arms of an `if` and merged by the compiler is not the same as one call after it | 0x110b94: the second argument is built in EDX in one arm and `jmp`s to the shared call |
 | Jump tables lie before their function. `bytematch.py` leaves one out of the function it follows and checks its entries from the function that uses it; `UNLISTED_TABLES` names those the code map misses | 0x110a20, 0x110b58; 0x111fb0 is indexed through a scaled register |
 | 0x110477 ends in `jmp 0x111478`, the epilogue of a later function: both are in one translation unit | 0x110999 |
-| 0x110477's store targets/order/values and 0x11099e's arithmetic agree, but their register allocation differs; declaration types, temporaries, pointer forms, optimization subsets and 10.0a-10.6 did not resolve it | open: 449 and 93 differing bytes respectively; adding the later unit supplies 0x110477's shared epilogue but not its register allocation |
-| 0x1110f9, 0x11115c and 0x111245 match with both `-oax` and `-ox`; 0x111245 does not with `-oaxt` | `reconstruct/src/unit_110fe9.c` |
-| Globals that are members of one object compile unlike loose globals: with the game state typed as one struct, 0x110fe9 recomputes `index * 0xac` for every access, and 0x11103b keeps its redundant store and reloads, under the default flags | `unit_110fe9.c`: both match; as loose globals neither did |
-| What a unit's later function says can change the bytes of an earlier one | `unit_110fe9.c`: taking a `worm_t *` in 0x11138d changed 0x11118a, which comes before it (187 bytes, 32 differing, became 185, 90) |
+| 0x110477's store targets/order/values and 0x11099e's arithmetic agree, but their register allocation differs; declaration types, temporaries, pointer forms, optimization subsets and 10.0a-10.6 did not resolve it | open: 447 and 90 differing bytes respectively; adding the later unit supplies 0x110477's shared epilogue but not its register allocation |
+| 0x1110f9, 0x11115c and 0x111245 match with both `-oax` and `-ox`; 0x111245 does not with `-oaxt` | `reconstruct/src/unit_11041d.c` |
+| Globals that are members of one object compile unlike loose globals: with the game state typed as one struct, 0x110fe9 recomputes `index * 0xac` for every access, and 0x11103b keeps its redundant store and reloads, under the default flags | `unit_11041d.c`: both match; as loose globals neither did |
+| What a unit's later function says can change the bytes of an earlier one | `unit_11041d.c`: taking a `worm_t *` in 0x11138d changed 0x11118a, which comes before it (187 bytes, 32 differing, became 185, 90) |
 | Source statement order can change register allocation | 0x11129c: the 24 orders of its four initialisations give 37 to 212 differing bytes (open) |
 | A plain byte fill loop compiles to a call to `__STOSB`; the original has the loop. `a[i++]` with an empty loop step keeps the loop, but the function still differs, so the plain form stays | open: 0x11147f |
-| 0x111915 matches with `-oax -s -5r` | `reconstruct/src/unit_11158f.c` |
+| 0x111915 matches with `-oax -s -5r` | `reconstruct/src/unit_11041d.c` |
 | A postincrement in the subscript of the last queue-field access reproduces the old-index store, increment and following reload | 0x111989 matches with the queue state typed as one 20-byte struct; the same pattern alone does not resolve 0x1119dd |
 | The cell map is a 2D array of 480 `uint16_t` columns, not a flat array | 0x1116ed: the 2D type gives the original `y / 2 * 960` addressing; mask operands and output/loop allocation remain open |
-| 0x1124be matches with `-oax -s -5r` | `reconstruct/src/unit_111dc5.c` |
+| 0x1124be matches with `-oax -s -5r` | `reconstruct/src/unit_11041d.c` |
 | Initializing each derived source pointer immediately before the loop that consumes it gives the original strength-reduced source base and two derived pointers | 0x11250a matches; initializing both before the first loop leaves an extra pointer copy |
 | Local declaration order can select source/destination registers without changing the loop | `int y, x` makes 0x111dc5's body agree; `int x, y` swaps the second loop's pointers |
-| Reversing both the sign branch and the zero-divisor branch reproduces the original layout | 0x1125a1's body agrees; only its external epilogue differs |
+| Reversing both the sign branch and the zero-divisor branch reproduces the original layout | 0x1125a1 matches, including its jumps to the shared epilogue at 0x1128ba; 0x111dc5 and 0x1123b8 match with the same unit layout |
 | The code map lists no routine at 0x110e85 or 0x111ea0; `bytematch.py` splits those spans itself (`UNLISTED`) | `push ebx; push ecx` at 0x110e85, `push esi` at 0x111ea0 |
-| `-oax -s -5r` also gives 0x112857, 0x1129b6, 0x112a53, 0x112a5e (650 bytes), 0x112d10, 0x112d8f and 0x1131b2 | `unit_1126f3.c`, `unit_112a5e.c` |
+| `-oax -s -5r` also gives 0x112857, 0x1129b6, 0x112a53, 0x112a5e (650 bytes), 0x112d10, 0x112d8f and 0x1131b2 | `unit_11041d.c` |
 | In the six-row copy loops, advancing `dst` before `src` reproduces the original increment order | 0x112872 and 0x1128c0 match; advancing `src` first differs in three bytes |
 | A postincrement fill with an empty loop step can reproduce the original exactly | 0x113137 and 0x11319f match with `for (i = 0; i < 14;) a[i++] = ' '` |
-| An explicit local can reproduce a global flag kept live across a call | 0x112e3c: caching `dat_16dd7b` for its two tests reduces the diff from 187 to 10 bytes |
+| An explicit local can reproduce a global flag kept live across a call | 0x112e3c: caching `dat_16dd7b` for its two tests reduces the diff from 187 to 5 bytes; the shared 0x3a0 register and external epilogue remain open |
 | `#pragma intrinsic(strcat)` gives the inline `repne scasb` and pairwise copy | 0x1131b2 |
 | 0x14a29d and 0x14a2e3 are called as variadic functions (arguments on the stack, popped by the caller) | `int f(char *, const char *, ...)` matches at 0x112d10, 0x112d8f, 0x1131b2 |
 | No stack-check calls (`-s`) | none of the 781 routines before the runtime block begins `push imm; call` |

@@ -192,6 +192,21 @@ time or was wrong: what was seen, the evidence, the workaround, the idea.
 - Idea: fold the pairwise copy loop to `strcpy`, and `strlen` plus `strcpy` at
   its end to `strcat`.
 
+## 16. Call arguments invented from, and lost in, leftover registers (extends 5)
+
+At 0x113934 kuna passes two values to 0x110456, which takes none, and chains
+its "result" into 0x129dd7 and 0x129eb7: the registers just hold what earlier
+instructions left. At 0x114737 the other way round: 0x13b472 reads ECX, which
+was loaded to reach EAX before the call to 0x118357 and survives it, and kuna
+prints two arguments instead of four. An argument list should be cut to what
+the callee reads before writing, which needs the callee's body.
+
+## 17. Two routines printed as one when the second has no caller
+
+0x113d25 (a string length, 14 bytes after 0x113c99's `ret`) is in no code map
+and nothing calls it by address. Not a kuna fault; recorded because only the
+disassembly past the `ret` shows it.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x112a53 (`mov [0x3389e8],edx; jmp 0x11a21b`) kuna passes EAX through to

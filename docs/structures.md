@@ -47,8 +47,8 @@ the next one's lowest displacement is.
 | 0x0118 | 0x337182 | 40 x 24 | confirmed | confirmed: 0x13097c (0x3c0), 0x13049a (0x18) |
 | 0x04d8 | 0x337542 | 172 x 16 | confirmed | confirmed: 0x12ca67 (`cmp ecx, 0x10`), 0x1158bd (0xac0) |
 | 0x0f98 | 0x338002 | 12 x 4 | confirmed | confirmed: 0x110456 |
-| 0x0fc8 | 0x338032 | 36 x 16 | confirmed | inferred: 16 fit before 0x338272 |
-| 0x1208 | 0x338272 | int32 [4][22] | confirmed: 88 and 4 | inferred: 4 fit before 0x3383d2 |
+| 0x0fc8 | 0x338032 | 36 x 16 | confirmed | inferred: 16 fit before 0x338272. 0x113934 clears 8 from the first (0x113a2c), element 9 alone, and 5 from element 11 (0x113a5a), so it may be several objects |
+| 0x1208 | 0x338272 | int32 [4][22] | confirmed: 88 and 4 | confirmed: 0x1137fb fills four rows, 21 from `dat_1719e4` and the 22nd from `dat_171ba8` |
 | 0x1368 | 0x3383d2 | 32 x 32 | confirmed | confirmed: searches at 0x130eeb, 0x130f56 (0x400) |
 | 0x1768 | 0x3387d2 | 44 x 1 | confirmed: indexed by 44 | inferred: only one fits. The loops at 0x1158c5 use index 0 only |
 | 0x1794 | 0x3387fe | 24 x 8 | confirmed | confirmed: 0x12b35a (0xc0) |
@@ -85,6 +85,20 @@ displacement indexed by 172 is 0x337542, and 16 elements from there end at
 | `field_00` has flags | inferred | `test byte, 0xf` at 0x11eeb8 |
 
 The meaning of the other records is not known; they are `rec<size>_t`.
+
+### Teams' stock and the weapon panel
+
+- `field_1208[team][weapon]` is what each team has of each weapon, -1 for
+  unlimited (inferred: 0x113896 adds to all but the -1 entries; 0x114847 lets
+  an entry be taken only when its count is not 0).
+- 0x113635 stores 0x201db0 in worm `field_a4` and `field_a8`: pointers
+  (confirmed by the value; what is drawn from them is inferred).
+- `field_1982` (0x3389ec) holds a text address (confirmed: 0x113635 stores
+  0x164374, and 0x114c65 a panel entry's first member, which 0x11a349 shows).
+- 0x16f3b4, outside the state: 20-byte entries `{text, handler, icon,
+  field_0c, weapon}`, two pages of 12 (confirmed stride and members used; the
+  names are inferred). `unit_114080.c` and `unit_114737.c` each declare it,
+  under different type names; it moves to `worms.h` when both jobs are done.
 
 ## Outside the state
 

@@ -1,0 +1,99 @@
+# Translation units
+
+Watcom shares a tail (usually an epilogue) between functions by jumping from
+one into the middle of another. It can only do that inside one object file: a
+linker knows function starts, not their insides. A module's code is contiguous,
+so a jump from function A into the body of function B puts A, B and everything
+between them in one translation unit.
+
+## Method
+
+Every `jmp` and conditional jump of the code object's instructions (recursive
+descent) whose target is inside another routine and is not that routine's
+start. Routines are `bytematch.py`'s spans, so a routine nobody lists would
+show up as a false tie. The spans of the ties are then joined where they
+overlap. 628 such jumps.
+
+## Bounds
+
+These are lower bounds: each range lies in one unit, and nothing here says two
+neighbouring ranges are separate. The last address of a range is the start of
+its last function. Ranges below 0x140000 of two functions or more:
+
+| first | last | routines |
+| --- | --- | --- |
+| 0x11017c | 0x115e1e | 97 |
+| 0x1160a9 | 0x116bbf | 32 |
+| 0x116c1f | 0x116c8f | 2 |
+| 0x117cb7 | 0x1180c2 | 7 |
+| 0x118413 | 0x120435 | 97 |
+| 0x1204f8 | 0x12056c | 4 |
+| 0x120579 | 0x127ce5 | 170 |
+| 0x128496 | 0x1299c9 | 23 |
+| 0x12a0c2 | 0x134f12 | 111 |
+| 0x1354cc | 0x138ecc | 41 |
+| 0x13976f | 0x1397b5 | 2 |
+| 0x1397f2 | 0x139873 | 2 |
+| 0x13a2e1 | 0x13b7f1 | 23 |
+| 0x13be2c | 0x13c019 | 7 |
+| 0x13c9fb | 0x13f8b9 | 52 |
+| 0x13fd79 | 0x13fd91 | 2 |
+
+## The unit at 0x11017c
+
+Everything reconstructed so far, 0x11041d-0x113216, is inside the first range.
+Its ties across the file boundaries the batches had:
+
+| shared tail | in | jumped to from |
+| --- | --- | --- |
+| 0x111475, 0x111478, 0x111479 | 0x11138d | 27 routines, 0x110477 to 0x115e1e |
+| 0x111587 | 0x11147f | 0x11267e |
+| 0x1116e3 | 0x11162c | 0x114f76 |
+| 0x11190f | 0x1116ed | 0x111ea0 |
+| 0x1128b7, 0x1128ba | 0x112872 | 0x11017c, 0x1128c0, 0x11129c, 0x111dc5, 0x1123b8, 0x1125a1, 0x11561e |
+
+So `reconstruct/src/unit_11041d.c` holds all of 0x11041d-0x113216. The unit
+also has 0x11017c-0x11041d before it and runs on to 0x115e1e at least. Where
+it begins and ends is not known: 0x110010 and 0x110096 before it, and the
+routines from there to 0x1160a9 after it, have no tie either way.
+
+## What merging did
+
+Compared function by function with the seven separate files: the same 27 of 50
+match, none lost. Every one of the 23 others kept its status; these changed
+(bytes differing, before and after): 0x110477 449, 447; 0x11118a 32, 35;
+0x11129c 37, 33; 0x11138d 221, 219; 0x111dc5 6, 2; 0x111ea0 32, 25; 0x111fc8
+291, 290; 0x1123b8 8, 2; 0x1125a1 8, 2; 0x1126f3 156, 154; 0x112e3c 10, 5.
+
+## What the comparison cannot see yet
+
+0x111dc5, 0x1123b8 and 0x1125a1 now differ in nothing but the displacement of
+their jumps to 0x1128ba (checked instruction by instruction: same jump, and the
+code at our target equals the code at the original's). The displacement is the
+sum of the lengths of the functions between, so it comes right only when all of
+those have the original's length. `bytematch.py` compares those bytes
+literally. It would have to treat a jump out of a function as it treats a
+linker field: mask it, and check that the code reached is the original's.
+Until it does, a matcher cannot finish these three alone.
+
+0x11129c and 0x11118a have such jumps too, besides other differences. The
+jumps of 0x112904 and 0x112e3c to 0x111478/9 do not yet reach equal code,
+because 0x11138d, which holds that tail, does not match.
+
+## Files that continue it
+
+A batch decompiled while the file before it is queued gets its own file, to be
+merged once both jobs are done: `unit_113216.c` onwards continue
+`unit_11041d.c`'s translation unit.
+
+Queued files after the first: `unit_113216.c` (0x113216-0x113b27),
+`unit_113b27.c` (0x113b27-0x114080), `unit_114080.c` (0x114080-0x114737) and
+`unit_114737.c` (0x114737-0x114de0). When merging them into
+`unit_11041d.c`:
+
+- `worms.h` gained declarations that `unit_11041d.c` and the earlier files of
+  this list still repeat for themselves. The repeats agree and compile; drop
+  them.
+- 0x113d25, in `unit_113b27.c`, is a routine the code map does not list. It
+  needs a line in `bytematch.py`'s `UNLISTED`; until then 0x113c99 is compared
+  over both.

@@ -87,8 +87,8 @@ typedef struct {
     int32_t field_98;
     int32_t field_9c;
     int32_t field_a0;
-    int32_t field_a4;
-    int32_t field_a8;
+    uint8_t *field_a4;     /* sprite data: set to 0x201db0 by 0x113635 */
+    uint8_t *field_a8;
 } worm_t;
 STATIC_ASSERT(worm_t_size, sizeof(worm_t) == 0xac);
 
@@ -242,7 +242,7 @@ typedef struct {
     int32_t field_1976;                 /* 0x3389e0 */
     int32_t field_197a;                 /* 0x3389e4 */
     int32_t field_197e;                 /* 0x3389e8 */
-    int32_t field_1982;                 /* 0x3389ec */
+    char *field_1982;                   /* 0x3389ec: text of the chosen weapon, inferred */
     int32_t field_1986;                 /* 0x3389f0 */
     int32_t field_198a;                 /* 0x3389f4 */
     int32_t field_198e;                 /* 0x3389f8 */
@@ -413,6 +413,57 @@ extern int32_t dat_3354d0;
 /* 0x335510 */
 extern int32_t dat_335510;
 
+/* 0x1642f9: the prompt; 0x164313 and 0x16433c lie inside two such lines */
+extern char dat_1642f9[], dat_164313[], dat_16433c[];
+/* 0x164374: weapon text lines */
+extern char dat_164374[][41];
+/* 0x16dcd3 */
+extern int32_t dat_16dcd3;
+/* 0x16f37c */
+extern int32_t dat_16f37c;
+/* 0x16f3a4 */
+extern int32_t dat_16f3a4;
+/* 0x1c6a50 */
+extern uint8_t dat_1c6a50[];
+/* 0x3354e4 */
+extern int32_t dat_3354e4;
+/* 0x3354fc */
+extern int32_t dat_3354fc;
+/* 0x33550c */
+extern int32_t dat_33550c;
+
+/* 0x16dd2f */
+extern int32_t dat_16dd2f;
+/* 0x16dd37 */
+extern int32_t dat_16dd37;
+/* 0x16f390 */
+extern int32_t dat_16f390;
+/* 0x16f3a8 */
+extern int32_t dat_16f3a8;
+/* 0x1719cc */
+extern int32_t dat_1719cc;
+/* 0x201db0: 320-wide graphics */
+extern uint8_t dat_201db0[784][320];
+
+/* 0x16dd73 */
+extern int32_t dat_16dd73;
+/* 0x16dd33 */
+extern int32_t dat_16dd33;
+/* 0x16dd3f */
+extern int32_t dat_16dd3f;
+/* 0x16dd6b */
+extern int32_t dat_16dd6b;
+/* 0x16dd4b */
+extern int32_t dat_16dd4b;
+/* 0x16dda7 */
+extern int32_t dat_16dda7;
+/* 0x17206b */
+extern int32_t dat_17206b;
+/* 0x3354bc */
+extern char dat_3354bc[];
+/* 0x3354dc */
+extern int32_t dat_3354dc;
+
 /* Functions more than one unit uses. */
 
 /* 0x110456 */
@@ -446,5 +497,41 @@ void sub_11a21b(char *text);
 void sub_13d102(void);
 /* 0x13d13e */
 void sub_13d13e(void);
+/* 0x111915 */
+void sub_111915(const char *text, uint8_t *dst);
+/* 0x11147f */
+void sub_11147f(void);
+/* 0x11158f */
+void sub_11158f(void);
+/* 0x111c5c */
+void sub_111c5c(void);
+/* 0x11267e */
+void sub_11267e(void);
+/* 0x112e3c */
+void sub_112e3c(int seed);
+/* 0x113137 */
+void sub_113137(void);
+/* 0x11319f */
+void sub_11319f(void);
+/* 0x1131b2 */
+void sub_1131b2(char *name);
+/* 0x1169c7 */
+void sub_1169c7(void);
+/* 0x11870d */
+void sub_11870d(void);
+/* 0x128021 */
+int sub_128021(int low, int high);
+/* 0x110010 */
+void sub_110010(int from, int to);
+/* 0x110fe9 */
+void sub_110fe9(void);
+/* 0x113f98 */
+void sub_113f98(void);
+/* 0x128055 */
+int sub_128055(const char *text);
+/* 0x147572 */
+void sub_147572(const uint8_t *src, uint8_t *dst, int width, int height);
+/* 0x110096 */
+void sub_110096(int track, int level);
 
 #endif
