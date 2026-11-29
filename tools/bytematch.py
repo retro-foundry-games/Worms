@@ -45,7 +45,10 @@ FLAGS = ["-zq", "-oax", "-s", "-5r"]
 # Routines the code map does not list, nothing calling them by address:
 # unsplit, their bytes count as the routine before them.
 UNLISTED = (0x110e85, 0x111ea0, 0x113d25, 0x115477, 0x115502, 0x115591, 0x115a95, 0x115ab4,
-            0x11609b, 0x116210, 0x116420, 0x116aa0, 0x116b1e)
+            0x11609b, 0x116210, 0x116420, 0x116aa0, 0x116b1e, 0x11eae5, 0x120417, 0x12043c)
+
+# Data in the code object, {address: bytes}: no part of the routine it follows.
+DATA = {0x1203b1: 0x120417 - 0x1203b1}      # strings
 
 # What a compiler or linker puts between functions.
 FILLERS = [bytes.fromhex(h) for h in (
@@ -110,6 +113,10 @@ def spans():
         before = max((a for a in found if a <= table), default=None)
         if before is not None and before + found[before] >= table + 4 * entries:
             found[before] = table - before
+    for data, length in DATA.items():
+        before = max(a for a in found if a <= data)
+        if before + found[before] >= data + length:
+            found[before] = data - before
     return found
 
 
