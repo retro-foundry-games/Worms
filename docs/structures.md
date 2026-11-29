@@ -88,21 +88,31 @@ The meaning of the other records is not known; they are `rec<size>_t`.
 
 ## Outside the state
 
-- 0x16dcff, stride 12, 4: two displayed values per team and a third dword
-  (inferred from the units that draw the energy bars). 0x16dcef is an
-  `int32_t[4]` before it (inferred).
+- `dat_16dcff`, 12 bytes x 4: per team, two values the energy bars are drawn
+  from (`field_00` moves towards `field_04`, 0x1121b2) and a third dword.
+  `dat_16dcef` is an `int32_t[4]` before it. The grouping is inferred: the
+  instructions address these by constant address only.
 - Structures only one unit uses stay in that unit until a second one needs
-  them: the 12-byte `bar_t` at 0x174f00 and `message_t` at 0x174f48, and the
-  294-byte records at 0x172964.
+  them: `bar_t` (12 bytes, 0x174f00), `message_t` (0x174f48) and the 294-byte
+  records at 0x172964.
+
+## Shared functions
+
+`worms.h` declares each function more than one unit uses. One pair of
+declarations disagreed: 0x118117, now `(src, dst, x, y, width, height,
+src_pitch, dst_pitch)` as its clipping against 320 and 168 reads them
+(confirmed for the four register arguments and the first two on the stack; the
+pitches are inferred).
 
 ## What typing does to the code
 
-- 0x11041d, 0x110437, 0x110456: still match, and the byte comparer checks the
-  member offsets (moving 0x110456 to the wrong array is reported by address).
-- The unit at 0x110477: every function's result is unchanged.
-- A scratch copy of `unit_110fe9.c`, with only the types changed, turns
-  0x110fe9 (62/82 bytes, 20 differ) and 0x11103b (189/190, 97 differ) into
-  matches; its other functions' results are unchanged. So loose globals and
-  members of one object do not compile alike under Watcom 10.0a. This
-  supports, but does not prove, that the original reached these through one
-  object.
+- 0x11041d, 0x110437, 0x110456: match, and the byte comparer checks the member
+  offsets (moving 0x110456 to the wrong array is reported by address).
+- 0x110fe9 and 0x11103b match only with these globals typed as members of one
+  object; as loose globals they differed (62/82 bytes with 20 differing, and
+  189/190 with 97). So loose globals and members do not compile alike under
+  Watcom 10.0a. This supports, but does not prove, that the original reached
+  these through one object.
+- 0x112282, which sums `field_64` and writes `dat_16dcff`, went from 241 bytes
+  to 312 against the original's 310; it does not match yet.
+- No function that matched, or was unverified, changed status.

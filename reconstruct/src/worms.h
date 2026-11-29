@@ -413,4 +413,38 @@ extern int32_t dat_3354d0;
 /* 0x335510 */
 extern int32_t dat_335510;
 
+/* Functions more than one unit uses. */
+
+/* 0x110456 */
+void sub_110456(void);
+/* 0x111245 */
+void sub_111245(int c, uint8_t *dst, const uint8_t *font);
+/* 0x11162c */
+void sub_11162c(int y);
+/* 0x112282 */
+void sub_112282(void);
+/* 0x1123b8 */
+void sub_1123b8(uint8_t *dst, int pitch);
+/* 0x1126f3 */
+void sub_1126f3(void);
+/* 0x112857 */
+void sub_112857(void);
+/* 0x112904 */
+void sub_112904(void);
+/* 0x1129b6 */
+void sub_1129b6(void);
+/* 0x112a53 */
+void sub_112a53(char *text, int weapon);
+/* 0x116a7f */
+void sub_116a7f(int mode);
+/* 0x118117 */
+void sub_118117(const uint8_t *src, uint8_t *dst, int x, int y, int width,
+                int height, int src_pitch, int dst_pitch);
+/* 0x11a21b */
+void sub_11a21b(char *text);
+/* 0x13d102 */
+void sub_13d102(void);
+/* 0x13d13e */
+void sub_13d13e(void);
+
 #endif

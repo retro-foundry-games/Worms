@@ -1,14 +1,10 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x112a5e-0x113216. */
 /* wcc-flags: -zq -oax -s -5r */
 #include <stdint.h>
+
+#include "worms.h"
 #include <string.h>
 #pragma intrinsic(strcat)
-
-/* 172-byte records, as in unit_110fe9.c. */
-typedef struct {
-    int32_t f_00;
-    uint8_t pad_04[0xa8];
-} rec_t;
 
 /* 294-byte records whose first field is a name. */
 typedef struct {
@@ -16,29 +12,19 @@ typedef struct {
     uint8_t pad_04[0x122];
 } entry_t;
 
-extern int32_t dat_16dccf, dat_16dcef, dat_16dcf3, dat_16dcf7, dat_16dcfb;
-extern int32_t dat_16dcff, dat_16dd03, dat_16dd0b, dat_16dd0f;
-extern int32_t dat_16dd17, dat_16dd1b, dat_16dd23, dat_16dd27;
+extern int32_t dat_16dccf;
 extern int32_t dat_16dd57, dat_16dd5b, dat_16dd73, dat_16dd7b, dat_16dd8f, dat_16ddb3;
 extern int32_t dat_16f398, dat_16f3a4, dat_16f628, dat_16f692, dat_16f6b8, dat_16f6fc;
-extern int32_t dat_17278c, dat_1727f8;
+extern int32_t dat_1727f8;
 extern entry_t dat_172964[];
 extern int32_t dat_1745f6;
-extern uint8_t dat_175390[];
 extern char dat_1fcf90[];
-extern uint8_t dat_23f1b0[];
 extern uint8_t dat_342dd8[][8];
-extern rec_t dat_33755a[];
-extern int32_t dat_3354c8, dat_3354d0;
-extern int32_t dat_3388c2, dat_3388dc, dat_3388e0, dat_3388e4, dat_3388e8, dat_3388f0;
-extern int32_t dat_338900, dat_33892c, dat_338938, dat_33893c, dat_338940, dat_338944;
-extern int32_t dat_33895c, dat_338964, dat_338980, dat_338988, dat_338990, dat_3389c0;
-extern int32_t dat_3389d0, dat_3389e8, dat_3389f4, dat_3389f8, dat_338a3c, dat_338afc;
-extern int32_t dat_338b7c, dat_338b88, dat_338b94, dat_338b98, dat_338b9c, dat_338ba0;
-extern int32_t dat_338ba4;
+extern int32_t dat_3354c8;
 
 /* Text in the data object. */
-extern char dat_1603dd[], dat_1603f0[], dat_160421[], dat_160423[], dat_16044a[], dat_160460[];
+extern char dat_1603dd[], dat_1603f0[], dat_160421[], dat_160423[], dat_16044a[];
+extern char dat_160460[];
 extern char dat_160477[], dat_160482[], dat_160495[];
 /* Lines of 40 characters and a terminator: the weapon names and the source
  * they are copied from. */
@@ -46,12 +32,6 @@ extern char dat_164374[][41];
 extern char dat_164775[][41];
 extern char dat_164313[], dat_16433c[], dat_1642f9[];
 
-extern void sub_112857(void);
-extern void sub_112904(void);
-extern void sub_1123b8(uint8_t *dst, int pitch);
-extern void sub_112282(void);
-extern void sub_1126f3(void);
-extern void sub_1129b6(void);
 extern void sub_113635(void);
 extern void sub_113934(void);
 extern void sub_1144c0(void);
@@ -63,10 +43,8 @@ extern void sub_1164ee(void);
 extern void sub_11630c(void);
 extern int sub_11655b(const char *name);
 extern int sub_116590(const char *name);
-extern void sub_116a7f(int mode);
 extern void sub_116cd4(const char *pattern);
 extern void sub_11870d(void);
-extern void sub_11a21b(char *text);
 extern void sub_1204a0(void);
 extern void sub_12056c(void);
 extern void sub_120718(int arg);
@@ -78,14 +56,11 @@ extern void sub_131f07(void);
 extern void sub_13b093(void);
 extern void sub_13b5d4(void);
 extern void sub_13c408(void);
-extern void sub_13d102(void);
-extern void sub_13d13e(void);
 extern void sub_13fe04(void);
 extern int sub_14a29d(char *buf, const char *fmt, ...);
 extern int sub_14a2e3(const char *fmt, ...);
 extern void sub_14a306(int status);
 
-void sub_112a53(char *text, int weapon);
 void sub_112d8f(void);
 void sub_1131b2(char *name);
 
@@ -143,7 +118,7 @@ void sub_112a5e(void)
     sub_112a53(dat_164374[20], 14);
     sub_112a53(dat_164374[24], 19);
     sub_112a53(dat_164374[12], 21);
-    dat_3389e8 = 0;
+    dat_33706a.field_197e = 0;
 }
 
 /* 0x112ce8: counts the records in use. */
@@ -153,7 +128,7 @@ void sub_112ce8(void)
 
     dat_16dccf = 0;
     for (i = 0; i < 16; i++) {
-        if (dat_33755a[i].f_00 != 0)
+        if (dat_33706a.field_04d8[i].field_18 != 0)
             dat_16dccf++;
     }
 }
@@ -209,33 +184,33 @@ void sub_112e3c(int seed)
     sub_1204a0();
     sub_120718(0);
     sub_131f07();
-    dat_338990 = 0;
-    dat_338944 = 0;
-    dat_338a3c = 0;
-    dat_338988 = 0;
-    dat_33895c = 0;
-    dat_338afc = 0;
-    dat_338980 = 0;
-    dat_3389d0 = 0;
-    dat_338964 = 0;
+    dat_33706a.field_1926 = 0;
+    dat_33706a.field_18da = 0;
+    dat_33706a.field_19d2 = 0;
+    dat_33706a.field_191e = 0;
+    dat_33706a.field_18f2 = 0;
+    dat_33706a.field_1a92 = 0;
+    dat_33706a.field_1916 = 0;
+    dat_33706a.field_1966 = 0;
+    dat_33706a.field_18fa = 0;
     sub_113934();
     sub_11870d();
     dat_16f398 = 0;
     dat_3354c8 = 0;
     dat_16f6b8 = 0;
-    dat_338900 = 0;
-    dat_338940 = 1;
-    dat_338938 = 1;
-    dat_33892c = 0;
-    dat_338b7c = 0;
-    dat_338ba4 = 0;
-    dat_3388e0 = 0;
-    dat_3388e4 = 0;
-    dat_3389f8 = 0;
-    dat_3389f4 = 0;
-    dat_338b88 = 0x20000;
-    dat_3388c2 = 0;
-    dat_3388dc = dat_33893c;
+    dat_33706a.field_1896 = 0;
+    dat_33706a.field_18d6 = 1;
+    dat_33706a.field_18ce = 1;
+    dat_33706a.field_18c2 = 0;
+    dat_33706a.field_1b12 = 0;
+    dat_33706a.field_1b3a = 0;
+    dat_33706a.field_1876 = 0;
+    dat_33706a.field_187a = 0;
+    dat_33706a.field_198e = 0;
+    dat_33706a.field_198a = 0;
+    dat_33706a.field_1b1e = 0x20000;
+    dat_33706a.field_1858 = 0;
+    dat_33706a.field_1872 = dat_33706a.field_18d2;
     dat_16dd57 = 640;
     dat_16dd5b = 16;
     sub_113635();
@@ -255,23 +230,23 @@ void sub_112e3c(int seed)
     if (dat_16dd7b == 0 || dat_16f3a4 != 0) {
         sub_129a13(seed);
         if (dat_3354d0 == 1 || dat_3354d0 == 6 || dat_3354d0 == 9)
-            dat_3389c0 = 248;
+            dat_33706a.field_1956 = 248;
         else
-            dat_3389c0 = 230;
+            dat_33706a.field_1956 = 230;
     }
     sub_13b5d4();
     sub_112d10();
-    dat_16ddb3 = dat_3389c0 == 248;
+    dat_16ddb3 = dat_33706a.field_1956 == 248;
     sub_126d38();
     sub_112ce8();
-    dat_16dcff = dat_16dcef * 4;
-    dat_16dd0b = dat_16dcf3 * 4;
-    dat_16dd03 = 0;
-    dat_16dd0f = 0;
-    dat_16dd17 = dat_16dcf7 * 4;
-    dat_16dd1b = 0;
-    dat_16dd27 = 0;
-    dat_16dd23 = dat_16dcfb * 4;
+    dat_16dcff[0].field_00 = dat_16dcef[0] * 4;
+    dat_16dcff[1].field_00 = dat_16dcef[1] * 4;
+    dat_16dcff[0].field_04 = 0;
+    dat_16dcff[1].field_04 = 0;
+    dat_16dcff[2].field_00 = dat_16dcef[2] * 4;
+    dat_16dcff[2].field_04 = 0;
+    dat_16dcff[3].field_04 = 0;
+    dat_16dcff[3].field_00 = dat_16dcef[3] * 4;
     for (i = 0; i < 0xfc0; i++)
         dat_175390[i] = dat_23f1b0[i];
     sub_112a5e();
@@ -279,16 +254,16 @@ void sub_112e3c(int seed)
     sub_1126f3();
     sub_112857();
     sub_112904();
-    dat_338b98 = 0x3a0;
-    dat_338ba0 = 0x3a0;
-    dat_338b94 = 0x500;
-    dat_338b9c = 0x500;
+    dat_33706a.field_1b2e = 0x3a0;
+    dat_33706a.field_1b36 = 0x3a0;
+    dat_33706a.field_1b2a = 0x500;
+    dat_33706a.field_1b32 = 0x500;
     sub_1129b6();
     sub_112282();
-    dat_3388c2 = 0;
-    dat_338b88 = 0x20000;
-    dat_3388e8 = 1;
-    dat_3388f0 = -0xa000;
+    dat_33706a.field_1858 = 0;
+    dat_33706a.field_1b1e = 0x20000;
+    dat_33706a.field_187e = 1;
+    dat_33706a.field_1886 = -0xa000;
     if (dat_16dd73 != 0)
         sub_1145d4();
     else

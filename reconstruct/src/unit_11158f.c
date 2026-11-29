@@ -2,12 +2,7 @@
 /* wcc-flags: -zq -oax -s -5r */
 #include <stdint.h>
 
-/* 172-byte records, as in unit_110fe9.c. */
-typedef struct {
-    uint8_t pad_00[0x3c];
-    int32_t f_3c;
-    uint8_t pad_40[0x6c];
-} rec_t;
+#include "worms.h"
 
 /* One queued message. */
 typedef struct {
@@ -18,11 +13,9 @@ typedef struct {
 
 extern int32_t dat_16e07c[4];
 extern char *dat_16e0e0[];
-extern uint8_t dat_16df3a[16][16];
 extern uint8_t dat_16e03b[4][16];
 extern int32_t dat_16f364, dat_16f368, dat_16f36c, dat_16f370, dat_16f374;
 extern int32_t dat_17223c;
-extern int32_t dat_17278c;
 extern message_t dat_174f48[4];
 extern uint16_t dat_196350[];
 extern uint8_t dat_1c6a50[];
@@ -30,32 +23,24 @@ extern uint8_t dat_1cdd50[];
 extern uint8_t dat_1cdda0[];
 extern uint8_t dat_1cddf0[];
 extern uint8_t dat_1cde40[];
-extern uint8_t dat_25b2f0[];
 extern uint8_t dat_26def0[];
-extern uint8_t dat_2ac1f0[];
 extern uint8_t dat_2addb0[];
-extern rec_t dat_33755a[];
 extern int32_t dat_3354e4, dat_3354ec, dat_3354f8, dat_3354fc, dat_33550c;
-extern uint16_t dat_3388ce;
-extern int32_t dat_338b7c;
 
 /* Message templates and their fixed parts, 40 characters each. */
 extern char dat_164175[], dat_16419e[], dat_1641c7[];
 extern char dat_16427e[], dat_1642a7[], dat_1642d0[];
 
-extern void sub_111245(int c, uint8_t *dst, const uint8_t *font);
-extern void sub_118117(const uint8_t *src, uint8_t *dst, int x, int y, int width, int height,
-                       int src_pitch, int dst_pitch);
 extern void sub_14a122(const uint8_t *src, uint8_t *dst);
 
 void sub_111915(const char *text, uint8_t *dst);
 
 /* A point of the 960-wide landscape is solid if its pixel is not 128 or its
- * 2x2 cell has one of the bits in dat_3388ce. */
+ * 2x2 cell has one of the bits in dat_33706a.field_1864. */
 #define SOLID(x, y)                                                       \
     ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
      ((dat_2addb0[(y) * 960 + (x)] != 128) |                              \
-      (dat_196350[(y) / 2 * 480 + (x) / 2] & dat_3388ce)))
+      (dat_196350[(y) / 2 * 480 + (x) / 2] & dat_33706a.field_1864)))
 
 /* 0x11158f */
 void sub_11158f(void)
@@ -158,22 +143,22 @@ void sub_1119dd(void)
     dat_16f36c %= 4;
     dat_16f370++;
     if (text == dat_164175) {
-        pos = (40 - (dat_33755a[n].f_3c + 8)) / 2;
+        pos = (40 - (dat_33706a.field_04d8[n].field_54 + 8)) / 2;
         for (i = 0; i < 40; i++)
             text[i] = ' ';
         for (i = 0; i < 9; i++)
             text[pos + i] = dat_16427e[i];
-        for (i = 0; i < dat_33755a[n].f_3c; i++)
+        for (i = 0; i < dat_33706a.field_04d8[n].field_54; i++)
             text[pos + 8 + i] = dat_16df3a[n][i];
     }
     if (text == dat_16419e) {
-        pos = (40 - (dat_33755a[n].f_3c + 14)) / 2;
+        pos = (40 - (dat_33706a.field_04d8[n].field_54 + 14)) / 2;
         for (i = 0; i < 40; i++)
             text[i] = ' ';
-        for (i = 0; i < dat_33755a[n].f_3c; i++)
+        for (i = 0; i < dat_33706a.field_04d8[n].field_54; i++)
             text[pos + i] = dat_16df3a[n][i];
         for (i = 0; i < 14; i++)
-            text[pos + dat_33755a[n].f_3c + 1 + i] = dat_1642a7[i];
+            text[pos + dat_33706a.field_04d8[n].field_54 + 1 + i] = dat_1642a7[i];
     }
     if (text == dat_1641c7) {
         /* dat_16e07c is a team name's width in pixels, 5 a character. */
@@ -208,7 +193,7 @@ void sub_111c5c(void)
     if (dat_3354fc == -1)
         dat_16f374 = 0;
     if (dat_16f374 && dat_3354fc != -1)
-        dat_338b7c = 50;
+        dat_33706a.field_1b12 = 50;
     if (dat_3354e4 == 1 && dat_3354fc > 0)
         dat_3354fc--;
     if (dat_3354fc != 0 && dat_3354e4 == 0) {

@@ -2,25 +2,18 @@
 /* wcc-flags: -zq -oax -s -5r */
 #include <stdint.h>
 
+#include "worms.h"
+
 extern int32_t dat_165307, dat_16530b;
-extern int32_t dat_16dcb3, dat_16dcb7, dat_16dcbf, dat_16dcc3, dat_16dccb;
-extern uint8_t dat_175390[];
+extern int32_t dat_16dcb3, dat_16dcb7, dat_16dcbf;
 extern uint8_t dat_1fd530[];
 extern uint8_t dat_2430b0[];
-extern uint8_t dat_25b2f0[];
-extern uint8_t dat_25b300[];
 extern uint8_t dat_2684f0[];
-extern int32_t dat_335510;
-extern int32_t dat_3388c6, dat_3388f4, dat_338914, dat_338918, dat_33891c, dat_338920;
-extern int32_t dat_338924, dat_338934, dat_3389e8, dat_338b84, dat_338b90;
 
-extern void sub_11162c(int y);
 extern void sub_114f76(int y);
 extern void sub_11691b(void);
-extern void sub_116a7f(int mode);
 extern void sub_1169c7(void);
 extern void sub_118053(const uint8_t *src, uint8_t *dst);
-extern void sub_11a21b(char *text);
 extern void sub_120453(int arg);
 extern void sub_1276dd(int y);
 extern void sub_14744a(const uint8_t *src, uint8_t *dst);
@@ -38,10 +31,10 @@ void sub_1126f3(void)
     int row;
     int x;
 
-    ticks = dat_338b84 - dat_16dcb7;
+    ticks = dat_33706a.field_1b1a - dat_16dcb7;
     if (ticks < 0 || ticks > 50)
         ticks = 0;
-    dat_16dcb7 = dat_338b84;
+    dat_16dcb7 = dat_33706a.field_1b1a;
     if (dat_16dcc3 != 0 || dat_16dccb != 0) {
         dat_16dcb3 += ticks;
         if (dat_16dcb3 > 40)
@@ -51,7 +44,7 @@ void sub_1126f3(void)
         if (dat_16dcb3 < 0)
             dat_16dcb3 = 0;
     }
-    top = 16 - (dat_16dcb3 + dat_338b90 / 5);
+    top = 16 - (dat_16dcb3 + dat_33706a.field_1b26 / 5);
     sub_1276dd(top + 2);
     sub_114f76(top);
     sub_11162c(top);
@@ -123,14 +116,14 @@ void sub_112904(void)
         sub_1128c0(dat_2430b0, dat_25b2f0 + 0xdca5);
         sub_1128c0(dat_2430b0, dat_25b2f0 + 0xdcff);
     }
-    dat_3388f4 = 16;
-    dat_338920 = 16;
-    dat_338924 = 16;
-    dat_3388c6 = 0;
-    dat_338914 = 0;
-    dat_338918 = 0;
-    dat_33891c = 0;
-    dat_338934 = 0;
+    dat_33706a.field_188a = 16;
+    dat_33706a.field_18b6 = 16;
+    dat_33706a.field_18ba = 16;
+    dat_33706a.field_185c = 0;
+    dat_33706a.field_18aa = 0;
+    dat_33706a.field_18ae = 0;
+    dat_33706a.field_18b2 = 0;
+    dat_33706a.field_18ca = 0;
     dat_165307 = 2;
     dat_16530b = 1;
 }
@@ -161,6 +154,6 @@ void sub_1129b6(void)
 /* 0x112a53: `text` stays in EAX, where 0x11a21b reads it. */
 void sub_112a53(char *text, int weapon)
 {
-    dat_3389e8 = weapon;
+    dat_33706a.field_197e = weapon;
     sub_11a21b(text);
 }

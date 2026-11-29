@@ -2,13 +2,7 @@
 /* wcc-flags: -zq -oax -s -5r */
 #include <stdint.h>
 
-/* 172-byte records, as in unit_110fe9.c. */
-typedef struct {
-    int32_t f_00;
-    uint8_t pad_04[0x48];
-    int32_t f_4c;
-    uint8_t pad_50[0x5c];
-} rec_t;
+#include "worms.h"
 
 /* A bar to redraw: how much of its 133 pixels is filled, and where. */
 typedef struct {
@@ -17,21 +11,15 @@ typedef struct {
     uint8_t *dst;
 } bar_t;
 
-extern int32_t dat_16dcc3, dat_16dcd3;
-extern int32_t dat_16dcef, dat_16dcf3, dat_16dcf7, dat_16dcfb;
+extern int32_t dat_16dcd3;
 /* Per team: the value shown and the value it moves to. */
-extern int32_t dat_16dcff, dat_16dd03, dat_16dd0b, dat_16dd0f;
-extern int32_t dat_16dd17, dat_16dd1b, dat_16dd23, dat_16dd27;
 extern int32_t dat_16f378, dat_16f37c;
 extern bar_t dat_174f00[6];
 extern uint8_t dat_201db0[];
-extern uint8_t dat_23f1b0[], dat_23f24b[], dat_240170[], dat_240290[], dat_241130[], dat_2411cb[];
-extern uint8_t dat_241910[], dat_2419ab[], dat_2420f0[], dat_242210[], dat_2428d0[], dat_2429f0[];
+extern uint8_t dat_23f24b[], dat_240170[], dat_240290[], dat_241130[], dat_2411cb[];
+extern uint8_t dat_241910[], dat_2419ab[], dat_2420f0[], dat_242210[], dat_2428d0[];
+extern uint8_t dat_2429f0[];
 extern uint8_t dat_26edf0[];
-extern rec_t dat_33755a[];
-extern int32_t dat_3388c6, dat_3388f4, dat_338914, dat_338918, dat_33891c, dat_338920;
-extern int32_t dat_338924, dat_338930, dat_338934, dat_338938, dat_338b7c, dat_338b84;
-extern int32_t dat_3389c4;
 
 extern int sub_135992(int low, int high);
 
@@ -45,10 +33,10 @@ void sub_111dc5(const uint8_t *src, uint8_t *dst)
     int end;
     int x, y;
 
-    if (dat_3388f4 != dat_338930 && dat_3388f4 != 17 && dat_338938 != 0) {
-        dat_338930 = dat_338920;
-        start = dat_338924 - 16;
-        end = (dat_338920 - 16) * 150 / 134;
+    if (dat_33706a.field_188a != dat_33706a.field_18c6 && dat_33706a.field_188a != 17 && dat_33706a.field_18ce != 0) {
+        dat_33706a.field_18c6 = dat_33706a.field_18b6;
+        start = dat_33706a.field_18ba - 16;
+        end = (dat_33706a.field_18b6 - 16) * 150 / 134;
         if (end > 149)
             end = 149;
         dst += 0xea65;
@@ -166,7 +154,7 @@ void sub_1121b2(int32_t *shown, int32_t *total, int slot, uint8_t *dst, int pitc
             if (*shown < *total)
                 *shown = *total;
         }
-        dat_338b7c = 50;
+        dat_33706a.field_1b12 = 50;
         width = 133 - *shown * 133 / (full * 4);
         if (width < 0)
             width = 0;
@@ -181,33 +169,33 @@ void sub_1121b2(int32_t *shown, int32_t *total, int slot, uint8_t *dst, int pitc
     }
 }
 
-/* 0x112282: totals f_4c over each team's four records. */
+/* 0x112282: totals field_64 (energy, inferred) over each team's four worms. */
 void sub_112282(void)
 {
     int i;
 
-    dat_16dd03 = 0;
-    dat_16dd0f = 0;
-    dat_16dd1b = 0;
-    dat_16dd27 = 0;
+    dat_16dcff[0].field_04 = 0;
+    dat_16dcff[1].field_04 = 0;
+    dat_16dcff[2].field_04 = 0;
+    dat_16dcff[3].field_04 = 0;
     for (i = 0; i < 4; i++) {
-        if (dat_33755a[i].f_00 != 0)
-            dat_16dd03 += dat_33755a[i].f_4c;
-        if (dat_33755a[i + 4].f_00 != 0)
-            dat_16dd0f += dat_33755a[i + 4].f_4c;
-        if (dat_33755a[i + 8].f_00 != 0)
-            dat_16dd1b += dat_33755a[i + 8].f_4c;
-        if (dat_33755a[i + 12].f_00 != 0)
-            dat_16dd27 += dat_33755a[i + 12].f_4c;
+        if (dat_33706a.field_04d8[i].field_18 != 0)
+            dat_16dcff[0].field_04 += dat_33706a.field_04d8[i].field_64;
+        if (dat_33706a.field_04d8[i + 4].field_18 != 0)
+            dat_16dcff[1].field_04 += dat_33706a.field_04d8[i + 4].field_64;
+        if (dat_33706a.field_04d8[i + 8].field_18 != 0)
+            dat_16dcff[2].field_04 += dat_33706a.field_04d8[i + 8].field_64;
+        if (dat_33706a.field_04d8[i + 12].field_18 != 0)
+            dat_16dcff[3].field_04 += dat_33706a.field_04d8[i + 12].field_64;
     }
-    if (dat_16dd03 != 0 && dat_16dd03 < 10)
-        dat_16dd03 = 10;
-    if (dat_16dd0f != 0 && dat_16dd0f < 10)
-        dat_16dd0f = 10;
-    if (dat_16dd1b != 0 && dat_16dd1b < 10)
-        dat_16dd1b = 10;
-    if (dat_16dd27 != 0 && dat_16dd27 < 10)
-        dat_16dd27 = 10;
+    if (dat_16dcff[0].field_04 != 0 && dat_16dcff[0].field_04 < 10)
+        dat_16dcff[0].field_04 = 10;
+    if (dat_16dcff[1].field_04 != 0 && dat_16dcff[1].field_04 < 10)
+        dat_16dcff[1].field_04 = 10;
+    if (dat_16dcff[2].field_04 != 0 && dat_16dcff[2].field_04 < 10)
+        dat_16dcff[2].field_04 = 10;
+    if (dat_16dcff[3].field_04 != 0 && dat_16dcff[3].field_04 < 10)
+        dat_16dcff[3].field_04 = 10;
 }
 
 /* 0x1123b8 */
@@ -215,34 +203,34 @@ void sub_1123b8(uint8_t *dst, int pitch)
 {
     int rate;
 
-    rate = dat_338b84 - dat_16f37c;
-    dat_16f37c = dat_338b84;
+    rate = dat_33706a.field_1b1a - dat_16f37c;
+    dat_16f37c = dat_33706a.field_1b1a;
     if (rate > 4)
         rate = 4;
     else if (rate == 0)
         rate = 1;
     if (dat_16dcd3 == 2) {
-        sub_1121b2(&dat_16dcff, &dat_16dd03, 0, dst, pitch, rate, dat_16dcef);
-        sub_1121b2(&dat_16dd0b, &dat_16dd0f, 1, dst, pitch, rate, dat_16dcf3);
+        sub_1121b2(&dat_16dcff[0].field_00, &dat_16dcff[0].field_04, 0, dst, pitch, rate, dat_16dcef[0]);
+        sub_1121b2(&dat_16dcff[1].field_00, &dat_16dcff[1].field_04, 1, dst, pitch, rate, dat_16dcef[1]);
     }
     if (dat_16dcd3 >= 3) {
-        sub_1121b2(&dat_16dcff, &dat_16dd03, 2, dst, pitch, rate, dat_16dcef);
-        sub_1121b2(&dat_16dd0b, &dat_16dd0f, 4, dst, pitch, rate, dat_16dcf3);
-        sub_1121b2(&dat_16dd17, &dat_16dd1b, 3, dst, pitch, rate, dat_16dcf7);
-        sub_1121b2(&dat_16dd23, &dat_16dd27, 5, dst, pitch, rate, dat_16dcfb);
+        sub_1121b2(&dat_16dcff[0].field_00, &dat_16dcff[0].field_04, 2, dst, pitch, rate, dat_16dcef[0]);
+        sub_1121b2(&dat_16dcff[1].field_00, &dat_16dcff[1].field_04, 4, dst, pitch, rate, dat_16dcef[1]);
+        sub_1121b2(&dat_16dcff[2].field_00, &dat_16dcff[2].field_04, 3, dst, pitch, rate, dat_16dcef[2]);
+        sub_1121b2(&dat_16dcff[3].field_00, &dat_16dcff[3].field_04, 5, dst, pitch, rate, dat_16dcef[3]);
     }
 }
 
 /* 0x1124be */
 void sub_1124be(void)
 {
-    if (dat_3388c6 != 0) {
+    if (dat_33706a.field_185c != 0) {
         if (dat_16dcc3 != 0)
-            dat_338914 = 0;
+            dat_33706a.field_18aa = 0;
         else
-            dat_338914 = sub_135992(-dat_3389c4, dat_3389c4);
-        dat_338934 = -400;
-        dat_3388c6 = 0;
+            dat_33706a.field_18aa = sub_135992(-dat_33706a.field_195a, dat_33706a.field_195a);
+        dat_33706a.field_18ca = -400;
+        dat_33706a.field_185c = 0;
     }
 }
 
@@ -273,11 +261,11 @@ void sub_1125a1(const uint8_t *src, uint8_t *dst)
     int start;
     int value;
 
-    if (dat_338914 != dat_338934) {
-        start = dat_33891c;
-        dat_338934 = dat_338918;
-        if (dat_3389c4 != 0)
-            value = dat_338918 * 58 / dat_3389c4;
+    if (dat_33706a.field_18aa != dat_33706a.field_18ca) {
+        start = dat_33706a.field_18b2;
+        dat_33706a.field_18ca = dat_33706a.field_18ae;
+        if (dat_33706a.field_195a != 0)
+            value = dat_33706a.field_18ae * 58 / dat_33706a.field_195a;
         else
             value = 0;
         dst += 0xdc00;

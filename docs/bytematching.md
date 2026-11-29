@@ -20,7 +20,11 @@ names what the original's names; `UNVERIFIED` means one could not be checked.
 - **The C stays a program.** No inline assembly, no `#pragma aux` with code
   bytes, no `volatile`, dead statement or cast whose only job is to move a
   byte. A function that does not match stays as readable, correct C, with the
-  closest form kept and a comment saying what differs.
+  closest form kept and a comment saying what differs. The closest form means
+  the closest that still reads as the program: a rewrite tried for its bytes
+  that did not reach `MATCH` is undone, however many bytes it gained (a
+  multiplication split in two, a symbol invented inside a buffer, a parameter
+  reused as a byte offset).
 - **Behaviour first.** A form that is nearer in bytes and does something else
   is wrong.
 - **Nothing of the game's content in source**: no string tables, palettes,
@@ -72,8 +76,11 @@ overrides that with a `/* wcc-flags: ... */` line.
 | Jump tables lie before their function, so a function's code map span ends with the next function's table and its table fields are `UNVERIFIED` | 0x110a20, 0x110b58 |
 | 0x110477 ends in `jmp 0x111478`, the epilogue of a later function: both are in one translation unit | 0x110999 |
 | 0x110477's store targets/order/values and 0x11099e's arithmetic agree, but their register allocation differs; declaration types, temporaries, pointer forms, optimization subsets and 10.0a-10.6 did not resolve it | open: 449 and 93 differing bytes respectively; adding the later unit supplies 0x110477's shared epilogue but not its register allocation |
-| 0x1110f9, 0x11115c and 0x111245 match with `-oax -s -5r`; 0x111245 does not with `-oaxt` | `reconstruct/src/unit_110fe9.c` |
-| 0x110fe9 recomputes `index * 0xac` for every access; no option or version (10.0a-10.6) tried so far keeps the compiler from reusing it | open |
+| 0x1110f9, 0x11115c and 0x111245 match with both `-oax` and `-ox`; 0x111245 does not with `-oaxt` | `reconstruct/src/unit_110fe9.c` |
+| Globals that are members of one object compile unlike loose globals: with the game state typed as one struct, 0x110fe9 recomputes `index * 0xac` for every access, and 0x11103b keeps its redundant store and reloads, under the default flags | `unit_110fe9.c`: both match; as loose globals neither did |
+| What a unit's later function says can change the bytes of an earlier one | `unit_110fe9.c`: taking a `worm_t *` in 0x11138d changed 0x11118a, which comes before it (187 bytes, 32 differing, became 185, 90) |
+| Source statement order can change register allocation | 0x11129c: the 24 orders of its four initialisations give 37 to 212 differing bytes (open) |
+| A plain byte fill loop compiles to a call to `__STOSB`; the original has the loop. `a[i++]` with an empty loop step keeps the loop, but the function still differs, so the plain form stays | open: 0x11147f |
 | 0x111915 matches with `-oax -s -5r` | `reconstruct/src/unit_11158f.c` |
 | 0x1124be matches with `-oax -s -5r` | `reconstruct/src/unit_111dc5.c` |
 | The code map lists no routine at 0x110e85 or 0x111ea0; `bytematch.py` splits those spans itself (`UNLISTED`) | `push ebx; push ecx` at 0x110e85, `push esi` at 0x111ea0 |

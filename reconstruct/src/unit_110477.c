@@ -39,13 +39,10 @@ extern char dat_160301[];
 
 extern void sub_110010(int from, int to);
 extern void sub_110096(int track, int level);
-extern void sub_110456(void);
 extern void sub_11666b(const char *name, void *dst);
 extern void sub_13c3ad(void);
 extern void sub_13c3d9(void);
 extern int sub_13c459(void);
-extern void sub_13d102(void);
-extern void sub_13d13e(void);
 
 /* 0x110477: store order and values agree, but the constant registers differ;
  * the original also shares an epilogue with the later function at 0x11138d. */
