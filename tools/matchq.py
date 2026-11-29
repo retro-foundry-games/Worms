@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""The queue of reconstructed units for the one Kimi byte matcher.
+"""The queue of reconstructed units for the one byte matcher.
 
     python3 tools/matchq.py add UNIT.c      # queue every function in a unit
-    python3 tools/matchq.py worker          # the matcher; runs until `stop`
+    python3 tools/matchq.py worker          # Kimi as the matcher; runs until `stop`
+    python3 tools/matchq.py take            # an agent as the matcher: the next job's brief
+    python3 tools/matchq.py finish          # ...and its result, judged and reported
     python3 tools/matchq.py status
     python3 tools/matchq.py stop            # after the job in hand
 
 A queued unit belongs to the matcher until its job is reported done: edit it
 before that and one of you loses the work. The matcher does not commit; whoever
-commits verifies first. One worker only: a second one exits.
+commits verifies first. One matcher only: `take` refuses while the Kimi worker
+runs or a taken job is unfinished (`take` then repeats its brief). An agent
+watches its own quota: nothing here can see its context.
 
 Quotas on the matcher's context, in tokens. SOFT: a job starts a fresh Kimi
 session unless the old one has room for a whole job under it. HARD: the running
 job is killed.
 
-State is in out/matchq/. The worker prints one line per event.
+State is in out/matchq/. Events are one line each: the worker prints them, and
+`take` and `finish` also append them to out/matchq/events.log.
 """
 import fcntl
 import hashlib
@@ -32,6 +37,7 @@ REPO = Path(__file__).resolve().parent.parent
 STATE = REPO / "out" / "matchq"
 QUEUE, DONE, SESSION = STATE / "queue.jsonl", STATE / "done.jsonl", STATE / "session.json"
 STOP, LOCK = STATE / "stop", STATE / "worker.lock"
+TAKEN, EVENTS = STATE / "taken.json", STATE / "events.log"
 KIMI = Path(os.environ.get("KIMI", "~/.kimi-code/bin/kimi")).expanduser()
 KIMI_HOME = Path("~/.kimi-code").expanduser()
 SOFT, HARD = 400_000, 600_000
@@ -182,6 +188,63 @@ def run_job(job):
             "log": str(log.relative_to(REPO))}
 
 
+def report(text):
+    """An event of an agent's job: to the log the worker's events go to."""
+    with open(EVENTS, "a") as f:
+        f.write(f"{time.strftime('%H:%M:%S')} {text}\n")
+
+
+def worker_running():
+    STATE.mkdir(parents=True, exist_ok=True)
+    with open(LOCK, "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return True
+    return False
+
+
+def take():
+    if worker_running():
+        sys.exit("the Kimi worker is running")
+    if TAKEN.exists():
+        print(json.loads(TAKEN.read_text())["brief"])
+        return
+    for job in pending():
+        before = judge(job["unit"])
+        if all(r["status"] == "MATCH" for r in before):
+            append(DONE, {**job, "result": tally(before), "note": "already matched", "finished": time.time()})
+            report(f"JOB {job['id']} done {job['unit']}: {tally(before)} note=already matched")
+            continue
+        head, files = snapshot()
+        brief = prompt_for(job, before, True)
+        TAKEN.write_text(json.dumps({"job": job, "head": head, "files": files, "started": time.time(),
+                                     "brief": brief}))
+        report(f"JOB {job['id']} start {job['unit']}")
+        print(brief)
+        return
+    print("queue empty")
+
+
+def finish():
+    if not TAKEN.exists():
+        sys.exit("no job is taken")
+    taken = json.loads(TAKEN.read_text())
+    job, files = taken["job"], taken["files"]
+    head_after, files_after = snapshot()
+    changed = sorted(k for k in set(files) | set(files_after) if files.get(k) != files_after.get(k))
+    alarms = (["HEAD moved"] if head_after != taken["head"] else []) \
+        + ([f"guarded files changed: {changed}"] if changed else [])
+    outcome = {"result": tally(judge(job["unit"])), "seconds": int(time.time() - taken["started"]),
+               "alarms": alarms, "by": "agent"}
+    append(DONE, {**job, **outcome, "finished": time.time()})
+    TAKEN.unlink()
+    line = f"JOB {job['id']} done {job['unit']}: {outcome['result']} seconds={outcome['seconds']}" \
+        + (f" alarms={alarms}" if alarms else "")
+    report(line)
+    print(line)
+
+
 def worker():
     STATE.mkdir(parents=True, exist_ok=True)
     lock = open(LOCK, "w")
@@ -189,6 +252,8 @@ def worker():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         sys.exit("a matcher is already running")
+    if TAKEN.exists():
+        sys.exit("an agent has a job taken")
     STOP.unlink(missing_ok=True)
     say("matcher up")
     while not STOP.exists():
@@ -227,6 +292,10 @@ def main(argv):
         print(f"queued job {job['id']}: {unit}")
     elif argv == ["worker"]:
         worker()
+    elif argv == ["take"]:
+        take()
+    elif argv == ["finish"]:
+        finish()
     elif argv == ["status"]:
         for r in lines(DONE):
             print(f"done    {r['id']:3} {r['unit']:44} {r['result']} {r.get('alarms') or ''}")
