@@ -197,3 +197,9 @@ time or was wrong: what was seen, the evidence, the workaround, the idea.
 - At 0x112a53 (`mov [0x3389e8],edx; jmp 0x11a21b`) kuna passes EAX through to
   the tail-called function; 0x11a21b does read EAX (`add eax,ebx` at 0x11a244)
   although its first instructions do not.
+
+## In use here
+
+`tools/kuna.sh` takes the spec of entries 8 and 14 by default:
+`tools/kuna_specs.py` generates it into `out/kuna-specs` from the specs the
+installed kuna carries.

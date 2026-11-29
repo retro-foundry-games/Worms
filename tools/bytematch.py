@@ -40,7 +40,11 @@ SYMBOLS = REPO / "reconstruct" / "symbols.txt"
 CODEMAP = REPO / "out" / "codemap.json"
 
 # A unit may replace these with a line:  /* wcc-flags: -zq ... */
-FLAGS = ["-zq", "-oaxt", "-s", "-4r"]
+FLAGS = ["-zq", "-oax", "-s", "-5r"]
+
+# Routines the code map does not list, nothing calling them by address:
+# unsplit, their bytes count as the routine before them.
+UNLISTED = (0x110e85, 0x111ea0)
 
 # What a compiler or linker puts between functions.
 FILLERS = [bytes.fromhex(h) for h in (
@@ -81,9 +85,16 @@ def address_of(name, table):
 
 
 def spans():
+    """{address: length} of every routine."""
     if not CODEMAP.exists():
         sys.exit(f"{CODEMAP} is missing: run codemap.py --json (see CLAUDE.md)")
-    return {r["start"]: r["span"] for r in json.loads(CODEMAP.read_text())["routines"]}
+    found = {r["start"]: r["span"] for r in json.loads(CODEMAP.read_text())["routines"]}
+    for start in UNLISTED:
+        before = max(a for a in found if a < start)
+        if before + found[before] > start:
+            found[start] = before + found[before] - start
+            found[before] = start - before
+    return found
 
 
 def only_filler(data):

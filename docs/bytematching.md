@@ -38,7 +38,7 @@ convention); the source says `sub_110437`.
 
 ## What is known about the compiler
 
-`tools/bytematch.py` compiles with Watcom 10.0a and `-zq -oaxt -s -4r`. A unit
+`tools/bytematch.py` compiles with Watcom 10.0a and `-zq -oax -s -5r`. A unit
 overrides that with a `/* wcc-flags: ... */` line.
 
 | finding | evidence |
@@ -52,7 +52,7 @@ overrides that with a `/* wcc-flags: ... */` line.
 | 0x110fe9 recomputes `index * 0xac` for every access; no option or version (10.0a-10.6) tried so far keeps the compiler from reusing it | open |
 | 0x111915 matches with `-oax -s -5r` | `reconstruct/src/unit_11158f.c` |
 | 0x1124be matches with `-oax -s -5r` | `reconstruct/src/unit_111dc5.c` |
-| The code map has no routine at 0x110e85 or 0x111ea0: the routine before each gets its bytes in its span (0x110b94, 0x111dc5), so those two compare as the wrong length | `push ebx; push ecx` at 0x110e85, `push esi` at 0x111ea0 |
+| The code map lists no routine at 0x110e85 or 0x111ea0; `bytematch.py` splits those spans itself (`UNLISTED`) | `push ebx; push ecx` at 0x110e85, `push esi` at 0x111ea0 |
 | `-oax -s -5r` also gives 0x112857, 0x1129b6, 0x112a53, 0x112a5e (650 bytes), 0x112d10, 0x112d8f and 0x1131b2 | `unit_1126f3.c`, `unit_112a5e.c` |
 | `#pragma intrinsic(strcat)` gives the inline `repne scasb` and pairwise copy | 0x1131b2 |
 | 0x14a29d and 0x14a2e3 are called as variadic functions (arguments on the stack, popped by the caller) | `int f(char *, const char *, ...)` matches at 0x112d10, 0x112d8f, 0x1131b2 |
