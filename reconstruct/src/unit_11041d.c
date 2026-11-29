@@ -101,7 +101,6 @@ extern char *dat_16e0e0[];
 extern queue_state_t dat_16f364;
 /* Per team: the value shown and the value it moves to. */
 extern int32_t dat_16f378;
-extern int32_t dat_16f398;
 extern int32_t dat_17223c;
 extern entry_t dat_172964[];
 extern int32_t dat_1745f6;
@@ -125,9 +124,6 @@ extern int32_t dat_3354c8;
 extern int32_t dat_3354cc;
 extern int32_t dat_3354ec, dat_3354f8;
 
-extern void sub_120453(int arg);
-extern void sub_1204a0(void);
-extern void sub_12056c(void);
 extern void sub_126d38(void);
 extern void sub_1276dd(int y);
 extern void sub_129753(void);
@@ -166,7 +162,6 @@ extern char dat_1640fa[];
 extern char dat_164101[];
 extern char dat_164117[];
 extern char dat_164123[];
-extern char dat_16414c[];
 extern char dat_164365[];
 extern char dat_164b9f[];
 extern char dat_164bc8[];
@@ -207,7 +202,6 @@ extern int32_t dat_3354d4;
 extern rec35a9b0_t dat_35a9b0[128];
 extern int32_t dat_35b5b0[8];
 extern int32_t dat_35b8fc;
-extern void sub_120579(void *data);
 extern void sub_129eb7(void);
 extern void sub_13c425(int arg);
 extern int sub_14a340(const char *a, const char *b);
@@ -229,7 +223,6 @@ void sub_112d8f(void);
 void sub_1131b2(char *name);
 
 extern int32_t dat_16f61c;
-extern int32_t dat_1726d4;
 /* One per team. */
 extern int32_t dat_171d4c[4];
 
@@ -253,15 +246,12 @@ extern void sub_134879(void);
 extern char dat_160503[], dat_160519[], dat_16052f[], dat_160543[], dat_160557[];
 extern char dat_16056b[];
 extern int32_t dat_16ddab;
-extern int32_t dat_171a44, dat_171cd4;
+extern int32_t dat_171a44;
 extern uint8_t *dat_172929;
 /* The squares of 0 to 255. */
 extern int32_t dat_174b00[256];
 extern uint8_t dat_243150[], dat_267870[], dat_268ef0[], dat_269cb0[];
-extern uint8_t dat_3575bc[0x400];
 
-extern void sub_120435(void);
-extern void sub_120593(void);
 extern void sub_127f59(void);
 extern void sub_12e692(void);
 extern void sub_133793(void);
@@ -286,7 +276,6 @@ STATIC_ASSERT(rec37fb28_t_size, sizeof(rec37fb28_t) == 0x0d);
 extern char dat_16057f[], dat_160587[];
 extern int32_t dat_16dcd7, dat_16df2e;
 extern uint32_t dat_16f620, dat_16f624;
-extern uint8_t *dat_171cd0;
 extern int32_t dat_1719d4;
 /* The tick counter the timer interrupt advances. */
 /* The keys by scan code, and the copy the keyboard handler writes. Bytes such
@@ -296,11 +285,9 @@ extern int32_t dat_37fcfc;
 
 extern void sub_110ea5(void);
 extern void sub_1103a0(void);
-extern int sub_1204c9(void);
 extern void sub_11bfa1(void);
 extern void sub_11cfe9(void);
 extern void sub_11fd16(void);
-extern void sub_1205b1(void);
 extern void sub_123037(void);
 extern void sub_124a85(void);
 extern void sub_127a8d(void);

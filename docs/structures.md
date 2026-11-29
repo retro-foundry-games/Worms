@@ -203,3 +203,42 @@ pitches are inferred).
   copy at 0x26edf0 for the other: row 384 column 224 (plus 0 to 64), row 688
   columns 240 and 304.
 
+
+## The animation's tick (0x11ef72, 0x11f2dd)
+
+- 0x16e1dc: `field_04` is the last frame, `field_08` what a tick adds to the
+  worm's `field_00` (1/16 frame; 0x11ef72 branches on its sign, 0x11f2dd
+  multiplies it by the worm's `field_50`) and `field_14` the frame from which
+  0x11ef72 calls 0x11dddb. All confirmed as `int32_t` by signed compares and
+  `imul`.
+- Worm `field_64`, `field_68` and `field_60`: 0x11f494 adds a hit to
+  `field_68`; with `field_1b0e` set and `field_68 >= field_64` it clears both
+  and sets `field_60`. `field_74` is the worm that last hurt this one
+  (0x11f7e4, inferred), `field_78` is set by 0x11f765 for a worm without
+  energy.
+
+## Remarks and damage (0x11f7e4-0x11fd16)
+
+- 0x11f7e4 takes `dat_17222c - 1` for the worm just hurt and sets `field_1aaa`,
+  `field_1ab2`, `field_1ab6`, `field_1abe`, `field_1ac6` and `field_1ad6`,
+  with the victims in `dat_16f6f0`, `dat_16f6f8` and `field_1ada`. 0x11f943
+  picks one sound by these and by `field_1aa2`, `field_1aae`, `field_1ac2`,
+  `field_1aca`, `field_1ace` (with `dat_16f6f4`) and `field_1ad2`.
+- 0x11fc4a takes each worm's `field_68` off `field_64` and sets `field_6c` to
+  0x9600; 0x11fd16 counts that down by 0x170 a tick and 0x1200d1 draws
+  `field_6c / 512` as the height of what rises over the worm (confirmed
+  accesses; "damage display" inferred). `field_1a22` and `field_1a62` are the
+  worm that died and the ticks before its farewell.
+- Worm `field_a4` and `field_a8` (`uint8_t *`): this tick's picture in the
+  sheet of the worm's facing and at the same offset in the one at 0x201db0;
+  0x1202d9 rebases `field_a8` into the mirrored sheet.
+- 0x1c6a50 holds the worms' labels, three to a row of 12 lines, from line 20.
+
+## Palette fades (0x1204c9-0x1205b1)
+
+- 0x171cd4 level, 0x171cd8 its target, 0x171cdc the number of colours, 0x171ce0
+  `field_1b1a` at the last step, 0x171cd0 the palette faded to (0: scale),
+  0x171ce8 set when 0x3575bc has to be loaded into the VGA (0x120593), 0x171cec
+  cleared and set by each step. 0x171ce4 is set by 0x12051a, which starts a
+  fade of the shown palette to black: 0x1204c9 returns whether that fade has
+  reached level 0.

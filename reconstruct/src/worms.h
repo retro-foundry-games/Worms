@@ -844,6 +844,10 @@ int sub_14a2e3(const char *fmt, ...);
 void sub_14a306(int status);
 
 /* Declarations more than one translation unit uses. */
+/* 0x16414c: "TIME'S UP!" */
+extern char dat_16414c[];
+/* 0x1726d4 */
+extern int32_t dat_1726d4;
 /* 0x164175 */
 extern char dat_164175[];
 /* 0x164322: " GENERATED LANDSCAPE : " */
@@ -945,18 +949,74 @@ void sub_11a51b(void);
 /* 0x11a9d8 */
 void sub_11a9d8(void);
 
-/* 24 bytes, as far as they are read. */
+/* 24 bytes: one animation, inferred. field_00 and field_04 are its first and
+   last frame, field_08 what a tick adds to a worm's field_00 (in 1/16 frame;
+   its sign is the direction), field_0c and field_10 go to the worm's field_9c
+   and field_a0, and field_14 is the frame at which the weapon acts. */
 typedef struct {
     int32_t field_00;
     int32_t field_04;
-    uint8_t gap_08[4];
+    int32_t field_08;
     int32_t field_0c;
     int32_t field_10;
-    uint8_t gap_14[4];
+    int32_t field_14;
 } rec16e1dc_t;
 STATIC_ASSERT(rec16e1dc_t_size, sizeof(rec16e1dc_t) == 0x18);
 /* 0x16e1dc: indexed by a worm's field_04. */
 extern rec16e1dc_t dat_16e1dc[];
+
+/* 0x11d67a */
+int sub_11d67a(int worm);
+/* 0x12ae82: takes a position in pixels and a speed. */
+void sub_12ae82(int x, int y, int dx, int dy);
+/* 0x12b335 */
+void sub_12b335(int x, int y, int arg2, int arg3, int arg4);
+/* 0x16f6d8: where in the sheets the pictures 0x11dbf1 chose start. */
+extern uint8_t *dat_16f6d8;
+/* 0x16f6dc: the offsets 0x11dbf1 chose with them. */
+extern int32_t dat_16f6dc, dat_16f6e0, dat_16f6e4, dat_16f6e8;
+
+/* 0x12a346: its two pointers are to locals no caller seen reads. */
+int sub_12a346(int worm, int x, int y, int *out0, int *out1, int direction);
+/* 0x17222c */
+extern int32_t dat_17222c;
+/* 0x172230 */
+extern int32_t dat_172230;
+
+/* 0x12a1eb */
+void sub_12a1eb(int worm);
+/* 0x11d980 */
+int sub_11d980(int worm);
+/* 0x16f398 */
+extern int32_t dat_16f398;
+/* 0x16f6f0, 0x16f6f4, 0x16f6f8: worms a remark is about, inferred. */
+extern int32_t dat_16f6f0, dat_16f6f4, dat_16f6f8;
+/* 0x343658: set by 0x11f8c7. */
+extern int32_t dat_343658;
+
+/* 0x120435 */
+void sub_120435(void);
+/* 0x120453 */
+void sub_120453(const uint8_t *palette);
+/* 0x1204a0 */
+void sub_1204a0(void);
+/* 0x1204c9 */
+int sub_1204c9(void);
+/* 0x171cd4 */
+extern int32_t dat_171cd4;
+/* 0x3575bc: 256 palette entries of 4 bytes. */
+extern uint8_t dat_3575bc[0x400];
+
+/* 0x12056c */
+void sub_12056c(void);
+/* 0x120579 */
+void sub_120579(uint8_t *palette);
+/* 0x120593 */
+void sub_120593(void);
+/* 0x1205b1 */
+void sub_1205b1(void);
+/* 0x171cd0: the palette a fade goes to, 0 for one that scales (0x1205b1). */
+extern uint8_t *dat_171cd0;
 
 /* A point of the 960-wide landscape is solid if its pixel is not 128 or its
  * 2x2 cell has one of the bits in dat_33706a.field_1864. */

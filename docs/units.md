@@ -75,12 +75,22 @@ reconstructed:
 | `unit_11041d.c` | 0x11041d-0x1160a9 | jumps to 0x111478/9, the last from 0x115e1e |
 | `unit_1160a9.c` | 0x1160a9-0x116d51 | jumps back into 0x1160a9, 0x11614b, 0x116210 and 0x116820, the last from 0x116bbf; 0x116c8f jumps into 0x116c1f |
 | `unit_116d51.c` | 0x116d51-0x1183b9 | 0x117cb7 and 0x1180c2 jump into 0x117e20 |
-| `unit_1183b9.c` | 0x1183b9-0x11bfa1 | jumps to 0x118495-0x118499 in 0x118413, to the call at 0x119781 in 0x11969a, to the epilogue at 0x11917c in 0x118e53, and among the routines that choose a weapon |
+| `unit_1183b9.c` | 0x1183b9-0x11e77f | jumps to 0x118495-0x118499 in 0x118413, the last from 0x11e6d6; also to the call at 0x119781 in 0x11969a, to the epilogue at 0x11917c in 0x118e53, to the one in 0x11b566, and among the routines that choose a weapon |
 
-`unit_11bfa1.c`, `unit_11ca4c.c` and `unit_11da8d.c` (0x11bfa1-0x11e77f) are
-queued batches still apart. They continue `unit_1183b9.c`'s unit: they end in
-jumps to 0x118495-0x118499, and 0x11e490 in one to the epilogue at 0x11b560.
-Those jumps cannot match until the files are one.
+Batches still apart continue `unit_1183b9.c`'s unit, and their tail jumps
+cannot match until they are merged: `unit_11e77f.c` (0x11e77f ends in a jump to
+0x11d672 in 0x11cfe9; 0x11eb40 and 0x11ef72 to the epilogue in 0x11b566),
+`unit_11f2dd.c` (to 0x11b560 and 0x118499), `unit_11f943.c` (0x11fc4a, 0x11fd16
+and 0x1200d1 to 0x118498) and the 0x1202d9 of `unit_1202d9.c` (to 0x118495).
+`unit_1204e4.c` is apart from them: 0x1205b1 ends in a jump forward to
+0x12118d.
+
+The code object holds strings at 0x1203b1-0x120417, between 0x1202d9 and the
+retrace waits; no C here makes them. The code map lists neither 0x11eae5 (which
+nothing calls: it is the 91 bytes the map does not reach in the span of
+0x11e77f), 0x120417 (reached by 0x120435's jump) nor 0x12043c (no caller
+found). `bytematch.py` needs them, and 0x1203b1 for the strings, in
+`UNLISTED`.
 
 A file also holds the routines after its last tie, to where the next file
 starts; nothing shows that they are in the same unit, or that they are not:
@@ -105,6 +115,12 @@ Merging the five files from 0x11a431 into `unit_1183b9.c` at first lost
 and 0x11b6b2 (135 to 145 of 221). These changed too (bytes differing, before
 and after): 0x11b1ae 164, 1; 0x11ba43 166, 168; 0x11bafe 215, 34; 0x11bd19
 166, 131.
+
+Merging the three batches 0x11bfa1-0x11e77f into `unit_1183b9.c` loses no
+match and gains three, which differed only in their jumps to 0x118413's
+epilogue: 0x11c78b, 0x11d67a and 0x11d980 (151 to 154 of 238). These changed
+too (bytes differing, before and after): 0x11bfa1 986, 987; 0x11cfe9 966, 964;
+0x11da8d 155, 153; 0x11dddb 908, 890; 0x11e490 252, 251; 0x11e6d6 9, 7.
 
 An earlier merge, of the batches 0x113216-0x114de0 into `unit_11041d.c`,
 changed no status either (45 of 80 matched).

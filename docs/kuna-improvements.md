@@ -419,6 +419,22 @@ disassembly past the `ret` shows it.
 - Idea: with callee-saved registers known per call, carry a register through a
   call that does not read it to the next one that does.
 
+## 35. A callee that pops its arguments shifts every later stack slot (extends 14)
+
+- Seen at 0x11eb40: 0x12f526 takes four arguments on the stack and ends in
+  `ret 0x10`. After the call at 0x11ef23 the code adds the locals at
+  `[esp+0x20]` and `[esp+0x18]` to the position and tests the one at
+  `[esp+0x1c]` (0x11ef28-0x11ef42). kuna prints `v12 += v10; if (!a1) v12 +=
+  4; ... sub_12a374(a0,v8 + v7,v12)`: it reads each slot 0x10 lower, so a
+  local added to the position is the sheet pointer, and the test of the slope
+  is a test of the second parameter. `v8` is a slot never set to that.
+- Cost: the worst kind. The expression is plausible and names a real
+  parameter; only the offsets in the disassembly show it is another variable.
+- Workaround: after every call of a function that ends in `ret N`, take the
+  stack slots from the disassembly.
+- Idea: for a callee in the image, read the `ret N` that ends it and apply that
+  as its extra pop at each call, without an assertion.
+
 ## Recurrences of 16
 
 - 0x11a3d5 (of entry 27): EBX, where the 12 bytes are written, is an unset
@@ -464,6 +480,32 @@ disassembly past the `ret` shows it.
 - 0x11dddb: its call of 0x119612, which takes nothing, prints as
   `sub_119612(v4,0x32)`, 0x32 being what EDX holds for the store after it; the
   switch of 25 values is a tree (entry 29).
+- 0x11e77f: `sub_12d870`, which takes four register arguments, prints with
+  three, the height in ECX lost; the sound after it is
+  `sub_13b472(0xb,sub_118357(dat_3388e0,0x1e,0x80))`. 0x11eb40 and 0x11f4d7
+  lose the same ECX.
+- 0x11f6a8 (of entry 23): `sub_11f4d7(v1 field_18)` loses the second argument,
+  `field_1c`, which `mov edx` loaded for the store to `field_24` before it and
+  which is still there at the call at 0x11f6ff.
+- 0x11f7e4: `sub_128021(0,1,v2)` for a function of two arguments, `v2` being
+  what the function keeps in EBX.
+
+- 0x11fc4a (of entry 34): `mov edx, edi` or `ebp` at 0x11fc71/0x11fc82 sets
+  the second argument of `sub_11129c` before the call of `sub_11138d`, which
+  takes one and preserves EDX. kuna prints `sub_11138d(v3,v4);
+  *(...) = 0x9600; sub_11129c(v3);`: the amount goes to the wrong call.
+- 0x11f943: two parameters invented for a function without arguments;
+  `sub_11825b(v1,a1)` for a call without arguments. The ECX of three
+  `sub_13b472` calls, loaded ahead of `sub_118357` (0x11fb4e), is that call's
+  fourth argument: `sub_118357(dat_3388e0,a1,0xff,dat_16f6f8)`.
+- 0x12043c (of entry 27): BL, the third of four parameters, is an unset
+  `v1; // al | bl`, and a return value `CONCAT11(a1,a2)` is invented (entry
+  11). 0x120453 likewise prints `v1 = sub_120435() & 0xffffff00` for a call of
+  a function without a result followed by `xor al, al`, and returns it.
+- 0x1202d9: `a1 = v2 * 0x200`, a half of the division idiom, is stored to an
+  invented parameter in the middle of an `if` condition.
+- 0x120579: `sub_1204e4(0xff,0)` for a function of one argument, the 0 being
+  what EDX holds for the store before it.
 
 ## Seen to be right where the first reading doubted it
 
