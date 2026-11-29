@@ -48,7 +48,7 @@ address (`docs/executable.md`). Every tool reaches the emulator through
 - Third-party sources are vendored in `third_party/` at the repository's
   root, unmodified.
 - `develop` holds everything; `master` is to be a `git subtree` of
-  `reconstruct/`, which does not exist yet.
+  `reconstruct/`. It has not been published yet.
 - The Python machine and the runner must answer a service the same way. A
   divergence is a bug in one; the caller's code settles which.
 
@@ -73,6 +73,10 @@ address (`docs/executable.md`). Every tool reaches the emulator through
 | `third_party/.../tools/codemap.py` | `--exe game/BIN/WRMS.EXE`: recursive descent; `--ints`, `--json out/codemap.json` |
 | `tools/run.py` | the reference; `--control-socket out/ctl.sock` to drive it |
 | `tools/wcc.py [-I DIR] FLAGS SRC.c -fo=OBJ` | compile with Watcom 10.0a (`--version 10.5`, `10.6`) through `tools/pe_run`; needs `~/git/compilers` and a built `~/git/win32_layer` |
+| `tools/kuna.sh ADDR` | decompile one function with kuna (the code object as a raw image) |
+| `tools/bytematch.py [UNIT] --diff` | compile reconstructed units and compare each function with the binary |
+| `tools/matchq.py add\|worker\|status\|stop` | the queue for the one Kimi byte matcher |
+| `tools/omf.py` | Watcom's object files, for `bytematch.py` |
 | `tools/mscdex.py`, `tools/sb16.py` | what the reference adds to `dos_emulator` |
 | `tools/ref.sh LOG SHOTS EVERY` | a headless reference run with screenshots |
 | `tools/drive.py SOCK cmd...` | the reference's control-socket client |
@@ -96,13 +100,24 @@ Reproduce it under `hybrid/worms`, then give the log to `trapmap.py log`.
 only. `wormsn` prints registers, stack and the last interrupts delivered,
 which the same tool reads.
 
-## Byte matching
+## Reconstruction
 
-Reconstructed functions are matched against the bytes in `WRMS.EXE`. The
-runtime linked into it is nearest to Watcom 10.0a's `CLIB3R.LIB` (98.1 % of the
-runtime block, against 46.6 % for 10.5, library fixups masked). That does not
-show which compiler built the game's own code, and no compiler flags are
-established.
+`docs/bytematching.md` has the rules and what is known about the compiler. The
+runtime linked into `WRMS.EXE` is nearest to Watcom 10.0a's `CLIB3R.LIB`
+(98.1 % of the runtime block, against 46.6 % for 10.5, library fixups masked).
+
+- **A decompiler writes, a matcher matches, a third party commits.** One agent
+  reconstructs with kuna and queues each batch (`tools/matchq.py add UNIT`);
+  one Kimi matcher takes the queue; its changes are verified and then committed
+  by whoever runs them. The matcher never commits.
+- **A queued unit is the matcher's** until its job is done. Each batch is a new
+  unit file.
+- **Both agents have a quota** on their context: 400k tokens soft (finish what
+  is in hand, hand over to a fresh session), 600k hard (stop).
+- What kuna got wrong or made slow goes in `docs/kuna-improvements.md`, with
+  the address that shows it.
+- `bytematch.py`'s `MATCH` is the only evidence of a match. Neither agent's
+  report is. It shows the bytes, not that the names or types are right.
 
 ## Traps this project has already hit
 
