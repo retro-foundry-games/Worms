@@ -84,8 +84,19 @@ def address_of(name, table):
     return int(m.group(1), 16) if m else None
 
 
+# A table indexed through a scaled register, which the code map does not follow.
+UNLISTED_TABLES = {0x111fb0: 6}
+
+
+def jump_tables():
+    """{address: entries} of the jump tables."""
+    found = {int(k, 16): n for k, n in json.loads(CODEMAP.read_text())["jump_tables"].items()}
+    return {**found, **UNLISTED_TABLES}
+
+
 def spans():
-    """{address: length} of every routine."""
+    """{address: length} of every routine. A jump table lies before the function
+    that uses it, so it is no part of the routine it follows."""
     if not CODEMAP.exists():
         sys.exit(f"{CODEMAP} is missing: run codemap.py --json (see CLAUDE.md)")
     found = {r["start"]: r["span"] for r in json.loads(CODEMAP.read_text())["routines"]}
@@ -94,7 +105,47 @@ def spans():
         if before + found[before] > start:
             found[start] = before + found[before] - start
             found[before] = start - before
+    for table, entries in jump_tables().items():
+        before = max((a for a in found if a <= table), default=None)
+        if before is not None and before + found[before] >= table + 4 * entries:
+            found[before] = table - before
     return found
+
+
+def same_table(module, seg_index, offset, start, end, addr, original, image, tables):
+    """Why our jump table at `offset` is not the original's at `original`, or
+    None: entry by entry, each must reach the same place in the function."""
+    if original not in tables:
+        return f"the code map has no jump table at {original:#x}"
+    entries = {f.off: f for f in module.fixups if f.seg == seg_index}
+    seg = module.segments[seg_index]
+    for i in range(tables[original]):
+        f = entries.get(offset + 4 * i)
+        if f is None or f.target[0] & 3 or f.target[1] != seg_index:
+            return f"our table ends after {i} of {tables[original]} entries"
+        ours = struct.unpack_from("<i", seg.data, f.off)[0] + f.disp
+        theirs = struct.unpack_from("<I", image, original + 4 * i)[0]
+        if not start <= ours < end or addr + ours - start != theirs:
+            return f"entry {i} reaches {addr + ours - start:#x}, original {theirs:#x}"
+    after = entries.get(offset + 4 * tables[original])
+    if after is not None and after.target[0] & 3 == 0 and after.target[1] == seg_index:
+        return f"our table is longer than {tables[original]} entries"
+    return None
+
+
+def table_starts(module, seg_index, publics):
+    """Offsets of our jump tables that a later function uses: each ends the
+    function it follows."""
+    relocated = {f.off for f in module.fixups if f.seg == seg_index}
+    starts = set()
+    for f in module.fixups:
+        if f.seg != seg_index or f.target[0] & 3 or f.target[1] != seg_index or f.self_rel:
+            continue
+        target = struct.unpack_from("<i", module.segments[seg_index].data, f.off)[0] + f.disp
+        owner = lambda at: max((s for s, _ in publics if s <= at), default=None)
+        if target in relocated and owner(target) != owner(f.off):
+            starts.add(target)
+    return starts
 
 
 def only_filler(data):
@@ -118,7 +169,7 @@ def trim(data, want):
     return data
 
 
-def compare(module, seg_index, start, end, addr, span, image, table):
+def compare(module, seg_index, start, end, addr, span, image, table, tables):
     seg = module.segments[seg_index]
     ours = trim(bytes(seg.data[start:end]), span)
     theirs = image[addr:addr + len(ours)]
@@ -142,6 +193,11 @@ def compare(module, seg_index, start, end, addr, span, image, table):
                 unchecked.append(f"+{at:#x}: no address for {name} (original: {points_at:#x})")
             elif (base + field) & 0xffffffff != points_at:
                 bad.append(f"+{at:#x}: {name}{field:+#x} is {base + field:#x}, original {points_at:#x}")
+        elif method == 0 and f.target[1] == seg_index and not f.self_rel and not start <= field < end \
+                and points_at in tables:
+            why = same_table(module, seg_index, field, start, end, addr, points_at, image, tables)
+            if why:
+                bad.append(f"+{at:#x}: jump table at {points_at:#x}: {why}")
         elif method == 0 and f.target[1] == seg_index and start <= field < start + len(ours):
             if addr + field - start != points_at:      # a table or label of this function
                 bad.append(f"+{at:#x}: local target {addr + field - start:#x}, original {points_at:#x}")
@@ -163,6 +219,7 @@ def compare(module, seg_index, start, end, addr, span, image, table):
 
 
 def check_unit(path, only, image, table, sizes):
+    tables = jump_tables()
     text = Path(path).read_text()
     for pattern in BANNED:
         if pattern.search(text):
@@ -182,16 +239,18 @@ def check_unit(path, only, image, table, sizes):
             if seg is None or seg.cls.upper() != "CODE" or not seg.size:
                 continue
             publics = sorted((p[2], p[0]) for p in module.publics if p[1] == si)
+            cuts = table_starts(module, si, publics)
             for k, (start, public) in enumerate(publics):
                 name = undecorate(public)
                 if only and name not in only:
                     continue
                 end = publics[k + 1][0] if k + 1 < len(publics) else seg.size
+                end = min([c for c in cuts if start < c < end] + [end])
                 addr = address_of(public, table)
                 if addr is None or not worms.CODE_BASE <= addr < worms.CODE_END:
                     r = {"status": "ERROR", "why": f"no code address for {public}"}
                 else:
-                    r = compare(module, si, start, end, addr, sizes.get(addr), image, table)
+                    r = compare(module, si, start, end, addr, sizes.get(addr), image, table, tables)
                     r["address"] = addr
                 results.append({"unit": str(path), "name": name, **r})
     return results

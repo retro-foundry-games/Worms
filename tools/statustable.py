@@ -54,7 +54,7 @@ def table(units):
         row("Reconstructed, not matched", groups["differ"]),
         row("Not reconstructed yet", groups["none"]),
         "",
-        "- A function's bytes are its span in the code map, which includes a jump table that follows it.",
+        "- A function's bytes are its span in the code map, up to any jump table of the function after it.",
         "- No reconstructed C is part of either machine: the game runs on its original code. "
         "No reconstructed function has been run against the original.",
         "- A match shows bytes, not that names, types or prototypes are right.",

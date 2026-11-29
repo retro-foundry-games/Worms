@@ -73,7 +73,7 @@ overrides that with a `/* wcc-flags: ... */` line.
 | Three functions match with 10.0a and the flags above | `reconstruct/src/unit_11041d.c`. They do not tell `-4r` from `-3r` or `-5r` |
 | `-ot` is off in 0x110a38-0x110b94: `-oax -s -5r` (or `-4r`, `-ox`) gives these bytes and `-oaxt` does not; `-or` (reordering) is on | `unit_110477.c`: 0x110a38 and 0x110b0a differ in nothing and 0x110b94's 753 bytes of code agree; without `-or` (`-oa`, `-ol`) 0x110b94 does not |
 | A call repeated in both arms of an `if` and merged by the compiler is not the same as one call after it | 0x110b94: the second argument is built in EDX in one arm and `jmp`s to the shared call |
-| Jump tables lie before their function, so a function's code map span ends with the next function's table and its table fields are `UNVERIFIED` | 0x110a20, 0x110b58 |
+| Jump tables lie before their function. `bytematch.py` leaves one out of the function it follows and checks its entries from the function that uses it; `UNLISTED_TABLES` names those the code map misses | 0x110a20, 0x110b58; 0x111fb0 is indexed through a scaled register |
 | 0x110477 ends in `jmp 0x111478`, the epilogue of a later function: both are in one translation unit | 0x110999 |
 | 0x110477's store targets/order/values and 0x11099e's arithmetic agree, but their register allocation differs; declaration types, temporaries, pointer forms, optimization subsets and 10.0a-10.6 did not resolve it | open: 449 and 93 differing bytes respectively; adding the later unit supplies 0x110477's shared epilogue but not its register allocation |
 | 0x1110f9, 0x11115c and 0x111245 match with both `-oax` and `-ox`; 0x111245 does not with `-oaxt` | `reconstruct/src/unit_110fe9.c` |
