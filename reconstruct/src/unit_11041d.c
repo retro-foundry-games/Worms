@@ -94,7 +94,6 @@ extern char *dat_16e0e0[];
 extern queue_state_t dat_16f364;
 /* Per team: the value shown and the value it moves to. */
 extern int32_t dat_16f378;
-extern int32_t dat_17223c;
 extern bar_t dat_174f00[6];
 extern message_t dat_174f48[4];
 extern uint8_t dat_174f90[];
@@ -124,7 +123,6 @@ extern int sub_135992(int low, int high);
 extern void sub_13b093(void);
 extern void sub_13b5d4(void);
 extern void sub_13c3ad(void);
-extern void sub_13c3d9(void);
 extern void sub_13c408(void);
 extern int sub_13c459(void);
 extern void sub_13fe04(void);
@@ -158,7 +156,6 @@ extern char dat_164bc8[];
 extern char dat_164ec4[];
 extern int32_t dat_16dce3;
 extern int32_t dat_16dd4f;
-extern int32_t dat_16dd53;
 extern int32_t dat_16dd5f;
 extern int32_t dat_16dd63;
 extern int32_t dat_16ddb7;
@@ -256,7 +253,7 @@ STATIC_ASSERT(rec37fb28_t_size, sizeof(rec37fb28_t) == 0x0d);
 
 /* "WORMSCD" and the text printed on the way out. */
 extern char dat_16057f[], dat_160587[];
-extern int32_t dat_16dcd7, dat_16df2e;
+extern int32_t dat_16df2e;
 extern uint32_t dat_16f620, dat_16f624;
 extern int32_t dat_1719d4;
 /* The tick counter the timer interrupt advances. */
@@ -270,7 +267,6 @@ extern void sub_1103a0(void);
 extern void sub_11bfa1(void);
 extern void sub_11cfe9(void);
 extern void sub_11fd16(void);
-extern void sub_123037(void);
 extern void sub_127a8d(void);
 extern void sub_128003(uint32_t seed);
 extern void sub_12acc2(void);

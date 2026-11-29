@@ -356,3 +356,26 @@ pitches are inferred).
   characters and an int32_t shown as a percentage of 25 (0x12460d).
 - 0x172017, 0x17203f: ten `char *` each, the two screens' lines; 0x17200f: an
   int32_t, whether the password is being typed; 0x172013: its length.
+
+## The round's end and the match's statistics (0x124bba-0x125f35)
+
+- 0x34369c: 16 records of 48 bytes, one per worm, indexed by `i` and `i * 0xac`
+  side by side (0x125821, stride 0x30 at 0x1259b2). Their end, 0x34399c, is
+  where the password's line lies. 0x125821 reads +4, +8, +0x18, +0x1c, +0x20,
+  +0x24, +0x28 and +0x2c as int32_t; 0x126d38 writes +0 and +0x18, and
+  0x126f6c reads and writes more (not typed yet). Twelve int32_t, none named.
+- Of a team's record at 0x1709e0, +0x6e takes the sum of a record's +0x28,
+  +0x5a of its +4, and +0x96 is counted, each for names 1 to 4 (0x125991).
+- Lines with a number in them, written in place: 0x17209a (+13, +16),
+  0x1720d8 (+17, +20), 0x1720f3 (+6, +9, +13, and the 'S' at +21), 0x172077
+  and 0x172091 (+6), 0x1720ad and 0x1720cb (+10), 0x17212f (+15). 0x1720ef is
+  an int32_t ahead of 0x1720f3: the number of the match's rounds.
+- 0x17212b: a `char *`; 0x125370 prints the next mission's password, as a
+  format, from its 19th character and then draws it whole.
+- 0x17210b to 0x17211b: five int32_t that 0x124fb0 sets aside and 0x12500c puts
+  back.
+- 0x172158: 11 `char *`, the credits' lines, each byte moved up by the line's
+  index plus 1 over at most 32 (0x125e33 undoes it, 0x125eb1 does it).
+- In the original, 0x125370 writes the mission's number from 1 into 0x1720cb
+  and from 0 into 0x1720ad, the line for after a time out (0x1253c4 has no
+  `inc`).

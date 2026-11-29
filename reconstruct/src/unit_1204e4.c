@@ -1,15 +1,24 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x1204e4-0x121fb1: the
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x1204e4-0x124bba: the
  * palette's fades, text in the 10-pixel font, the table of lines on the view,
- * and the screens with the table of teams and with one team's names. */
-/* 0x1205b1 ends in a jump forward to 0x12118d, 0x120718 jumps back into
- * 0x120579, and later functions jump among the epilogues here, so this is one
- * translation unit, which runs on past this file (docs/units.md). Compiled
- * with -ox, without -oa (docs/bytematching.md). */
+ * and the front end's screens: the table of teams, a team's names, the weapons'
+ * starting stocks, the audio options, the custom files, loading and saving, the
+ * ranking, the game options, the challenge mode and the worm options; and the
+ * round's time. */
+/* 0x1205b1 ends in a jump forward to 0x12118d, and functions up to the end of
+ * this file jump among its epilogues, back as far as 0x12074d, so this is one
+ * translation unit, which may run on past it (docs/units.md). Compiled with
+ * -ox, without -oa (docs/bytematching.md). The original's shared epilogue that
+ * most of its jumps reach is at 0x12118d, in 0x121069; ours keeps its copy in
+ * 0x1223c2. A jump into a tail that itself ends in a jump matches only when
+ * everything between has the original's length. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "worms.h"
+
+#pragma intrinsic(strcat)
 
 extern int32_t dat_171ce8, dat_171cec;
 
@@ -59,20 +68,162 @@ extern char dat_160b55[], dat_161514[], dat_161526[], dat_16153b[],
 extern void sub_13fd91(void);
 extern void sub_1263bd(void);
 
+/* The lines that are changed while the cheat is on, and what each of three of
+ * the lines of dat_171e0a reads with the cheat on and off. */
+extern char dat_171e52[11], dat_171e5d[11], dat_171e68[11], dat_171e73[11],
+    dat_171e7e[11], dat_171e89[11];
+/* The stocks 20, 18 and 19, in that order, kept while the cheat is off. */
+extern int32_t dat_171e94, dat_171e98, dat_171e9c;
+/* How much of each code has been typed, and the two codes. */
+extern int32_t dat_171ea0, dat_171ea4;
+extern uint8_t dat_171ea8[6], dat_171eae[6];
+extern char dat_161668[];
+
+/* The lines of the audio options, and of the screen with three switches. */
+extern char *dat_171ec4[7];
+extern char *dat_171f30[3];
+/* On the audio screen: two more volumes (inferred), a sound effect and a
+ * track, both numbers that the screen steps through. */
+extern int32_t dat_1719d0, dat_171ee0, dat_171ee4;
+/* The first of the three switches of 0x122a31; the others are dat_335510 and
+ * dat_171bac. */
+extern int32_t dat_1719dc;
+extern char dat_161678[], dat_161687[], dat_16169d[];
+
+extern void sub_13af91(int rate);
+extern void sub_13b6c0(int arg, const char *name);
+
+/* On the list of custom files, the name of the kind that is listed, and 1 for
+ * the first kind or 0 for the second. The lines of the screen for loading and
+ * saving. */
+extern char dat_171f3c[11];
+extern int32_t dat_171f47;
+extern char *dat_171f4b[5];
+extern char dat_1616ac[], dat_1616c1[], dat_1616c4[], dat_1616da[],
+    dat_1616e5[], dat_1616f0[], dat_161703[];
+
+extern int sub_14a29d(char *buf, const char *format, ...);
+
+/* dat_335510 as it was when the settings were last saved. */
+extern int32_t dat_1719e0;
+/* The file of settings, or 0. */
+extern char *dat_171f73;
+/* Which of the three things the screen that asks was asked to do. The action
+ * that is about to be done: 1 saves and 2 loads, in the low half, once the high
+ * half, a countdown, is used up (0x1231b4 clears it). And ticks until the
+ * screen closes after an action. */
+extern int32_t dat_171f77, dat_171f7b, dat_171f7f;
+/* A second block of 0x12d8 bytes that can be saved, laid out as the one at
+ * 0x1709e0 (inferred). */
+extern saved_t dat_357dbc;
+extern char dat_161706[], dat_161713[], dat_161720[];
+
+/* The eight lines of the ranking. */
+extern char *dat_171f83[8];
+
+/* The ranking: per worm of dat_1709e0, which it is (team in the high half,
+ * name number in the low) and its score, field_5a of it in the low half and
+ * in the high half field_5a as a percentage of field_96 (inferred). */
+typedef struct {
+    int32_t worm;
+    int32_t score;
+} rank_t;
+STATIC_ASSERT(rank_t_size, sizeof(rank_t) == 8);
+extern rank_t dat_3439bc[80];
+
+extern char dat_161730[], dat_16173e[], dat_16174d[], dat_16175c[];
+
+/* The first page of the game options: its settings (meanings inferred from
+ * their values), and its eleven lines. */
+extern int32_t dat_1719ac, dat_1719b0, dat_1719b4, dat_1719b8, dat_1719c8,
+    dat_171a3c, dat_171a40;
+extern char *dat_171fa3[11];
+extern char dat_161798[], dat_16177b[];
+
+/* The second page's settings that only the page itself is seen to use
+ * (worms.h has the others), and its eleven lines. */
+extern int32_t dat_171b74, dat_171b78, dat_171b84, dat_171b88, dat_171b90;
+extern char *dat_171fcf[11];
+extern char dat_1617a6[];
+
+/* The third page's settings (meanings not known) and its five lines. */
+extern int32_t dat_171b94, dat_171b98, dat_171b9c, dat_171ba0, dat_171ba4;
+extern char *dat_171ffb[5];
+extern char dat_1617bb[], dat_1617d0[], dat_1617e2[], dat_1617ec[];
+/* The line with the password, "PASSWORD:" with what is typed from its 10th
+ * character, up to 8. */
+extern char dat_34399c[];
+/* Whether a password is being typed, and how many characters it has. */
+extern int32_t dat_17200f, dat_172013;
+extern char dat_1617f1[];
+
+/* The ten records of the rankings: a name, of which 8 characters are shown,
+ * a number and a count of 25, shown as a percentage. */
+typedef struct {
+    char name[16];
+    int32_t field_10;
+    int32_t field_14;
+} rec171bb0_t;
+STATIC_ASSERT(rec171bb0_t_size, sizeof(rec171bb0_t) == 0x18);
+extern rec171bb0_t dat_171bb0[10];
+/* Their lines. */
+extern char *dat_172017[10];
+
+extern void sub_140223(void);
+
+/* Ten lines of the screen of the challenge mode, and the five of the worm
+ * options. */
+extern char *dat_17203f[10], *dat_171f5f[5];
+/* Ticks: of the whole match and of this round. dat_17206b is the round's time
+ * left in ticks, or negative (inferred). */
+extern int32_t dat_172067, dat_17206f;
+/* Whether the round's time was out when 0x124b89 was last asked. */
+extern int32_t dat_172073;
+extern int32_t dat_171dbc;
+extern char dat_161809[], dat_161812[];
+
 void sub_1204e4(int target);
 void sub_12074d(void);
 void sub_1207aa(void);
 int sub_1207ed(char c);
-void sub_120b92(int n);
-void sub_120bd1(int n);
-void sub_120c75(int n, int add);
-void sub_121013(char *dst, int value, int width);
 void sub_121069(void);
 void sub_121194(void);
-void sub_12128d(void);
 int sub_121904(const char *a, const char *b, int n);
 int sub_121926(const char *text, int n);
-void sub_121c51(const char *src, char *dst);
+void sub_121df5(void);
+void sub_12204e(int n);
+void sub_1220a0(void);
+void sub_1222e1(int on);
+void sub_122519(int line);
+void sub_12261c(void);
+void sub_122a31(int line);
+void sub_122aa6(void);
+void sub_122c34(void);
+void sub_122ebd(void);
+int sub_122f40(const char *name);
+int sub_122fdf(void);
+void sub_12307c(void);
+void sub_123146(void);
+void sub_12334b(void);
+void sub_12356b(void);
+void sub_123755(int line);
+void sub_1238e2(void);
+void sub_123c02(char **lines, int on, int line);
+void sub_123c31(char **lines, int value, int line);
+void sub_123c75(char **lines, int level, int line);
+void sub_123d01(int line);
+void sub_123d95(void);
+void sub_124011(int line);
+void sub_124127(void);
+void sub_124300(void);
+void sub_124426(void);
+int sub_124456(void);
+void sub_124499(void);
+void sub_12460d(void);
+void sub_1246b4(void);
+void sub_1247b3(void);
+void sub_1248fe(void);
+void sub_124aec(void);
 
 /* 0x1204e4: starts a fade towards `target`: the level, dat_171cd4, goes there
  * from where it is. */
@@ -138,12 +289,13 @@ void sub_120593(void)
     }
 }
 
-/* 0x1205b1: one step of a fade, by the time since the last one: moves the level
- * towards its target and computes dat_3575bc from the first dat_171cdc colours
- * of dat_3350b0, either scaled by the level out of 255 or moved that far
- * towards the palette at dat_171cd0. At the target, a fade to a palette makes
- * what is shown the one at dat_3350b0. Only the end differs: the original's
- * jumps go to the epilogue at 0x12118d, in 0x121069. */
+/* 0x1205b1: one step of a fade, by the time since the last one: moves the
+ * level towards its target and computes dat_3575bc from the first dat_171cdc
+ * colours of dat_3350b0, either scaled by the level out of 255 or moved that
+ * far towards the palette at dat_171cd0. At the target, a fade to a palette
+ * makes what is shown the one at dat_3350b0. Only the jumps differ: the
+ * original's go to the epilogue at 0x12118d, in 0x121069; ours to the copy it
+ * keeps in 0x1223c2. */
 void sub_1205b1(void)
 {
     int step, i;
@@ -354,7 +506,8 @@ void sub_120b92(int n)
 /* 0x120bd1: erases entry n: copies its rectangle, widened to whole 4-byte
  * words, from the picture at 0x1dcf50. The original copies a word through the
  * registers the other way round, advancing the source before the store, and
- * ends in a jump to 0x12118d, an epilogue. */
+ * ends in a jump to the epilogue at 0x12118d, in 0x121069, where ours goes to
+ * the copy in 0x1223c2. */
 void sub_120bd1(int n)
 {
     uint8_t *src, *dst;
@@ -502,9 +655,9 @@ void sub_120d73(void)
     sub_13d13e();
 }
 
-/* 0x120f49: draws a screen with two choices. The original ends in a jump to
- * 0x1223b8, which stores the time and returns, and 0x60 and 0xb0 come to it in
- * other registers than ours would need there. */
+/* 0x120f49: draws a screen with two choices. Only the final jump's distance
+ * differs: it reaches the same code as the original's, at 0x1223b8, in
+ * 0x122366. */
 void sub_120f49(void)
 {
     sub_127cb1();
@@ -537,29 +690,30 @@ void sub_120fde(void)
 }
 
 /* 0x121013: writes the magnitude of `value` in decimal into the `width`
- * characters at dst, right aligned and filled with spaces. The original
- * indexes dst through EAX, holds the value in ECX and ends in a jump to the
- * epilogue in 0x120aa3. */
+ * characters at dst, right aligned and filled with spaces. */
 void sub_121013(char *dst, int value, int width)
 {
+    int digit;
+
     if (value < 0)
         value = -value;
     width--;
     if (value == 0)
         dst[width--] = '0';
     while (value != 0 && width >= 0) {
-        dst[width--] = value % 10 + '0';
+        digit = value % 10;
+        dst[width--] = digit + '0';
         value /= 10;
     }
     while (width >= 0)
         dst[width--] = ' ';
 }
 
-/* 0x121069: fills in the table's 16 lines: the name's first 8 characters,
- * four of the counts, and the difference of the last two, with its sign just
- * before the first digit. The original subtracts before it loads the line's
- * address, and adds 0xaa through EBX. It has the epilogue at 0x12118d that
- * others jump to; ours jumps elsewhere. */
+/* 0x121069: fills in the table's 16 lines: the name's first 8 characters, four
+ * of the counts, and the difference of the last two, with its sign just before
+ * the first digit. The original subtracts before it loads the line's address,
+ * and adds 0xaa through EBX. It has the epilogue at 0x12118d that others jump
+ * to; ours jumps to the copy it keeps in 0x1223c2. */
 void sub_121069(void)
 {
     int i, j, difference, sign;
@@ -587,9 +741,9 @@ void sub_121069(void)
 
 /* 0x121194: sorts the teams: those whose field_00 is not 0 first, by field_14
  * from the highest and then field_00 from the lowest; and a team moves down
- * past one with a higher named[0] (0x1709e0). At most 255 passes are made.
- * Only the end differs: the original jumps back to the epilogue in
- * 0x121069. */
+ * past one with a higher named[0] (0x1709e0). At most 255 passes are made. The
+ * jumps differ: the original's go back to the epilogue in 0x121069, ours
+ * forward to the copy in 0x1223c2, in long forms, so ours is 8 bytes longer. */
 void sub_121194(void)
 {
     int i, again, passes, swap;
@@ -698,8 +852,8 @@ void sub_1213e0(void)
 /* 0x12145d: one tick of the table's screen with a button held: chooses and
  * drops teams, leaves by lines 9 and 10 of the screen, changes line 11 and
  * turns the page by line 12. All but the leaving waits 35 ticks between
- * presses. Only the end differs: the original's jumps go to the epilogue at
- * 0x12118d, in 0x121069. */
+ * presses. Only the jumps differ: the original's go to the epilogue at
+ * 0x12118d, in 0x121069; ours to the copy it keeps in 0x1223c2. */
 void sub_12145d(void)
 {
     int direction, elapsed, i, team, mask, chosen;
@@ -891,8 +1045,8 @@ int sub_12194a(const char *name, int team, int entry)
 }
 
 /* 0x121a2b: writes the names of team dat_171d21 into the five lines, from
- * their 14th character. Only the end differs: the original jumps to the
- * epilogue in 0x120bd1, and ours to another place in it. */
+ * their 14th character. Only the final jump's distance differs: it goes to the
+ * epilogue in 0x120bd1, which does not match, at another offset there. */
 void sub_121a2b(void)
 {
     int length, j, i;
@@ -967,23 +1121,23 @@ void sub_121c0d(void)
     }
 }
 
-/* 0x121c51: right aligns the part before the first space of 8 characters. The
- * original tests its first two loops at the top, where ours tests at the
- * bottom, keeps src and dst in each other's registers, and ends in a jump to
- * the epilogue in 0x120aa3. */
+/* 0x121c51: right aligns the part before the first space of 8 characters. n is
+ * that part's length, then the number of spaces before it. */
 void sub_121c51(const char *src, char *dst)
 {
-    int length, pad, i;
+    int n, i;
 
-    for (length = 0; length < 8; length++) {
-        if (src[length] == ' ')
-            break;
+    n = 0;
+    while (n < 8 && src[n] != ' ')
+        n++;
+    n = 8 - n;
+    i = 0;
+    while (i < n)
+        dst[i++] = ' ';
+    while (i < 8) {
+        dst[i] = src[i - n];
+        i++;
     }
-    pad = 8 - length;
-    for (i = 0; i < pad; i++)
-        dst[i] = ' ';
-    for (; i < 8; i++)
-        dst[i] = src[i - pad];
 }
 
 /* 0x121ca1: draws the screen of team dat_171d21. */
@@ -1016,17 +1170,19 @@ void sub_121ca1(void)
 }
 
 /* 0x121df5: blanks the names of team dat_171d21 and clears what is kept for
- * it, and sets its dat_171728 to 3 and its dat_171778 to 100. The original
- * computes each name's offset from i, which it counts, and zeroes from EDX;
- * ours steps the offset to an end value and uses other registers. It ends in a
- * jump to the epilogue in 0x121069. */
+ * it, and sets its dat_171728 to 3 and its dat_171778 to 100. Only the jump
+ * differs: the original's goes to the epilogue at 0x12118d, in 0x121069, ours
+ * to the copy it keeps in 0x1223c2. */
 void sub_121df5(void)
 {
     int i, j;
 
     for (i = 0; i < 5; i++) {
-        for (j = 0; j < 16; j++)
+        j = 0;
+        while (j < 16) {
             dat_1709e0[dat_171d21].name[i][j] = ' ';
+            j++;
+        }
         dat_1709e0[dat_171d21].field_96[i] = 0;
         dat_1709e0[dat_171d21].field_5a[i] = 0;
         dat_1709e0[dat_171d21].field_6e[i] = 0;
@@ -1042,8 +1198,7 @@ void sub_121df5(void)
     dat_171778[dat_171d21] = 100;
 }
 
-/* 0x121ead: opens the screen of team dat_171d21. Only the end differs: the
- * original jumps to 0x1223b8, which stores the time and returns. */
+/* 0x121ead: opens the screen of team dat_171d21. */
 void sub_121ead(void)
 {
     dat_171cc4 = 265;
@@ -1058,8 +1213,7 @@ void sub_121ead(void)
     dat_171cfc = dat_33706a.field_1b1a;
 }
 
-/* 0x121f16: draws another screen with two choices. Only the end differs: the
- * original jumps to 0x1223b8, which stores the time and returns. */
+/* 0x121f16: draws another screen with two choices. */
 void sub_121f16(void)
 {
     dat_16dd3f = 0;
@@ -1075,4 +1229,1927 @@ void sub_121f16(void)
     dat_171cf4 = -168;
     dat_171cf8 = 1;
     dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x121fb1: one tick of the screen of a team's names with a button held: line
+ * 1 blanks the team, and lines 1 and 2 leave the screen (inferred). Only the
+ * jumps differ: the original's go to the epilogue at 0x12118d, in 0x121069;
+ * ours to the copy it keeps in 0x1223c2. */
+void sub_121fb1(void)
+{
+    if (dat_3354e0 != 0) {
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
+            sub_121df5();
+            dat_171cf8 = 0;
+            dat_171d1d = 3;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
+            dat_171cf8 = 0;
+            dat_171d1d = 3;
+        }
+    }
+}
+
+/* 0x122021: writes a stock into 3 characters: " ON" if it is negative, "OFF"
+ * if it is 0, else the number. */
+void sub_122021(char *dst, int value)
+{
+    if (value < 0) {
+        dst[0] = ' ';
+        dst[1] = 'O';
+        dst[2] = 'N';
+    } else if (value == 0) {
+        dst[0] = 'O';
+        dst[1] = 'F';
+        dst[2] = 'F';
+    } else {
+        sub_121013(dst, value, 3);
+    }
+}
+
+/* 0x12204e: writes the stock of line n at the 12th character of the line. With
+ * the cheat on, lines 3, 5 and 9 show the stocks 20, 18 and 19. */
+void sub_12204e(int n)
+{
+    int stock;
+
+    stock = n;
+    if (dat_16f700 != 0) {
+        switch (n) {
+        case 3:
+            stock = 20;
+            break;
+        case 5:
+            stock = 18;
+            break;
+        case 9:
+            stock = 19;
+            break;
+        }
+    }
+    if (n < 18)
+        sub_122021(dat_171e0a[n] + 11, dat_1719e4[stock]);
+}
+
+/* 0x1220a0: draws the screen: 18 lines in two columns. */
+void sub_1220a0(void)
+{
+    int i, y;
+
+    sub_127cb1();
+    sub_12092c(160, 0, dat_161668);
+    dat_3590ac = 0;
+    y = 24;
+    i = 0;
+    while (i < 18) {
+        sub_12204e(i);
+        sub_120aa3(80, y, dat_171e0a[i++]);
+        sub_12204e(i);
+        sub_120aa3(240, y, dat_171e0a[i]);
+        i++;
+        y += 12;
+    }
+    sub_120aa3(160, 144, dat_161611);
+}
+
+/* 0x122122: with the cheat on, sets three values of every worm. */
+void sub_122122(void)
+{
+    int i;
+
+    if (dat_16f700 != 0)
+        for (i = 0; i < 16; i++) {
+            dat_33706a.field_04d8[i].field_90 = 1;
+            dat_33706a.field_04d8[i].field_94 = 1;
+            dat_33706a.field_04d8[i].field_98 = 1;
+        }
+}
+
+/* 0x122153: gives every team the starting stocks 18 to 20. */
+void sub_122153(void)
+{
+    int team;
+
+    for (team = 0; team < 4; team++) {
+        dat_33706a.field_1208[team * 22 + 20] = dat_1719e4[20];
+        dat_33706a.field_1208[team * 22 + 18] = dat_1719e4[18];
+        dat_33706a.field_1208[team * 22 + 19] = dat_1719e4[19];
+    }
+}
+
+/* 0x1222e1: turns the cheat on or off, if that is a change: the stocks 18 to
+ * 20, three of the screen's lines, and the screen if it is shown. It stands
+ * here in the source, ahead of 0x122211: for the tail call in 0x122299 the
+ * compiler moves the code from its entry to the first jump behind that
+ * function, and leaves the other arm and the end here, at 0x122186. */
+void sub_1222e1(int on)
+{
+    int i;
+
+    if (on != dat_16f700) {
+        dat_16f700 = on;
+        if (on != 0) {
+            sub_1145d4();
+            dat_1719e4[20] = dat_171e94;
+            dat_1719e4[18] = dat_171e98;
+            dat_1719e4[19] = dat_171e9c;
+            sub_122153();
+            for (i = 0; i < 11; i++) {
+                dat_171e0a[3][i] = dat_171e68[i];
+                dat_171e0a[5][i] = dat_171e52[i];
+                dat_171e0a[9][i] = dat_171e7e[i];
+            }
+        } else {
+            sub_1146e1();
+            dat_171e94 = dat_1719e4[20];
+            dat_1719e4[20] = 0;
+            dat_171e98 = dat_1719e4[18];
+            dat_1719e4[18] = 0;
+            dat_171e9c = dat_1719e4[19];
+            dat_1719e4[19] = 0;
+            sub_122153();
+            for (i = 0; i < 11; i++) {
+                dat_171e0a[3][i] = dat_171e73[i];
+                dat_171e0a[5][i] = dat_171e5d[i];
+                dat_171e0a[9][i] = dat_171e89[i];
+            }
+        }
+        if (dat_171d1d == 6 && dat_16dcc3 != 0)
+            sub_1220a0();
+    }
+}
+
+/* 0x122211: takes a key and returns 1 when the first code has been typed, 2
+ * when the second has, and else 0. */
+int sub_122211(void)
+{
+    uint8_t key;
+
+    key = sub_11634e();
+    if (key != 0) {
+        if (key == dat_171ea8[dat_171ea0])
+            dat_171ea0++;
+        else
+            dat_171ea0 = 0;
+        if (key == dat_171eae[dat_171ea4])
+            dat_171ea4++;
+        else
+            dat_171ea4 = 0;
+    }
+    if (dat_171ea0 > 5) {
+        dat_171ea0 = 0;
+        dat_171ea4 = 0;
+        return 1;
+    }
+    if (dat_171ea4 > 5) {
+        dat_171ea0 = 0;
+        dat_171ea4 = 0;
+        return 2;
+    }
+    return 0;
+}
+
+/* 0x122299: on the screen of stocks, or on screen 0 while neither dat_16dccb
+ * nor dat_16dcc3 is set, looks for the codes. */
+void sub_122299(void)
+{
+    if ((dat_171d1d == 6 && dat_16dcc3 != 0)
+        || (dat_16dccb == 0 && dat_16dcc3 == 0 && dat_171d1d == 0)) {
+        switch (sub_122211()) {
+        case 1:
+            sub_1222e1(1);
+            break;
+        case 2:
+            sub_1222e1(0);
+            break;
+        }
+    }
+}
+
+/* 0x122366: opens the screen of stocks. Only the end differs: the original
+ * jumps to the epilogue at 0x12118d, in 0x121069; ours to the copy in
+ * 0x1223c2. */
+void sub_122366(void)
+{
+    dat_171cc4 = 160;
+    dat_171cc8 = 150;
+    sub_1220a0();
+    dat_171d1d = 6;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x1223c2: one tick of the screen of stocks with a button held: either button
+ * steps the stock of the line pointed at, within -1 to 9, once in 36 ticks;
+ * line 19 leaves the screen. Only the ends differ: the original's jumps go to
+ * the epilogue at 0x12118d, in 0x121069, and ours keeps its copy of that
+ * epilogue here. */
+void sub_1223c2(void)
+{
+    int elapsed, i, step, stock;
+
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        if (dat_3354e0 != 0)
+            step = 1;
+        else
+            step = -1;
+        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        if (elapsed > 35)
+            dat_171d25 = dat_33706a.field_1b1a;
+        if (elapsed > 35) {
+            for (i = 0; i < 18; i++) {
+                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1 && i < 18) {
+                    stock = i;
+                    if (dat_16f700 != 0) {
+                        switch (i) {
+                        case 3:
+                            stock = 20;
+                            break;
+                        case 5:
+                            stock = 18;
+                            break;
+                        case 9:
+                            stock = 19;
+                            break;
+                        }
+                    }
+                    dat_1719e4[stock] += step;
+                    if (dat_1719e4[stock] < -1)
+                        dat_1719e4[stock] = 9;
+                    if (dat_1719e4[stock] > 9)
+                        dat_1719e4[stock] = -1;
+                    sub_12204e(i);
+                    sub_120d09(i + 1);
+                }
+            }
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 19) {
+            dat_171cf8 = 0;
+            dat_171d1d = 4;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x122519: writes the value of a line of the audio options into it. */
+void sub_122519(int line)
+{
+    char *name;
+
+    switch (line) {
+    case 0:
+        sub_121013(dat_171ec4[line] + 22, dat_1719cc, 2);
+        break;
+    case 1:
+        sub_121013(dat_171ec4[line] + 22, dat_1719d0, 2);
+        break;
+    case 2:
+        sub_121013(dat_171ec4[line] + 22, dat_171ee0, 2);
+        sub_121013(dat_171ec4[line] + 18, 68, 2);
+        break;
+    case 3:
+        sub_121013(dat_171ec4[line] + 22, dat_171ee4, 2);
+        sub_121013(dat_171ec4[line] + 18, 16, 2);
+        break;
+    case 4:
+        sub_121013(dat_171ec4[line] + 22, dat_1719d4, 2);
+        break;
+    case 6:
+        name = dat_342dd8[dat_16f704];
+        if (dat_171cbc == 0)
+            sub_121c51(dat_171a50[dat_171d3c[0]] + 4, dat_171ec4[line] + 16);
+        else
+            sub_121c51(name, dat_171ec4[line] + 16);
+        break;
+    }
+}
+
+/* 0x12261c: draws the audio options: 7 lines. The original computes each
+ * line's y from i behind a `cmp ecx, 6` whose result nothing uses, perhaps two
+ * arms that came out alike; ours steps y instead. The original ends in a jump
+ * to the last call of 0x1220a0; ours keeps its own last call, which 0x122aa6
+ * and others use, and jumps to the epilogue in 0x1223c2. */
+void sub_12261c(void)
+{
+    int i;
+
+    sub_127cb1();
+    sub_1208f1(12, dat_161678);
+    dat_3590ac = 0;
+    for (i = 0; i < 7; i++) {
+        sub_122519(i);
+        sub_120aa3(160, i * 12 + 48, dat_171ec4[i]);
+    }
+    sub_120aa3(160, 144, dat_161611);
+}
+
+/* 0x122670: opens the audio options. */
+void sub_122670(void)
+{
+    dat_171cc4 = 160;
+    dat_171cc8 = 150;
+    dat_171ee0 = 0;
+    dat_171ee4 = 0;
+    sub_116cd4(dat_161687);
+    sub_12261c();
+    dat_171d1d = 7;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x122701: one tick of the audio options with a button held: either button
+ * steps the value of the line pointed at, once in 36 ticks, and lets it be
+ * heard; line 8 leaves the screen. Only the jumps differ: the original's go to
+ * the epilogue at 0x12118d, in 0x121069; ours to the copy it keeps in
+ * 0x1223c2. */
+void sub_122701(void)
+{
+    int elapsed, i, step, sound;
+
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        if (dat_3354e0 != 0)
+            step = 1;
+        else
+            step = -1;
+        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        if (elapsed > 35)
+            dat_171d25 = dat_33706a.field_1b1a;
+        if (elapsed > 35) {
+            for (i = 0; i < 7; i++) {
+                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                    switch (i) {
+                    case 0:
+                        dat_1719cc += step;
+                        if (dat_1719cc < 0)
+                            dat_1719cc = 10;
+                        if (dat_1719cc > 10)
+                            dat_1719cc = 0;
+                        sub_13d102();
+                        sub_13c425(dat_1719cc * 255 / 10);
+                        sub_13d13e();
+                        break;
+                    case 1:
+                        dat_1719d0 += step;
+                        if (dat_1719d0 < 0)
+                            dat_1719d0 = 10;
+                        if (dat_1719d0 > 10)
+                            dat_1719d0 = 0;
+                        dat_16dcc3 = 0;
+                        sub_13b472(sub_128021(0, 2) + 3, 128, 255, 0);
+                        dat_16dcc3 = 1;
+                        break;
+                    case 2:
+                        dat_171ee0 += step;
+                        if (dat_171ee0 < 0)
+                            dat_171ee0 = 68;
+                        if (dat_171ee0 >= 69)
+                            dat_171ee0 = 0;
+                        dat_16dcc3 = 0;
+                        sound = dat_171ee0;
+                        if (sound == 59)
+                            sound = 3;
+                        sub_13b472(sound, 128, 255, 0);
+                        dat_16dcc3 = 1;
+                        break;
+                    case 3:
+                        dat_171ee4 += step;
+                        if (dat_171ee4 < 0)
+                            dat_171ee4 = 16;
+                        if (dat_171ee4 > 16)
+                            dat_171ee4 = 0;
+                        sub_13d102();
+                        sub_110096(dat_171ee8[dat_171ee4],
+                                   dat_1719cc * 255 / 10);
+                        sub_13d13e();
+                        break;
+                    case 4:
+                        dat_1719d4 += step;
+                        if (dat_1719d4 < 0)
+                            dat_1719d4 = 10;
+                        if (dat_1719d4 > 10)
+                            dat_1719d4 = 0;
+                        sub_13af91(dat_1719d4 * 1000 + 5000);
+                        break;
+                    case 5:
+                        sub_13d102();
+                        sub_110096(dat_171ee8[16], dat_1719cc * 255 / 10);
+                        sub_13d13e();
+                        break;
+                    case 6:
+                        dat_16f704 += step;
+                        if (dat_16f704 < 0)
+                            dat_16f704 = dat_16f692 - 1;
+                        dat_16f704 %= dat_16f692;
+                        sub_13b6c0(0, dat_342dd8[dat_16f704]);
+                        dat_172794 = 0;
+                        dat_33706a.field_1876 = 0;
+                        dat_171cbc = 1;
+                        break;
+                    }
+                    sub_122519(i);
+                    sub_120d09(i + 1);
+                }
+            }
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 8) {
+            sub_13d102();
+            sub_110096(dat_171ee8[0], dat_1719cc * 255 / 10);
+            sub_13d13e();
+            dat_171cf8 = 0;
+            dat_171d1d = 4;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x122a31: writes " ON" or "OFF" at the 25th character of a switch's line. */
+void sub_122a31(int line)
+{
+    switch (line) {
+    case 0:
+        if (dat_1719dc != 0) {
+            dat_171f30[line][24] = ' ';
+            dat_171f30[line][25] = 'O';
+            dat_171f30[line][26] = 'N';
+        } else {
+            dat_171f30[line][24] = 'O';
+            dat_171f30[line][25] = 'F';
+            dat_171f30[line][26] = 'F';
+        }
+        break;
+    case 1:
+        if (dat_335510 != 0) {
+            dat_171f30[line][24] = ' ';
+            dat_171f30[line][25] = 'O';
+            dat_171f30[line][26] = 'N';
+        } else {
+            dat_171f30[line][24] = 'O';
+            dat_171f30[line][25] = 'F';
+            dat_171f30[line][26] = 'F';
+        }
+        break;
+    case 2:
+        if (dat_171bac != 0) {
+            dat_171f30[line][24] = ' ';
+            dat_171f30[line][25] = 'O';
+            dat_171f30[line][26] = 'N';
+        } else {
+            dat_171f30[line][24] = 'O';
+            dat_171f30[line][25] = 'F';
+            dat_171f30[line][26] = 'F';
+        }
+        break;
+    }
+}
+
+/* 0x122aa6: draws the screen with the three switches. Only the end differs:
+ * the original makes its last call and jumps to the epilogue in 0x121069; ours
+ * jumps to that call in 0x12261c. */
+void sub_122aa6(void)
+{
+    int y, i;
+
+    sub_127cb1();
+    sub_1208f1(12, dat_16169d);
+    dat_3590ac = 0;
+    for (i = 0, y = 48; i < 3; i++, y += 24) {
+        sub_122a31(i);
+        sub_120aa3(160, y, dat_171f30[i]);
+    }
+    sub_120aa3(160, 144, dat_161611);
+}
+
+/* 0x122b0e: opens the screen with the three switches. Only the final jump's
+ * distance differs: it reaches the same code as the original's, at 0x12239b,
+ * in 0x122366. */
+void sub_122b0e(void)
+{
+    dat_171cc4 = 160;
+    dat_171cc8 = 150;
+    sub_122aa6();
+    dat_171d1d = 9;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x122b48: one tick of that screen with a button held: flips the switch
+ * pointed at, once in 36 ticks, the second with the palette faded out around
+ * the change; line 4 leaves the screen. */
+void sub_122b48(void)
+{
+    int elapsed, i;
+
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        if (elapsed > 35)
+            dat_171d25 = dat_33706a.field_1b1a;
+        if (elapsed > 35) {
+            for (i = 0; i < 3; i++) {
+                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                    switch (i) {
+                    case 0:
+                        dat_1719dc ^= 1;
+                        break;
+                    case 1:
+                        dat_335510 ^= 1;
+                        sub_12074d();
+                        dat_16dcbf = 0;
+                        sub_1129b6(dat_335510);
+                        sub_1207aa();
+                        break;
+                    case 2:
+                        dat_171bac ^= 1;
+                        break;
+                    }
+                    sub_122a31(i);
+                    sub_120d09(i + 1);
+                }
+            }
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 4) {
+            dat_171cf8 = 0;
+            dat_171d1d = 4;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x122c34: draws the list of custom files: 8 names from dat_16f704. */
+void sub_122c34(void)
+{
+    char name[9];
+    const char *entry;
+    int i, j;
+
+    sub_127cb1();
+    sub_1208f1(12, dat_1616ac);
+    dat_3590ac = 0;
+    name[8] = 0;
+    entry = dat_342dd8[dat_16f704];
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 8; j++)
+            name[j] = entry[j];
+        sub_12092c(160, i * 12 + 48, name);
+        entry += 8;
+    }
+    sub_120aa3(55, 36, dat_1616c1);
+    sub_120aa3(55, i * 12 + 48, dat_161633);
+    sub_120aa3(265, i * 12 + 48, dat_161611);
+    sub_120aa3(265, 36, dat_171f3c);
+}
+
+/* 0x122cf0: opens the list of custom files with the first kind. Only the final
+ * jump's distance differs: it reaches the same code as the original's, at
+ * 0x1223b8, in 0x122366. */
+void sub_122cf0(void)
+{
+    dat_16f704 = 0;
+    sub_116cd4(dat_1616c4);
+    dat_171f47 = 1;
+    dat_171cc4 = 265;
+    dat_171cc8 = 150;
+    sub_122c34();
+    dat_171d1d = 40;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x122d5e: one tick of that list with a button held: lines 1 and 2 scroll it,
+ * once in 6 ticks; line 4 changes the kind of file, once in 26; line 3 leaves
+ * the screen. Only the jumps differ: they reach the same code as the
+ * original's, with the epilogue in 0x1223c2 where the original's is in
+ * 0x121069. */
+void sub_122d5e(void)
+{
+    int elapsed;
+
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        if (elapsed > 5) {
+            if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
+                dat_16f704--;
+                if (dat_16f704 < 0)
+                    dat_16f704 = 0;
+                sub_122c34();
+                dat_171d25 = dat_33706a.field_1b1a;
+            }
+            if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
+                if (dat_16f704 < dat_16f692 - 8)
+                    dat_16f704++;
+                sub_122c34();
+                dat_171d25 = dat_33706a.field_1b1a;
+            }
+        }
+        if (elapsed > 25) {
+            if (sub_120b1c(dat_171cc4, dat_171cc8) == 4) {
+                dat_171f47 ^= 1;
+                if (dat_171f47 != 0) {
+                    sub_14a29d(dat_171f3c, dat_1616da);
+                    dat_16f704 = 0;
+                    sub_116cd4(dat_1616c4);
+                } else {
+                    sub_14a29d(dat_171f3c, dat_1616e5);
+                    dat_16f704 = 0;
+                    sub_116cd4(dat_161687);
+                }
+                sub_122c34();
+                dat_171d25 = dat_33706a.field_1b1a;
+            }
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 3) {
+            dat_171cf8 = 0;
+            dat_171d1d = 12;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x122ebd: draws the screen for loading and saving: 5 lines. Only the final
+ * jump's distance differs: it reaches the same code as the original's, at
+ * 0x122109, in 0x1220a0. */
+void sub_122ebd(void)
+{
+    int i, y;
+
+    sub_127cb1();
+    sub_1208f1(12, dat_1616f0);
+    dat_3590ac = 0;
+    for (i = 0, y = 60; i < 5; i++, y += 12)
+        sub_120aa3(160, y, dat_171f4b[i]);
+    sub_120aa3(160, 144, dat_161611);
+}
+
+/* 0x122f06: opens the screen for loading and saving. Only the final jump's
+ * distance differs: it reaches the same code as the original's, at 0x12239b,
+ * in 0x122366. */
+void sub_122f06(void)
+{
+    dat_171cc4 = 160;
+    dat_171cc8 = 150;
+    sub_122ebd();
+    dat_171d1d = 12;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x122f40: whether the file can be opened for reading. */
+int sub_122f40(const char *name)
+{
+    FILE *file;
+
+    file = fopen(name, dat_161703);
+    if (file != 0) {
+        fclose(file);
+        return 1;
+    }
+    return 0;
+}
+
+/* 0x122f5b: puts the settings into effect: two volumes, and the video mode if
+ * it is not the one saved. */
+void sub_122f5b(void)
+{
+    sub_13d102();
+    sub_13c425(dat_1719cc * 255 / 10);
+    sub_13d13e();
+    sub_13af91(dat_1719d4 * 1000 + 5000);
+    if (dat_1719e0 != dat_335510) {
+        dat_335510 ^= 1;
+        sub_12074d();
+        dat_16dcbf = 0;
+        sub_1129b6(dat_335510);
+        sub_1207aa();
+    }
+}
+
+/* 0x122fdf: saves the settings. Returns 0. */
+int sub_122fdf(void)
+{
+    dat_1719e0 = dat_335510;
+    if (dat_171f73 != 0)
+        sub_1167a4(dat_171f73, dat_1709e0, sizeof(saved_t));
+    return 0;
+}
+
+/* 0x12300b: saves the second block to the same file. Returns 0. */
+int sub_12300b(void)
+{
+    dat_1719e0 = dat_335510;
+    if (dat_171f73 != 0)
+        sub_1167a4(dat_171f73, &dat_357dbc, sizeof(saved_t));
+    return 0;
+}
+
+/* 0x123037: if the file is there, sets the defaults, loads it over them and
+ * puts the settings into effect. Returns 0. */
+int sub_123037(void)
+{
+    if (dat_171f73 != 0 && sub_122f40(dat_171f73) != 0) {
+        *(saved_t *)dat_1709e0 = dat_16f708;
+        sub_11666b(dat_171f73, dat_1709e0);
+        sub_122f5b();
+    }
+    return 0;
+}
+
+/* 0x12307c: sets the defaults and puts them into effect. */
+void sub_12307c(void)
+{
+    *(saved_t *)dat_1709e0 = dat_16f708;
+    sub_122f5b();
+}
+
+/* 0x123099: one tick of the screen with a button held: lines 1 to 3 choose
+ * what is to be done; lines 5 and 6 leave the screen. Only the jumps differ:
+ * they reach the same code as the original's (0x1224f0, in 0x1223c2, among
+ * it), with the epilogue in 0x1223c2 where the original's is in 0x121069. */
+void sub_123099(void)
+{
+    int i;
+
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        i = 0;
+        while (i < 3) {
+            if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                dat_171f77 = i;
+                dat_171cf8 = 0;
+                dat_171d1d = 14;
+            }
+            i++;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 5) {
+            dat_171cf8 = 0;
+            dat_171d1d = 40;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 6) {
+            dat_171cf8 = 0;
+            dat_171d1d = 4;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x123146: draws what was chosen as a question, and two answers. */
+void sub_123146(void)
+{
+    sub_127cb1();
+    dat_3590ac = 0;
+    switch (dat_171f77) {
+    case 0:
+        sub_1208f1(78, dat_161706);
+        break;
+    case 1:
+        sub_1208f1(78, dat_161713);
+        break;
+    case 2:
+        sub_1208f1(78, dat_161720);
+        break;
+    }
+    sub_120aa3(144, 90, dat_1615bb);
+    sub_120aa3(176, 90, dat_1615bf);
+}
+
+/* 0x1231b4: opens the screen that asks. Only the final jump's distance
+ * differs: it reaches the same code as the original's, at 0x1223b8, in
+ * 0x122366. */
+void sub_1231b4(void)
+{
+    sub_123146();
+    dat_171f7b = 0;
+    dat_171cc4 = 176;
+    dat_171cc8 = 96;
+    dat_171d1d = 14;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x123212: one tick of the screen that asks: counts down to the action and to
+ * leaving, and else, with the button held, takes the answer. */
+void sub_123212(void)
+{
+    if (dat_171f7f != 0) {
+        dat_171f7f--;
+        if (dat_171f7f == 0) {
+            dat_171cf8 = 0;
+            dat_171d1d = 12;
+        }
+    } else if (dat_171f7b != 0) {
+        if (dat_171f7b > 2) {
+            dat_171f7b -= 0x10000;
+        } else {
+            if (dat_171f7b == 1)
+                sub_122fdf();
+            if (dat_171f7b == 2)
+                sub_123037();
+            dat_171cf8 = 0;
+            dat_171d1d = 12;
+        }
+    } else if (dat_3354e0 != 0) {
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
+            switch (dat_171f77) {
+            case 0:
+                dat_171f7b = 0x20001;
+                sub_1208f1(114, dat_161730);
+                break;
+            case 1:
+                dat_171f7b = 0x20002;
+                sub_1208f1(114, dat_16173e);
+                break;
+            case 2:
+                sub_12307c();
+                dat_171cf8 = 0;
+                dat_171d1d = 12;
+                break;
+            }
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
+            dat_171cf8 = 0;
+            dat_171d1d = 12;
+        }
+    }
+}
+
+/* 0x12334b: ranks the 80 worms of dat_1709e0, those with field_96 at 0 last,
+ * and writes the first eight into the lines: the worm's name, the team's and
+ * the points, with a '-' before them if the score is negative. The original
+ * has a frame 4 bytes smaller than ours: ours spills where a worm's name
+ * starts while copying the names. It also steps the two team counters through
+ * registers, ours in memory, enters the loop that skips spaces at its test,
+ * and ends in a jump to the epilogue in 0x121a9b. */
+void sub_12334b(void)
+{
+    int team, worm, i, j, n;
+    rank_t swap;
+
+    n = 0;
+    for (team = 0; team < 20; team++) {
+        for (worm = 1; worm < 5; worm++) {
+            dat_3439bc[n].worm = team << 16 | worm;
+            if (dat_1709e0[team].field_96[worm] != 0) {
+                dat_3439bc[n].score =
+                    (dat_1709e0[team].field_5a[worm] * 100
+                     / dat_1709e0[team].field_96[worm]) << 16
+                    | dat_1709e0[team].field_5a[worm];
+                if (dat_3439bc[n].score > 9999 << 16)
+                    dat_3439bc[n].score =
+                        dat_1709e0[team].field_5a[worm] | 9999 << 16;
+            } else {
+                dat_3439bc[n].score = 0xf0000001;
+            }
+            n++;
+        }
+    }
+    while (n != 0) {
+        n = 0;
+        for (i = 0; i < 79; i++) {
+            if (dat_3439bc[i].score < dat_3439bc[i + 1].score) {
+                swap = dat_3439bc[i];
+                dat_3439bc[i] = dat_3439bc[i + 1];
+                dat_3439bc[i + 1] = swap;
+                n = 1;
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if (dat_3439bc[i].score != 0xf0000001) {
+            team = dat_3439bc[i].worm >> 16;
+            worm = dat_3439bc[i].worm & 0xffff;
+            for (j = 0; j < 16; j++) {
+                dat_171f83[i][j] = dat_1709e0[team].name[worm][j];
+                if (j < 8)
+                    dat_171f83[i][17 + j] = dat_1709e0[team].name[0][j];
+            }
+            sub_121013(dat_171f83[i] + 25, dat_3439bc[i].score >> 16, 5);
+            for (j = 25; dat_171f83[i][j] == ' ' && j < 30; j++)
+                ;
+            if (dat_3439bc[i].score < 0)
+                dat_171f83[i][j - 1] = '-';
+        } else {
+            for (j = 0; j < 16; j++) {
+                dat_171f83[i][j] = '-';
+                if (j < 8)
+                    dat_171f83[i][17 + j] = '-';
+            }
+            sub_121013(dat_171f83[i] + 25, 0, 5);
+        }
+    }
+}
+
+/* 0x12356b: draws the ranking. Only the final jump's distance differs: it
+ * reaches the same code as the original's, at 0x122109, in 0x1220a0. */
+void sub_12356b(void)
+{
+    int y, i;
+
+    sub_127cb1();
+    dat_3590ac = 0;
+    sub_12092c(160, 0, dat_16174d);
+    sub_12092c(160, 24, dat_16175c);
+    for (i = 0, y = 42; i < 8; i++, y += 12)
+        sub_12092c(160, y, dat_171f83[i]);
+    sub_120aa3(160, 144, dat_161611);
+}
+
+/* 0x1235c8: ranks the worms and opens the screen. Only the final jump's
+ * distance differs: it reaches the same code as the original's, at 0x12239b,
+ * in 0x122366. */
+void sub_1235c8(void)
+{
+    dat_171cc4 = 160;
+    dat_171cc8 = 150;
+    sub_12334b();
+    sub_12356b();
+    dat_171d1d = 16;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x123607: one tick of the ranking's screen: line 1 leaves it. */
+void sub_123607(void)
+{
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
+            dat_171cf8 = 0;
+            dat_171d1d = 1;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x12364a: draws the question and opens its screen. Only the final jump's
+ * distance differs: it reaches the same code as the original's, at 0x1231f1,
+ * in 0x1231b4. */
+void sub_12364a(void)
+{
+    dat_171cc4 = 176;
+    dat_171cc8 = 96;
+    sub_127cb1();
+    dat_3590ac = 0;
+    sub_1208f1(78, dat_16177b);
+    sub_120aa3(144, 90, dat_1615bb);
+    sub_120aa3(176, 90, dat_1615bf);
+    dat_171d1d = 8;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x1236c3: one tick of that screen: line 1 clears the counts, line 2 does
+ * not, and both leave. Only the ends differ: the jumps reach the same code as
+ * the original's, with the epilogue in 0x1223c2 where the original's is in
+ * 0x121069, and the last goes to 0x122010, in 0x121fb1; the original's span
+ * has 2 bytes of padding after it, ahead of 0x123755's jump table. */
+void sub_1236c3(void)
+{
+    if (dat_3354e0 != 0) {
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
+            sub_120fde();
+            dat_171cf8 = 0;
+            dat_171d1d = 5;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
+            dat_171cf8 = 0;
+            dat_171d1d = 5;
+        }
+    }
+}
+
+/* 0x123755: writes the value of one of the first page's lines into it. Line 8
+ * has none. The code map lists no jump table at 0x123729. */
+void sub_123755(int line)
+{
+    switch (line) {
+    case 0:
+        sub_121013(dat_171fa3[line] + 27, dat_1719b8, 3);
+        break;
+    case 1:
+        if (dat_1719bc < 35) {
+            sub_121013(dat_171fa3[line] + 27, dat_1719bc, 3);
+        } else {
+            dat_171fa3[line][27] = 'O';
+            dat_171fa3[line][28] = 'F';
+            dat_171fa3[line][29] = 'F';
+        }
+        break;
+    case 2:
+        if (dat_1719c0 < 70) {
+            sub_121013(dat_171fa3[line] + 27, dat_1719c0, 3);
+        } else {
+            dat_171fa3[line][27] = 'O';
+            dat_171fa3[line][28] = 'F';
+            dat_171fa3[line][29] = 'F';
+        }
+        break;
+    case 3:
+        if (dat_1719b0 != 0) {
+            dat_171fa3[line][24] = 'R';
+            dat_171fa3[line][25] = 'A';
+            dat_171fa3[line][26] = 'N';
+            dat_171fa3[line][27] = 'D';
+            dat_171fa3[line][28] = 'O';
+            dat_171fa3[line][29] = 'M';
+        } else {
+            dat_171fa3[line][24] = ' ';
+            dat_171fa3[line][25] = 'T';
+            dat_171fa3[line][26] = 'E';
+            dat_171fa3[line][27] = 'A';
+            dat_171fa3[line][28] = 'M';
+            dat_171fa3[line][29] = 'S';
+        }
+        break;
+    case 4:
+        if (dat_171a3c != 0) {
+            sub_121013(dat_171fa3[line] + 27, dat_171a3c, 3);
+        } else {
+            dat_171fa3[line][27] = 'O';
+            dat_171fa3[line][28] = 'F';
+            dat_171fa3[line][29] = 'F';
+        }
+        break;
+    case 5:
+        if (dat_1719ac != 0) {
+            dat_171fa3[line][27] = ' ';
+            dat_171fa3[line][28] = 'O';
+            dat_171fa3[line][29] = 'N';
+        } else {
+            dat_171fa3[line][27] = 'O';
+            dat_171fa3[line][28] = 'F';
+            dat_171fa3[line][29] = 'F';
+        }
+        break;
+    case 6:
+        if (dat_1719b4 != 0) {
+            dat_171fa3[line][27] = ' ';
+            dat_171fa3[line][28] = 'O';
+            dat_171fa3[line][29] = 'N';
+        } else {
+            dat_171fa3[line][27] = 'O';
+            dat_171fa3[line][28] = 'F';
+            dat_171fa3[line][29] = 'F';
+        }
+        break;
+    case 7:
+        if (dat_1719c8 != 0) {
+            dat_171fa3[line][27] = ' ';
+            dat_171fa3[line][28] = 'O';
+            dat_171fa3[line][29] = 'N';
+        } else {
+            dat_171fa3[line][27] = 'O';
+            dat_171fa3[line][28] = 'F';
+            dat_171fa3[line][29] = 'F';
+        }
+        break;
+    case 8:
+        break;
+    case 9:
+        if (dat_171a40 != 0) {
+            dat_171fa3[line][27] = ' ';
+            dat_171fa3[line][28] = 'O';
+            dat_171fa3[line][29] = 'N';
+        } else {
+            dat_171fa3[line][27] = 'O';
+            dat_171fa3[line][28] = 'F';
+            dat_171fa3[line][29] = 'F';
+        }
+        break;
+    case 10:
+        if (dat_171a44 != 0) {
+            dat_171fa3[line][27] = ' ';
+            dat_171fa3[line][28] = 'O';
+            dat_171fa3[line][29] = 'N';
+        } else {
+            dat_171fa3[line][27] = 'O';
+            dat_171fa3[line][28] = 'F';
+            dat_171fa3[line][29] = 'F';
+        }
+        break;
+    }
+}
+
+/* 0x1238e2: draws the first page of the game options. Only the end differs:
+ * the original jumps to 0x122b04, in 0x122aa6; ours to the same last call,
+ * which it keeps in 0x12261c. */
+void sub_1238e2(void)
+{
+    int i, y;
+
+    sub_127cb1();
+    sub_12092c(160, 0, dat_161798);
+    dat_3590ac = 0;
+    i = 0;
+    while (i < 11) {
+        sub_123755(i);
+        if (i < 8)
+            y = i * 12 + 15;
+        else if (i == 8)
+            y = 140;
+        else
+            y = (i - 1) * 12 + 15;
+        sub_120aa3(160, y, dat_171fa3[i]);
+        i++;
+    }
+    sub_120aa3(215, 157, dat_161611);
+    sub_120aa3(105, 157, dat_161651);
+}
+
+/* 0x123974: opens the first page. Only the final jump's distance differs: it
+ * reaches the same code as the original's, at 0x12239b, in 0x122366. */
+void sub_123974(void)
+{
+    dat_171cc4 = 105;
+    dat_171cc8 = 161;
+    sub_1238e2();
+    dat_171d1d = 5;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x1239dd: one tick of the first page. With a button held, every 36 ticks,
+ * the line pointed at steps its setting, up with the button of dat_3354e0 and
+ * down with the other; line 9 goes to screen 8. Lines 12 and 13 leave for the
+ * screens 4 and 41. Only the jumps differ: they reach the same code as the
+ * original's (0x1224f0, in 0x1223c2, and 0x122a20, in 0x122701, among it),
+ * with the epilogue in 0x1223c2 where the original's is in 0x121069. */
+void sub_1239dd(void)
+{
+    int step, elapsed, i;
+
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        if (dat_3354e0 != 0)
+            step = 1;
+        else
+            step = -1;
+        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        if (elapsed > 35)
+            dat_171d25 = dat_33706a.field_1b1a;
+        if (elapsed > 35) {
+            for (i = 0; i < 11; i++) {
+                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                    switch (i) {
+                    case 0:
+                        dat_1719b8 += step;
+                        if (dat_1719b8 < 1)
+                            dat_1719b8 = 9;
+                        if (dat_1719b8 > 9)
+                            dat_1719b8 = 1;
+                        break;
+                    case 1:
+                        dat_1719bc += step * 5;
+                        if (dat_1719bc < 5)
+                            dat_1719bc = 35;
+                        if (dat_1719bc > 35)
+                            dat_1719bc = 5;
+                        break;
+                    case 2:
+                        dat_1719c0 += step * 10;
+                        if (dat_1719c0 < 10)
+                            dat_1719c0 = 70;
+                        if (dat_1719c0 > 70)
+                            dat_1719c0 = 10;
+                        dat_33706a.field_18d2 = dat_1719c0 * 50;
+                        break;
+                    case 3:
+                        dat_1719b0 ^= 1;
+                        break;
+                    case 4:
+                        dat_171a3c += step;
+                        if (dat_171a3c < 0)
+                            dat_171a3c = 8;
+                        if (dat_171a3c > 8)
+                            dat_171a3c = 0;
+                        break;
+                    case 5:
+                        dat_1719ac ^= 1;
+                        break;
+                    case 6:
+                        dat_1719b4 ^= 1;
+                        break;
+                    case 7:
+                        dat_1719c8 ^= 1;
+                        break;
+                    case 8:
+                        dat_171cf8 = 0;
+                        dat_171d1d = 8;
+                        break;
+                    case 9:
+                        dat_171a40 ^= 1;
+                        break;
+                    case 10:
+                        dat_171a44 ^= 1;
+                        break;
+                    }
+                    sub_123755(i);
+                    sub_120d09(i + 1);
+                }
+            }
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 12) {
+            dat_171cf8 = 0;
+            dat_171d1d = 4;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 13) {
+            dat_171cf8 = 0;
+            dat_171d1d = 41;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x123c02: writes " ON" or "OFF" at the 28th character of a line. */
+void sub_123c02(char **lines, int on, int line)
+{
+    if (on != 0) {
+        lines[line][27] = ' ';
+        lines[line][28] = 'O';
+        lines[line][29] = 'N';
+    } else {
+        lines[line][27] = 'O';
+        lines[line][28] = 'F';
+        lines[line][29] = 'F';
+    }
+}
+
+/* 0x123c31: the same, with one digit, or "OFF" for 0. */
+void sub_123c31(char **lines, int value, int line)
+{
+    if (value == 0) {
+        lines[line][27] = 'O';
+        lines[line][28] = 'F';
+        lines[line][29] = 'F';
+    } else {
+        lines[line][27] = ' ';
+        lines[line][28] = ' ';
+        lines[line][29] = value + '0';
+    }
+}
+
+/* 0x123c75: the same, with one of four levels by name. */
+void sub_123c75(char **lines, int level, int line)
+{
+    switch (level) {
+    case 0:
+        lines[line][27] = 'O';
+        lines[line][28] = 'F';
+        lines[line][29] = 'F';
+        break;
+    case 1:
+        lines[line][27] = 'M';
+        lines[line][28] = 'I';
+        lines[line][29] = 'N';
+        break;
+    case 2:
+        lines[line][27] = 'M';
+        lines[line][28] = 'E';
+        lines[line][29] = 'D';
+        break;
+    case 3:
+        lines[line][27] = 'M';
+        lines[line][28] = 'A';
+        lines[line][29] = 'X';
+        break;
+    }
+}
+
+/* 0x123d01: writes the value of one of the second page's lines into it. */
+void sub_123d01(int line)
+{
+    switch (line) {
+    case 0:
+        sub_123c31(dat_171fcf, dat_171b68, line);
+        break;
+    case 1:
+        sub_123c31(dat_171fcf, dat_171b6c, line);
+        break;
+    case 2:
+        sub_123c31(dat_171fcf, dat_171b70, line);
+        break;
+    case 3:
+        sub_123c75(dat_171fcf, dat_171b74, line);
+        break;
+    case 4:
+        sub_123c75(dat_171fcf, dat_171b78, line);
+        break;
+    case 5:
+        sub_123c02(dat_171fcf, dat_171b7c, line);
+        break;
+    case 6:
+        sub_123c31(dat_171fcf, dat_171b80, line);
+        break;
+    case 7:
+        sub_123c02(dat_171fcf, dat_171b84, line);
+        break;
+    case 8:
+        sub_123c02(dat_171fcf, dat_171b88, line);
+        break;
+    case 9:
+        sub_123c02(dat_171fcf, dat_171b8c, line);
+        break;
+    case 10:
+        sub_123c02(dat_171fcf, dat_171b90, line);
+        break;
+    }
+}
+
+/* 0x123d95: draws the second page of the game options. */
+void sub_123d95(void)
+{
+    int i, y;
+
+    sub_127cb1();
+    sub_12092c(160, 0, dat_1617a6);
+    dat_3590ac = 0;
+    for (i = 0, y = 15; i < 11; i++, y += 12) {
+        sub_123d01(i);
+        sub_120aa3(160, y, dat_171fcf[i]);
+    }
+    sub_120aa3(215, 157, dat_161611);
+    sub_120aa3(105, 157, dat_161651);
+}
+
+/* 0x123deb: opens the second page. Only the final jump's distance differs: it
+ * reaches the same code as the original's, at 0x12239b, in 0x122366. */
+void sub_123deb(void)
+{
+    dat_171cc4 = 105;
+    dat_171cc8 = 161;
+    sub_123d95();
+    dat_171d1d = 41;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x123e51: one tick of the second page, as 0x1239dd of the first: lines 1 to
+ * 5 and 7 step through 0 to 3, the others flip. */
+void sub_123e51(void)
+{
+    int step, elapsed, i;
+
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        if (dat_3354e0 != 0)
+            step = 1;
+        else
+            step = -1;
+        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        if (elapsed > 35)
+            dat_171d25 = dat_33706a.field_1b1a;
+        if (elapsed > 35) {
+            for (i = 0; i < 11; i++) {
+                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                    switch (i) {
+                    case 0:
+                        dat_171b68 = (dat_171b68 + step) & 3;
+                        break;
+                    case 1:
+                        dat_171b6c = (dat_171b6c + step) & 3;
+                        break;
+                    case 2:
+                        dat_171b70 = (dat_171b70 + step) & 3;
+                        break;
+                    case 3:
+                        dat_171b74 = (dat_171b74 + step) & 3;
+                        break;
+                    case 4:
+                        dat_171b78 = (dat_171b78 + step) & 3;
+                        break;
+                    case 5:
+                        dat_171b7c ^= 1;
+                        break;
+                    case 6:
+                        dat_171b80 = (dat_171b80 + step) & 3;
+                        break;
+                    case 7:
+                        dat_171b84 ^= 1;
+                        break;
+                    case 8:
+                        dat_171b88 ^= 1;
+                        break;
+                    case 9:
+                        dat_171b8c ^= 1;
+                        break;
+                    case 10:
+                        dat_171b90 ^= 1;
+                        break;
+                    }
+                    sub_123d01(i);
+                    sub_120d09(i + 1);
+                }
+            }
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 12) {
+            dat_171cf8 = 0;
+            dat_171d1d = 4;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 13) {
+            dat_171cf8 = 0;
+            dat_171d1d = 42;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x124011: writes the value of one of the third page's lines into it. It has
+ * two jump tables end to end, 5 entries at 0x123fe9 and 5 at 0x123ffd. */
+void sub_124011(int line)
+{
+    switch (line) {
+    case 0:
+        sub_123c75(dat_171ffb, dat_171b94, line);
+        break;
+    case 1:
+        sub_123c02(dat_171ffb, dat_171b98, line);
+        break;
+    case 2:
+        switch (dat_171b9c) {
+        case 0:
+            dat_171ffb[line][27] = 'O';
+            dat_171ffb[line][28] = 'F';
+            dat_171ffb[line][29] = 'F';
+            break;
+        case 1:
+            dat_171ffb[line][27] = ' ';
+            dat_171ffb[line][28] = ' ';
+            dat_171ffb[line][29] = '1';
+            break;
+        case 2:
+            dat_171ffb[line][27] = ' ';
+            dat_171ffb[line][28] = ' ';
+            dat_171ffb[line][29] = '2';
+            break;
+        case 3:
+            dat_171ffb[line][27] = ' ';
+            dat_171ffb[line][28] = ' ';
+            dat_171ffb[line][29] = '3';
+            break;
+        case 4:
+            dat_171ffb[line][27] = ' ';
+            dat_171ffb[line][28] = ' ';
+            dat_171ffb[line][29] = 'R';
+            break;
+        }
+        break;
+    case 3:
+        sub_123c02(dat_171ffb, dat_171ba0, line);
+        break;
+    case 4:
+        sub_123c02(dat_171ffb, dat_171ba4, line);
+        break;
+    }
+}
+
+/* 0x124127: draws the third page of the game options. Only the end differs:
+ * the original jumps to 0x122aff, in 0x122aa6; ours to the same code, which it
+ * keeps in 0x12261c. */
+void sub_124127(void)
+{
+    int i, y;
+
+    sub_127cb1();
+    sub_12092c(160, 0, dat_1617bb);
+    dat_3590ac = 0;
+    for (i = 0, y = 51; i < 5; i++, y += 12) {
+        sub_124011(i);
+        sub_120aa3(160, y, dat_171ffb[i]);
+    }
+    sub_120aa3(160, 147, dat_161611);
+}
+
+/* 0x124187: opens the third page. Only the final jump's distance differs: it
+ * reaches the same code as the original's, at 0x12239b, in 0x122366. */
+void sub_124187(void)
+{
+    dat_171cc4 = 160;
+    dat_171cc8 = 151;
+    sub_124127();
+    dat_171d1d = 42;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x1241d5: one tick of the third page, as 0x1239dd of the first: line 1 steps
+ * through 0 to 3, line 3 through 0 to 4, the others flip. Only the jumps
+ * differ: they reach the same code as the original's (0x1224f0, in 0x1223c2,
+ * among it), with the epilogue in 0x1223c2 where the original's is in
+ * 0x121069. */
+void sub_1241d5(void)
+{
+    int step, elapsed, i;
+
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        if (dat_3354e0 != 0)
+            step = 1;
+        else
+            step = -1;
+        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        if (elapsed > 35)
+            dat_171d25 = dat_33706a.field_1b1a;
+        if (elapsed > 35) {
+            for (i = 0; i < 5; i++) {
+                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                    switch (i) {
+                    case 0:
+                        dat_171b94 = (dat_171b94 + step) & 3;
+                        break;
+                    case 1:
+                        dat_171b98 ^= 1;
+                        break;
+                    case 2:
+                        dat_171b9c += step;
+                        if (dat_171b9c < 0)
+                            dat_171b9c = 4;
+                        dat_171b9c %= 5;
+                        break;
+                    case 3:
+                        dat_171ba0 ^= 1;
+                        break;
+                    case 4:
+                        dat_171ba4 ^= 1;
+                        break;
+                    }
+                    sub_124011(i);
+                    sub_120d09(i + 1);
+                }
+            }
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 6) {
+            dat_171cf8 = 0;
+            dat_171d1d = 4;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x124300: draws the chosen mission's text and its password. Only the end
+ * differs: the original jumps to 0x122b04, in 0x122aa6; ours to the same last
+ * call, which it keeps in 0x12261c. */
+void sub_124300(void)
+{
+    int i, y;
+
+    sub_127cb1();
+    sub_12092c(160, 0, dat_16157f);
+    dat_3590ac = 0;
+    for (i = 0, y = 42; i < 8; i++, y += 12)
+        sub_1208f1(y, dat_17293c[dat_1745f6].text[i]);
+    sub_1208f1(24, dat_17293c[dat_1745f6].title);
+    sub_14a29d(dat_34399c, dat_1617d0);
+    sub_120aa3(100, 153, dat_34399c);
+    sub_14a29d(dat_34399c, dat_1617e2);
+    strcat(dat_34399c, dat_17293c[dat_1745f6].password);
+    sub_120d09(1);
+    sub_120aa3(265, 153, dat_1617ec);
+}
+
+/* 0x1243ec: opens the screen of the mission. Only the final jump's distance
+ * differs: it reaches the same code as the original's, at 0x12239b, in
+ * 0x122366. */
+void sub_1243ec(void)
+{
+    dat_171cc4 = 265;
+    dat_171cc8 = 157;
+    sub_124300();
+    dat_171d1d = 43;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x124426: starts typing a password. */
+void sub_124426(void)
+{
+    sub_14a29d(dat_34399c, dat_1617e2);
+    dat_17200f = 1;
+    dat_16dd3f = 1;
+    dat_172013 = 0;
+}
+
+/* 0x124456: looks the typed password up and chooses its mission. Returns 0 if
+ * there is one. */
+int sub_124456(void)
+{
+    int result, i;
+
+    result = 1;
+    i = 0;
+    while (i < 25 && result != 0) {
+        result = strcmp(dat_34399c + 9, dat_17293c[i].password);
+        i++;
+        if (result == 0)
+            dat_1745f6 = i - 1;
+    }
+    return result;
+}
+
+/* 0x124499: takes a key of the password: a capital, a digit or a space is
+ * added, 8 takes the last one away, and 10 ends: with a mission's password,
+ * its screen is left for screen 43. Only the jumps differ: the original's go
+ * to the epilogue at 0x12118e, in 0x121069; ours to the copy it keeps in
+ * 0x1223c2. */
+void sub_124499(void)
+{
+    uint8_t c;
+    int length;
+
+    c = sub_11634e();
+    length = 8;
+    if (c == 0)
+        return;
+    if (((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ')
+        && dat_172013 < length) {
+        dat_34399c[9 + dat_172013] = c;
+        dat_34399c[10 + dat_172013] = 0;
+        if (dat_172013 < length)
+            dat_172013++;
+    } else if (c == 8 && dat_172013 != 0) {
+        dat_172013--;
+        dat_34399c[9 + dat_172013] = ' ';
+        dat_34399c[10 + dat_172013] = 0;
+    } else if (c == 10) {
+        dat_17200f = 0;
+        dat_16dd3f = 0;
+        if (sub_124456() == 0) {
+            dat_171cf8 = 0;
+            dat_171d1d = 43;
+        }
+    }
+    sub_120d09(1);
+}
+
+/* 0x12456b: one tick of the password's screen: line 1 starts typing, line 2
+ * leaves; and takes a key while typing. */
+void sub_12456b(void)
+{
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        if ((int)(dat_33706a.field_1b1a - dat_171d25) > 35)
+            dat_171d25 = dat_33706a.field_1b1a;
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
+            sub_124426();
+            sub_120d09(1);
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
+            dat_17278c = 0;
+            dat_171cf8 = 0;
+            dat_171d1d = -1;
+            sub_120510();
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+    if (dat_17200f != 0)
+        sub_124499();
+}
+
+/* 0x12460d: writes the rankings' lines. Only the final jump's distance
+ * differs: it reaches the same code as the original's, at 0x12118a, in
+ * 0x121069. */
+void sub_12460d(void)
+{
+    int i, j;
+
+    for (i = 0; i < 10; i++)
+        for (j = 0; j < 20; j++)
+            dat_172017[i][j] = ' ';
+    i = 0;
+    while (i < 10) {
+        for (j = 0; j < 8; j++)
+            dat_172017[i][j] = dat_171bb0[i].name[j];
+        sub_121013(dat_172017[i] + 12, dat_171bb0[i].field_10, 5);
+        sub_121013(dat_172017[i] + 22, dat_171bb0[i].field_14 * 100 / 25, 2);
+        i++;
+    }
+}
+
+/* 0x1246b4: draws the rankings of the challenge mode. */
+void sub_1246b4(void)
+{
+    int i, y;
+
+    sub_127cb1();
+    sub_12460d();
+    sub_12092c(160, 0, dat_1617f1);
+    dat_3590ac = 0;
+    for (i = 0, y = 24; i < 10; i++, y += 12)
+        sub_1208f1(y, dat_172017[i]);
+    sub_120aa3(160, 153, dat_161611);
+}
+
+/* 0x124711: opens the rankings. Only the final jump's distance differs: it
+ * reaches the same code as the original's, at 0x12239b, in 0x122366. */
+void sub_124711(void)
+{
+    sub_140223();
+    dat_171cc4 = 160;
+    dat_171cc8 = 157;
+    sub_1246b4();
+    dat_171d1d = 44;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x124750: one tick of the rankings: line 1 leaves them. */
+void sub_124750(void)
+{
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        if ((int)(dat_33706a.field_1b1a - dat_171d25) > 35)
+            dat_171d25 = dat_33706a.field_1b1a;
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
+            dat_17278c = 0;
+            dat_171cf8 = 0;
+            dat_171d1d = 1;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x1247b3: draws the ten lines under "CHALLENGE MODE". Only the final jump's
+ * distance differs: it reaches the same code as the original's, at 0x122113,
+ * in 0x1220a0. */
+void sub_1247b3(void)
+{
+    int i, y;
+
+    sub_127cb1();
+    sub_12092c(160, 0, dat_16157f);
+    dat_3590ac = 0;
+    for (i = 0, y = 24; i < 10; i++, y += 12)
+        sub_12092c(160, y, dat_17203f[i]);
+    sub_120aa3(160, 147, dat_161809);
+}
+
+/* 0x124808: opens that screen and starts a tune. Only the jumps differ: the
+ * original's go to the epilogue at 0x12118d, in 0x121069; ours to the copy it
+ * keeps in 0x1223c2. */
+void sub_124808(void)
+{
+    dat_171cc4 = 160;
+    dat_171cc8 = 151;
+    sub_1247b3();
+    dat_171d1d = 45;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+    sub_13d102();
+    sub_110096(dat_171ee8[14], dat_1719cc * 255 / 10);
+    sub_13d13e();
+}
+
+/* 0x124896: one tick of that screen: line 1 goes on to screen 44. */
+void sub_124896(void)
+{
+    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+        if ((int)(dat_33706a.field_1b1a - dat_171d25) > 35)
+            dat_171d25 = dat_33706a.field_1b1a;
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
+            dat_17278c = 0;
+            dat_171cf8 = 0;
+            dat_171d1d = 44;
+        }
+    } else {
+        dat_171d25 = 0;
+    }
+}
+
+/* 0x1248fe: draws the screen of the worm options. Only the final jump's
+ * distance differs: it reaches the same code as the original's, at 0x122109,
+ * in 0x1220a0. */
+void sub_1248fe(void)
+{
+    int i, y;
+
+    sub_127cb1();
+    dat_3590ac = 0;
+    sub_12092c(160, 12, dat_161812);
+    for (i = 0, y = 48; i < 5; i++, y += 12)
+        sub_120aa3(160, y, dat_171f5f[i]);
+    sub_120aa3(160, 144, dat_161611);
+}
+
+/* 0x12494c: opens it. Only the final jump's distance differs: it reaches the
+ * same code as the original's, at 0x12239b, in 0x122366. */
+void sub_12494c(void)
+{
+    dat_171cc4 = 160;
+    dat_171cc8 = 150;
+    sub_1248fe();
+    dat_171d1d = 4;
+    dat_171cf0 = 168;
+    dat_171cf4 = -168;
+    dat_171cf8 = 1;
+    dat_171cfc = dat_33706a.field_1b1a;
+}
+
+/* 0x124986: one tick of it: each of its six lines goes to a screen. Only the
+ * jumps differ: they reach the same code as the original's (0x1224df, in
+ * 0x1223c2, among it), with the epilogue in 0x1223c2 where the original's is
+ * in 0x121069. */
+void sub_124986(void)
+{
+    if (dat_3354e0 != 0) {
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
+            dat_171cf8 = 0;
+            dat_171d1d = 5;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
+            dat_171cf8 = 0;
+            dat_171d1d = 6;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 3) {
+            dat_171cf8 = 0;
+            dat_171d1d = 12;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 4) {
+            dat_171cf8 = 0;
+            dat_171d1d = 7;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 5) {
+            dat_171cf8 = 0;
+            dat_171d1d = 9;
+        }
+        if (sub_120b1c(dat_171cc4, dat_171cc8) == 6) {
+            dat_171cf8 = 0;
+            dat_171d1d = 1;
+        }
+    }
+}
+
+/* 0x124a85: counts a tick of the round and of the match, and of the time left
+ * if the round's time is not off. */
+void sub_124a85(void)
+{
+    if (dat_16dcc3 == 0 && dat_16dccb == 0 && dat_16f390 == 0
+        && dat_33706a.field_18d6 != 0 && dat_17206b >= 0) {
+        if (dat_1719bc < 35 && dat_17206b != 0)
+            dat_17206b--;
+        dat_17206f++;
+        dat_172067++;
+    }
+}
+
+/* 0x124aec: sets the round's time: 3000 ticks per step of the option, 15000
+ * with dat_171dbc set, and 250 more. With dat_17278c set it is 6000, and once,
+ * one time in six, 14000. Only the jumps differ: the original's go to the
+ * epilogue at 0x12118e, in 0x121069; ours to the copy it keeps in 0x1223c2. */
+void sub_124aec(void)
+{
+    if (dat_17278c != 0) {
+        dat_17206b = 6000;
+        if (dat_16dd77 == 0 && sub_128021(0, 5) == 0) {
+            dat_17206b = 14000;
+            dat_16dd77 = 1;
+        }
+    } else {
+        dat_17206b = dat_1719bc * 3000;
+    }
+    if (dat_171dbc != 0)
+        dat_17206b = 15000;
+    dat_17206f = 0;
+    dat_17206b += 250;
+}
+
+/* 0x124b79: starts the match's time and the round's. */
+void sub_124b79(void)
+{
+    dat_172067 = 0;
+    sub_124aec();
+}
+
+/* 0x124b89: the round's time left in seconds of 50 ticks. */
+int sub_124b89(void)
+{
+    dat_172073 = dat_17206b / 50 == 0;
+    return dat_17206b / 50;
 }

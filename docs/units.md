@@ -83,15 +83,15 @@ The table of bounds above ends that range at 0x120435. That tie came from
 `unit_1204e4.c` are apart from the unit: 0x1205b1 ends in a jump forward
 to 0x12118d.
 
-The code object holds strings at 0x1203b1-0x120417, between 0x1202d9 and the
-retrace waits; no C here makes them. The code map lists neither 0x11eae5 (which
+The code object holds data at 0x1203b1-0x120417, between 0x1202d9 and the
+retrace waits: initial values of automatic arrays, strings among them (below). The code map lists neither 0x11eae5 (which
 nothing calls: it is the 91 bytes the map does not reach in the span of
 0x11e77f), 0x120417 (reached by 0x120435's jump) nor 0x12043c (no caller
-found). `bytematch.py` needs them, and 0x1203b1 for the strings, in
-`UNLISTED`.
+found). `bytematch.py` needs them, and the extent of that data in
+`DATA`.
 
-The unit from 0x120579 is in `unit_1204e4.c` (0x1204e4-0x121fb1; the batches
-after it are new files). It was compiled with `-ox`, without `-oa`, and the
+The unit from 0x120579 is in `unit_1204e4.c` (0x1204e4-0x124bba; later batches
+are new files). It was compiled with `-ox`, without `-oa`, and the
 file takes the flag: 0x120a30, 0x120aa3, 0x120c75 and 0x121ca1 match only so.
 0x120842 first matched only with `-oax`, in a form that multiplied
 `dat_171d11` by a sheet's size before the loop. With the sheet's number in the
@@ -157,12 +157,36 @@ matches only if the layout gives the original's distance, byte for byte, as in
 0x11a5bc (checked by hand: it reaches 0x11a6a8+0x17 in both, whose call names
 0x11a431).
 
-The unit from 0x120579 goes on past 0x123607: the functions of
-`unit_123607.c` to `unit_1247b3.c` (to 0x124bba) are compiled with its `-ox`
-and jump among its epilogues, back as far as 0x12074d (0x123e51's to
-0x1207a4). Their jump tables at 0x123729, 0x1239b1, 0x123e25, 0x123fe9,
-0x123ffd and 0x1241c1 are indexed through a scaled register or follow one
-another, and the code map does not list them (`UNLISTED_TABLES`).
+The unit from 0x120579 goes on past 0x124bba: the functions from 0x123607 to
+0x124bba are compiled with its `-ox` and jump among its epilogues, back as far
+as 0x12074d (0x123e51's to 0x1207a4). Their jump tables at 0x123729, 0x1239b1,
+0x123e25, 0x123fe9, 0x123ffd and 0x1241c1 are indexed through a scaled register
+or follow one another, and the code map does not list them (`UNLISTED_TABLES`).
+
+The eleven files of 0x1204e4-0x124bba are one, `unit_1204e4.c`. Merging them
+lost no match and gained six, 0x121ead, 0x121f16, 0x123212, 0x123d95, 0x123e51
+and 0x124456 (67 to 73 of 123). Of the rest, 0x12145d went from 8 bytes
+differing to 16, all in jumps, and 0x1223c2 from 24 to 25. Most of what is left
+differs only in jumps: the original keeps the epilogue the unit shares at
+0x12118d, in 0x121069, which does not match, and ours keeps its copy in
+0x1223c2. That also makes ours of 0x1223c2 end in the epilogue (308 bytes
+against 315 with padding), of 0x122aa6 jump to the last call in 0x12261c (84
+against 104, and 0x12261c the reverse).
+
+**The object begins at 0x1203b1.** Watcom keeps the initial values of a
+function's automatic arrays and structs at the start of the object's code, ahead
+of every function (a two function test file shows it). The bytes at
+0x1203b1-0x120417 are such values: 0x1252b5 copies 0x1203b1, 0x1203c9 and
+0x1203e1 (24, 24 and 28 bytes) into its frame, 0x125821 copies 0x1203fd (7
+bytes), 0x127338 0x120404 and 0x1276dd 0x120414. No dword in the code object
+outside those four functions points into the range. So the four are in one
+object whose code starts at 0x1203b1, and with the shared tails this puts
+everything from 0x1203b1 to at least 0x127ce5 in one translation unit.
+Watcom aligns a jump table to 4 from the start of the object's code, whose
+segment is byte aligned: the jump tables of this stretch (0x1224fd to 0x1241c1,
+and 0x126959 further on) are at 1 modulo 4, as 0x1203b1 is. (Those of the unit
+at 0x11017c are at 0 modulo 4, as its start is.) `unit_120417.c`,
+`unit_1204e4.c` and the later files are not joined yet.
 
 ## Jumps into another function
 

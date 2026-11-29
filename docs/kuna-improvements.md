@@ -451,6 +451,12 @@ disassembly past the `ret` shows it.
   0x123755, 0x123d01 and 0x124011, whose tables are indexed through EAX or
   EDX scaled in the instruction or by `shl`, come out whole.
 
+- 0x125821: three tables of four, the first two indexed `cs:[ebp + TABLE]` and
+  `cs:[eax + TABLE]` with a register stepping by 4 (0x125a82, 0x125b08):
+  nothing after the second is printed, and the first loop's `switch` ends in a
+  `return` inside it. 342 bytes of the 1078, from 0x125a89 to the tables'
+  cases and the drawing after them, are missing.
+
 ## Recurrences of 16
 
 - 0x11a3d5 (of entry 27): EBX, where the 12 bytes are written, is an unset
@@ -593,6 +599,16 @@ disassembly past the `ret` shows it.
 - 0x124808: `sub_13d13e(sub_110096(dat_171f20,v2),v2,v1)` for
   `sub_110096(dat_171f20, v2); sub_13d13e();`.
 
+- 0x1250c5: `sub_113d7b`, which takes nothing, prints as
+  `sub_113d7b(v1,0)` nested in `sub_13d13e(...)`, and `sub_13d102` and
+  `sub_12056c` get leftovers.
+- 0x125572 (of entry 23): EAX, the parameter, reaches `call 0x125370`
+  (0x1255c5) untouched; the function prints as `void sub_125572(void)` and the
+  call as `sub_125370()`.
+- 0x125636 (of entry 31): `dat_171cf8 = dat_16dd07;` is printed ahead of the
+  test of `dat_16dd07`; the original stores that register only on the arm where
+  it is 0 (0x1256b3).
+
 ## 36. A tail call that was turned into running on hides the callee
 
 - Seen at 0x122299: the function ends with `mov eax,1` and runs on into the
@@ -637,6 +653,27 @@ disassembly past the `ret` shows it.
 - Workaround: `--assert 'return 0x124456::EAX int'`, which gives `return v2;`.
 - Idea: where a caller in the image reads EAX after the call, keep it as the
   result; follow a jump into another function's epilogue as a return.
+
+## 39. A signed quotient and remainder of a quotient print as 64-bit divisions
+
+- Seen at 0x124bba and 0x124cac: `idiv 50`, then the quotient copied to EDX,
+  `sar edx, 0x1f` and `idiv 60`, and the same again from the saved copy. It
+  prints `v1 = (long long)dat_17206f / 0x32; v3 = (int)v1 >> 0x1f;` and then
+  `(long long)((unsigned long long)v3 << 0x20 | v1 & 0xffffffff) / 0x3c` and
+  `% 0x3c`.
+- Cost: three lines that are `total = x / 50; total / 60; total % 60` have to
+  be reduced by hand.
+- Idea: where the high half of a dividend is the sign of the low half, print a
+  32-bit signed division, whatever the low half came from.
+
+## 40. A `rep movsd` into the frame prints as a pointer loop
+
+- Seen at 0x1252b5: three copies from the code object into locals, of 6, 6 and
+  7 dwords (0x1252ce, 0x1252de, 0x1252ee), print as three `while (v4)` loops
+  that step two `unsigned int *` (the same instruction prints as one
+  `builtin_memcpy` at 0x123037, entry 3's case). The destinations are right.
+- Cost: 30 lines for three initialisations of automatic arrays.
+- Idea: print `rep movs` with a constant count as a copy wherever it points.
 
 ## Seen to be right where the first reading doubted it
 

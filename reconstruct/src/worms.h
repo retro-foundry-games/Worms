@@ -1126,6 +1126,8 @@ extern int32_t dat_171bac;
 extern int32_t dat_16f704;
 /* 0x121013: writes a number right aligned into `width` characters. */
 void sub_121013(char *dst, int value, int width);
+/* Loads the saved settings, if their file is there. Returns 0. */
+int sub_123037(void);
 /* 0x121c51: right aligns the part before the first space of 8 characters. */
 void sub_121c51(const char *src, char *dst);
 /* 0x171cbc: set when a screen has stepped through the names of dat_342dd8
@@ -1238,6 +1240,57 @@ extern int32_t dat_171ee8[17];
 /* 0x1719bc: the options' time of a round, 5 to 35; 35 is none (it shows as
  * "OFF" and the time does not run). */
 extern int32_t dat_1719bc;
+
+/* 0x160b55: a blank line of the screens. */
+extern char dat_160b55[];
+/* 0x16dcd7: set with dat_171dbc when sudden death begins. */
+extern int32_t dat_16dcd7;
+/* 0x16dd53 */
+extern int32_t dat_16dd53;
+/* 0x1719c8: the option of sudden death. 0x171dbc: whether it has begun
+ * (inferred). */
+extern int32_t dat_1719c8, dat_171dbc;
+/* 0x172067: ticks of the whole match. 0x17206f: of this round. 0x172073:
+ * whether the round's time was out when 0x124b89 was last asked. */
+extern int32_t dat_172067, dat_17206f, dat_172073;
+/* 0x124aec: sets the round's time. */
+void sub_124aec(void);
+
+/* 0x113d7b */
+void sub_113d7b(void);
+void sub_13c3d9(void);
+/* 0x124808: opens the screen that ends the challenge mode. */
+void sub_124808(void);
+/* 0x124bba, 0x124cac: write the round's and the match's time and draw it at
+ * y. */
+void sub_124bba(int y);
+void sub_124cac(int y);
+/* 0x124f09: draws the quit options. */
+void sub_124f09(void);
+/* 0x124fb0, 0x12500c: set five settings aside and put them back. */
+void sub_124fb0(void);
+void sub_12500c(void);
+/* 0x17223c */
+extern int32_t dat_17223c;
+
+/* 0x34369c: what is counted per worm during a match, up to the password line
+ * at 0x34399c. Names are not given: the uses typed so far show widths only. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+    int32_t field_0c;
+    int32_t field_10;
+    int32_t field_14;
+    int32_t field_18;
+    int32_t field_1c;
+    int32_t field_20;
+    int32_t field_24;
+    int32_t field_28;
+    int32_t field_2c;
+} rec34369c_t;
+STATIC_ASSERT(rec34369c_t_size, sizeof(rec34369c_t) == 0x30);
+extern rec34369c_t dat_34369c[16];
 
 /* A point of the 960-wide landscape is solid if its pixel is not 128 or its
  * 2x2 cell has one of the bits in dat_33706a.field_1864. */
