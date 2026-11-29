@@ -44,7 +44,7 @@ FLAGS = ["-zq", "-oax", "-s", "-5r"]
 
 # Routines the code map does not list, nothing calling them by address:
 # unsplit, their bytes count as the routine before them.
-UNLISTED = (0x110e85, 0x111ea0)
+UNLISTED = (0x110e85, 0x111ea0, 0x113d25)
 
 # What a compiler or linker puts between functions.
 FILLERS = [bytes.fromhex(h) for h in (
@@ -133,6 +133,57 @@ def same_table(module, seg_index, offset, start, end, addr, original, image, tab
     return None
 
 
+def epilogue(code, at):
+    """The bytes from `at` through the first `ret`, if nothing on the way
+    branches or calls; else None."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    size = 0
+    for i in Cs(CS_ARCH_X86, CS_MODE_32).disasm(bytes(code[at:at + 32]), 0):
+        size += i.size
+        if i.mnemonic.startswith("ret"):
+            return bytes(code[at:at + size])
+        if i.mnemonic not in ("pop", "add", "mov", "lea", "leave", "xor"):
+            return None
+    return None
+
+
+def shared_jumps(module, seg_index, publics, start, end, addr, span, image, table, sizes):
+    """Offsets, in the function, of the distances of its jumps into another
+    function that reach what the original's reach. The distance is right only
+    when every function in between has the original's length."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    seg = module.segments[seg_index]
+    relocated = {f.off for f in module.fixups if f.seg == seg_index}
+    ours = {i.address: i for i in Cs(CS_ARCH_X86, CS_MODE_32).disasm(bytes(seg.data[start:end]), 0)}
+    found = set()
+    for at, i in ours.items():
+        if not i.mnemonic.startswith("j") or not i.op_str.startswith("0x") and not i.op_str.isdigit():
+            continue
+        target = (start + int(i.op_str, 0)) & 0xffffffff
+        if start <= target < end or any(start + at + k in relocated for k in range(i.size)):
+            continue
+        o = next(Cs(CS_ARCH_X86, CS_MODE_32).disasm(bytes(image[addr + at:addr + at + 8]), addr + at), None)
+        if o is None or o.mnemonic != i.mnemonic or o.size != i.size or not o.op_str.startswith("0x"):
+            continue
+        theirs = int(o.op_str, 16)
+        if span is not None and addr <= theirs < addr + span:
+            continue
+        owner = max(((s, n) for s, n in publics if s <= target), default=None)
+        if owner is None:
+            continue
+        if address_of(owner[1], table) != max((a for a in sizes if a <= theirs), default=None):
+            continue                                    # another function
+        if owner[0] == target:                          # a tail call
+            same = address_of(owner[1], table) == theirs
+        else:
+            a, b = epilogue(seg.data, target), epilogue(image, theirs)
+            same = a is not None and a == b and not any(target + k in relocated for k in range(len(a)))
+        if same:
+            distance = 1 if i.size == 2 else 4         # what follows the opcode
+            found.update(range(at + i.size - distance, at + i.size))
+    return found
+
+
 def table_starts(module, seg_index, publics):
     """Offsets of our jump tables that a later function uses: each ends the
     function it follows."""
@@ -169,11 +220,11 @@ def trim(data, want):
     return data
 
 
-def compare(module, seg_index, start, end, addr, span, image, table, tables):
+def compare(module, seg_index, start, end, addr, span, image, table, tables, shared):
     seg = module.segments[seg_index]
     ours = trim(bytes(seg.data[start:end]), span)
     theirs = image[addr:addr + len(ours)]
-    masked, bad, unchecked = set(), [], []
+    masked, bad, unchecked = set(shared), [], []
     for f in module.fixups:
         if f.seg != seg_index or not start <= f.off < start + len(ours):
             continue
@@ -250,7 +301,8 @@ def check_unit(path, only, image, table, sizes):
                 if addr is None or not worms.CODE_BASE <= addr < worms.CODE_END:
                     r = {"status": "ERROR", "why": f"no code address for {public}"}
                 else:
-                    r = compare(module, si, start, end, addr, sizes.get(addr), image, table, tables)
+                    shared = shared_jumps(module, si, publics, start, end, addr, sizes.get(addr), image, table, sizes)
+                    r = compare(module, si, start, end, addr, sizes.get(addr), image, table, tables, shared)
                     r["address"] = addr
                 results.append({"unit": str(path), "name": name, **r})
     return results
