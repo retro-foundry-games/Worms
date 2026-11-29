@@ -42,7 +42,9 @@ void sub_11451c(void);
 void sub_114578(void);
 void sub_114662(void);
 
-/* 0x114080: centres one of 45 texts in a 40-character line and queues it. */
+/* 0x114080: centres one of 45 texts in a 40-character line and queues it.
+ * The plain fill becomes __STOSB; postincrement loops fix that and the loop
+ * layouts, but swap the name/count registers, so the plain form stays. */
 void sub_114080(void)
 {
     const char *name;
@@ -62,7 +64,9 @@ void sub_114080(void)
     sub_11a30c(dat_164ec4, 0, 200);
 }
 
-/* 0x1140ee: the screen between two rounds. */
+/* 0x1140ee: the screen between two rounds. Register allocation and stores
+ * differ; caching dat_16dcc3 removes loads but not the mismatch. The original
+ * also exits through the shared 0x111478 epilogue, unavailable here. */
 void sub_1140ee(void)
 {
     int seed;
@@ -243,7 +247,8 @@ void sub_1145d4(void)
 }
 
 /* 0x114662: takes the first of 19 entries whose weapon the team has, or the
- * skipped turn. */
+ * skipped turn. Team-row scaling, the loop's initial jump and fallback register
+ * allocation differ; the direct typed access stays. */
 void sub_114662(void)
 {
     int saved;
