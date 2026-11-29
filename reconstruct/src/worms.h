@@ -587,8 +587,9 @@ void sub_1126f3(void);
 void sub_112857(void);
 /* 0x112904 */
 void sub_112904(void);
-/* 0x1129b6 */
-void sub_1129b6(void);
+/* 0x1129b6: it reads no argument, but 0x122bda and 0x122fd2 pass dat_335510,
+ * so it has no prototype here. */
+void sub_1129b6();
 /* 0x112a53 */
 void sub_112a53(char *text, int weapon);
 /* 0x116a7f */
@@ -1081,35 +1082,94 @@ extern int32_t dat_171cc4, dat_171cc8;
 extern int32_t dat_171cf0, dat_171cf4, dat_171cf8, dat_171cfc;
 extern int32_t dat_171d1d;
 
-/* 16 records of 0xaa bytes, one per team of a list (inferred). 0x171d7c's
+/* 20 records of 0xaa bytes, one per team of a list (inferred; the screens
+ * show the first 16, 0x12334b ranks the worms of all). 0x171d7c's
  * lines take the first 8 bytes. name[0] is the team's, 8 characters; the other
  * four its worms', 16. The four int32_t of each name are cleared with it;
- * named[n] is whether name n is not blank, except that 0x121a9b sets named[0],
- * the same word as field_82, for the team as a whole. field_00 and field_82
- * are the flat names unit_120d73.c uses. */
+ * named[n] is whether name n is not blank, except that 0x121a9b sets named[0]
+ * for the team as a whole. */
 #pragma pack(1)
 typedef struct {
-    union {
-        char field_00[0x82];
-        struct {
-            char name[5][0x12];
-            int32_t field_5a[5];
-            int32_t field_6e[5];
-        };
-    };
-    union {
-        int32_t field_82;
-        int32_t named[5];
-    };
+    char name[5][0x12];
+    int32_t field_5a[5];
+    int32_t field_6e[5];
+    int32_t named[5];
     int32_t field_96[5];
 } rec1709e0_t;
 #pragma pack()
 typedef char rec1709e0_size[sizeof(rec1709e0_t) == 0xaa ? 1 : -1];
+typedef char rec1709e0_named[offsetof(rec1709e0_t, named) == 0x82 ? 1 : -1];
 /* 0x1709e0 */
-extern rec1709e0_t dat_1709e0[16];
+extern rec1709e0_t dat_1709e0[20];
 
 /* 0x171728 and 0x171778: an int32_t per team of dat_1709e0 each. */
-extern int32_t dat_171728[], dat_171778[];
+extern int32_t dat_171728[20], dat_171778[20];
+/* 0x1719e4: the starting stock of each weapon, which every team's row of
+ * dat_33706a.field_1208 is set up from. */
+extern int32_t dat_1719e4[21];
+/* 0x1145d4, 0x1146e1: turn the cheat on and off. */
+void sub_1145d4(void);
+void sub_1146e1(void);
+/* 0x16f700: whether the cheat that 0x1222e1 sets is on. */
+extern int32_t dat_16f700;
+/* 0x171e0a: lines of text of the options' screen (meaning inferred), on a
+ * 2-byte boundary. */
+extern char *dat_171e0a[18];
+/* 0x13c425: sets a volume, 0 to 255 (inferred: 0x11041d's units and the
+ * audio screen scale dat_1719cc to it). */
+void sub_13c425(int arg);
+/* 0x171bac: a switch of the audio screen, inferred. */
+extern int32_t dat_171bac;
+/* 0x16f704: a number into the names of dat_342dd8. */
+extern int32_t dat_16f704;
+/* 0x121013: writes a number right aligned into `width` characters. */
+void sub_121013(char *dst, int value, int width);
+/* 0x121c51: right aligns the part before the first space of 8 characters. */
+void sub_121c51(const char *src, char *dst);
+/* 0x171cbc: set when a screen has stepped through the names of dat_342dd8
+ * (meaning inferred). */
+extern int32_t dat_171cbc;
+/* 0x171d25: the time of a screen's last repeated press. */
+extern int32_t dat_171d25;
+/* 0x171a50: lines of 14 characters; a team's has 8 characters to show from
+ * its 5th. */
+extern char dat_171a50[][14];
+/* 0x172794 */
+extern int32_t dat_172794;
+/* 0x1167a4: writes a file; exits if it cannot be opened. */
+int sub_1167a4(const char *name, const void *data, int length);
+/* The 0x12d8 bytes from 0x1709e0 are saved to a file, loaded from one and
+ * set to defaults as one block: dat_1709e0 to dat_1719e4 and more lie in it.
+ * It is one object, which is not typed as such yet (docs/structures.md); this
+ * stands for it where it is copied whole. */
+typedef struct {
+    uint8_t bytes[0x12d8];
+} saved_t;
+/* 0x16f708: that block's defaults. */
+extern saved_t dat_16f708;
+/* 0x1719d4: a setting of 0 to 10 that 0x13af91 takes as 1000 a step above
+ * 5000. */
+extern int32_t dat_1719d4;
+/* 0x1717c8: counts kept for the teams, which 0x121069 prints and 0x121194
+ * sorts by. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+    int32_t field_0c;
+    int32_t field_10;
+    int32_t field_14;
+} rec1717c8_t;
+typedef char rec1717c8_size[sizeof(rec1717c8_t) == 0x18 ? 1 : -1];
+extern rec1717c8_t dat_1717c8[20];
+/* 0x171d7c: the table's line for each team. */
+extern char *dat_171d7c[16];
+/* 0x171d3c, 0x171d4c, 0x171d5c: per side of a game, the team of dat_1709e0
+ * that plays it, or a negative number, and what 0x12174c copies from
+ * dat_171728 and dat_171778 for that team. */
+extern int32_t dat_171d3c[4], dat_171d4c[4], dat_171d5c[4];
+/* 0x1615bb, 0x1615bf, 0x161611: lines of text the screens show. */
+extern char dat_1615bb[], dat_1615bf[], dat_161611[];
 /* 0x1719a8: 0 or 1, chosen on the screen 0x12128d draws (inferred). */
 extern int32_t dat_1719a8;
 /* 0x343c3c: the teams in the order 0x12128d shows them. */

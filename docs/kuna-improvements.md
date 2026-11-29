@@ -435,6 +435,15 @@ disassembly past the `ret` shows it.
 - Idea: for a callee in the image, read the `ret N` that ends it and apply that
   as its extra pop at each call, without an assertion.
 
+## Recurrences of 13
+
+- 0x122701: `jmp dword ptr cs:[ebp+0x1226e5]` (0x12277d), EBP stepping by 4
+  beside the loop's counter, prints as `(**(void (**)(void))(v3 * 4 +
+  0x1226e5))(); // jump-as-call` followed by `return`. All seven cases, 570 of
+  the function's 816 bytes, are absent from the output; only the loop's frame
+  and the code after it are printed, and that as unreachable from the switch.
+  0x122519's table, indexed through a plain register, comes out whole.
+
 ## Recurrences of 16
 
 - 0x11a3d5 (of entry 27): EBX, where the 12 bytes are written, is an unset
@@ -529,6 +538,67 @@ disassembly past the `ret` shows it.
   that every test reads, and the signature has two parameters.
 - 0x121ca1: `sub_127cb1(sub_121a2b(),0)` for two calls without arguments, 0
   being what EDX holds for the store after them.
+- 0x1223c2, 0x122701: nothing new; at 0x122701 `sub_13d102()` prints as
+  `sub_13d102(8,v1)`.
+- 0x122519: two invented parameters, and `sub_121c51`, which takes two
+  arguments, gets six.
+- 0x122aa6: `sub_122a31(v1,v2)` for a call of one argument.
+- 0x122c34: nothing new; the 9-byte `name[9]` prints as `char v6 [8]` and a
+  separate `char v8; // stack - 0x14`, its terminator at +8, so the string
+  passed to `sub_12092c` looks unterminated.
+- 0x122d5e (of entry 14): the two stack-argument `sprintf` calls (`push; push;
+  call 0x14a29d; add esp, 8`) print as `sub_14a29d(v1,v3,v2)`: both pushed
+  strings are gone and three registers are invented.
+- 0x122b48 (of entry 7): a byte `mov`, `xor dl,1` and store back on the
+  `int32_t` at 0x335510 print as `dat_335510 = CONCAT31(dat_335511,(char)v2)`,
+  with a symbol one byte into it.
+- 0x122f40: `sub_14acfe(v1,0x161703)` gives `fclose` the mode string left in
+  EDX. (The parameter passed through to `fopen` in EAX is right here.)
+- 0x122f5b: `sub_13d13e(sub_13c425(v1 / 10,v2),v2,10)` for
+  `sub_13c425(v1 / 10); sub_13d13e();`: the divisor and the remainder become
+  arguments (entry 34), and the result of a function without one is nested.
+- 0x123037: `sub_122f5b(sub_11666b(v1,0x1709e0),0x1709e0)` for two calls, the
+  second without arguments. Its `rep movsd` prints rightly as one
+  `builtin_memcpy` of 0x12d8 bytes.
+- 0x123212, 0x12356b, 0x1235c8: right as far as their calls go.
+- 0x121fb1: `sub_121df5(v1,v3,v2)` for a call without arguments.
+- 0x12204e: `sub_122021` gets a third argument, `dat_16f700`, which EBX holds
+  for the test at 0x122058; the callee takes two. Its sparse `switch` prints
+  as nested branches (entry 29).
+- 0x1220a0: the second `sub_120aa3(0xf0)` of the loop loses two of its three
+  arguments, and `sub_12204e`, which takes one, gets three.
+
+## 36. A tail call that was turned into running on hides the callee
+
+- Seen at 0x122299: the function ends with `mov eax,1` and runs on into the
+  routine at 0x1222e1, which `xor eax,eax; jmp 0x1222e1` (0x12235f) also
+  reaches. That routine's other arm and end lie before 0x122211, at
+  0x122186-0x122210, behind 0x122153. kuna prints one function: 0x122299 with
+  the whole of 0x1222e1 inlined, `v2 = 1` or `0` standing for its parameter.
+  `tools/kuna.sh 0x1222e1` is needed to see it as a function, which nothing in
+  the output suggests: no instruction calls it. The code map lists no routine
+  there either.
+- Cost: two functions are read as one; the C does not match.
+- Workaround: look for a second prologue (`push` of registers) inside a
+  routine, and write it as a function that is called in tail position, where
+  the other arm's address puts it in the source (docs/bytematching.md).
+- Idea: where pushes follow a block that falls into them and a `jmp` also
+  targets them, offer the address as a function's entry.
+
+## 37. A halfword increment of a dword's upper half invents a variable
+
+- Seen at 0x12334b: a dword at `[esp+0xc]`, zeroed at 0x12335a, is read whole
+  (`mov ebp,[esp+0xc]`, `cmp esi,0x140000`) and stepped by `mov edx,[esp+0xe];
+  inc edx; mov [esp+0xe],dx` (0x1233d8-0x1233e1). kuna prints an `unsigned
+  short v12` for the upper half, never ties the dword to it, stores
+  `(unsigned int)v12 << 0x10 | v8` as the record's key and ends the loop on
+  `v12 != 0x14`. It also prints the inner loop's record index `v10` and the
+  later swap flag as one variable (right: the program reuses it).
+- Cost: reads as a 16-bit team counter; the source's is the `int` counter, and
+  the dword is the compiler's `team << 16`.
+- Workaround: take the slot's other accesses from the disassembly.
+- Idea: merge a word access at offset 2 of a dword slot into the slot, and
+  print the step as `+= 0x10000`.
 
 ## Seen to be right where the first reading doubted it
 

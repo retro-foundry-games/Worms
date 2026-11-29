@@ -80,8 +80,8 @@ reconstructed:
 The table of bounds above ends that range at 0x120435. That tie came from
 0x120417 being unlisted: 0x120435 jumps to its start, so the last tie is
 0x1202d9's jump to 0x118495. `unit_120417.c` (0x120417-0x1204e4) and
-`unit_1204e4.c` are apart from the unit: 0x1205b1 ends in a jump forward to
-0x12118d.
+`unit_1204e4.c` are apart from the unit: 0x1205b1 ends in a jump forward
+to 0x12118d.
 
 The code object holds strings at 0x1203b1-0x120417, between 0x1202d9 and the
 retrace waits; no C here makes them. The code map lists neither 0x11eae5 (which
@@ -90,15 +90,21 @@ nothing calls: it is the 91 bytes the map does not reach in the span of
 found). `bytematch.py` needs them, and 0x1203b1 for the strings, in
 `UNLISTED`.
 
-The unit from 0x120579 is reconstructed in batches still apart:
-`unit_1204e4.c`, `unit_120718.c`, `unit_120a30.c`, `unit_120d73.c`,
-`unit_12145d.c` and `unit_121a9b.c` (to 0x121fb1). Their jumps into each other
-cannot match until they are merged. It looks compiled with `-ox`: 0x120a30,
-0x120aa3, 0x120c75 and 0x121ca1 match only with it, and `unit_120a30.c` and
-`unit_121a9b.c` take it. Open: 0x120842, in `unit_120718.c`, matches only with
-the default `-oax` (40 bytes differ with `-ox`). One unit has one set of flags,
-so either its form matches by another route than the original's or the unit's
-bounds are wrong; merging these files has to settle it.
+The unit from 0x120579 is in `unit_1204e4.c` (0x1204e4-0x121fb1; the batches
+after it are new files). It was compiled with `-ox`, without `-oa`, and the
+file takes the flag: 0x120a30, 0x120aa3, 0x120c75 and 0x121ca1 match only so.
+0x120842 first matched only with `-oax`, in a form that multiplied
+`dat_171d11` by a sheet's size before the loop. With the sheet's number in the
+local and the product in the loop's expression, `-ox` hoists the product into
+the same stack slot and matches. Its bounds are not in doubt: besides
+0x1205b1's jumps forward to 0x12118d, 0x123e51 and 0x127ce5 jump back into
+0x12074d.
+
+Merging the six files (0x1204e4-0x121fb1) lost no match and gained two,
+0x120718 and 0x120b1c, which differed only in their jumps into other batches
+(30 to 32 of 48). These changed too (bytes differing, before and after):
+0x1205b1 211, 8; 0x120bd1 13, 8; 0x12128d 179, 192; 0x12145d 27, 8; 0x12174c
+319, 320; 0x121a2b 107, 1; 0x121df5 90, 93; 0x121ead 8, 4.
 
 A file also holds the routines after its last tie, to where the next file
 starts; nothing shows that they are in the same unit, or that they are not:

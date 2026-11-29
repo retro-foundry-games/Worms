@@ -258,10 +258,67 @@ pitches are inferred).
   `dat_16e03b` and `dat_16df3a`; then four arrays of five int32_t at 0x5a,
   0x6e, 0x82 and 0x96, one element per name (0x121a9b, 0x121df5). The one at
   0x82 holds whether the name is not blank (its first element: whether the
-  team can be chosen). `dat_170a62` of `unit_120a30.c` is that word.
+  team can be chosen). `dat_170a62` is that word.
 - 0x1717c8: 16 records of six int32_t, one per team; 0x121069 prints the ones
   at 0, 4, 0xc, 0x10 and the difference of the last two, 0x121194 sorts by
   0x14 and 0. 0x171728 and 0x171778 hold an int32_t per team (0x121df5 sets 3
   and 100); 0x171728 selects one of the four lines of `dat_171d6c`.
 - 0x171d7c: 16 `char *`, the table's lines. 0x171dc4: five `char *`, the
   lines in which a team's names are edited, from their 14th character.
+
+## The stocks' screen and the cheat (0x121fb1-0x122366)
+
+- 0x1719e4: `int32_t[21]`, the starting stock per weapon. 0x122153 copies
+  elements 18 to 20 into every team's row of `field_1208`; they are not
+  symbols of their own. 0x122021 shows a negative stock as " ON", 0 as "OFF".
+- 0x171e0a: 18 `char *`, the screen's lines, on a 2-byte boundary; 0x1220a0
+  indexes it 0 to 17, and 0x1222e1 rewrites lines 3, 5 and 9 from six arrays
+  of 11 characters at 0x171e52-0x171e93.
+- 0x171e94, 0x171e98, 0x171e9c: int32_t that keep stocks 20, 18 and 19 while
+  the cheat is off. 0x171ea0, 0x171ea4: how much of each of two 6-byte codes
+  (0x171ea8, 0x171eae) 0x122211 has been given; each is complete above 5.
+- 0x16f700: whether that cheat is on.
+
+## The audio options and the switches (0x1223c2-0x122aa6)
+
+- 0x171ec4: seven `char *`, the audio options' lines; 0x171f30: three, the
+  switches' lines. 0x122519 writes a value at the 23rd character of a line.
+- The values: 0x1719cc, 0x1719d0 and 0x1719d4 step through 0 to 10;
+  0x171ee0 through 0 to 68 (a sound's number, 59 played as 3); 0x171ee4
+  through 0 to 16, an index into `int32_t dat_171ee8[17]` at 0x171ee8, whose
+  elements are 0x110096's first argument (0x171f28 is element 16, not a symbol
+  of its own); 0x16f704 through the `dat_16f692` names of `dat_342dd8`.
+- 0x122a31's switches are 0x1719dc, 0x335510 and 0x171bac.
+
+## The custom files' list and load/save (0x122c34-0x122ebd)
+
+- 0x122c34 lists 8 of `dat_342dd8`'s names from `dat_16f704`.
+- 0x171f3c: `char[11]`, the name of the kind of file listed, filled by
+  `sprintf` from 0x1616da or 0x1616e5; 0x171f47: int32_t after it, 1 for the
+  first kind. 0x171f4b: five `char *`, the lines of the load and save screen.
+
+## The saved block (0x122fdf-0x1230ac)
+
+- 0x1709e0-0x171cb7: 0x12d8 bytes that 0x122fdf writes to the file named by
+  `char *` 0x171f73, 0x123037 loads, and 0x123037 and 0x12307c first set to
+  the copy at 0x16f708 (`mov ecx,0x4b6; rep movsd`). So `dat_1709e0`,
+  0x171728, 0x171778, `dat_1717c8`, 0x1719a8, 0x1719cc-0x1719e4 and
+  `dat_171a50` are members of one object. They are still separate symbols;
+  `saved_t` in `worms.h` is opaque and used only for the whole copy. Typing
+  the block means changing every unit that names one of them and rematching.
+  0x12300b writes 0x12d8 bytes from 0x357dbc to the same file.
+- 0x171f77: which of three things 0x123146 asks about (0 to 2).
+
+## The ranking (0x12334b-0x1235c8)
+
+- `dat_1709e0`, 0x171728, 0x171778 and `dat_1717c8` have 20 elements, not 16:
+  0x12334b runs team to 20 over `dat_1709e0` (`cmp [esp+0xc], 0x140000`), and
+  20 elements make each array end where the next global starts (0x171728,
+  0x171778, 0x1717c8, 0x1719a8). The loops that print and clear counts run to
+  16. `rec1709e0_t`'s field_96 divides field_5a in the ranking's score.
+- 0x3439bc: 80 records of {worm (team << 16 | name 1 to 4), score}, sorted
+  whole (two `movsd` per copy); it ends at `dat_343c3c`.
+- 0x171f83: eight `char *`, the ranking's lines: name at 0, team at 17, points
+  at 25. 0x171f7f: int32_t, ticks until the screen closes. 0x171f7b: the
+  action pending, its countdown in the high half.
+

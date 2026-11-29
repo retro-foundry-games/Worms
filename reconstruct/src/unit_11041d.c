@@ -181,7 +181,6 @@ extern int32_t dat_16f60c;
 extern int32_t dat_16f610;
 extern int32_t dat_16f614;
 extern int32_t dat_16f618;
-extern int32_t dat_1719e4[21];
 extern int32_t dat_171ba0;
 extern int32_t dat_171ba4;
 extern int32_t dat_171ba8;
@@ -200,15 +199,12 @@ extern rec35a9b0_t dat_35a9b0[128];
 extern int32_t dat_35b5b0[8];
 extern int32_t dat_35b8fc;
 extern void sub_129eb7(void);
-extern void sub_13c425(int arg);
 extern int sub_14a340(const char *a, const char *b);
 
 void sub_113635(void);
 void sub_1144c0(void);
 void sub_11451c(void);
 void sub_114578(void);
-void sub_1145d4(void);
-void sub_1146e1(void);
 void sub_114662(void);
 void sub_11138d(int n);
 void sub_111915(const char *text, uint8_t *dst);
@@ -220,8 +216,6 @@ void sub_112d8f(void);
 void sub_1131b2(char *name);
 
 extern int32_t dat_16f61c;
-/* One per team. */
-extern int32_t dat_171d4c[4];
 
 extern void sub_1202d9(void);
 extern void sub_12b6be(void);
