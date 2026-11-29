@@ -1,14 +1,8 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x11041d-0x110477. */
 #include <stdint.h>
 
-/* 6990 bytes copied whole: the original's copy is a struct assignment. */
-typedef struct {
-    uint8_t bytes[6990];
-} block_t;
+#include "worms.h"
 
-extern block_t dat_33551c;
-extern block_t dat_33706a;
-extern int32_t dat_338002[];
 extern void sub_12a334(void);
 
 /* 0x11041d */
@@ -30,8 +24,8 @@ void sub_110456(void)
     int i;
 
     for (i = 0; i < 4; i++) {
-        dat_338002[i * 3] = 0;
-        dat_338002[i * 3 + 1] = 0;
-        dat_338002[i * 3 + 2] = 0;
+        dat_33706a.field_0f98[i].field_00 = 0;
+        dat_33706a.field_0f98[i].field_04 = 0;
+        dat_33706a.field_0f98[i].field_08 = 0;
     }
 }

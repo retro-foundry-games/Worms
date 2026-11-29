@@ -1,0 +1,416 @@
+/* WRMS.EXE (Worms, Team17, 1995): the types and globals the units share. */
+#ifndef WORMS_H
+#define WORMS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+/* Watcom 10.0a rejects a negative array size (E1020). */
+#define STATIC_ASSERT(name, cond) typedef char assert_##name[(cond) ? 1 : -1]
+
+/* Evidence for every layout: docs/structures.md. A field's width is that of
+   the instructions that access it; int32_t signedness is the default unless
+   a comment says otherwise. A field nothing addresses directly is still
+   declared, to keep the offsets. */
+
+#pragma pack(1)
+
+/* 28 bytes; 10 at 0x33706a. Count: the loop at 0x130992 ends at 0x118. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+    int32_t field_0c;
+    int32_t field_10;
+    int32_t field_14;
+    int32_t field_18;
+} rec1c_t;
+STATIC_ASSERT(rec1c_t_size, sizeof(rec1c_t) == 0x1c);
+
+/* 40 bytes; 24 at 0x337182. Count: the loops at 0x13091b (end 0x3c0) and 0x130484. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+    int32_t field_0c;
+    int32_t field_10;
+    int32_t field_14;
+    int32_t field_18;
+    int32_t field_1c;
+    int32_t field_20;
+    int32_t field_24;
+} rec28_t;
+STATIC_ASSERT(rec28_t_size, sizeof(rec28_t) == 0x28);
+
+/* 172 bytes; 16 at 0x337542. Count: 0x12ca67. 4 teams of 4. The name is
+   inferred, and so are: field_18/field_1c position in 1/512 pixel (x, y),
+   field_54 name length, field_64 energy. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+    int32_t field_0c;
+    int32_t field_10;
+    int32_t field_14;
+    int32_t field_18;
+    int32_t field_1c;
+    int32_t field_20;
+    int32_t field_24;
+    int32_t field_28;
+    int32_t field_2c;
+    int32_t field_30;
+    int32_t field_34;
+    int32_t field_38;
+    int32_t field_3c;
+    int32_t field_40;
+    int32_t field_44;
+    int32_t field_48;
+    int32_t field_4c;
+    int32_t field_50;
+    int32_t field_54;
+    int32_t field_58;
+    int32_t field_5c;
+    int32_t field_60;
+    int32_t field_64;
+    int32_t field_68;
+    int32_t field_6c;
+    int32_t field_70;
+    int32_t field_74;
+    int32_t field_78;
+    int32_t field_7c;
+    int32_t field_80;
+    int32_t field_84;
+    int32_t field_88;
+    int32_t field_8c;
+    int32_t field_90;
+    int32_t field_94;
+    int32_t field_98;
+    int32_t field_9c;
+    int32_t field_a0;
+    int32_t field_a4;
+    int32_t field_a8;
+} worm_t;
+STATIC_ASSERT(worm_t_size, sizeof(worm_t) == 0xac);
+
+/* 12 bytes; 4 at 0x338002. Count: 0x110456. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+} rec0c_t;
+STATIC_ASSERT(rec0c_t_size, sizeof(rec0c_t) == 0x0c);
+
+/* 36 bytes; 16 at 0x338032. Count inferred from where the next array starts. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+    int32_t field_0c;
+    int32_t field_10;
+    int32_t field_14;
+    int32_t field_18;
+    int32_t field_1c;
+    int32_t field_20;
+} rec24_t;
+STATIC_ASSERT(rec24_t_size, sizeof(rec24_t) == 0x24);
+
+/* 32 bytes; 32 at 0x3383d2. Count: the searches at 0x130eeb and 0x130f56. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+    int32_t field_0c;
+    int32_t field_10;
+    int32_t field_14;
+    int32_t field_18;
+    int32_t field_1c;
+} rec20_t;
+STATIC_ASSERT(rec20_t_size, sizeof(rec20_t) == 0x20);
+
+/* 44 bytes; 1 at 0x3387d2. Indexed by 0x2c; one element fits before 0x3387fe. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+    int32_t field_0c;
+    int32_t field_10;
+    int32_t field_14;
+    int32_t field_18;
+    int32_t field_1c;
+    int32_t field_20;
+    int32_t field_24;
+    int32_t field_28;
+} rec2c_t;
+STATIC_ASSERT(rec2c_t_size, sizeof(rec2c_t) == 0x2c);
+
+/* 24 bytes; 8 at 0x3387fe. Count: the search at 0x12b358. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+    int32_t field_0c;
+    int32_t field_10;
+    int32_t field_14;
+} rec18_t;
+STATIC_ASSERT(rec18_t_size, sizeof(rec18_t) == 0x18);
+
+/* The game state: 0x1b4e bytes that 0x11041d and 0x110437 copy whole.
+   The comment on a member is its address in the live copy. */
+typedef struct {
+    rec1c_t field_0000[10];             /* 0x33706a */
+    rec28_t field_0118[24];             /* 0x337182 */
+    worm_t field_04d8[16];              /* 0x337542 */
+    rec0c_t field_0f98[4];              /* 0x338002 */
+    rec24_t field_0fc8[16];             /* 0x338032 */
+    int32_t field_1208[4][22];          /* 0x338272: [team][weapon], meaning inferred */
+    rec20_t field_1368[32];             /* 0x3383d2 */
+    rec2c_t field_1768[1];              /* 0x3387d2 */
+    rec18_t field_1794[8];              /* 0x3387fe */
+    uint8_t gap_1854[4];                /* 0x3388be */
+    int32_t field_1858;                 /* 0x3388c2 */
+    int32_t field_185c;                 /* 0x3388c6 */
+    int32_t field_1860;                 /* 0x3388ca */
+    uint16_t field_1864;                /* 0x3388ce: mask for the cell map; unsigned: every load zero-extends */
+    int32_t field_1866;                 /* 0x3388d0 */
+    int32_t field_186a;                 /* 0x3388d4 */
+    int32_t field_186e;                 /* 0x3388d8 */
+    int32_t field_1872;                 /* 0x3388dc */
+    int32_t field_1876;                 /* 0x3388e0: worm index, inferred */
+    int32_t field_187a;                 /* 0x3388e4 */
+    int32_t field_187e;                 /* 0x3388e8 */
+    int32_t field_1882;                 /* 0x3388ec */
+    int32_t field_1886;                 /* 0x3388f0 */
+    int32_t field_188a;                 /* 0x3388f4 */
+    int32_t field_188e;                 /* 0x3388f8 */
+    int32_t field_1892;                 /* 0x3388fc */
+    int32_t field_1896;                 /* 0x338900 */
+    int32_t field_189a;                 /* 0x338904 */
+    int32_t field_189e;                 /* 0x338908 */
+    int32_t field_18a2;                 /* 0x33890c */
+    int32_t field_18a6;                 /* 0x338910 */
+    int32_t field_18aa;                 /* 0x338914 */
+    int32_t field_18ae;                 /* 0x338918 */
+    int32_t field_18b2;                 /* 0x33891c */
+    int32_t field_18b6;                 /* 0x338920 */
+    int32_t field_18ba;                 /* 0x338924 */
+    int32_t field_18be;                 /* 0x338928 */
+    int32_t field_18c2;                 /* 0x33892c */
+    int32_t field_18c6;                 /* 0x338930 */
+    int32_t field_18ca;                 /* 0x338934 */
+    int32_t field_18ce;                 /* 0x338938 */
+    int32_t field_18d2;                 /* 0x33893c */
+    int32_t field_18d6;                 /* 0x338940 */
+    int32_t field_18da;                 /* 0x338944 */
+    int32_t field_18de;                 /* 0x338948 */
+    int32_t field_18e2;                 /* 0x33894c */
+    int32_t field_18e6;                 /* 0x338950 */
+    int32_t field_18ea;                 /* 0x338954 */
+    int32_t field_18ee;                 /* 0x338958 */
+    int32_t field_18f2;                 /* 0x33895c */
+    int32_t field_18f6;                 /* 0x338960 */
+    int32_t field_18fa;                 /* 0x338964 */
+    int32_t field_18fe;                 /* 0x338968 */
+    int32_t field_1902;                 /* 0x33896c */
+    int32_t field_1906;                 /* 0x338970 */
+    int32_t field_190a;                 /* 0x338974 */
+    int32_t field_190e;                 /* 0x338978 */
+    int32_t field_1912;                 /* 0x33897c */
+    int32_t field_1916;                 /* 0x338980 */
+    int32_t field_191a;                 /* 0x338984 */
+    int32_t field_191e;                 /* 0x338988 */
+    int32_t field_1922;                 /* 0x33898c */
+    int32_t field_1926;                 /* 0x338990 */
+    int32_t field_192a;                 /* 0x338994 */
+    int32_t field_192e;                 /* 0x338998 */
+    int32_t field_1932;                 /* 0x33899c */
+    int32_t field_1936;                 /* 0x3389a0 */
+    int32_t field_193a;                 /* 0x3389a4 */
+    int32_t field_193e;                 /* 0x3389a8 */
+    int32_t field_1942;                 /* 0x3389ac */
+    int32_t field_1946;                 /* 0x3389b0 */
+    int32_t field_194a;                 /* 0x3389b4 */
+    int32_t field_194e;                 /* 0x3389b8 */
+    int32_t field_1952;                 /* 0x3389bc */
+    int32_t field_1956;                 /* 0x3389c0 */
+    int32_t field_195a;                 /* 0x3389c4 */
+    int32_t field_195e;                 /* 0x3389c8 */
+    int32_t field_1962;                 /* 0x3389cc */
+    int32_t field_1966;                 /* 0x3389d0 */
+    int32_t field_196a;                 /* 0x3389d4 */
+    int32_t field_196e;                 /* 0x3389d8 */
+    int32_t field_1972;                 /* 0x3389dc */
+    int32_t field_1976;                 /* 0x3389e0 */
+    int32_t field_197a;                 /* 0x3389e4 */
+    int32_t field_197e;                 /* 0x3389e8 */
+    int32_t field_1982;                 /* 0x3389ec */
+    int32_t field_1986;                 /* 0x3389f0 */
+    int32_t field_198a;                 /* 0x3389f4 */
+    int32_t field_198e;                 /* 0x3389f8 */
+    int32_t field_1992;                 /* 0x3389fc */
+    int32_t field_1996;                 /* 0x338a00 */
+    int32_t field_199a;                 /* 0x338a04 */
+    int32_t field_199e;                 /* 0x338a08 */
+    int32_t field_19a2;                 /* 0x338a0c */
+    int32_t field_19a6;                 /* 0x338a10 */
+    int32_t field_19aa;                 /* 0x338a14 */
+    int32_t field_19ae;                 /* 0x338a18 */
+    int32_t field_19b2;                 /* 0x338a1c */
+    int32_t field_19b6;                 /* 0x338a20 */
+    int32_t field_19ba;                 /* 0x338a24 */
+    int32_t field_19be;                 /* 0x338a28 */
+    int32_t field_19c2;                 /* 0x338a2c */
+    int32_t field_19c6;                 /* 0x338a30 */
+    int32_t field_19ca;                 /* 0x338a34 */
+    int32_t field_19ce;                 /* 0x338a38 */
+    int32_t field_19d2;                 /* 0x338a3c */
+    int32_t field_19d6;                 /* 0x338a40 */
+    int32_t field_19da;                 /* 0x338a44 */
+    int32_t field_19de;                 /* 0x338a48 */
+    int32_t field_19e2[4];              /* 0x338a4c */
+    int32_t field_19f2;                 /* 0x338a5c */
+    int32_t field_19f6;                 /* 0x338a60 */
+    int32_t field_19fa;                 /* 0x338a64 */
+    int32_t field_19fe;                 /* 0x338a68 */
+    int32_t field_1a02;                 /* 0x338a6c */
+    int32_t field_1a06;                 /* 0x338a70 */
+    int32_t field_1a0a;                 /* 0x338a74 */
+    int32_t field_1a0e;                 /* 0x338a78 */
+    int32_t field_1a12;                 /* 0x338a7c */
+    int32_t field_1a16;                 /* 0x338a80 */
+    int32_t field_1a1a;                 /* 0x338a84 */
+    int32_t field_1a1e;                 /* 0x338a88 */
+    int32_t field_1a22;                 /* 0x338a8c */
+    int32_t field_1a26;                 /* 0x338a90 */
+    int32_t field_1a2a;                 /* 0x338a94 */
+    int32_t field_1a2e;                 /* 0x338a98 */
+    int32_t field_1a32;                 /* 0x338a9c */
+    int32_t field_1a36;                 /* 0x338aa0 */
+    int32_t field_1a3a;                 /* 0x338aa4 */
+    int32_t field_1a3e;                 /* 0x338aa8 */
+    int32_t field_1a42;                 /* 0x338aac */
+    int32_t field_1a46;                 /* 0x338ab0 */
+    int32_t field_1a4a;                 /* 0x338ab4 */
+    int32_t field_1a4e;                 /* 0x338ab8 */
+    int32_t field_1a52;                 /* 0x338abc */
+    int32_t field_1a56;                 /* 0x338ac0 */
+    int32_t field_1a5a;                 /* 0x338ac4 */
+    int32_t field_1a5e;                 /* 0x338ac8 */
+    int32_t field_1a62;                 /* 0x338acc */
+    int32_t field_1a66;                 /* 0x338ad0 */
+    int32_t field_1a6a;                 /* 0x338ad4 */
+    int32_t field_1a6e;                 /* 0x338ad8 */
+    int32_t field_1a72;                 /* 0x338adc */
+    int32_t field_1a76;                 /* 0x338ae0 */
+    int32_t field_1a7a;                 /* 0x338ae4 */
+    int32_t field_1a7e;                 /* 0x338ae8 */
+    int32_t field_1a82;                 /* 0x338aec */
+    int32_t field_1a86;                 /* 0x338af0 */
+    int32_t field_1a8a;                 /* 0x338af4 */
+    int32_t field_1a8e;                 /* 0x338af8 */
+    int32_t field_1a92;                 /* 0x338afc */
+    int32_t field_1a96;                 /* 0x338b00 */
+    int32_t field_1a9a;                 /* 0x338b04 */
+    int32_t field_1a9e;                 /* 0x338b08 */
+    int32_t field_1aa2;                 /* 0x338b0c */
+    int32_t field_1aa6;                 /* 0x338b10 */
+    int32_t field_1aaa;                 /* 0x338b14 */
+    int32_t field_1aae;                 /* 0x338b18 */
+    int32_t field_1ab2;                 /* 0x338b1c */
+    int32_t field_1ab6;                 /* 0x338b20 */
+    int32_t field_1aba;                 /* 0x338b24 */
+    int32_t field_1abe;                 /* 0x338b28 */
+    int32_t field_1ac2;                 /* 0x338b2c */
+    int32_t field_1ac6;                 /* 0x338b30 */
+    int32_t field_1aca;                 /* 0x338b34 */
+    int32_t field_1ace;                 /* 0x338b38 */
+    int32_t field_1ad2;                 /* 0x338b3c */
+    int32_t field_1ad6;                 /* 0x338b40 */
+    int32_t field_1ada;                 /* 0x338b44 */
+    int32_t field_1ade;                 /* 0x338b48 */
+    uint8_t gap_1ae2[12];               /* 0x338b4c */
+    int32_t field_1aee;                 /* 0x338b58 */
+    int32_t field_1af2[4];              /* 0x338b5c */
+    int32_t field_1b02;                 /* 0x338b6c */
+    int32_t field_1b06;                 /* 0x338b70 */
+    int32_t field_1b0a;                 /* 0x338b74 */
+    int32_t field_1b0e;                 /* 0x338b78 */
+    int32_t field_1b12;                 /* 0x338b7c */
+    int32_t field_1b16;                 /* 0x338b80 */
+    uint32_t field_1b1a;                /* 0x338b84: unsigned: compared with jbe/ja */
+    int32_t field_1b1e;                 /* 0x338b88 */
+    int32_t field_1b22;                 /* 0x338b8c */
+    int32_t field_1b26;                 /* 0x338b90 */
+    int32_t field_1b2a;                 /* 0x338b94 */
+    int32_t field_1b2e;                 /* 0x338b98 */
+    int32_t field_1b32;                 /* 0x338b9c */
+    int32_t field_1b36;                 /* 0x338ba0 */
+    int32_t field_1b3a;                 /* 0x338ba4 */
+    int32_t field_1b3e;                 /* 0x338ba8 */
+    int32_t field_1b42;                 /* 0x338bac */
+    int32_t field_1b46;                 /* 0x338bb0 */
+    int32_t field_1b4a;                 /* 0x338bb4 */
+} state_t;
+
+STATIC_ASSERT(state_0000, offsetof(state_t, field_0000) == 0x0000);
+STATIC_ASSERT(state_0118, offsetof(state_t, field_0118) == 0x0118);
+STATIC_ASSERT(state_04d8, offsetof(state_t, field_04d8) == 0x04d8);
+STATIC_ASSERT(state_0f98, offsetof(state_t, field_0f98) == 0x0f98);
+STATIC_ASSERT(state_0fc8, offsetof(state_t, field_0fc8) == 0x0fc8);
+STATIC_ASSERT(state_1208, offsetof(state_t, field_1208) == 0x1208);
+STATIC_ASSERT(state_1368, offsetof(state_t, field_1368) == 0x1368);
+STATIC_ASSERT(state_1768, offsetof(state_t, field_1768) == 0x1768);
+STATIC_ASSERT(state_1794, offsetof(state_t, field_1794) == 0x1794);
+STATIC_ASSERT(state_1864, offsetof(state_t, field_1864) == 0x1864);
+STATIC_ASSERT(state_1866, offsetof(state_t, field_1866) == 0x1866);
+STATIC_ASSERT(state_1876, offsetof(state_t, field_1876) == 0x1876);
+STATIC_ASSERT(state_19e2, offsetof(state_t, field_19e2) == 0x19e2);
+STATIC_ASSERT(state_1af2, offsetof(state_t, field_1af2) == 0x1af2);
+STATIC_ASSERT(state_1b1a, offsetof(state_t, field_1b1a) == 0x1b1a);
+STATIC_ASSERT(state_1b4a, offsetof(state_t, field_1b4a) == 0x1b4a);
+STATIC_ASSERT(state_size, sizeof(state_t) == 0x1b4e);
+
+#pragma pack()
+/* The live game state, and the copy kept for the replay (use inferred). */
+/* 0x33551c */
+extern state_t dat_33551c;
+/* 0x33706a */
+extern state_t dat_33706a;
+
+/* One per team; the meaning is inferred. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+} rec16dcff_t;
+STATIC_ASSERT(rec16dcff_t_size, sizeof(rec16dcff_t) == 0x0c);
+
+/* Globals more than one unit uses. */
+
+/* 0x16dcc3 */
+extern int32_t dat_16dcc3;
+/* 0x16dccb */
+extern int32_t dat_16dccb;
+/* 0x16dcef: one per team, inferred */
+extern int32_t dat_16dcef[4];
+/* 0x16dcff */
+extern rec16dcff_t dat_16dcff[4];
+/* 0x16df3a: worm names, inferred */
+extern uint8_t dat_16df3a[16][16];
+/* 0x17278c */
+extern int32_t dat_17278c;
+/* 0x175390 */
+extern uint8_t dat_175390[];
+/* 0x23f1b0 */
+extern uint8_t dat_23f1b0[];
+/* 0x25b2f0 */
+extern uint8_t dat_25b2f0[];
+/* 0x25b300 */
+extern uint8_t dat_25b300[];
+/* 0x2ac1f0 */
+extern uint8_t dat_2ac1f0[];
+/* 0x3354d0 */
+extern int32_t dat_3354d0;
+/* 0x335510 */
+extern int32_t dat_335510;
+
+#endif
