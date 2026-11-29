@@ -29,6 +29,29 @@ names what the original's names; `UNVERIFIED` means one could not be checked.
 - Keep each function's address comment above it, and the functions in address
   order.
 
+## Types
+
+Structs and globals are typed, not left as loose `int32_t` and byte offsets.
+
+- **One declaration each.** Struct types and the globals more than one unit
+  uses are declared in `reconstruct/src/worms.h`, with the address above each.
+  A unit does not declare them again.
+- **A record is a struct.** A stride (`index * N`), a block copied whole, or a
+  base with constant offsets is a struct or an array of structs. Its size and
+  field offsets are asserted, so a wrong layout does not compile. Globals that
+  lie inside such a block are its fields, not globals.
+- **Width and signedness come from the instructions** that read and write the
+  address, all of them, not the first one seen. A pointer is declared as a
+  pointer to what it points at.
+- **A name says no more than is known.** `dat_<address>`, `sub_<address>` and
+  `field_<offset>` (hex) until the code shows the use. A type or name that is
+  inferred rather than shown says so in its comment.
+- **Typing never costs a match.** Run `bytematch.py` over every unit before and
+  after.
+
+The matcher does not edit `worms.h`: it uses it, and says in its reply what is
+wrong or missing there.
+
 ## Names
 
 A function is `sub_<address>`, data is `dat_<address>`, in hex linear

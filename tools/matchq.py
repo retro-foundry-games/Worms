@@ -125,6 +125,7 @@ def prompt_for(job, before, fresh):
     todo = "\n".join(f"  {r.get('address', 0):#x} {r['name']}: {r['status']}"
                      + (f" ({r['why'][:600]})" if r.get("why") else "") for r in before)
     return (f"{intro}Job {job['id']}: byte-match every function in {job['unit']} that is not MATCH.\n"
+            "Re-read docs/bytematching.md first. Type the structs and globals you work on as its Types section says.\n"
             f"Now:\n{todo}\n\n"
             f"Check with: uv run python tools/bytematch.py {job['unit']} --diff\n"
             "Edit only that unit, reconstruct/symbols.txt and docs/bytematching.md (what you learned about "

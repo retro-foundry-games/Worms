@@ -106,6 +106,8 @@ which the same tool reads.
 runtime linked into `WRMS.EXE` is nearest to Watcom 10.0a's `CLIB3R.LIB`
 (98.1 % of the runtime block, against 46.6 % for 10.5, library fixups masked).
 
+- **Structs and globals are typed** (`docs/bytematching.md`, *Types*): one
+  declaration each in `reconstruct/src/worms.h`, layouts asserted.
 - **A decompiler writes, a matcher matches, a third party commits.** One agent
   reconstructs with kuna and queues each batch (`tools/matchq.py add UNIT`);
   one Kimi matcher takes the queue; its changes are verified and then committed
