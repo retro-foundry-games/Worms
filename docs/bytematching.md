@@ -91,6 +91,8 @@ overrides that with a `/* wcc-flags: ... */` line.
 | The code map lists no routine at 0x110e85 or 0x111ea0; `bytematch.py` splits those spans itself (`UNLISTED`) | `push ebx; push ecx` at 0x110e85, `push esi` at 0x111ea0 |
 | `-oax -s -5r` also gives 0x112857, 0x1129b6, 0x112a53, 0x112a5e (650 bytes), 0x112d10, 0x112d8f and 0x1131b2 | `unit_1126f3.c`, `unit_112a5e.c` |
 | In the six-row copy loops, advancing `dst` before `src` reproduces the original increment order | 0x112872 and 0x1128c0 match; advancing `src` first differs in three bytes |
+| A postincrement fill with an empty loop step can reproduce the original exactly | 0x113137 and 0x11319f match with `for (i = 0; i < 14;) a[i++] = ' '` |
+| An explicit local can reproduce a global flag kept live across a call | 0x112e3c: caching `dat_16dd7b` for its two tests reduces the diff from 187 to 10 bytes |
 | `#pragma intrinsic(strcat)` gives the inline `repne scasb` and pairwise copy | 0x1131b2 |
 | 0x14a29d and 0x14a2e3 are called as variadic functions (arguments on the stack, popped by the caller) | `int f(char *, const char *, ...)` matches at 0x112d10, 0x112d8f, 0x1131b2 |
 | No stack-check calls (`-s`) | none of the 781 routines before the runtime block begins `push imm; call` |

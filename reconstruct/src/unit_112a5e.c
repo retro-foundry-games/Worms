@@ -121,7 +121,8 @@ void sub_112a5e(void)
     dat_33706a.field_197e = 0;
 }
 
-/* 0x112ce8: counts the records in use. */
+/* 0x112ce8: counts the records in use. This build caches the count in EDX
+ * and stores it after the loop; the original increments memory each time. */
 void sub_112ce8(void)
 {
     int i;
@@ -175,10 +176,12 @@ void sub_112d8f(void)
     }
 }
 
-/* 0x112e3c: sets a round up. */
+/* 0x112e3c: sets a round up. The shared 0x3a0 value uses ECX instead of
+ * EBX, and the original jumps to the epilogue at 0x111478. */
 void sub_112e3c(int seed)
 {
     int i;
+    int flag;
 
     sub_13d102();
     sub_1204a0();
@@ -225,9 +228,10 @@ void sub_112e3c(int seed)
         }
     }
     sub_112d8f();
-    if (dat_16dd7b != 0)
+    flag = dat_16dd7b;
+    if (flag != 0)
         sub_129753();
-    if (dat_16dd7b == 0 || dat_16f3a4 != 0) {
+    if (flag == 0 || dat_16f3a4 != 0) {
         sub_129a13(seed);
         if (dat_3354d0 == 1 || dat_3354d0 == 6 || dat_3354d0 == 9)
             dat_33706a.field_1956 = 248;
@@ -254,10 +258,10 @@ void sub_112e3c(int seed)
     sub_1126f3();
     sub_112857();
     sub_112904();
-    dat_33706a.field_1b2e = 0x3a0;
-    dat_33706a.field_1b36 = 0x3a0;
     dat_33706a.field_1b2a = 0x500;
     dat_33706a.field_1b32 = 0x500;
+    dat_33706a.field_1b2e = 0x3a0;
+    dat_33706a.field_1b36 = 0x3a0;
     sub_1129b6();
     sub_112282();
     dat_33706a.field_1858 = 0;
@@ -283,8 +287,8 @@ void sub_113137(void)
     int pad;
     int i;
 
-    for (i = 0; i < 14; i++)
-        dat_164313[i] = ' ';
+    for (i = 0; i < 14;)
+        dat_164313[i++] = ' ';
     for (i = 0; i < 10; i++)
         dat_164313[i] = sub_128021(0, 9) + '0';
     pad = sub_128021(0, 5);
@@ -298,8 +302,8 @@ void sub_11319f(void)
 {
     int i;
 
-    for (i = 0; i < 14; i++)
-        dat_16433c[i] = ' ';
+    for (i = 0; i < 14;)
+        dat_16433c[i++] = ' ';
 }
 
 /* 0x1131b2: looks for a named landscape picture. */
