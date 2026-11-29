@@ -114,8 +114,8 @@ The meaning of the other records is not known; they are `rec<size>_t`.
 - 0x342bd8: 256 bytes, the keys by scan code, copied once a tick from the 256 at
   0x342cd8, which the keyboard handler writes (confirmed: the copy at 0x116054;
   that the indices are scan codes is inferred from 0xf, Tab, switching on what
-  0x38, Alt, and 0x32, M, do). The units' single bytes (`dat_342c10` and the
-  rest) lie inside it; not yet declared as one array in `worms.h`.
+  0x38, Alt, and 0x32, M, do). One array in `worms.h`: a single key is
+  `dat_342bd8[scan code]`.
 - 0x37fb28: 13-byte records indexed by `dat_37fcfc`; the first dword is a tick
   the main loop may run to while `dat_1727f8` is set (stride and that member
   confirmed; a recording being played back is inferred).
@@ -138,7 +138,7 @@ The meaning of the other records is not known; they are `rec<size>_t`.
   (confirmed as the pitches passed to 0x1402cc and 0x142cf0).
 - 0x1658af: an unaligned `int32_t[256]`, read at `phase` and `phase + 80`.
 
-## Turns (unit_118053.c to unit_11994a.c)
+## Turns (0x118053-0x11a431)
 
 - 0x1cfb50: 20-byte entries `{sprite, x, y, width, height}`, `dat_3354d8` of
   them, drawn last first by 0x1180c2 (confirmed).
@@ -152,6 +152,23 @@ The meaning of the other records is not known; they are `rec<size>_t`.
 - Worm fields seen with 0x11994a: `field_04` is the action `field_48` leads to
   (inferred), `field_94`/`field_98` are cleared for all four worms of a team
   when a weapon's stock runs out.
+
+## Weapons (0x11a431-0x11bfa1)
+
+- 0x164374: the weapons' lines, `char[][41]` (confirmed stride: the choosing
+  routines pass lines 0 to 24; `[1]`, `[10]`, `[11]`, `[12]` are the timed
+  weapons', with the bounce written 25 or 28 bytes in).
+- 0x11a431 `(time, weapon, stock, line)` stores `weapon` in the worm's
+  `field_48` and `time` in `field_70` (confirmed stores, names inferred);
+  `stock >= 0` becomes `field_197e`, the index into `field_1208`.
+- Worm `field_90`, `field_94`, `field_98`: each, set, turns a weapon's key
+  into a second weapon (0x11a849, 0x11a70b, 0x11a5bc).
+- 0x342bd8: the keys by scan code, `uint8_t[256]` (confirmed: 0x11aa26 reads
+  F1-F11, 1-5, `-` and `=`; 0x11b6b2 the up and down arrows). 0x11aa26 keeps
+  the F key pressed in `field_1a06`, the last one in `field_1a0a` and
+  `field_1a0e`, and one toggle per key in `field_1a26`-`field_1a4e`.
+- 0x16e1dc: the 24-byte records also have `int32_t` members at 0x0c and 0x10,
+  which 0x11b8a1 copies to the worm's `field_9c` and `field_a0`.
 
 ## Shared functions
 

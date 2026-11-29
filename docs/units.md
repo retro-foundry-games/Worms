@@ -65,49 +65,59 @@ match, none lost. Every one of the 23 others kept its status; these changed
 0x11129c 37, 33; 0x11138d 221, 219; 0x111dc5 6, 2; 0x111ea0 32, 25; 0x111fc8
 291, 290; 0x1123b8 8, 2; 0x1125a1 8, 2; 0x1126f3 156, 154; 0x112e3c 10, 5.
 
-## What the comparison cannot see yet
+## Jumps into another function
 
-0x111dc5, 0x1123b8 and 0x1125a1 now differ in nothing but the displacement of
-their jumps to 0x1128ba (checked instruction by instruction: same jump, and the
-code at our target equals the code at the original's). The displacement is the
-sum of the lengths of the functions between, so it comes right only when all of
-those have the original's length. `bytematch.py` compares those bytes
-literally. It would have to treat a jump out of a function as it treats a
-linker field: mask it, and check that the code reached is the original's.
-Until it does, a matcher cannot finish these three alone.
-
-0x11129c and 0x11118a have such jumps too, besides other differences. The
-jumps of 0x112904 and 0x112e3c to 0x111478/9 do not yet reach equal code,
-because 0x11138d, which holds that tail, does not match.
+`bytematch.py` masks the distance of a jump out of a function and checks that
+ours reaches the same code as the original's: the same epilogue in the same
+function, or the start of the same function. 0x11129c and 0x11118a have such
+jumps too, besides other differences. The jumps of 0x112904 and 0x112e3c to
+0x111478/9 do not reach it in ours, because 0x11138d, which holds that tail,
+does not match.
 
 ## Merged files
 
-`unit_11041d.c` holds 0x11041d-0x114de0: the batches 0x113216-0x114de0 were
-decompiled into files of their own while it was queued and merged afterwards.
-Compared function by function, the merge changed no status (45 of 80 match).
-These changed (bytes differing, before and after): 0x11158f 117, 114; 0x11162c
-104, 105; 0x111fc8 290, 291; 0x112282 174, 172; 0x1126f3 154, 152; 0x112904 2,
-4; 0x112e3c 5, 7; 0x113216 224, 221; 0x113896 50, 51; 0x113b8e 15, 12;
-0x113daa 89, 102. 0x111ea0, 0x112282, 0x113896, 0x113934 and 0x113b8e now have
-the original's length.
+One file holds each stretch that shared tails tie together, so far as it is
+reconstructed:
 
-A later batch gets its own file again while it is queued: `unit_114de0.c`,
-`unit_1152d1.c` and `unit_115b19.c` continue this unit, to 0x116054 at least
-(`unit_115b19.c` runs on to 0x1160a9, past the last tie). `unit_1160a9.c`
-starts the next range. When merging them: `dat_3435e4` is `volatile` in
-`unit_115b19.c` and not in `unit_1152d1.c`, and they repeat `dat_3575bc` and a
-few externs.
+| file | range | what ties its later part |
+| --- | --- | --- |
+| `unit_11041d.c` | 0x11041d-0x1160a9 | jumps to 0x111478/9, the last from 0x115e1e |
+| `unit_1160a9.c` | 0x1160a9-0x116d51 | jumps back into 0x1160a9, 0x11614b, 0x116210 and 0x116820, the last from 0x116bbf; 0x116c8f jumps into 0x116c1f |
+| `unit_116d51.c` | 0x116d51-0x1183b9 | 0x117cb7 and 0x1180c2 jump into 0x117e20 |
+| `unit_1183b9.c` | 0x1183b9-0x11a431 | jumps to 0x118495-0x118499 in 0x118413, and others |
 
-`unit_116379.c`, `unit_11666b.c` and `unit_1169c7.c` continue the range at
-0x1160a9, to 0x116d51.
+The batches from 0x11a431 (`unit_11a431.c`, `unit_11a6a8.c`, `unit_11a919.c`,
+`unit_11aa26.c`, `unit_11b6b2.c`, to 0x11bfa1) are queued and still apart.
+They continue the range at 0x118413: they end in jumps to 0x118495-0x118499,
+to the call at 0x119781 in 0x11969a and to the epilogue at 0x11917c in
+0x118e53. The routines that choose a weapon also share their ends with each
+other across the first three files: a `call 0x11a431` and return (at 0x11a59f,
+0x11a6bf and 0x11a7a7), and the last stores at 0x11a612 and 0x11a840. Their
+jumps there cannot match until the files are one, since `bytematch.py` does not
+accept a shared tail that calls.
 
-From 0x116d51 the batches are `unit_116d51.c` (to 0x118053), `unit_118053.c`,
-`unit_1183b9.c`, `unit_118b57.c`, `unit_119612.c` and `unit_11994a.c` (to
-0x11a431). Ties they cross: 0x1180c2 ends in a jump into 0x117e20, and
-routines up to 0x11a21b end in jumps to the epilogue at 0x118495-0x118499 in
-0x118413 (0x11849f, 0x118a3e, 0x118ac6, 0x118bed, 0x119182, 0x11941c,
-0x11969a, 0x1197ed, 0x11994a, 0x11a21b), so the files from `unit_1183b9.c` on
-have to be merged before those can match.
+A file also holds the routines after its last tie, to where the next file
+starts; nothing shows that they are in the same unit, or that they are not:
+after 0x115e1e, after 0x116bbf (0x116c1f and 0x116c8f are tied only to each
+other), before 0x117cb7, after 0x1180c2 and before 0x118413.
+
+`unit_1160a9.c` is compiled with `-bt=dos` as a whole, which costs no match.
+`dat_3435e4`, which the timer interrupt advances, is `volatile` for every unit.
+
+Compared function by function with the separate files, the merges lost no match
+and gained seven: 0x11561e, 0x11666b, 0x116a7f, 0x116bbf, 0x1180c2, 0x11849f
+and 0x11941c (107 to 114 of 184). No other status changed. These changed
+(bytes differing, before and after): 0x114f76 149, 161; 0x115b99 8, 3;
+0x1169c7 60, 59; 0x118413 31, 26; 0x118a3e 81, 80; 0x118bed 61, 59; 0x119182
+368, 367; 0x11969a 134, 135; 0x1197ed 294, 293; 0x11994a 898, 811.
+
+An earlier merge, of the batches 0x113216-0x114de0 into `unit_11041d.c`,
+changed no status either (45 of 80 matched).
+
+0x115b99 differs only in two displacements: its final jump (below) and its call
+of 0x116086, which the same file now defines. The compiler resolves such a call
+itself, with no linker field, so `bytematch.py` compares the distance
+literally, as it does not for jumps into another function.
 
 ## Which copy of the shared tail is kept
 
@@ -116,6 +126,7 @@ pop ebx; ret` of the unit in 0x11138d, and functions before and after jump to
 it. Ours keeps one copy too, but where depends on what else the file holds:
 with 0x11041d-0x113216, or with any prefix of the merged file ending at or
 before 0x114817, the jumps reach the copy in 0x11158f; with all of
-0x11041d-0x114de0 they reach one in 0x114737. So 0x112904 and 0x113b8e, which
+0x11041d-0x114de0 they reach one in 0x114737. With the file to 0x1160a9 they
+reach copies in 0x114737 or 0x114847. So 0x112904 and 0x113b8e, which
 differ only in those jumps, cannot match while the copy is elsewhere. What
 chooses the copy is not known; 0x11138d and 0x11158f do not match yet.

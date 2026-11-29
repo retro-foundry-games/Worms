@@ -74,7 +74,7 @@ convention); the source says `sub_110437`.
 overrides that with a `/* wcc-flags: ... */` line.
 A unit that needs a DOS-only type from `<dos.h>` adds `-bt=dos`: without it
 `struct find_t` has a 256-byte name, and 0x116cd4's frame is 0x2c bytes
-(`unit_1169c7.c`).
+(`unit_1160a9.c`).
 
 | finding | evidence |
 | --- | --- |
@@ -130,6 +130,10 @@ A unit that needs a DOS-only type from `<dos.h>` adds `-bt=dos`: without it
 | Typing the three contiguous PCX globals as one record preserves the row-width reload and reproduces the row decoder's frame and body | 0x116bbf; its external epilogue at 0x1161dd remains DIFF |
 | A fixed-size fill can match as a `do ... while` over a cursor and end pointer | 0x116cd4 matches with `p = name`, `end = p + sizeof(dat_342dd8)` and `*p++ = ' '`; its counted loop does not |
 
+| A table of fixed-width lines is one 2D array: `dat_164374[10] + 28` gives the original's addresses, with no symbol per line | 0x11a52e, 0x11a70b, 0x11a768, 0x11a7b0 match |
+| Where flags, zeros and computed values are stored together, the order of the statements decides the registers; the flags first matched | 0x11a638 and 0x11a8b2 match with `field_18de = 1` before the zeros and the computed positions |
+| `x += n` compiles to one `add` on memory; `x = x + n` loads, adds and stores | 0x11b8a1 matches with the second |
+| Merged files give matches the parts could not: tails shared with a neighbour appear only when both are compiled together | 0x11561e, 0x11666b, 0x116a7f, 0x116bbf, 0x1180c2, 0x11849f, 0x11941c (docs/units.md) |
 | A byte compared and then copied is read twice in the source: `if (*s != 128) *d = *s;` | 0x1181f6 matches; through an `int` local it spills |
 | A queue's top entry read through the global count in every subscript gives displacement addressing; a pointer to the entry adds the base | 0x1180c2: only its jump to another unit's epilogue differs |
 | `>= 0x801` and `> 0x800` do not compile alike: `cmp 0x801; jl` against `cmp 0x800; jle` | 0x11941c |
@@ -140,3 +144,5 @@ A unit that needs a DOS-only type from `<dos.h>` adds `-bt=dos`: without it
 | Explicit condition labels can reproduce loop-entry jumps, but cross-function suffix sharing can still select the wrong owner | 0x118413, 0x118a3e and 0x118ac6: under `-ox` their bodies agree, but 0x118413 jumps forward to 0x118ac6's suffix instead of owning the epilogue the others share, so the plain forms stay |
 | Computing a final value before intervening flag stores can fix the whole body without fixing suffix ownership | 0x11862a: a `y` local gives every body instruction and only the shared-jump displacement differs; the direct form stays because the function remains DIFF |
 | Moving a repeated `1` before two zero stores, and storing a call's result in its true branch can jointly fix a large routine except for one register | 0x118e53: these forms leave only `xor ebp, ebp` where the original has `xor edx, edx`; declaration order, scope, `register` and `-ox` do not change it, so the direct form stays |
+| Passing an equality-tested parameter instead of rereading the equal global can select the result register | 0x11b566 matches with `sub_11b2bb(result, worm)` inside `worm == field_1876`; the global argument keeps the result in ECX instead of EDX |
+| Source order across six independent stores selects their constants and division schedule | 0x11be4d matches with `field_188a = 16`, `field_1932 = 1`, the X and Y stores, `field_189e = 500`, then `field_18de = 0` |

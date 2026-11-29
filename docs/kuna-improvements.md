@@ -356,6 +356,36 @@ disassembly past the `ret` shows it.
 - Idea: rebuild the switch from the compare tree; on each leaf the switch value
   is known, in registers passed to calls too.
 
+## 30. A jump into another function's call loses that call's arguments (extends 5, 16)
+
+- Seen at 0x11b1ae: it loads EBX 255, ECX the worm and EDX the result of
+  0x118357, adds 32 to 0x128021's result and ends in `jmp 0x119781`, the `call
+  0x13b472` of 0x11969a. kuna prints
+  `sub_13b472(sub_128021(0,1,0xff,a0) + 0x20,v3)`: two arguments of four, EBX
+  and ECX handed to 0x128021, and `sub_118357(a0,1,0xff)` for a function of
+  one.
+- The other side, at 0x11a51b, 0x11a56f and 0x11a588 (`push ebx; push ecx; push
+  edx; mov ...; jmp` into a `call 0x11a431; pop; pop; pop; ret` shared by the
+  routines that choose a weapon): each takes nothing, and prints as
+  `sub_11a51b(unsigned int a0,unsigned int a1,unsigned int a2)` calling
+  `sub_11a431(0x32,0,0,0x164374,a1,a2)`, six arguments for a callee of four.
+- Workaround: follow every `jmp` out of the function to its `call` in the
+  disassembly.
+- Idea: decompile a tail jump into another function as that function's code from
+  the target to the `ret`, with this function's registers.
+
+## 31. A store of a global is invented on paths that have none
+
+- Seen at 0x11b6b2: kuna reads `v2 = dat_338900;` near the top and ends the
+  function, outside every `if`, in `dat_338900 = v2;`. Every early exit is a
+  `jne 0x118499` to an epilogue with no store, and each store of 0x338900 in the
+  disassembly is inside the two arms for weapons 16 and 31.
+- Cost: reads as if the function always writes the global, and in an arm that
+  neither reloads `v2` after the increments the printed code would undo them.
+- Workaround: list the instructions that write the address.
+- Idea: do not merge the arms' stores into one after the branches when a path
+  without a store reaches it.
+
 ## Recurrences of 16
 
 - 0x11a3d5 (of entry 27): EBX, where the 12 bytes are written, is an unset
@@ -382,6 +412,11 @@ disassembly past the `ret` shows it.
   `sub_13d13e(sub_116086(),v1,0x100);`. Its `xor ah,1` on the byte
   `dat_335510` prints as a `CONCAT11` of the previous call's result `^ 0x100`.
 - 0x116cd4: `sub_14b263(v6,v5)` for `_dos_findnext(&found)`.
+- 0x11bafe: `sub_13b472(0x12,sub_118357(dat_3388e0,v1,0xff))`, three times,
+  for `sub_13b472(18, sub_118357(worm), 255, worm)`; its `sub_11a326(dat_3389ec,
+  v2,0)` passes two leftovers to a function of one argument.
+- 0x11a431 (four register arguments) prints with three and an unassigned
+  `v1; // ebx`.
 
 ## Seen to be right where the first reading doubted it
 

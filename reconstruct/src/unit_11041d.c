@@ -1,6 +1,9 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x11041d-0x114de0: part of one
- * translation unit (docs/units.md). */
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x11041d-0x1160a9: part of one
+ * translation unit (docs/units.md). No tie reaches the routines after
+ * 0x115e1e. */
+#include <math.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "worms.h"
@@ -79,7 +82,6 @@ extern char dat_1603dd[], dat_1603f0[], dat_160421[], dat_160423[], dat_16044a[]
 extern char dat_160460[];
 extern char dat_160477[], dat_160482[], dat_160495[];
 /* Message templates and their fixed parts, 40 characters each. */
-extern char dat_164175[], dat_16419e[], dat_1641c7[];
 extern char dat_16427e[], dat_1642a7[], dat_1642d0[];
 /* Lines of 40 characters and a terminator: the weapon names and the source
  * they are copied from. */
@@ -89,7 +91,6 @@ extern int32_t dat_16dcb7;
 extern int32_t dat_16dccf;
 extern int32_t dat_16dd3b;
 extern int32_t dat_16dd7b, dat_16dd8f, dat_16ddb3;
-extern int32_t dat_16dd6f;
 extern int32_t dat_16dd7f;
 extern int32_t dat_16dd83;
 extern int32_t dat_16dd87;
@@ -100,14 +101,13 @@ extern char *dat_16e0e0[];
 extern queue_state_t dat_16f364;
 /* Per team: the value shown and the value it moves to. */
 extern int32_t dat_16f378;
-extern int32_t dat_16f398, dat_16f692, dat_16f6b8;
+extern int32_t dat_16f398;
 extern int32_t dat_17223c;
 extern entry_t dat_172964[];
 extern int32_t dat_1745f6;
 extern bar_t dat_174f00[6];
 extern message_t dat_174f48[4];
 extern uint8_t dat_174f90[];
-extern uint16_t dat_196350[][480];
 extern uint8_t dat_1c8350[];
 extern uint8_t dat_1cdd50[];
 extern uint8_t dat_1cdda0[];
@@ -122,27 +122,13 @@ extern uint8_t dat_22dc10[];
 extern uint8_t dat_23f24b[], dat_240170[], dat_240290[], dat_241130[], dat_2411cb[];
 extern uint8_t dat_241910[], dat_2419ab[], dat_2420f0[], dat_242210[], dat_2428d0[];
 extern uint8_t dat_2429f0[];
-extern uint8_t dat_243fb0[];
 extern uint8_t dat_2684f0[];
 extern uint8_t dat_26def0[];
 extern uint8_t dat_26edf0[784][320];
-extern uint8_t dat_2addb0[];
-extern uint8_t dat_30c8b0[];
-extern uint8_t dat_320cb0[];
 extern int32_t dat_3354c8;
-extern int32_t dat_3354cc, dat_3354e8;
+extern int32_t dat_3354cc;
 extern int32_t dat_3354ec, dat_3354f8;
-extern int32_t dat_335500;
-extern uint8_t dat_342dd8[][8];
 
-extern void sub_11630c(void);
-extern void sub_1164ee(void);
-extern int sub_11655b(const char *name);
-extern int sub_116590(const char *name);
-extern void sub_11691b(void);
-extern void sub_116cd4(const char *pattern);
-extern void sub_118053(const uint8_t *src, uint8_t *dst);
-extern void sub_118076(void *sprite, int x, int y, int width, int height);
 extern void sub_120453(int arg);
 extern void sub_1204a0(void);
 extern void sub_12056c(void);
@@ -163,8 +149,6 @@ extern void sub_13fe04(void);
 extern void sub_14744a(const uint8_t *src, uint8_t *dst);
 extern void sub_14a122(const uint8_t *src, uint8_t *dst);
 extern int sub_14a29d(char *buf, const char *fmt, ...);
-extern int sub_14a2e3(const char *fmt, ...);
-extern void sub_14a306(int status);
 extern char dat_16049a[];
 extern char dat_1604a1[];
 extern char dat_1604a6[];
@@ -187,13 +171,10 @@ extern char dat_164101[];
 extern char dat_164117[];
 extern char dat_164123[];
 extern char dat_16414c[];
-extern char dat_164322[];
 extern char dat_164365[];
-extern char dat_1646fa[];
 extern char dat_164b9f[];
 extern char dat_164bc8[];
 extern char dat_164ec4[];
-extern int32_t dat_16dcdf;
 extern int32_t dat_16dce3;
 extern int32_t dat_16dd4f;
 extern int32_t dat_16dd53;
@@ -212,11 +193,7 @@ extern int32_t dat_16f60c;
 extern int32_t dat_16f610;
 extern int32_t dat_16f614;
 extern int32_t dat_16f618;
-extern int32_t dat_16f6b4;
 extern int32_t dat_1719e4[21];
-extern int32_t dat_171b68;
-extern int32_t dat_171b6c;
-extern int32_t dat_171b70;
 extern int32_t dat_171ba0;
 extern int32_t dat_171ba4;
 extern int32_t dat_171ba8;
@@ -231,29 +208,11 @@ extern uint8_t dat_25c1f8[];
 extern int32_t dat_3354b0;
 extern int32_t dat_3354b4;
 extern int32_t dat_3354d4;
-extern uint8_t dat_342bf1;
-extern uint8_t dat_342c0a;
-extern uint8_t dat_342c10;
-extern uint8_t dat_342c11;
-extern uint8_t dat_342c23;
-extern uint8_t dat_342c25;
 extern rec35a9b0_t dat_35a9b0[128];
 extern int32_t dat_35b5b0[8];
 extern int32_t dat_35b8fc;
-extern void sub_11632f(void);
-extern uint8_t sub_11634e(void);
-extern int sub_118357(int worm);
-extern void sub_11862a(void);
-extern void sub_118ac6(void);
-extern void sub_11a30c(char *text, int n, int time);
-extern void sub_11a326(const char *text);
-extern void sub_11a349(char *text);
-extern void sub_11a51b(void);
-extern void sub_11a9d8(void);
 extern void sub_120579(void *data);
-extern void sub_129dd7(void);
 extern void sub_129eb7(void);
-extern void sub_13b472(int sound, int pan, int volume, int worm);
 extern void sub_13c425(int arg);
 extern int sub_14a340(const char *a, const char *b);
 
@@ -273,12 +232,115 @@ void sub_1128c0(const uint8_t *src, uint8_t *dst);
 void sub_112d8f(void);
 void sub_1131b2(char *name);
 
-/* A point of the 960-wide landscape is solid if its pixel is not 128 or its
- * 2x2 cell has one of the bits in dat_33706a.field_1864. */
-#define SOLID(x, y)                                                       \
-    ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
-     ((dat_2addb0[(y) * 960 + (x)] != 128) |                              \
-      (dat_196350[(y) / 2][(x) / 2] & dat_33706a.field_1864)))
+extern int32_t dat_16f61c;
+extern int32_t dat_1726d4;
+/* One per team. */
+extern int32_t dat_171d4c[4];
+
+extern void sub_1202d9(void);
+extern void sub_12b6be(void);
+extern void sub_12b76b(void);
+extern void sub_12b991(void);
+extern void sub_12ba01(void);
+extern void sub_12d03b(void);
+extern void sub_12e620(void);
+extern void sub_12f8e5(void);
+extern void sub_1303cb(void);
+extern void sub_130914(void);
+extern void sub_130da9(void);
+extern void sub_131253(void);
+extern void sub_131958(void);
+extern void sub_132537(void);
+extern void sub_134879(void);
+
+/* File names, in the data object. */
+extern char dat_160503[], dat_160519[], dat_16052f[], dat_160543[], dat_160557[];
+extern char dat_16056b[];
+extern int32_t dat_16ddab;
+extern int32_t dat_171a44, dat_171cd4;
+extern uint8_t *dat_172929;
+/* The squares of 0 to 255. */
+extern int32_t dat_174b00[256];
+extern uint8_t dat_243150[], dat_267870[], dat_268ef0[], dat_269cb0[];
+extern uint8_t dat_3575bc[0x400];
+
+extern void sub_120435(void);
+extern void sub_120593(void);
+extern void sub_127f59(void);
+extern void sub_12e692(void);
+extern void sub_133793(void);
+extern void sub_146e84(const uint8_t *src, uint8_t *dst);
+extern void sub_1471a7(const uint8_t *src, uint8_t *dst);
+/* Copies to the four planes of unchained video memory. */
+extern void sub_14748d(const uint8_t *src, uint8_t *dst, int count);
+extern void sub_14761f(const uint8_t *src, uint8_t *dst);
+
+void sub_115477(int wait, const uint8_t *src);
+
+/* A record of a recording, as far as it is read here. */
+#pragma pack(1)
+typedef struct {
+    uint32_t field_00;     /* the tick it belongs to, inferred */
+    uint8_t pad_04[9];
+} rec37fb28_t;
+#pragma pack()
+STATIC_ASSERT(rec37fb28_t_size, sizeof(rec37fb28_t) == 0x0d);
+
+/* "WORMSCD" and the text printed on the way out. */
+extern char dat_16057f[], dat_160587[];
+extern int32_t dat_16dcd7, dat_16df2e;
+extern uint32_t dat_16f620, dat_16f624;
+extern uint8_t *dat_171cd0;
+extern int32_t dat_1719d4;
+/* The tick counter the timer interrupt advances. */
+/* The keys by scan code, and the copy the keyboard handler writes. Bytes such
+ * as dat_342bd8[56] lie inside the first. */
+extern rec37fb28_t dat_37fb28[];
+extern int32_t dat_37fcfc;
+
+extern void sub_110ea5(void);
+extern void sub_1103a0(void);
+extern int sub_1204c9(void);
+extern void sub_11bfa1(void);
+extern void sub_11cfe9(void);
+extern void sub_11fd16(void);
+extern void sub_1205b1(void);
+extern void sub_123037(void);
+extern void sub_124a85(void);
+extern void sub_127a8d(void);
+extern void sub_128003(uint32_t seed);
+extern void sub_12acc2(void);
+extern void sub_12b9c7(void);
+extern void sub_12ca71(void);
+extern void sub_12df80(void);
+extern void sub_12feca(void);
+extern void sub_1304ea(void);
+extern void sub_130989(void);
+extern void sub_130fef(void);
+extern void sub_13182d(void);
+extern void sub_131f32(void);
+extern void sub_133007(void);
+extern void sub_1345ae(void);
+extern void sub_134f12(void);
+extern void sub_139653(void);
+extern void sub_13b7f1(int arg);
+extern void sub_13c121(void);
+extern void sub_13ea65(void);
+extern void sub_13ed16(void);
+extern void sub_13ee81(void);
+extern void sub_13f8b9(void);
+extern void sub_13fcba(void);
+/* Returns the recording's value in place of `value` while one plays. */
+extern int sub_13fd6a(int value);
+/* The runtime's: time, getenv and _harderr, by what the calls pass. */
+extern int sub_14a3ff(int *timer);
+extern char *sub_14a42c(const char *name);
+extern void sub_14a486(int (__far *handler)(unsigned deverr));
+
+void sub_115da3(void);
+void sub_116054(void);
+void sub_116086(void);
+int __far sub_11609b(unsigned deverr);
 
 /* 0x11041d */
 void sub_11041d(void)
@@ -2046,12 +2108,12 @@ void sub_113b27(void)
  * epilogue (see 0x112904). */
 void sub_113b8e(void)
 {
-    if (dat_342c10 != 0)
+    if (dat_342bd8[56] != 0)
         return;
     if (dat_16dcc3 == 0 && dat_16dccb == 0 && dat_16f390 == 0) {
-        if (dat_342c0a != 0 && dat_33706a.field_1b1e == 0x10000 && dat_33706a.field_1858 == 0)
+        if (dat_342bd8[50] != 0 && dat_33706a.field_1b1e == 0x10000 && dat_33706a.field_1858 == 0)
             dat_33706a.field_1858 = 1;
-        if (dat_342c0a != 0 && dat_33706a.field_1b1e == 0x20000 && dat_33706a.field_1858 == 0)
+        if (dat_342bd8[50] != 0 && dat_33706a.field_1b1e == 0x20000 && dat_33706a.field_1858 == 0)
             dat_33706a.field_1858 = 2;
     }
     if (dat_33706a.field_1858 == 0)
@@ -2069,7 +2131,7 @@ void sub_113b8e(void)
             dat_33706a.field_1b1e = 0x10000;
         }
     }
-    if (dat_342c0a == 0)
+    if (dat_342bd8[50] == 0)
         sub_11862a();
     dat_33706a.field_187e = 0;
 }
@@ -2146,7 +2208,7 @@ void sub_113daa(void)
         dat_16f394--;
     if (dat_16f390 != 0)
         dat_3354fc = 50;
-    if (dat_342bf1 != 0 && dat_16f394 == 0) {
+    if (dat_342bd8[25] != 0 && dat_16f394 == 0) {
         dat_16f390 ^= 1;
         dat_16f394 = 12;
         if (dat_16f390 == 0) {
@@ -2258,7 +2320,7 @@ void sub_1140ee(int seed)
     }
     if (dat_16dccb == 0 || dat_16dcc3 != 0)
         return;
-    if (dat_16f384 == 0 && dat_342c11 != 0 && dat_33706a.field_18a2 == 0 && dat_17278c == 0) {
+    if (dat_16f384 == 0 && dat_342bd8[57] != 0 && dat_33706a.field_18a2 == 0 && dat_17278c == 0) {
         sub_11632f();
         dat_16dce3 = dat_16dcc3;
         dat_16dd3f = 1;
@@ -2276,7 +2338,7 @@ void sub_1140ee(int seed)
     } else {
         dat_16dccb = dat_33706a.field_1872 = 0x225;
     }
-    if (dat_16f384 == 0 && (dat_342c25 != 0 || dat_3354dc != 0 || dat_16dd33 != 0)
+    if (dat_16f384 == 0 && (dat_342bd8[77] != 0 || dat_3354dc != 0 || dat_16dd33 != 0)
         && dat_33706a.field_18a2 == 0) {
         dat_16f3b0 = 10;
         if (dat_3354dc != 0 && dat_171ba0 != 0 && dat_16dce3 == 2)
@@ -2311,7 +2373,7 @@ void sub_1140ee(int seed)
     if (dat_33706a.field_18a2 != 0)
         return;
     dat_16dccb--;
-    if (dat_16dccb != 0 && dat_3354e0 == 0 && dat_342c23 == 0)
+    if (dat_16dccb != 0 && dat_3354e0 == 0 && dat_342bd8[75] == 0)
         return;
     sub_13d102();
     if (dat_17278c != 0) {
@@ -2434,7 +2496,7 @@ void sub_114662(void)
     if (i == 19) {
         sub_11a9d8();
         dat_33706a.field_197e = 61;
-        dat_33706a.field_1982 = dat_1646fa;
+        dat_33706a.field_1982 = dat_164374[22];
     }
     dat_17278c = saved;
 }
@@ -2534,7 +2596,7 @@ void sub_114847(void)
     dat_33706a.field_188a = 16;
     dat_3354e8 = 1;
     dat_3354e0 = 1;
-    dat_342c11 = 0;
+    dat_342bd8[57] = 0;
     if (dat_16dcc3 != 0) {
         sub_11a51b();
     } else if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].icon >= 0) {
@@ -2655,4 +2717,618 @@ void sub_114c65(void)
     }
     if (dat_16dcdf != 0)
         dat_16dcdf--;
+}
+
+/* 0x114de0: one tick of the weapon panel: may open it by itself, then runs it. */
+void sub_114de0(void)
+{
+    int value;
+    int moving;
+
+    value = dat_171d4c[dat_33706a.field_1876 / 4];
+    if (dat_3354b8 != 0)
+        dat_3354b8--;
+    if (dat_33706a.field_18ce == 0 || dat_16f390 != 0)
+        return;
+    moving = abs(dat_33706a.field_04d8[dat_33706a.field_1876].field_14) > 0x200;
+    if (dat_3354dc != 0 && dat_3354b8 == 0 && dat_16dccb == 0 && dat_16dd47 == 0
+        && dat_16dcc3 == 0 && dat_16f6c8 != 3 && dat_33706a.field_1a9e == 0
+        && dat_33706a.field_1a96 == 0 && dat_33706a.field_188a == 16 && dat_17278c == 0
+        && dat_1726d4 == 0 && value == 3 && dat_33706a.field_193a != 2
+        && dat_33706a.field_191a == 0 && dat_33706a.field_191e == 0 && !moving
+        && dat_33706a.field_1926 == 0
+        && (dat_33706a.field_1b46 == 0 || dat_33706a.field_1b4a == 0))
+        sub_114737();
+    if (dat_16dd43 != 0 || dat_16dd47 != 0)
+        sub_114ae1();
+    if (dat_16dd4b != 132)
+        return;
+    sub_114c65();
+    if (dat_3354e0 != 0 && dat_16dcc3 == 0)
+        sub_114847();
+    if (dat_33706a.field_1872 == 0) {
+        dat_16dd47 = 2;
+        dat_16dd43 = 0;
+    }
+}
+
+/* 0x114f76: draws field_08 of each team's dat_16dcff as a picture, at the two
+ * sides of the screen: larger ones with two teams, 9x9 with more. Argument
+ * setup in the 9x9 arm takes other registers, and the final jump to the call
+ * and epilogue in 0x11162c reaches another copy. */
+void sub_114f76(int y)
+{
+    if (dat_16dcd3 == 2) {
+        if (dat_16dcff[0].field_08 != 0)
+            sub_118117(dat_201db0[768] + (dat_16dcff[0].field_08 - 1) * 16, dat_25b2f0,
+                       2, y, 12, 16, 320, 320);
+        if (dat_16dcff[1].field_08 != 0)
+            sub_118117(dat_201db0[768] + (dat_16dcff[1].field_08 - 1) * 16, dat_25b2f0,
+                       305, y, 12, 16, 320, 320);
+    } else if (dat_16dcd3 >= 3) {
+        if (dat_16dcff[0].field_08 != 0)
+            sub_118117(dat_201db0[148] + 208 + (dat_16dcff[0].field_08 - 1) * 12,
+                       dat_25b2f0, 7, y - 1, 9, 9, 320, 320);
+        if (dat_16dcff[2].field_08 != 0)
+            sub_118117(dat_201db0[148] + 208 + (dat_16dcff[2].field_08 - 1) * 12,
+                       dat_25b2f0, 7, y + 7, 9, 9, 320, 320);
+        if (dat_16dcff[1].field_08 != 0)
+            sub_118117(dat_201db0[148] + 208 + (dat_16dcff[1].field_08 - 1) * 12,
+                       dat_25b2f0, 305, y - 1, 9, 9, 320, 320);
+        if (dat_16dcd3 == 4 && dat_16dcff[3].field_08 != 0)
+            sub_118117(dat_201db0[148] + 208 + (dat_16dcff[3].field_08 - 1) * 12,
+                       dat_25b2f0, 305, y + 7, 9, 9, 320, 320);
+    }
+}
+
+/* 0x1150fc: draws the status line's label. */
+void sub_1150fc(void)
+{
+    if (dat_17206b < 0)
+        return;
+    if (dat_16f6fc != 0) {
+        sub_118117(dat_201db0[599], dat_25b2f0, 125, 10, 76, 8, 320, 320);
+    } else if (dat_16dd6b == 0) {
+        sub_118117(dat_201db0[599], dat_25b2f0, 73, 10, 128, 8, 320, 320);
+        sub_118117(dat_201db0[752] + 224, dat_25b2f0, 201, 10, 46, 8, 320, 320);
+    } else {
+        sub_118117(dat_201db0[744] + 112, dat_25b2f0, 76, 10, 168, 8, 320, 320);
+    }
+}
+
+/* 0x1151c1: a blinking 32x8 sign. */
+void sub_1151c1(void)
+{
+    dat_16f61c++;
+    dat_16f61c &= 63;
+    if (dat_17278c != 0 && dat_16dcc3 == 0 && dat_16dcdb == 0) {
+        if (dat_16f61c < 32)
+            sub_118117(dat_201db0[64] + 272, dat_25b2f0, 144, 32, 32, 8, 320, 320);
+        else
+            sub_118117(dat_201db0[72] + 272, dat_25b2f0, 144, 32, 32, 8, 320, 320);
+    }
+}
+
+/* 0x11524c */
+void sub_11524c(void)
+{
+    dat_3354d8 = 0;
+    sub_1110f9();
+    sub_1303cb();
+    sub_12f8e5();
+    sub_12b6be();
+    sub_131958();
+    sub_12ba01();
+    sub_12b76b();
+    sub_12b991();
+    sub_134879();
+    sub_1202d9();
+    sub_132537();
+    sub_12e620();
+    sub_130914();
+    sub_130da9();
+    sub_12d03b();
+    sub_131253();
+}
+
+/* 0x1152a7 */
+void sub_1152a7(void)
+{
+    sub_117cb7();
+    sub_114de0();
+    if (dat_16dccb == 0)
+        sub_1123b8(dat_175390, 288);
+    sub_1124be();
+}
+
+/* 0x1152d1: draws a frame and puts it on the screen. */
+void sub_1152d1(void)
+{
+    dat_16ddab = 1;
+    sub_117de8();
+    sub_11524c();
+    sub_12e692();
+    sub_1180c2();
+    if (dat_33706a.field_199e == 0 && dat_16dcc3 == 0 && dat_17206b >= 0)
+        sub_11118a();
+    sub_111fc8();
+    sub_114a32();
+    sub_114c24();
+    sub_133793();
+    sub_1126f3();
+    if (dat_172929 == 0) {
+        if (dat_3354e4 != 2 && dat_16dcc3 == 0 && dat_16dd47 == 0)
+            sub_14761f(dat_1c5150 + dat_33550c / 512 * 640, dat_267870);
+    } else {
+        sub_14761f(dat_172929, dat_267870);
+    }
+    if (dat_16dccb != 0 && dat_16dcc3 == 0)
+        sub_1150fc();
+    sub_113f55();
+    sub_1151c1();
+    sub_127f59();
+    sub_11115c();
+    if (dat_16f390 != 0)
+        sub_113c99();
+    sub_120593();
+    if (dat_335510 != 0) {
+        sub_1125a1(dat_243150, dat_25b2f0);
+        sub_14748d(dat_268ef0, (uint8_t *)(dat_335514 + 0xa3700), 240);
+        sub_111dc5(dat_2430b0, dat_25b2f0);
+        sub_14748d(dat_269cb0, (uint8_t *)(dat_335514 + 0xa3a70), 240);
+        sub_1471a7(dat_25b2f0, (uint8_t *)(dat_335514 + 0xa0000));
+        sub_1169a1();
+    } else {
+        sub_1125a1(dat_243150, (uint8_t *)0xa0000);
+        sub_111dc5(dat_2430b0, (uint8_t *)0xa0000);
+        sub_146e84(dat_25b2f0, (uint8_t *)0xa0000);
+    }
+    dat_16ddab = 0;
+}
+
+/* 0x115477: shows a picture and fades it in; with `wait`, holds it and fades
+ * it out again. */
+void sub_115477(int wait, const uint8_t *src)
+{
+    int i;
+
+    if (dat_335510 != 0) {
+        sub_1471a7(src, (uint8_t *)0xa0000);
+        sub_1471a7(src, (uint8_t *)0xa4000);
+        sub_1471a7(src, (uint8_t *)0xa8000);
+        sub_1471a7(src, (uint8_t *)0xac000);
+    } else {
+        sub_118053(src, (uint8_t *)0xa0000);
+    }
+    dat_171cdc = 0x100;
+    sub_120718(255);
+    if (wait != 0) {
+        for (i = 0; i < 150; i++)
+            sub_120435();
+        dat_171cdc = 0x100;
+        sub_120718(0);
+    }
+}
+
+/* 0x115502: shows the loading screen. The second fill and the final stores take
+ * other registers, and the original ends in the shared epilogue at 0x111479. */
+void sub_115502(void)
+{
+    int i;
+
+    sub_11666b(dat_160503, dat_25b2f0);
+    sub_11666b(dat_160519, dat_3350b0);
+    for (i = 0; i < 0x400;)
+        dat_3575bc[i++] = 0;
+    dat_171cd4 = 0;
+    sub_115477(0, dat_25b2f0);
+    dat_171cdc = 0x100;
+    for (i = 0; i < 0x2c0; i++) {
+        dat_3575bc[i] = 0;
+        dat_3350b0[i] = 0;
+    }
+    dat_171cdc = 0xb0;
+    dat_171cd4 = 0;
+    dat_16ddaf = 1;
+}
+
+/* 0x115591: the two logos. */
+void sub_115591(void)
+{
+    sub_11666b(dat_16052f, dat_25b2f0);
+    sub_11666b(dat_160543, dat_3350b0);
+    sub_115477(1, dat_25b2f0);
+    sub_11666b(dat_160557, dat_25b2f0);
+    sub_11666b(dat_16056b, dat_3350b0);
+    sub_115477(1, dat_25b2f0);
+}
+
+/* 0x1155ee */
+void sub_1155ee(void)
+{
+    int i;
+
+    for (i = 0; i < 25; i++)
+        sub_120435();
+    for (i = 0; i < 0x400;)
+        dat_3575bc[i++] = 0;
+    dat_33706a.field_1b1a = 0;
+    dat_3435e4 = 0;
+}
+
+/* 0x11561e: moves the pointer, or scrolls by it. */
+void sub_11561e(void)
+{
+    if (dat_16dd67 != 0) {
+        dat_16dd57 += dat_3354f4 - dat_335504;
+        dat_16dd5b += dat_3354f0 - dat_335508;
+    }
+    if (dat_33706a.field_18de == 0 || dat_33706a.field_199e != 0)
+        return;
+    dat_33706a.field_18e2 += (dat_3354f4 - dat_335504) * 4;
+    dat_33706a.field_18e6 += (dat_3354f0 - dat_335508) * 4;
+    if (dat_33706a.field_18e2 < 0)
+        dat_33706a.field_18e2 = 0;
+    if (dat_33706a.field_18e2 > 0xed4)
+        dat_33706a.field_18e2 = 0xed4;
+    if (dat_33706a.field_18e6 < 0x20)
+        dat_33706a.field_18e6 = 0x20;
+    if (dat_33706a.field_18e6 > 0x600)
+        dat_33706a.field_18e6 = 0x600;
+    if (dat_33706a.field_197a == 0)
+        return;
+    if (dat_33706a.field_18e6 < 0xa8)
+        dat_33706a.field_18e6 = 0xa8;
+    if (dat_33706a.field_18e2 - dat_33706a.field_1b2a > 0x480)
+        dat_33706a.field_1b2a = dat_33706a.field_18e2 - 0x480;
+    if (dat_33706a.field_18e2 - dat_33706a.field_1b2a < 0x80)
+        dat_33706a.field_1b2a = dat_33706a.field_18e2 - 0x80;
+    if (dat_33706a.field_18e6 - dat_33706a.field_1b2e > 0x220)
+        dat_33706a.field_1b2e = dat_33706a.field_18e6 - 0x220;
+    if (dat_33706a.field_18e6 - dat_33706a.field_1b2e < 0x80)
+        dat_33706a.field_1b2e = dat_33706a.field_18e6 - 0x80;
+}
+
+/* Widens the box to take in the point. */
+#define BOUND(x, y)                                                       \
+    {                                                                     \
+        if (left > (x))                                                   \
+            left = (x);                                                   \
+        if (right < (x))                                                  \
+            right = (x);                                                  \
+        if (top > (y))                                                    \
+            top = (y);                                                    \
+        if (bottom < (y))                                                 \
+            bottom = (y);                                                 \
+    }
+
+/* 0x1157b1: once the mouse has been still for a while, points the view at the
+ * middle of what is moving. The four bounds take other registers, ours reduces
+ * the one-element loop to a constant offset where the original multiplies the
+ * index at each access, and its exits through 0x111478 reach another copy of
+ * the epilogue. */
+void sub_1157b1(void)
+{
+    int left, right, top, bottom;
+    int i;
+    int moving;
+
+    left = 0x78000;
+    top = 0x32000;
+    right = 0;
+    bottom = 0;
+    if (dat_16dcc3 != 0 || dat_16dccb != 0)
+        return;
+    if (abs((dat_335504 - dat_3354f4) * 8) > 0x40
+        || abs((dat_335508 - dat_3354f0) * 8) > 0x40)
+        dat_172250 = 100;
+    if (dat_172250 != 0)
+        dat_172250--;
+    if (dat_171a44 == 0 || dat_172250 != 0)
+        return;
+    for (i = 0; i < 16; i++) {
+        moving = dat_33706a.field_04d8[i].field_10 != 0
+            || abs(dat_33706a.field_04d8[i].field_14) > 0x100
+            || dat_33706a.field_04d8[i].field_38 != 0
+            || dat_33706a.field_04d8[i].field_04 == 10;
+        if (dat_33706a.field_04d8[i].field_18 != 0 && moving)
+            BOUND(dat_33706a.field_04d8[i].field_18, dat_33706a.field_04d8[i].field_1c)
+    }
+    for (i = 0; i < 1; i++) {
+        if (dat_33706a.field_1768[i].field_00 != 0)
+            BOUND(dat_33706a.field_1768[i].field_00, dat_33706a.field_1768[i].field_04)
+    }
+    for (i = 0; i < 24; i++) {
+        if (dat_33706a.field_0118[i].field_00 != 0) {
+            moving = (abs(dat_33706a.field_0118[i].field_10) & ~0x1ff) != 0
+                || (abs(dat_33706a.field_0118[i].field_14) & ~0x1ff) != 0;
+            if (moving || dat_33706a.field_0118[i].field_24 > 0) {
+                if (dat_33706a.field_0118[i].field_24 == 0)
+                    dat_33706a.field_0118[i].field_24 = 7;
+                BOUND(dat_33706a.field_0118[i].field_00, dat_33706a.field_0118[i].field_04)
+            }
+        }
+    }
+    for (i = 0; i < 10; i++) {
+        moving = (abs(dat_33706a.field_0000[i].field_08) & ~0xff) != 0
+            || (abs(dat_33706a.field_0000[i].field_0c) & ~0xff) != 0;
+        if (dat_33706a.field_0000[i].field_00 != 0 && moving)
+            BOUND(dat_33706a.field_0000[i].field_00, dat_33706a.field_0000[i].field_04)
+    }
+    if (left > right || top > bottom)
+        return;
+    dat_33706a.field_1b2a = (left + right) / 2 / 512 * 4 - 0x280;
+    dat_33706a.field_1b2e = (top + bottom) / 2 / 512 * 4 - 0x1a0;
+}
+
+/* 0x115a95: fills the table of squares. */
+void sub_115a95(void)
+{
+    int i;
+
+    for (i = 0; i < 256; i++)
+        dat_174b00[i] = i * i;
+}
+
+/* 0x115ab4: the square root of the magnitude, by search up to 0x10000. The
+ * search takes other registers, and the original ends in the shared epilogue at
+ * 0x111475. */
+int sub_115ab4(int value)
+{
+    int result;
+    int n, step;
+    int i;
+
+    value = abs(value);
+    n = 0x80;
+    step = 0x80;
+    if (value > 0x10000) {
+        result = sqrt(value);
+    } else {
+        for (i = 0; i < 7; i++) {
+            step /= 2;
+            if (value < dat_174b00[n])
+                n -= step;
+            else
+                n += step;
+        }
+        result = n;
+    }
+    return result;
+}
+
+/* 0x115b19: lets field_68 follow field_64 down, one below it, then redoes the
+ * teams' totals. */
+void sub_115b19(void)
+{
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        if (dat_33706a.field_04d8[i].field_18 != 0 && dat_33706a.field_04d8[i].field_7c == 0
+            && dat_33706a.field_04d8[i].field_64 - dat_33706a.field_04d8[i].field_68 > 0)
+            dat_33706a.field_04d8[i].field_68 = dat_33706a.field_04d8[i].field_64 - 1;
+    }
+    sub_11fc4a();
+    sub_112282();
+    dat_33706a.field_1b0e = 0;
+    dat_16dcd7 = 0;
+}
+
+/* 0x115b73: seeds the random numbers from the clock. */
+void sub_115b73(void)
+{
+    unsigned int seed;
+
+    seed = sub_13fd6a(sub_14a3ff(0));
+    sub_128003((seed & 0xffff) | seed << 16);
+    sub_113137();
+}
+
+/* 0x115b99: one tick of the game. The body agrees. Only the displacements of
+ * the call of 0x116086 and of the final jump differ: both span other
+ * functions, and ours jumps to another copy of the epilogue (docs/units.md). */
+void sub_115b99(void)
+{
+    sub_113daa();
+    if (dat_16dcbb != 0) {
+        dat_16dccb = 1;
+        dat_3354dc = 1;
+        dat_3354b8 = 25;
+        sub_1140ee(dat_16dd2f);
+    }
+    if (dat_16f390 == 0 && dat_16dcc3 == 0) {
+        if (dat_33706a.field_1b12 != 0)
+            dat_33706a.field_1b12--;
+        if (dat_33706a.field_1872 != 0 && dat_33706a.field_199e == 0
+            && dat_33706a.field_198a == 0 && dat_16dcc3 == 0 && dat_1719c0 != 70
+            && dat_33706a.field_1a8e == 0)
+            dat_33706a.field_1872--;
+        if (dat_1719c0 == 70 && dat_16dccb != 0 && dat_16dcc3 == 0)
+            dat_33706a.field_1872--;
+        if (dat_33706a.field_187e != 0)
+            dat_33706a.field_187e--;
+        sub_124a85();
+        sub_117f9d();
+        sub_139653();
+        sub_12acc2();
+        sub_1157b1();
+        sub_117e20();
+        sub_111c5c();
+        if (dat_33706a.field_18a2 == 0)
+            sub_11bfa1();
+        sub_11fd16();
+        sub_11cfe9();
+        sub_1304ea();
+        sub_12feca();
+        sub_11103b();
+        sub_12df80();
+        sub_13182d();
+        sub_12b9c7();
+        sub_12ca71();
+        sub_130fef();
+        sub_130989();
+        sub_131f32();
+        sub_113b27();
+        sub_133007();
+        sub_134f12();
+        sub_1345ae();
+        if (dat_33706a.field_18a2 == 0)
+            sub_113b8e();
+        sub_11941c();
+        sub_1140ee(dat_16dd2f);
+        sub_11561e();
+        if (dat_335518 != 0)
+            dat_335518--;
+    } else {
+        if (dat_335518 != 0)
+            dat_335518--;
+        sub_113b8e();
+        sub_111c5c();
+    }
+    if (dat_335518 <= 0 && dat_16dcc3 != 0) {
+        sub_13d102();
+        sub_110065();
+        sub_13d13e();
+    }
+    sub_127a8d();
+    sub_1205b1();
+    sub_116086();
+    if (dat_16dcd7 != 0 && dat_16dcc3 == 0)
+        sub_115b19();
+    sub_113216();
+    sub_1103a0();
+    sub_1152a7();
+}
+
+/* 0x115da3: runs the ticks that are due since the last call, drawing a frame
+ * whenever the timer has been caught up with. */
+void sub_115da3(void)
+{
+    uint32_t end;
+    uint32_t due;
+
+    if (dat_33706a.field_1b1a >= dat_16f624) {
+        dat_16f624 = dat_33706a.field_1b1a;
+    } else {
+        dat_3435e4 = dat_33706a.field_1b1a;
+        end = dat_16f620;
+        while (end > dat_33706a.field_1b1a) {
+            if ((int32_t)dat_33706a.field_1b1a > dat_3435e4)
+                dat_3435e4 = dat_33706a.field_1b1a;
+            while (dat_33706a.field_1b1a == dat_3435e4)
+                ;
+            due = dat_3435e4;
+            if (due > end)
+                due = end;
+            while (due > dat_33706a.field_1b1a) {
+                sub_115b99();
+                dat_33706a.field_1b1a++;
+            }
+            sub_1152d1();
+        }
+        dat_3435e4 = dat_33706a.field_1b1a;
+    }
+}
+
+/* The tick the loop may run to: the recording's while one plays. */
+#define LIMIT() (dat_1727f8 != 0 ? dat_37fb28[dat_37fcfc].field_00 : (uint32_t)dat_3435e4)
+
+/* 0x115e1e: the program: sets up, runs the game until told to leave, puts the
+ * machine back and prints the way out. The constants of the start-up stores take
+ * other registers, and the original ends in a jump to 0x111479. */
+void sub_115e1e(void)
+{
+    int i;
+
+    if (sub_14a42c(dat_16057f) != 0)
+        dat_16f628 = sub_14a42c(dat_16057f);
+    sub_110477();
+    sub_14a486(sub_11609b);
+    sub_116820();
+    sub_11628d();
+    sub_13ea65();
+    sub_11630c();
+    sub_115b73();
+    sub_13c121();
+    sub_123037();
+    dat_1719d4 = 10;
+    sub_13b7f1(15000);
+    sub_116a7f(0x13);
+    sub_120453(0);
+    sub_11690c();
+    sub_11628d();
+    sub_116485();
+    sub_113934();
+    sub_1155ee();
+    sub_112d10();
+    sub_110ea5();
+    sub_113934();
+    dat_16df2e = sub_128021(0, 8);
+    dat_16dcbb = 1;
+    dat_16dcbf = 1;
+    dat_16dccb = 1;
+    dat_3354e0 = 1;
+    dat_3435e4 = 1;
+    dat_33706a.field_1b1a = 0;
+    dat_16dcb3 = 40;
+    for (i = 0; i < 0x2c0; i++) {
+        dat_3350b0[i] = 0;
+        dat_3575bc[i] = 0;
+    }
+    dat_171cd0 = dat_3350b0;
+    sub_120718(0);
+    dat_16dcbf = 0;
+    while (!sub_1204c9() && (dat_342bd8[56] == 0 || dat_342bd8[25] == 0)) {
+        if (dat_3435e4 < (int32_t)dat_33706a.field_1b1a)
+            dat_3435e4 = dat_33706a.field_1b1a;
+        while (dat_33706a.field_1b1a == dat_3435e4)
+            ;
+        sub_11686a();
+        sub_116054();
+        sub_13f8b9();
+        if (LIMIT() <= dat_33706a.field_1b1a)
+            sub_13ee81();
+        dat_16f620 = LIMIT();
+        while (dat_33706a.field_1b1a < dat_16f620) {
+            sub_13fcba();
+            sub_115b99();
+            dat_33706a.field_1b1a++;
+            sub_115da3();
+        }
+        sub_1152d1();
+    }
+    sub_116a7f(3);
+    sub_1164ee();
+    sub_11630c();
+    sub_13b093();
+    sub_110010(sub_13c459(), 0);
+    sub_13c408();
+    sub_13ed16();
+    sub_14a2e3(dat_160587, dat_335510);
+}
+
+/* 0x116054: takes the keyboard's state. Tab turns on what Alt and M do. */
+void sub_116054(void)
+{
+    int i;
+
+    for (i = 0; i < 256; i += 4)
+        *(uint32_t *)&dat_342bd8[i] = *(uint32_t *)&dat_342cd8[i];
+    if (dat_342bd8[15] != 0)
+        dat_342bd8[50] = dat_342bd8[56] = 1;
+}
+
+/* 0x116086 */
+void sub_116086(void)
+{
+    dat_3354f4 = dat_335504;
+    dat_3354f0 = dat_335508;
+}
+
+/* 0x11609b: the critical error handler. */
+int __far sub_11609b(unsigned deverr)
+{
+    if (deverr & 0xf000)
+        return 0;
+    return 2;
 }

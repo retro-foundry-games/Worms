@@ -566,7 +566,6 @@ extern uint16_t dat_196350[][480];
 /* 0x16f6d0 */
 extern int32_t dat_16f6d0;
 /* 0x342c11: the key of scan code 0x39, inside the keys at 0x342bd8 */
-extern uint8_t dat_342c11;
 
 /* Functions more than one unit uses. */
 
@@ -758,7 +757,8 @@ int sub_118a3e(void);
 void sub_118ac6(void);
 /* 0x16f6a0: one per team. */
 extern int32_t dat_16f6a0[4];
-/* 0x111989: queues a message; it does not read its second argument. */
+/* 0x111989: queues a message; it does not read its second argument, for which
+ * 0x11a30c passes dat_1c6a50. */
 void sub_111989(char *text, uint8_t *unused, int n, int time);
 /* 0x11a30c: calls 0x111989 with these unless dat_17278c is set */
 void sub_11a30c(char *text, int n, int time);
@@ -802,5 +802,95 @@ void sub_11a349(char *text);
 void sub_11a38d(int fuse, char *line, int column);
 /* 0x11a3d5 */
 void sub_11a3d5(int bounce, char *line, char *at);
+/* 0x110065 */
+void sub_110065(void);
+/* 0x116086 */
+void sub_116086(void);
+/* 0x11628d */
+void sub_11628d(void);
+/* 0x11630c */
+void sub_11630c(void);
+/* 0x11632f */
+void sub_11632f(void);
+/* 0x11634e */
+uint8_t sub_11634e(void);
+/* 0x116485 */
+void sub_116485(void);
+/* 0x1164ee */
+void sub_1164ee(void);
+/* 0x11655b */
+int sub_11655b(const char *name);
+/* 0x116590 */
+int sub_116590(const char *name);
+/* 0x116820 */
+void sub_116820(void);
+/* 0x11686a */
+void sub_11686a(void);
+/* 0x11690c */
+void sub_11690c(void);
+/* 0x11691b */
+void sub_11691b(void);
+/* 0x1169a1 */
+void sub_1169a1(void);
+/* 0x116cd4 */
+void sub_116cd4(const char *pattern);
+/* 0x11fc4a */
+void sub_11fc4a(void);
+/* 0x14a2e3 */
+int sub_14a2e3(const char *fmt, ...);
+/* 0x14a306 */
+void sub_14a306(int status);
+
+/* Declarations more than one translation unit uses. */
+/* 0x164175 */
+extern char dat_164175[];
+/* 0x164322: " GENERATED LANDSCAPE : " */
+extern char dat_164322[];
+/* 0x16f692 */
+extern int32_t dat_16f692;
+/* 0x171cdc */
+extern int32_t dat_171cdc;
+/* 0x3354e8 */
+extern int32_t dat_3354e8;
+/* 0x335500 */
+extern int32_t dat_335500;
+/* 0x342bd8: the keys by scan code. */
+extern uint8_t dat_342bd8[256];
+/* 0x342cd8 */
+extern uint8_t dat_342cd8[256];
+/* 0x342dd8: the landscape pictures' names, without their extensions. */
+extern char dat_342dd8[256][8];
+/* 0x3435e4: the tick counter the timer interrupt advances. */
+extern volatile int32_t dat_3435e4;
+
+/* The current worm. */
+#define WORM dat_33706a.field_04d8[dat_33706a.field_1876]
+
+/* 0x11a431 */
+void sub_11a431(int time, int weapon, int stock, char *line);
+
+/* 0x11a51b */
+void sub_11a51b(void);
+/* 0x11a9d8 */
+void sub_11a9d8(void);
+
+/* 24 bytes, as far as they are read. */
+typedef struct {
+    int32_t field_00;
+    uint8_t gap_04[8];
+    int32_t field_0c;
+    int32_t field_10;
+    uint8_t gap_14[4];
+} rec16e1dc_t;
+STATIC_ASSERT(rec16e1dc_t_size, sizeof(rec16e1dc_t) == 0x18);
+/* 0x16e1dc: indexed by a worm's field_04. */
+extern rec16e1dc_t dat_16e1dc[];
+
+/* A point of the 960-wide landscape is solid if its pixel is not 128 or its
+ * 2x2 cell has one of the bits in dat_33706a.field_1864. */
+#define SOLID(x, y)                                                       \
+    ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
+     ((dat_2addb0[(y) * 960 + (x)] != 128) |                              \
+      (dat_196350[(y) / 2][(x) / 2] & dat_33706a.field_1864)))
 
 #endif
