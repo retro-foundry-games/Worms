@@ -39,3 +39,161 @@ time or was wrong: what was seen, the evidence, the workaround, the idea.
   *(unsigned int *)(v2 + 0x338002) = 0; ... v2 = v1; }`. The source that
   matches is `for (i = 0; i < 4; i++) { a[i*3] = 0; a[i*3+1] = 0; a[i*3+2] = 0; }`.
 - Idea: coalesce `v1`/`v2`, and print an index over a 12-byte stride.
+
+## 5. Watcom's register convention is not known
+
+- Seen at 0x110a38: the argument arrives in EAX (`mov ebx, eax; cmp eax,
+  [0x16dd83]`), and kuna prints two parameters `a0, a1` (neither is it) and an
+  unassigned `v1; // eax | ebx | ram`. All twelve calls `mov edx, DEST; mov eax,
+  NAME; call 0x11666b` print as the same `sub_11666b(a1)`, so every case of the
+  switch looks alike and both operands are gone. At 0x110b94 the calls to
+  0x110a38, 0x110b0a and 0x110010 lose all arguments, and the result of 0x13c459
+  (`call; mov ebx, eax`, later `mov edx, ebx`) disappears with them, although
+  callee and caller are in the same image.
+- Cost: the worst of these. The C compiles in the head as plausible code that
+  does nothing like the original.
+- Workaround: one `--assert 'param 0xFN::N REG TYPE name'` per register
+  argument, for the callees and for the function itself (`return 0xFN::EAX int`
+  for a result), kept in a file passed as `--assert @FILE`. With them 0x110a38
+  and all 15 cases of 0x110b94 come out right, constants included. Read each
+  callee's entry to find which of EAX, EDX, EBX, ECX it reads.
+- Idea: a `watcall` compiler spec (EAX, EDX, EBX, ECX, then stack; every other
+  register preserved by the callee), selectable for a raw image.
+
+## 6. Signed division by a power of two prints as a shift
+
+- Seen at 0x11099e: `imul edx,edx,0xc0; mov eax,edx; sar edx,0x1f; shl edx,8;
+  sbb eax,edx; sar eax,8` prints as `... * 0xc0 >> 8`. The value is the same
+  here (a zero-extended byte is not negative), but the source says `/ 256`:
+  `>> 8` compiles to the shift alone.
+- Workaround: read the `sar 31; shl; sbb; sar` idiom in the disassembly.
+- Idea: keep the division when the compiler emitted the division idiom.
+
+## 7. A global's width does not show
+
+- Seen at 0x110477: 199 stores are 32-bit and the one at 0x1105ff is `mov word
+  ptr [0x3388ce], dx`; all 200 print as `dat_X = N;`, and with no declaration
+  for a global in the text the 16-bit one cannot be told apart. Values and order
+  of all 200 agreed with the disassembly, constants kept in registers included
+  (0x110632 makes zero as `0x10 ^ 0x10`).
+- Workaround: list the store widths from the disassembly.
+- Idea: declare the globals above the function, or mark a narrow access
+  (`*(uint16_t *)&dat_3388ce`).
+
+## Also seen
+
+- Entry 4 recurs at 0x11099e and at 0x110e13 in 0x110b94 (`for (i = 0; i <
+  0x400; i++) a[i] = b[i];` prints with `v1`/`v2` and raw pointer sums).
+
+## 8. The default x86 model kills ECX and EDX at a call (extends 5)
+
+- Seen at 0x11129c and 0x11138d, with the assertions of entry 5 in place: ECX
+  holds a loop's divisor across `call 0x111245`. kuna merges it with the
+  character in EAX into one `v1; // eax | ecx`, so the loop divides by the
+  previous character, and `v1 = v2 / 10` reads a `v2` that nothing assigns. At
+  0x11147f the string index in ECX likewise comes back as `v5 = v2;`, never
+  assigned, as does the loop's exit test.
+- Cost: silently wrong loops. Assertions cannot repair it: they give a callee
+  its arguments, not the registers it preserves.
+- Workaround, which also does away with most assertions: a compiler spec. Copy
+  the spec tree (`~/.cache/kuna/specs-*`), copy `x86gcc.cspec` to
+  `x86watcom.cspec` with one default prototype (input `pentry` EAX, EDX, EBX,
+  ECX, then stack; `extrapop="unknown"`; output EAX; `unaffected` ESP EBP ESI
+  EDI EBX ECX EDX; no `killedbycall` beside the output), add `<compiler
+  name="Watcom" spec="x86watcom.cspec" id="watcom"/>` first under
+  `x86:LE:32:default` in `x86.ldefs`, then pass `--sleighpath COPY --target
+  x86:LE:32:default:watcom`. Listing every register as preserved is safe on
+  compiled code, which never reads one a callee clobbered. With no assertion at
+  all 0x110a38, 0x11118a, 0x111245 (argument order) and 0x11147f come out right.
+  What remains: a caller can be shown passing registers the callee does not take
+  (`sub_110a38(1,0x1ea290,v1)` at 0x110b94, `sub_13d13e(sub_13c3ad(),0,v1)`).
+- Idea: ship that spec and take it by `--target ...:watcom`; settle a callee's
+  arity from the callee, which is in the image.
+
+## 9. An unknown compiler id in `--target` is accepted
+
+- Seen: with the stock specs, `--target x86:LE:32:default:watcom` ran and gave
+  output identical to `x86:LE:32:default` (0x11147f), without a word.
+- Cost: looks as if Watcom were supported.
+- Idea: reject an id the language does not declare, as a misspelt calling
+  convention in `--assert` already is.
+
+## 10. Watcom's signed division idioms stay expanded
+
+- Seen at 0x1110f9: `x / 512` (`mov edx,eax; sar edx,0x1f; shl edx,9; sbb
+  eax,edx; sar eax,9`) prints as `(int)((v1 + v2 * -0x200) - (unsigned int)(v2
+  << 8 < 0)) >> 9`; `n / 4` at 0x11129c the same way. (Extends 6: where the
+  operand may be negative nothing folds.)
+- Seen at 0x11129c: `value / divisor % 10`, whose second `idiv` takes its high
+  half from `mov edx,eax; sar edx,0x1f`, prints as `(int)((long long)((unsigned
+  long long)(unsigned int)((int)((long long)a1 / v2) >> 0x1f) << 0x20 | (long
+  long)a1 / v2 & 0xffffffffU) % 10)`. Watcom's 486/Pentium code writes the sign
+  extension this way instead of `cdq`.
+- Workaround: read the division off the disassembly.
+- Idea: fold the `shl; sbb; sar` form, and a concatenation of `x >> 31` with
+  `x`, into `/` and a sign extension.
+
+## 11. A leftover in EAX becomes a return value
+
+- Seen at 0x111989, with the Watcom spec of entry 8: it prints `int
+  sub_111989(...)` returning the quotient `idiv` left in EAX, in a function
+  that only fills a four-entry ring.
+- Workaround: look at whether any caller reads EAX.
+- Idea: infer a return from the callers, which are in the image.
+
+## 12. A register's known value is printed by another name
+
+- Seen at 0x111c5c: `mov [0x33550c], ecx`, reached only where `ecx =
+  [0x3354fc]` has tested as zero, prints `dat_33550c = dat_3354fc;`. At
+  0x11191b-0x111954, `xor ebx, esi` where the loop leaves only when the two are
+  equal prints `dat_3354ec = v3 ^ a1 + 0x140;`. Both store 0, and the source
+  wrote 0.
+- Cost: reads as a dependence between globals, or as arithmetic.
+- Idea: print the constant where the path or the loop exit proves it.
+
+## 13. A jump table indexed by a scaled induction register is lost
+
+- Seen at 0x112060 in 0x111fc8: `cmp ebx,5; ja 0x112090; ... jmp
+  cs:[ecx+0x111fb0]`, where ECX is not computed from EBX at the jump but is a
+  second induction variable stepped by 4 (`[esp+0xc]`) beside the index. kuna
+  prints `(**(void (**)(...))(v3 + 0x111fb0))(...); return; // jump-as-call`:
+  all six cases, their twelve calls and the rest of the loop are gone. Asked
+  for 0x11209f, a label inside it, it prints the loop's tail with the same
+  call through `0x111fb4`. The guard before the jump names the table's size.
+  With the stock cspec and with that of entry 8 alike.
+- Workaround: read the table from the image and the cases from the
+  disassembly.
+- Idea: take the bound from the dominating compare and relate the two
+  induction variables (`ecx == 4 * i`); or at least read the table up to the
+  first entry that is not code in the function and say the switch was not
+  recovered.
+
+## 14. Stack-argument runtime calls under the register convention (extends 5, 8)
+
+- Seen at 0x112d10 and 0x112e3c: `push ...; call 0x14a29d; add esp,0xc` (a
+  variadic runtime function) prints with no argument, `sub_14a29d();`, or with
+  whatever registers are live (`sub_14a29d(0x280,a0,0x10)`), with the stock
+  cspec and with that of entry 8.
+- Workaround: add a second prototype to the spec of entry 8, `<prototype
+  name="__cdecl" extrapop="4" stackshift="4">` with a stack-only input `pentry`,
+  output EAX and the same `unaffected` list, and assert per callee:
+  `--assert 'prototype 0x14a29d int __cdecl f(char *buf, char *fmt, ...)'`.
+  All five calls at 0x112d10 and 0x1131b2 then show their arguments.
+- Idea: where the caller pops after the call (`add esp, N`), take N/4 stack
+  arguments.
+
+## 15. An inlined `strcat` is half recognised
+
+- Seen at 0x1131b2: `repne scasb` followed by Watcom's two-bytes-a-turn copy
+  prints as `v3 = (char *)(strlen(dst) + dst); do { v1 = *v2; *v3 = v1; if
+  (!v1) break; ... } while (v1);`. The source is `strcat(dst, src)` under
+  `#pragma intrinsic(strcat)`, which matches all 100 bytes.
+- Cost: small once known; the same shape is Watcom's `strcpy`.
+- Idea: fold the pairwise copy loop to `strcpy`, and `strlen` plus `strcpy` at
+  its end to `strcat`.
+
+## Seen to be right where the first reading doubted it
+
+- At 0x112a53 (`mov [0x3389e8],edx; jmp 0x11a21b`) kuna passes EAX through to
+  the tail-called function; 0x11a21b does read EAX (`add eax,ebx` at 0x11a244)
+  although its first instructions do not.

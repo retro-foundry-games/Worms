@@ -44,6 +44,18 @@ overrides that with a `/* wcc-flags: ... */` line.
 | finding | evidence |
 | --- | --- |
 | Three functions match with 10.0a and the flags above | `reconstruct/src/unit_11041d.c`. They do not tell `-4r` from `-3r` or `-5r` |
+| `-ot` is off in 0x110a38-0x110b94: `-oax -s -5r` (or `-4r`, `-ox`) gives these bytes and `-oaxt` does not; `-or` (reordering) is on | `unit_110477.c`: 0x110a38 and 0x110b0a differ in nothing and 0x110b94's 753 bytes of code agree; without `-or` (`-oa`, `-ol`) 0x110b94 does not |
+| A call repeated in both arms of an `if` and merged by the compiler is not the same as one call after it | 0x110b94: the second argument is built in EDX in one arm and `jmp`s to the shared call |
+| Jump tables lie before their function, so a function's code map span ends with the next function's table and its table fields are `UNVERIFIED` | 0x110a20, 0x110b58 |
+| 0x110477 ends in `jmp 0x111478`, the epilogue of a later function: both are in one translation unit | 0x110999 |
+| 0x1110f9, 0x11115c and 0x111245 match with `-oax -s -5r`; 0x111245 does not with `-oaxt` | `reconstruct/src/unit_110fe9.c` |
+| 0x110fe9 recomputes `index * 0xac` for every access; no option or version (10.0a-10.6) tried so far keeps the compiler from reusing it | open |
+| 0x111915 matches with `-oax -s -5r` | `reconstruct/src/unit_11158f.c` |
+| 0x1124be matches with `-oax -s -5r` | `reconstruct/src/unit_111dc5.c` |
+| The code map has no routine at 0x110e85 or 0x111ea0: the routine before each gets its bytes in its span (0x110b94, 0x111dc5), so those two compare as the wrong length | `push ebx; push ecx` at 0x110e85, `push esi` at 0x111ea0 |
+| `-oax -s -5r` also gives 0x112857, 0x1129b6, 0x112a53, 0x112a5e (650 bytes), 0x112d10, 0x112d8f and 0x1131b2 | `unit_1126f3.c`, `unit_112a5e.c` |
+| `#pragma intrinsic(strcat)` gives the inline `repne scasb` and pairwise copy | 0x1131b2 |
+| 0x14a29d and 0x14a2e3 are called as variadic functions (arguments on the stack, popped by the caller) | `int f(char *, const char *, ...)` matches at 0x112d10, 0x112d8f, 0x1131b2 |
 | No stack-check calls (`-s`) | none of the 781 routines before the runtime block begins `push imm; call` |
 | Struct assignment is `mov ecx, dwords; rep movsd; movsw` (`F3`) | 0x11041d. An intrinsic `memcpy` is `F2` with `shr ecx, 2` instead |
 | The original pads nothing between 0x11041d, 0x110437 and 0x110456; every flag set tried that gives these bytes aligns the next function | open. The comparison is per function, so padding does not enter it |
