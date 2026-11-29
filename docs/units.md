@@ -65,15 +65,6 @@ match, none lost. Every one of the 23 others kept its status; these changed
 0x11129c 37, 33; 0x11138d 221, 219; 0x111dc5 6, 2; 0x111ea0 32, 25; 0x111fc8
 291, 290; 0x1123b8 8, 2; 0x1125a1 8, 2; 0x1126f3 156, 154; 0x112e3c 10, 5.
 
-## Jumps into another function
-
-`bytematch.py` masks the distance of a jump out of a function and checks that
-ours reaches the same code as the original's: the same epilogue in the same
-function, or the start of the same function. 0x11129c and 0x11118a have such
-jumps too, besides other differences. The jumps of 0x112904 and 0x112e3c to
-0x111478/9 do not reach it in ours, because 0x11138d, which holds that tail,
-does not match.
-
 ## Merged files
 
 One file holds each stretch that shared tails tie together, so far as it is
@@ -84,17 +75,12 @@ reconstructed:
 | `unit_11041d.c` | 0x11041d-0x1160a9 | jumps to 0x111478/9, the last from 0x115e1e |
 | `unit_1160a9.c` | 0x1160a9-0x116d51 | jumps back into 0x1160a9, 0x11614b, 0x116210 and 0x116820, the last from 0x116bbf; 0x116c8f jumps into 0x116c1f |
 | `unit_116d51.c` | 0x116d51-0x1183b9 | 0x117cb7 and 0x1180c2 jump into 0x117e20 |
-| `unit_1183b9.c` | 0x1183b9-0x11a431 | jumps to 0x118495-0x118499 in 0x118413, and others |
+| `unit_1183b9.c` | 0x1183b9-0x11bfa1 | jumps to 0x118495-0x118499 in 0x118413, to the call at 0x119781 in 0x11969a, to the epilogue at 0x11917c in 0x118e53, and among the routines that choose a weapon |
 
-The batches from 0x11a431 (`unit_11a431.c`, `unit_11a6a8.c`, `unit_11a919.c`,
-`unit_11aa26.c`, `unit_11b6b2.c`, to 0x11bfa1) are queued and still apart.
-They continue the range at 0x118413: they end in jumps to 0x118495-0x118499,
-to the call at 0x119781 in 0x11969a and to the epilogue at 0x11917c in
-0x118e53. The routines that choose a weapon also share their ends with each
-other across the first three files: a `call 0x11a431` and return (at 0x11a59f,
-0x11a6bf and 0x11a7a7), and the last stores at 0x11a612 and 0x11a840. Their
-jumps there cannot match until the files are one, since `bytematch.py` does not
-accept a shared tail that calls.
+`unit_11bfa1.c`, `unit_11ca4c.c` and `unit_11da8d.c` (0x11bfa1-0x11e77f) are
+queued batches still apart. They continue `unit_1183b9.c`'s unit: they end in
+jumps to 0x118495-0x118499, and 0x11e490 in one to the epilogue at 0x11b560.
+Those jumps cannot match until the files are one.
 
 A file also holds the routines after its last tie, to where the next file
 starts; nothing shows that they are in the same unit, or that they are not:
@@ -104,21 +90,42 @@ other), before 0x117cb7, after 0x1180c2 and before 0x118413.
 `unit_1160a9.c` is compiled with `-bt=dos` as a whole, which costs no match.
 `dat_3435e4`, which the timer interrupt advances, is `volatile` for every unit.
 
-Compared function by function with the separate files, the merges lost no match
-and gained seven: 0x11561e, 0x11666b, 0x116a7f, 0x116bbf, 0x1180c2, 0x11849f
-and 0x11941c (107 to 114 of 184). No other status changed. These changed
-(bytes differing, before and after): 0x114f76 149, 161; 0x115b99 8, 3;
-0x1169c7 60, 59; 0x118413 31, 26; 0x118a3e 81, 80; 0x118bed 61, 59; 0x119182
-368, 367; 0x11969a 134, 135; 0x1197ed 294, 293; 0x11994a 898, 811.
+Compared function by function with the separate files, the first merges (to
+0x11a431) lost no match and gained seven: 0x11561e, 0x11666b, 0x116a7f,
+0x116bbf, 0x1180c2, 0x11849f and 0x11941c (107 to 114 of 184). No other status
+changed. These changed (bytes differing, before and after): 0x114f76 149, 161;
+0x115b99 8, 3; 0x1169c7 60, 59; 0x118413 31, 26; 0x118a3e 81, 80; 0x118bed
+61, 59; 0x119182 368, 367; 0x11969a 134, 135; 0x1197ed 294, 293; 0x11994a
+898, 811.
+
+Merging the five files from 0x11a431 into `unit_1183b9.c` at first lost
+0x11849f and 0x11941c (below). With the order of the stores in 0x11bafe,
+0x11bd19 and 0x11b1ae corrected it loses none and gains ten: 0x11a5bc,
+0x11a61c, 0x11a6c8, 0x11a6f7, 0x11a919, 0x11a93d, 0x11a961, 0x11a9bf, 0x11aa26
+and 0x11b6b2 (135 to 145 of 221). These changed too (bytes differing, before
+and after): 0x11b1ae 164, 1; 0x11ba43 166, 168; 0x11bafe 215, 34; 0x11bd19
+166, 131.
 
 An earlier merge, of the batches 0x113216-0x114de0 into `unit_11041d.c`,
 changed no status either (45 of 80 matched).
 
-A call of a function the same file defines has no linker field either: the
-compiler resolves it itself. `bytematch.py` masks its distance, as it does a
+A call of a function the same file defines may have no linker field either,
+the compiler having resolved it itself. `bytematch.py` masks its distance, as it does a
 jump's, only where both calls reach the start of the same function by address.
-What is left of 0x115b99 is its final jump (below). It does not accept a shared
-tail that itself makes a call.
+What is left of 0x115b99 is its final jump (below). The jump check does not
+accept a shared tail that itself makes a call: a function ending in such a jump
+matches only if the layout gives the original's distance, byte for byte, as in
+0x11a5bc (checked by hand: it reaches 0x11a6a8+0x17 in both, whose call names
+0x11a431).
+
+## Jumps into another function
+
+`bytematch.py` masks the distance of a jump out of a function and checks that
+ours reaches the same code as the original's: the same epilogue in the same
+function, or the start of the same function. 0x11129c and 0x11118a have such
+jumps too, besides other differences. The jumps of 0x112904 and 0x112e3c to
+0x111478/9 do not reach it in ours, because 0x11138d, which holds that tail,
+does not match.
 
 ## Which copy of the shared tail is kept
 
@@ -131,3 +138,13 @@ before 0x114817, the jumps reach the copy in 0x11158f; with all of
 reach copies in 0x114737 or 0x114847. So 0x112904 and 0x113b8e, which
 differ only in those jumps, cannot match while the copy is elsewhere. What
 chooses the copy is not known; 0x11138d and 0x11158f do not match yet.
+
+In `unit_1183b9.c` the copy to keep, in 0x118413, moved to 0x11a21b once
+0x11bafe or 0x11bd19 followed. The original's two functions do not save EDI
+and use the other epilogue (0x11917c); ours stored their constants in another
+order, needed EDI, and so wanted the first one. With their stores in an order
+that does without EDI the copy stays in 0x118413. So where a merge loses a
+match this way, look for a function of the file that saves a register its
+original does not. What is left of 0x11bafe and 0x11bd19 is that ours keeps
+their epilogue in 0x11bafe instead of in 0x118e53, which does not match and
+saves EDI.

@@ -444,6 +444,8 @@ extern int32_t dat_16f3a8;
 extern int32_t dat_1719cc;
 /* 0x201db0: 320-wide graphics */
 extern uint8_t dat_201db0[784][320];
+/* 0x26edf0: the same with every 16 pixels mirrored. */
+extern uint8_t dat_26edf0[784][320];
 
 /* 0x16dd73 */
 extern int32_t dat_16dd73;
@@ -863,6 +865,75 @@ extern char dat_342dd8[256][8];
 /* 0x3435e4: the tick counter the timer interrupt advances. */
 extern volatile int32_t dat_3435e4;
 
+/* Functions of unit_1183b9.c and later units. */
+
+/* 0x11aa26 */
+void sub_11aa26(void);
+/* 0x11b1ae */
+void sub_11b1ae(int worm);
+/* 0x11b566 */
+void sub_11b566(int worm, int direction);
+/* 0x11b6b2 */
+void sub_11b6b2(void);
+/* 0x11b8a1 */
+void sub_11b8a1(void);
+/* 0x11bafe */
+void sub_11bafe(void);
+/* 0x11bd19 */
+void sub_11bd19(void);
+/* 0x11be4d */
+void sub_11be4d(void);
+/* 0x11beed */
+void sub_11beed(void);
+/* 0x12a374: asks the cell map and the landscape about a worm at (x, y) in
+ * pixels, inferred. */
+int sub_12a374(int worm, int x, int y);
+
+/* 0x11c78b */
+int sub_11c78b(int worm);
+/* 0x11c928 */
+void sub_11c928(int worm);
+/* 0x11c95e */
+void sub_11c95e(int worm);
+/* 0x11c982 */
+void sub_11c982(int worm);
+/* 0x11c9b8 */
+void sub_11c9b8(int worm);
+/* 0x11ca06 */
+void sub_11ca06(int worm);
+
+/* 0x16ddb3: not aligned. */
+extern int32_t dat_16ddb3;
+
+/* 0x11da8d: puts the current weapon's aiming animation in field_08, by the
+ * aim, inferred. */
+int sub_11da8d(int worm);
+/* 0x11dbf1 */
+void sub_11dbf1(int n, int dx, int dy);
+/* 0x11dddb */
+void sub_11dddb(int n);
+/* 0x11e41c */
+void sub_11e41c(int worm);
+/* 0x11e490 */
+void sub_11e490(int worm, int n);
+/* 0x11e6d6 */
+void sub_11e6d6(int worm);
+/* 0x11f494 */
+void sub_11f494(int worm, int damage);
+/* 0x12ba66 */
+void sub_12ba66(int arg);
+/* 0x12d136 */
+void sub_12d136(int arg);
+/* 0x12d870: whether some worm is in a box, inferred; it leaves which in
+ * field_18be. */
+int sub_12d870(int x, int y, int width, int height);
+/* 0x12f526 */
+void sub_12f526(const uint8_t *src, uint8_t *dst, int x, int y, int width,
+                int height, int src_pitch, int dst_pitch);
+
+/* 0x172208 */
+extern int32_t dat_172208;
+
 /* The current worm. */
 #define WORM dat_33706a.field_04d8[dat_33706a.field_1876]
 
@@ -877,7 +948,8 @@ void sub_11a9d8(void);
 /* 24 bytes, as far as they are read. */
 typedef struct {
     int32_t field_00;
-    uint8_t gap_04[8];
+    int32_t field_04;
+    uint8_t gap_08[4];
     int32_t field_0c;
     int32_t field_10;
     uint8_t gap_14[4];

@@ -386,6 +386,39 @@ disassembly past the `ret` shows it.
 - Idea: do not merge the arms' stores into one after the branches when a path
   without a store reaches it.
 
+## 32. `abs` stays three operations
+
+- Seen at 0x11c2f6 in 0x11bfa1: `cdq; xor eax,edx; sub eax,edx; cmp eax,0x100;
+  jge` prints as `v5 = (int)*(unsigned int *)(v2 + 0x337556) >> 0x1f, (int)((
+  *(unsigned int *)(v2 + 0x337556) ^ v5) - v5) <= 0xff`, with the load written
+  twice and a temporary in the condition.
+- Workaround: read `cdq; xor; sub` as `abs()`.
+- Idea: recognise the idiom, as the intrinsic of this and other compilers.
+
+## 33. Four masked loads are factored into one
+
+- Seen at 0x11c82f-0x11c854 in 0x11c78b: four 16-bit cells are each ANDed with
+  the mask in EDX and the results ORed. Kuna prints `dat_3388ce & (v1[2] |
+  v1[-0x780] | v1[-2] | *v1)`.
+- Cost: the same value, but Watcom does not factor it: written as printed the
+  function does not compile to these ANDs; the four ANDs written out leave only
+  the final jump.
+- Workaround: count the `and`s.
+- Idea: do not apply distributivity where it removes operations the program
+  performs.
+
+## 34. Arguments loaded ahead of an earlier call are given to it (extends 5, 16)
+
+- Seen at 0x11e664-0x11e679 in 0x11e490: `mov eax,esi; lea ebx,[ebp+0xa]; lea
+  edx,[edi+8]; mov [0x33896c],ecx; call 0x11e41c; mov eax,esi; call 0x12a374`.
+  0x11e41c reads EAX alone and preserves EDX and EBX, which are for 0x12a374.
+  Kuna prints `sub_11e41c(a0,v3 + 8,v4 + 10); ... sub_12a374(a0)`.
+- Cost: both signatures wrong at once, and plausibly so.
+- Workaround: read both callees' entries; a register a callee saves and
+  overwrites is not its parameter.
+- Idea: with callee-saved registers known per call, carry a register through a
+  call that does not read it to the next one that does.
+
 ## Recurrences of 16
 
 - 0x11a3d5 (of entry 27): EBX, where the 12 bytes are written, is an unset
@@ -417,6 +450,20 @@ disassembly past the `ret` shows it.
   v2,0)` passes two leftovers to a function of one argument.
 - 0x11a431 (four register arguments) prints with three and an unassigned
   `v1; // ebx`.
+- 0x11bfa1: the calls of 0x11bafe, 0x11bd19 and 0x11be4d, which take nothing,
+  print nested, `v3 = sub_11be4d(sub_11bd19(),a1,v9);`; the sound after the
+  one-of-three choice prints as `sub_13b472(v11);` after a
+  `sub_118357(dat_3388e0,2,0xff);` whose result is dropped.
+- 0x11ca4c (of entry 27, four register parameters): EBX, the worm's column, is
+  an unset `v7`, and the function prints with three parameters. The `abs()` of
+  the comparison `field_14 > 64` at 0x11cade-0x11caeb (`setg al; and; cdq; xor;
+  sub; test`) prints as the comparison alone: the same value, but the source has
+  the call (entry 32).
+- 0x11dbf1 (of entry 27): EBX, the vertical direction, is an unset `v2`, while
+  ECX, which the function only computes in, prints as a third parameter.
+- 0x11dddb: its call of 0x119612, which takes nothing, prints as
+  `sub_119612(v4,0x32)`, 0x32 being what EDX holds for the store after it; the
+  switch of 25 values is a tree (entry 29).
 
 ## Seen to be right where the first reading doubted it
 

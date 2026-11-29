@@ -90,7 +90,7 @@ extern int32_t dat_165307, dat_16530b;
 extern int32_t dat_16dcb7;
 extern int32_t dat_16dccf;
 extern int32_t dat_16dd3b;
-extern int32_t dat_16dd7b, dat_16dd8f, dat_16ddb3;
+extern int32_t dat_16dd7b, dat_16dd8f;
 extern int32_t dat_16dd7f;
 extern int32_t dat_16dd83;
 extern int32_t dat_16dd87;
@@ -116,15 +116,11 @@ extern uint8_t dat_1cde40[];
 extern uint8_t dat_1ea290[];
 extern char dat_1fcf90[];
 extern uint8_t dat_1fd530[];
-extern uint8_t dat_201ea0[];
-extern uint8_t dat_22c820[];
-extern uint8_t dat_22dc10[];
 extern uint8_t dat_23f24b[], dat_240170[], dat_240290[], dat_241130[], dat_2411cb[];
 extern uint8_t dat_241910[], dat_2419ab[], dat_2420f0[], dat_242210[], dat_2428d0[];
 extern uint8_t dat_2429f0[];
 extern uint8_t dat_2684f0[];
 extern uint8_t dat_26def0[];
-extern uint8_t dat_26edf0[784][320];
 extern int32_t dat_3354c8;
 extern int32_t dat_3354cc;
 extern int32_t dat_3354ec, dat_3354f8;
@@ -809,14 +805,14 @@ void sub_11103b(void)
 void sub_1110f9(void)
 {
     if (dat_33706a.field_187e == 0 && dat_33706a.field_04d8[dat_33706a.field_1876].field_18 != 0)
-        sub_118076(dat_22c820, dat_33706a.field_04d8[dat_33706a.field_1876].field_18 / 512 - 8,
+        sub_118076(dat_201db0[545] + 304, dat_33706a.field_04d8[dat_33706a.field_1876].field_18 / 512 - 8,
                    dat_33706a.field_1886 / 512 - 38, 16, 16);
 }
 
 /* 0x11115c */
 void sub_11115c(void)
 {
-    sub_118117(dat_22dc10, dat_25b2f0, 44, 161, 20, 7, 320, 320);
+    sub_118117(dat_201db0[561] + 288, dat_25b2f0, 44, 161, 20, 7, 320, 320);
 }
 
 /* 0x11118a: some values take other registers, mostly in the divisions and
@@ -831,8 +827,8 @@ void sub_11118a(void)
         value = 0;
     if ((dat_1719c0 != 70 || dat_16dccb != 0) && (dat_16dccb & 15) < 8) {
         row = (dat_16dd4b - 40) * 320;
-        sub_147572(dat_201ea0 + value / 10 * 8, dat_25b300 + row, 8, 15);
-        sub_147572(dat_201ea0 + value % 10 * 8, dat_25b300 + 8 + row, 8, 15);
+        sub_147572(dat_201db0[0] + 240 + value / 10 * 8, dat_25b300 + row, 8, 15);
+        sub_147572(dat_201db0[0] + 240 + value % 10 * 8, dat_25b300 + 8 + row, 8, 15);
     }
 }
 

@@ -190,3 +190,16 @@ pitches are inferred).
 - 0x112282, which sums `field_64` and writes `dat_16dcff`, went from 241 bytes
   to 312 against the original's 310; it does not match yet.
 - No function that matched, or was unverified, changed status.
+
+## The animation table and the sheets (0x11d67a, 0x11dbf1, 0x11e41c)
+
+- 0x16e1dc, 24-byte entries indexed by a weapon (0x11d67a takes field_48) or
+  an animation (field_04). `field_00` times 16 goes to a worm's `field_00`;
+  `field_0c` and `field_10` to its `field_9c` and `field_a0`, which 0x11ca4c
+  adds to the position it draws the worm at: offsets of the picture. 0x11dbf1
+  writes an entry, with `field_04 = field_00 + 1`.
+- Pictures 0x11dbf1, 0x11e41c and 0x11e6d6 choose lie in the 320-wide graphics
+  at 0x201db0 for one facing and, at the same row and column, in the mirrored
+  copy at 0x26edf0 for the other: row 384 column 224 (plus 0 to 64), row 688
+  columns 240 and 304.
+
