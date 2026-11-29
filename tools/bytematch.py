@@ -46,10 +46,10 @@ FLAGS = ["-zq", "-oax", "-s", "-5r"]
 # unsplit, their bytes count as the routine before them.
 UNLISTED = (0x110e85, 0x111ea0, 0x113d25, 0x115477, 0x115502, 0x115591, 0x115a95, 0x115ab4,
             0x11609b, 0x116210, 0x116420, 0x116aa0, 0x116b1e, 0x11eae5, 0x120417, 0x12043c,
-            0x1222e1)
+            0x1222e1, 0x125e33, 0x125e5f, 0x125eb1)
 
 # Data in the code object, {address: bytes}: no part of the routine it follows.
-DATA = {0x1203b1: 0x120417 - 0x1203b1}      # strings
+DATA = {0x1203b1: 0x120417 - 0x1203b1}      # initial values of automatic arrays
 
 # What a compiler or linker puts between functions.
 FILLERS = [bytes.fromhex(h) for h in (
@@ -91,7 +91,8 @@ def address_of(name, table):
 
 # A table indexed through a scaled register, which the code map does not follow.
 UNLISTED_TABLES = {0x111fb0: 6, 0x1224fd: 7, 0x1226e5: 7, 0x123729: 11, 0x1239b1: 11,
-                   0x123e25: 11, 0x123fe9: 5, 0x123ffd: 5, 0x1241c1: 5}
+                   0x123e25: 11, 0x123fe9: 5, 0x123ffd: 5, 0x1241c1: 5, 0x1257f1: 4,
+                   0x125801: 4, 0x125811: 4}
 
 
 def jump_tables():
