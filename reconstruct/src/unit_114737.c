@@ -32,7 +32,8 @@ extern void sub_11a349(char *text);
 extern void sub_11a51b(void);
 extern void sub_13b472(int sound, int pan, int volume, int worm);
 
-/* 0x114737: opens the weapon panel, or closes it. */
+/* 0x114737: opens the weapon panel, or closes it. Store scheduling and register
+ * allocation differ; the original exits through shared epilogue 0x111478. */
 void sub_114737(void)
 {
     if (dat_16dd43 == 0) {
@@ -71,7 +72,10 @@ void sub_114817(void)
     dat_16dd4b = 176;
 }
 
-/* 0x114847: takes the entry under the cursor, if it may be taken. */
+/* 0x114847: takes the entry under the cursor, if it may be taken. Extra saved
+ * registers and team-row scaling differ, and its exits tail-merge into 114817;
+ * the original keeps its own epilogue. Reordered locals and flat indexing did
+ * not resolve that, so the direct form stays. */
 void sub_114847(void)
 {
     int icon;
@@ -112,7 +116,9 @@ void sub_114847(void)
     sub_13b472(30, sub_118357(dat_33706a.field_1876), 255, dat_33706a.field_1876);
 }
 
-/* 0x114a32: draws the page's 12 icons, the one under the cursor blinking. */
+/* 0x114a32: draws the page's 12 icons, the one under the cursor blinking.
+ * Loop addressing and register allocation differ; the original also exits
+ * through shared epilogue 0x111478. */
 void sub_114a32(void)
 {
     int i;
@@ -133,7 +139,8 @@ void sub_114a32(void)
     dat_16f614 = 0;
 }
 
-/* 0x114ae1: slides the panel. */
+/* 0x114ae1: slides the panel. Three closing-state stores are scheduled
+ * differently; the original exits through shared epilogue 0x111478. */
 void sub_114ae1(void)
 {
     int ticks;
@@ -183,7 +190,8 @@ void sub_114c24(void)
     }
 }
 
-/* 0x114c65: follows the pointer over the panel. */
+/* 0x114c65: follows the pointer over the panel. Call/store scheduling differs;
+ * the original exits through shared epilogue 0x111478. */
 void sub_114c65(void)
 {
     int x;
