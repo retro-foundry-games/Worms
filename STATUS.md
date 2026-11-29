@@ -4,13 +4,13 @@
 
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
-| Game functions in total (runtime library excluded) | **783** | 238,221 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **24** | 2,567 | 3.1% | 1.1% |
-| Bytes agree, some references unchecked | **3** | 1,101 | 0.4% | 0.5% |
-| Reconstructed, not matched | **23** | 7,777 | 2.9% | 3.3% |
-| Not reconstructed yet | **733** | 226,776 | 93.6% | 95.2% |
+| Game functions in total (runtime library excluded) | **783** | 237,673 | 100.0% | 100.0% |
+| Byte-matched (identical to the original) | **27** | 3,608 | 3.4% | 1.5% |
+| Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
+| Reconstructed, not matched | **23** | 7,729 | 2.9% | 3.3% |
+| Not reconstructed yet | **733** | 226,336 | 93.6% | 95.2% |
 
-- A function's bytes are its span in the code map, which includes a jump table that follows it.
+- A function's bytes are its span in the code map, up to any jump table of the function after it.
 - No reconstructed C is part of either machine: the game runs on its original code. No reconstructed function has been run against the original.
 - A match shows bytes, not that names, types or prototypes are right.
 
