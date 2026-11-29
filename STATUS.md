@@ -15,8 +15,7 @@ and only the IO is ours.
 
 **The instrument:** `dos_emulator`'s Python package at 7a1f618 or later. Its
 `src/` there is what the reference results here were taken with; the
-reference has also been taken into a match on 41a61ba. 7a1f618 and the
-runner's commit are on dos_emulator's `c-runner` branch, not yet pushed.
+reference has also been taken into a match on 41a61ba.
 
 ## Done - and what was checked
 
