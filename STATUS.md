@@ -61,17 +61,29 @@ landscape preview, play.
 
 ## Byte matching
 
-No function is reconstructed yet. What is in place:
+As of `e06a96e` (2026-11-29), `uv run python tools/bytematch.py` over
+`reconstruct/src/`: 50 functions in `0x11041d`-`0x113216`.
 
+| result | functions | what it says |
+| --- | --- | --- |
+| MATCH | 18 | the bytes and every checked linker reference agree |
+| UNVERIFIED | 3 | the bytes agree; jump table references are not checked yet |
+| DIFF | 29 | reconstructed from the disassembly, not matched and **never run**: their behaviour is a reading |
+
+A match shows bytes, not that types, names or prototypes are right (0x112a53
+matched with a wrong one). Nothing reconstructed is part of either machine, and
+none of the 937 routines is verified by running it against the original.
+
+- **Types** (`reconstruct/src/worms.h`, `docs/structures.md`): the 0x1b4e-byte
+  game state at `0x33706a` is one packed struct. Most meanings are inferred.
+- **Compiler:** the matches come from Watcom 10.0a with `-zq -oax -s -5r`.
+  `-4r` is not told apart, and no other version is ruled out for the game's code.
 - **The runtime library** in `WRMS.EXE` is nearest to Watcom 10.0a. With library
   fixup fields masked (their targets are not checked), 10.0a's register
   convention libraries explain 98.1 % of `0x14a28a`-`0x153907`; 10.5 explains
   46.6 % and 10.6 45.5 %, neither any byte 10.0a does not. 733 bytes are
   unexplained, 462 of them at `0x152b78`. The scripts that measured this are
   not in the repository.
-- **`tools/wcc.py`** compiles a test program with 10.0a, 10.5 and 10.6. Nothing
-  compares an object with the binary yet, and neither the compiler that built
-  the game's code nor its flags are established.
 
 ## Open
 
