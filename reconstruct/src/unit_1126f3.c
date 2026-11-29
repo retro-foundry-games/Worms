@@ -21,15 +21,16 @@ extern void sub_14744a(const uint8_t *src, uint8_t *dst);
 void sub_112872(const uint8_t *src, uint8_t *dst);
 void sub_1128c0(const uint8_t *src, uint8_t *dst);
 
-/* 0x1126f3: slides the 288x14 panel in or out at the top of the screen. */
+/* 0x1126f3: slides the 288x14 panel in or out at the top of the screen.
+ * Top/source/destination allocation and tail-copy scheduling differ; the
+ * original jumps to the epilogue at 0x111475. */
 void sub_1126f3(void)
 {
     const uint8_t *src;
     uint8_t *dst;
     int ticks;
     int top;
-    int row;
-    int x;
+    int x, row;
 
     ticks = dat_33706a.field_1b1a - dat_16dcb7;
     if (ticks < 0 || ticks > 50)
@@ -86,8 +87,8 @@ void sub_112872(const uint8_t *src, uint8_t *dst)
     for (y = 0; y < 6; y++) {
         for (x = 0; x < 149; x++)
             dst[x] = src[x];
-        src += 320;
         dst += 320;
+        src += 320;
     }
 }
 
@@ -99,12 +100,12 @@ void sub_1128c0(const uint8_t *src, uint8_t *dst)
     for (y = 0; y < 6; y++) {
         for (x = 0; x < 58; x++)
             dst[x] = src[x];
-        src += 320;
         dst += 320;
+        src += 320;
     }
 }
 
-/* 0x112904 */
+/* 0x112904: the body agrees; the original jumps to the epilogue at 0x111479. */
 void sub_112904(void)
 {
     if (dat_335510 == 0) {

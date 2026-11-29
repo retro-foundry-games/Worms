@@ -90,6 +90,7 @@ overrides that with a `/* wcc-flags: ... */` line.
 | Reversing both the sign branch and the zero-divisor branch reproduces the original layout | 0x1125a1's body agrees; only its external epilogue differs |
 | The code map lists no routine at 0x110e85 or 0x111ea0; `bytematch.py` splits those spans itself (`UNLISTED`) | `push ebx; push ecx` at 0x110e85, `push esi` at 0x111ea0 |
 | `-oax -s -5r` also gives 0x112857, 0x1129b6, 0x112a53, 0x112a5e (650 bytes), 0x112d10, 0x112d8f and 0x1131b2 | `unit_1126f3.c`, `unit_112a5e.c` |
+| In the six-row copy loops, advancing `dst` before `src` reproduces the original increment order | 0x112872 and 0x1128c0 match; advancing `src` first differs in three bytes |
 | `#pragma intrinsic(strcat)` gives the inline `repne scasb` and pairwise copy | 0x1131b2 |
 | 0x14a29d and 0x14a2e3 are called as variadic functions (arguments on the stack, popped by the caller) | `int f(char *, const char *, ...)` matches at 0x112d10, 0x112d8f, 0x1131b2 |
 | No stack-check calls (`-s`) | none of the 781 routines before the runtime block begins `push imm; call` |
