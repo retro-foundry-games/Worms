@@ -526,3 +526,23 @@ pitches are inferred).
   of before the move.
 - 0x172218: `int32_t`, cleared by 0x12d136 for weapon 56.
 
+## Shots and particles (unit_12d870.c)
+
+- `field_0fc8[n]`, as 0x12df80 uses it: `field_00`/`field_04` position in 1/512
+  pixel (0 as x: not in use), `field_08`/`field_0c` the position before the
+  step, `field_10`/`field_14` speed, `field_18` the picture, `field_1c` the
+  kind (0 and 2 turn their picture with their speed; 2 steers), `field_20` a
+  count that 0x12df80 steps down and kind 34 ends at 0.
+- 0x1d0f50, 1024 records of 18 bytes (`particle_t`): x, y and the two parts of
+  the speed as dwords, then two bytes, each stored alone: a colour, from one of
+  the four dwords of the set's `dat_1fd0b0` entry, and a count that 0x12fa63
+  increments with `inc byte` and zero-extends. 0x113934 clears all x. 0x12def3
+  fills the first 42; 0x12e692 and 0x13020c work in sets of 128, one for each
+  of the eight dwords of `dat_1fd090`.
+- Blasts (unit_12e620.c): 0x12e78f and 0x12ec91 walk the 16 worm records,
+  `field_10`/`field_14` the speed they throw a worm with, `field_30` 1 or -1 by
+  the sign of `field_10`, `field_38` set to 1, `field_3c` cleared; 0x11f494
+  adds the energy lost to `field_68`, and the loss that counts towards
+  `dat_17222c` is at most `field_64`. In 0x12ec91 the test for a worm just
+  beyond the radius stands inside the one for a worm within it (the `jge` at
+  0x12ed80 goes past both), so it never records a near miss; 0x12e78f does.

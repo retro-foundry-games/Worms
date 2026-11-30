@@ -305,6 +305,16 @@ ahead of it, at 0x12bc8f, are its jump table (the `jmp` at 0x12be73 indexes it:
 0x12be7a, 0x12bedf, 0x12bf42, 0x12bfb5), which `bytematch.py` needs in
 `UNLISTED_TABLES`, 0x12bc9f going in `UNLISTED`.
 
+`unit_12a0c2.c` holds the unit on to 0x12f20d. 0x12d987 jumps to the end of
+0x12d870 (0x12d980); 0x12df80 and 0x12e692 jump to 0x12a32d, in 0x12a1eb's
+epilogue, and 0x12e78f (0x12ec89) and 0x12ec91 (0x12f208) to 0x12b4cc, the end
+of 0x12b335, which pops their one stack argument. 0x12d870-0x12e620 and
+0x12e620-0x12f20d were files of their own while matched; apart, 0x12df80,
+0x12e692, 0x12e78f and 0x12ec91 each ended in an epilogue of its own, and all
+four match in the one file. `-ot` is not an option of this part either: with it
+0x12db38 no longer matched. The particles' routines from 0x12f9ca (0x13020c
+jumps to 0x12b4cc too) belong to the same unit.
+
 Joining the files of 0x128258-0x12871f, 0x12871f-0x1290fc, 0x1290fc-0x1295a1
 and 0x1295a1-0x129a13 loses no match and gains ten: 0x128a7b, 0x129062,
 0x1290fc, 0x1292a8, 0x129419, 0x129471, 0x1294e1, 0x1295a1 and 0x1299c9, and

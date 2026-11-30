@@ -22,3 +22,5 @@ _dos_findnext 0x14b263
 _dos_findclose 0x14b27f
 strcmp 0x14a340
 strtol 0x14b40b
+# MATH387R.LIB's __CHP, module fchop (bytematch.py drops one underscore).
+_CHP 0x14a3e2

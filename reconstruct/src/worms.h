@@ -372,6 +372,22 @@ STATIC_ASSERT(state_1b1a, offsetof(state_t, field_1b1a) == 0x1b1a);
 STATIC_ASSERT(state_1b4a, offsetof(state_t, field_1b4a) == 0x1b4a);
 STATIC_ASSERT(state_size, sizeof(state_t) == 0x1b4e);
 
+/* 18 bytes; 1024 at 0x1d0f50 (0x11041d clears them): particles. 0x12e692 and
+ * 0x13020c take them in eight sets of 128, one for each of dat_1fd090. */
+typedef struct {
+    int32_t x, y;                       /* in 1/512 pixel; 0 as x: not in use */
+    int32_t speed_x, speed_y;
+    uint8_t colour;
+    uint8_t age;                        /* inferred: 0x12fa63 drops one above 5 */
+} particle_t;
+STATIC_ASSERT(particle_t_size, sizeof(particle_t) == 0x12);
+
+/* 16 bytes; 8 at 0x1fd0b0: the four colours a set's particles are given. */
+typedef struct {
+    int32_t colour[4];
+} particle_colours_t;
+STATIC_ASSERT(particle_colours_t_size, sizeof(particle_colours_t) == 0x10);
+
 #pragma pack()
 /* The live game state, and the copy kept for the replay (use inferred). */
 /* 0x33551c */
@@ -945,6 +961,55 @@ void sub_12f526(const uint8_t *src, uint8_t *dst, int x, int y, int width,
 
 /* 0x172208 */
 extern int32_t dat_172208;
+
+/* 0x172254: with it set, 0x12d987 finds only the current worm. */
+extern int32_t dat_172254;
+/* 0x1d0f50 */
+extern particle_t dat_1d0f50[1024];
+/* 0x1fd090: which sets of particles are in use. */
+extern int32_t dat_1fd090[8];
+/* 0x1fd0b0 */
+extern particle_colours_t dat_1fd0b0[8];
+
+/* The routines of unit_12d870.c; 0x12d870 is above. */
+int sub_12d987(int x, int y, int width, int height);
+int sub_12da8b(int x, int y, int width, int height);
+void sub_12db38(int n);
+int sub_12dc03(int a, int b);
+void sub_12dc2b(int n);
+void sub_12def3(int x, int y, int direction);
+void sub_12df80(void);
+
+/* 0x172224 */
+extern int32_t dat_172224;
+/* 0x11a93d */
+void sub_11a93d(void);
+/* 0x12f20d: leaves what it found in field_1996. */
+void sub_12f20d(int x, int y, int size);
+/* 0x13009b and 0x13020c: a shot's end; solid is whether the landscape is, at
+ * the pixel hit. */
+void sub_13009b(int x, int y, int speed_x, int speed_y, int solid);
+void sub_13020c(int x, int y, int speed_x, int speed_y, int solid);
+/* 0x1327ba */
+void sub_1327ba(void);
+/* 0x13956d: while a replay's count in dat_35b940 runs out, may give the pixel
+ * (*x, *y) as the one hit, and then returns 1. */
+int sub_13956d(int *x, int *y, int *hit_x, int *hit_y);
+
+/* 0x172234: field_1aa6 as it was when dat_172230 was last raised by a
+ * blast. */
+extern int32_t dat_172234;
+/* 0x132993 and 0x134d25: called when a blast reaches the current worm, with
+ * field_193a 2 and field_193e 2 or more. */
+void sub_132993(void);
+void sub_134d25(void);
+
+/* The routines of unit_12e620.c. In a blast, (x, y) is in 1/512 pixel and
+ * radius in pixels. */
+void sub_12e620(void);
+void sub_12e692(void);
+void sub_12e78f(int x, int y, int radius, int damage, int lower);
+void sub_12ec91(int x, int y, int radius, int damage, int lower);
 
 /* The current worm. */
 #define WORM dat_33706a.field_04d8[dat_33706a.field_1876]

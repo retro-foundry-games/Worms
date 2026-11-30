@@ -960,6 +960,39 @@ disassembly past the `ret` shows it.
   through a register offset (`xor esi,esi; ... [esi+0x338176]`) prints as
   plain globals, which hides that the source indexes an array there.
 
+## 51. `__CHP` is taken to change EAX (extends 21)
+
+- Seen at 0x12dc2b: `mov eax,ecx; fmul [0x1619a8]; shl eax,3; call 0x14a3e2;
+  fistp [esp]; lea edx,[ecx+eax]; ... shl edx,2; mov [edx+0x338042],eax` is
+  `n * 36` formed across the call (`__CHP` keeps EAX). It prints `v9 =
+  sub_14a3e2(a0 << 3); ... v9 = (a0 + v9) * 4; *(int *)(v9 + 0x338042) = v6;`.
+- Cost: the address of two stores looks like it depends on the callee.
+- Workaround: take `__CHP` to preserve every register.
+- Idea: know the runtime's helpers that keep registers.
+
+## Recurrences in the box tests, the shots' tick and the particles
+
+- 0x12d870, 0x12d987, 0x12da8b (of 27 and 45): the width in EBX is lost; it
+  prints as an unassigned local, three parameters for four, and `a2` is the
+  height in ECX.
+- 0x12def3 (of 27): the direction in EBX is an unassigned `v2`.
+- 0x12def3, 0x12df80 (of 16): `sub_128021(0xfffffe00,0x600,v3)`,
+  `sub_11f494(dat_338928,v3,0)`.
+- 0x12df80 (of 48): `sub_13b472(0x29,sub_1183b9(v3,4,0x80,dat_3388e0))` is the
+  inner call's one argument and the outer's other three.
+- 0x12df80 (of 50): the pixel x, whose address is passed to 0x13956d and
+  0x12a406, is an `int *`, and `(x + 4) * 0x200` prints as `(int)&v12[1] *
+  0x200`.
+
+## Recurrences in the blasts
+
+- 0x12e78f (of 27 and 14): the radius in EBX is an unassigned `v11`, and the
+  stack argument prints as `a3` of four parameters, ECX's being `a2`.
+- 0x12e78f (of 16): `sub_11f494(v13,v8,v8)`, and `sub_134d25(v3,v10,v4)` for
+  a routine that writes EAX, EBX and EDX before it reads them.
+- 0x12e78f (of 48): `sub_13b472(sub_128021(0,2,0xff,v13) + 6,v10)` is two
+  arguments of the inner call and four of the outer.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,

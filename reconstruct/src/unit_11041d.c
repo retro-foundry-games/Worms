@@ -43,19 +43,6 @@ typedef struct {
 } rec35a9b0_t;
 STATIC_ASSERT(rec35a9b0_t_size, sizeof(rec35a9b0_t) == 0x18);
 
-#pragma pack(1)
-typedef struct {
-    int32_t field_00;
-    uint8_t pad_04[0x0e];
-} rec1d0f50_t;
-#pragma pack()
-STATIC_ASSERT(rec1d0f50_t_size, sizeof(rec1d0f50_t) == 0x12);
-
-typedef struct {
-    int32_t field_00, field_04, field_08, field_0c;
-} rec1fd0b0_t;
-STATIC_ASSERT(rec1fd0b0_t_size, sizeof(rec1fd0b0_t) == 0x10);
-
 /* The words a landscape can be asked for by, and two further codes are among
  * the text below. */
 /* File names, in the data object. */
@@ -156,10 +143,7 @@ extern int32_t dat_16f614;
 extern int32_t dat_16f618;
 extern int32_t dat_171ba8;
 extern int32_t dat_172308;
-extern rec1d0f50_t dat_1d0f50[1024];
 extern uint8_t dat_1d5750[];
-extern int32_t dat_1fd090[8];
-extern rec1fd0b0_t dat_1fd0b0[8];
 extern uint8_t dat_205820[];
 extern uint8_t dat_22c7f0[];
 extern uint8_t dat_25c1f8[];
@@ -2007,12 +1991,12 @@ void sub_113934(void)
         dat_33706a.field_0118[i].field_20 = 0;
     }
     for (i = 0; i < 1024; i++)
-        dat_1d0f50[i].field_00 = 0;
+        dat_1d0f50[i].x = 0;
     for (i = 0; i < 8; i++) {
-        dat_1fd0b0[i].field_00 = 0x41;
-        dat_1fd0b0[i].field_04 = 0x42;
-        dat_1fd0b0[i].field_08 = 0x43;
-        dat_1fd0b0[i].field_0c = 0x44;
+        dat_1fd0b0[i].colour[0] = 0x41;
+        dat_1fd0b0[i].colour[1] = 0x42;
+        dat_1fd0b0[i].colour[2] = 0x43;
+        dat_1fd0b0[i].colour[3] = 0x44;
     }
 }
 

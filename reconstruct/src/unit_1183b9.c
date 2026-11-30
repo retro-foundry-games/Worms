@@ -17,7 +17,6 @@ extern char dat_164c0b[];
 
 /* Per weapon: where in its line the stock is written. */
 extern int32_t dat_16e08c[];
-extern int32_t dat_172224;
 /* The two texts for a weapon's bounce, 12 bytes each of which are copied. */
 extern char dat_164bf1[], dat_164bfe[];
 

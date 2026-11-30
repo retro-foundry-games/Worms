@@ -1,14 +1,8 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x12a0c2-0x12d870: the worms'
- * pictures in the cell map and what they touch there, calls that set the mask
- * the map is read with, the keeping and putting back of what copies draw over,
- * the game's keys let go, as a number and back, a record of a turn's keys and
- * pointer made and played again (the instant replay, inferred), the view
- * following a point, a walk along a line to the first solid point, explosions
- * and falling things started, sprites listed for the worm's sight, a weapon
- * fired, flown and drawn, a speed bounced off the landscape, and bullets
- * started. Shared
- * epilogues make it part of a long translation unit, which starts at 0x12a0c2
- * or earlier (docs/units.md). */
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x12a0c2-0x12f20d: part of a
+ * long translation unit, which starts at 0x12a0c2 or earlier and goes on past
+ * the end of this file (docs/units.md). In it: the worms' pictures in the cell
+ * map, the game's keys, the instant replay (inferred), the view, the shots,
+ * the particles and what a blast does to the worms. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
 #include <stdlib.h>
@@ -1493,5 +1487,754 @@ void sub_12d7b6(void)
         }
         if (dat_33706a.field_1926 == 0)
             dat_33706a.field_18ce = 0;
+    }
+}
+
+/* 0x1354cc: the square root of a whole number, inferred. */
+int sub_1354cc(int n);
+
+/* 0x12d870: whether a worm other than the current one is in a box: a worm
+ * whose x is not 0 and whose field_04 and field_38 are 0. Stops at the first
+ * and leaves its number in field_18be. */
+int sub_12d870(int x, int y, int width, int height)
+{
+    int i, left = -0x1000 - width / 2, dx;
+    int top = -0x200 - height / 2;
+    int hit = 0, dy;
+    int bottom = height + 0x1400;
+    int right = width + 0x2000;
+
+    for (i = 0; i < 16 && !hit; i++) {
+        if (dat_33706a.field_04d8[i].field_18 != 0
+            && i != dat_33706a.field_1876
+            && dat_33706a.field_04d8[i].field_38 == 0
+            && dat_33706a.field_04d8[i].field_04 == 0) {
+            dx = dat_33706a.field_04d8[i].field_18 - left - x;
+            dy = dat_33706a.field_04d8[i].field_1c - top - y;
+            if (dx > 0) {
+                if (dx < right)
+                    hit++;
+                else if (abs(dx) < width)
+                    hit++;
+            }
+            if (hit != 0) {
+                if (dy > 0) {
+                    if (dy < bottom)
+                        hit++;
+                    else if (abs(dy) < height)
+                        hit++;
+                }
+                if (hit == 2)
+                    dat_33706a.field_18be = i;
+                else
+                    hit = 0;
+            }
+        }
+    }
+    return hit;
+}
+
+/* 0x12d987: as 0x12d870, for any worm whose x is not 0. With dat_172254 set,
+ * only the current worm counts. */
+int sub_12d987(int x, int y, int width, int height)
+{
+    int i, left = -0x1000 - width / 2, dx;
+    int top = -0x200 - height / 2;
+    int hit = 0, dy;
+    int bottom = height + 0x1400;
+    int right = width + 0x2000;
+
+    for (i = 0; i < 16 && !hit; i++) {
+        if (dat_33706a.field_04d8[i].field_18 != 0) {
+            dx = dat_33706a.field_04d8[i].field_18 - left - x;
+            dy = dat_33706a.field_04d8[i].field_1c - top - y;
+            if (dx > 0) {
+                if (dx < right)
+                    hit++;
+                else if (abs(dx) < width)
+                    hit++;
+            }
+            if (hit != 0) {
+                if (dy > 0) {
+                    if (dy < bottom)
+                        hit++;
+                    else if (abs(dy) < height)
+                        hit++;
+                }
+                if (hit == 2)
+                    dat_33706a.field_18be = i;
+                else
+                    hit = 0;
+                if (dat_172254 != 0 && hit != 0 && i != dat_33706a.field_1876)
+                    hit = 0;
+            }
+        }
+    }
+    return hit;
+}
+
+/* 0x12da8b: whether the entry of field_1768, if its x is not 0, is in a box.
+ * If it is, leaves the current worm's number in field_18be. Returns 2 or 0. */
+int sub_12da8b(int x, int y, int width, int height)
+{
+    int left = -0x1000 - width / 2;
+    int top = -0x200 - height / 2;
+    int hit = 0, dx, dy;
+
+    if (dat_33706a.field_1768[0].field_00 != 0) {
+        dx = dat_33706a.field_1768[0].field_00 - left - x;
+        dy = dat_33706a.field_1768[0].field_04 - top - y;
+        if (dx > 0) {
+            if (dx < width + 0x2000)
+                hit++;
+            else if (abs(dx) < width)
+                hit++;
+        }
+        if (hit != 0) {
+            if (dy > 0) {
+                if (dy < height + 0x1400)
+                    hit++;
+                else if (abs(dy) < height)
+                    hit++;
+            }
+            if (hit == 2)
+                dat_33706a.field_18be = dat_33706a.field_1876;
+            else
+                hit = 0;
+        }
+    }
+    return hit;
+}
+
+/* 0x12db38: adds field_1952 to entry n's downward speed and a pull from
+ * field_18aa to its speed across, and chooses one of 16 pictures by the
+ * direction. */
+void sub_12db38(int n)
+{
+    int across, turn;
+
+    dat_33706a.field_0fc8[n].field_14 += dat_33706a.field_1952;
+    dat_33706a.field_0fc8[n].field_10 +=
+        dat_33706a.field_18aa * 10 / 16 * 512 / 75;
+    across = abs(dat_33706a.field_0fc8[n].field_10);
+    if (across == 0)
+        across = 1;
+    turn = dat_33706a.field_0fc8[n].field_14 * 2 / across;
+    if (turn > 4)
+        turn = 4;
+    if (turn < -4)
+        turn = -4;
+    if (dat_33706a.field_0fc8[n].field_10 <= 0)
+        turn = -turn;
+    else
+        turn += 8;
+    dat_33706a.field_0fc8[n].field_18 = dat_201db0[325] + (turn & 15) * 16;
+}
+
+/* 0x12dc03: the greater of the two magnitudes. */
+int sub_12dc03(int a, int b)
+{
+    if (abs(a) > abs(b))
+        return abs(a);
+    return abs(b);
+}
+
+/* 0x12dc2b: counts field_194a, and while the count is from 26 to 249 turns
+ * entry n's speed towards (field_192a, field_192e), with neither part beyond
+ * 8 pixels. At other counts it adds field_1952 to the downward speed. Then
+ * chooses the picture as 0x12db38 does. Its float constants are the
+ * compiler's own, which bytematch.py does not check (UNVERIFIED); they are
+ * those at 0x161994-0x1619a8. */
+void sub_12dc2b(int n)
+{
+    int x = dat_33706a.field_0fc8[n].field_00 / 512;
+    int y = dat_33706a.field_0fc8[n].field_04 / 512;
+    int across, turn;
+
+    dat_33706a.field_194a++;
+    if (dat_33706a.field_194a > 25 && dat_33706a.field_194a < 250) {
+        float distance, vx, vy, dx, dy;
+
+        vx = dat_33706a.field_0fc8[n].field_10 * (1.0f / 512);
+        vy = dat_33706a.field_0fc8[n].field_14 * (1.0f / 512);
+        dx = dat_33706a.field_192a - x;
+        dy = dat_33706a.field_192e - y;
+        distance = sub_1354cc((int)(dx * dx + dy * dy));
+
+        if (distance != 0) {
+            float new_x, new_y, pull, limit_y;
+
+            pull = 1024.0f - distance;
+            if (pull < 256.0f)
+                pull = 256.0f;
+            if (pull > 1024.0f)
+                pull = 1024.0f;
+            pull /= distance * 1024.0f;
+            new_x = dx * pull + vx;
+            new_y = dy * pull + vy;
+            vx = new_x;
+            if (new_x < -8.0f)
+                vx = -8.0f;
+            else if (new_x > 8.0f)
+                vx = 8.0f;
+            if (vx != new_x) {
+                limit_y = vx * new_y / new_x;
+            } else {
+                limit_y = new_y;
+                if (new_y < -8.0f)
+                    limit_y = -8.0f;
+                else if (new_y > 8.0f)
+                    limit_y = 8.0f;
+                if (limit_y != new_y)
+                    vx = limit_y * new_x / new_y;
+            }
+            dat_33706a.field_0fc8[n].field_10 = (int)(vx * 512.0f);
+            dat_33706a.field_0fc8[n].field_14 = (int)(limit_y * 512.0f);
+        }
+    } else {
+        dat_33706a.field_0fc8[n].field_14 += dat_33706a.field_1952;
+    }
+    across = abs(dat_33706a.field_0fc8[n].field_10);
+    if (across == 0)
+        across = 1;
+    turn = dat_33706a.field_0fc8[n].field_14 * 2 / across;
+    if (turn > 4)
+        turn = 4;
+    if (turn < -4)
+        turn = -4;
+    if (dat_33706a.field_0fc8[n].field_10 <= 0)
+        turn = -turn;
+    else
+        turn += 8;
+    dat_33706a.field_0fc8[n].field_18 = dat_201db0[325] + (turn & 15) * 16;
+}
+
+/* 0x12def3: starts the first 42 particles at (x, y), going up, and to the
+ * side opposite the sign of direction (to the right if it is 0 or less). */
+void sub_12def3(int x, int y, int direction)
+{
+    int i;
+
+    if (direction > 0)
+        direction = -1;
+    else
+        direction = 1;
+    dat_1fd090[0] = 1;
+    for (i = 0; i < 42; i++) {
+        dat_1d0f50[i].x = x;
+        dat_1d0f50[i].y = y;
+        dat_1d0f50[i].speed_x = sub_128021(-0x200, 0x600) * direction;
+        dat_1d0f50[i].speed_y = sub_128021(-0x400, 0x400);
+        dat_1d0f50[i].colour = dat_1fd0b0[0].colour[sub_128021(0, 3)];
+        dat_1d0f50[i].age = 0;
+    }
+}
+
+/* 0x12df80: calls 0x12d7b6, counts field_1aa6 down, then moves the eight shots
+ * of field_0fc8 and does what each runs into. An entry whose x is 0 is not in
+ * use; field_1c is its kind. Below row 16 it walks along the step just taken
+ * to the first solid point or what 0x12a406 finds, and (hit_x, hit_y) is where
+ * that is. 0x129e1b takes a worm's number and is passed the shot's. */
+void sub_12df80(void)
+{
+    int i, x, y, old_x, old_y, hit, replayed, hit_x, hit_y;
+
+    sub_12d7b6();
+    if (dat_33706a.field_1aa6 > 0)
+        dat_33706a.field_1aa6--;
+    for (i = 0; i < 8; i++) {
+        if (dat_33706a.field_0fc8[i].field_00 != 0) {
+            dat_33706a.field_0fc8[i].field_08 =
+                dat_33706a.field_0fc8[i].field_00;
+            dat_33706a.field_0fc8[i].field_0c =
+                dat_33706a.field_0fc8[i].field_04;
+            dat_33706a.field_0fc8[i].field_00 +=
+                dat_33706a.field_0fc8[i].field_10;
+            dat_33706a.field_0fc8[i].field_04 +=
+                dat_33706a.field_0fc8[i].field_14;
+            if (dat_33706a.field_0fc8[i].field_1c == 0)
+                sub_12db38(i);
+            else if (dat_33706a.field_0fc8[i].field_1c == 2)
+                sub_12dc2b(i);
+            old_x = dat_33706a.field_0fc8[i].field_08 / 512;
+            old_y = dat_33706a.field_0fc8[i].field_0c / 512;
+            x = dat_33706a.field_0fc8[i].field_00 / 512;
+            y = dat_33706a.field_0fc8[i].field_04 / 512 - 1;
+            dat_33706a.field_0fc8[i].field_20--;
+            if (dat_33706a.field_0fc8[i].field_1c == 0
+                || dat_33706a.field_0fc8[i].field_1c == 2) {
+                y++;
+                sub_12ae82(x, y, dat_33706a.field_0fc8[i].field_10,
+                           dat_33706a.field_0fc8[i].field_14);
+            }
+            if (y > 16) {
+                replayed = sub_13956d(&x, &y, &hit_x, &hit_y);
+                hit = replayed
+                      | sub_12a406(dat_33706a.field_1876, &x, &y, old_x, old_y,
+                                   &hit_x, &hit_y);
+            } else {
+                hit = 0;
+                if (dat_33706a.field_0fc8[i].field_1c == 1
+                    || dat_33706a.field_0fc8[i].field_1c == 39
+                    || dat_33706a.field_0fc8[i].field_1c == 47)
+                    dat_33706a.field_0fc8[i].field_00 = 0;
+            }
+            if (dat_33706a.field_0fc8[i].field_1c == 34) {
+                if (sub_12d870(dat_33706a.field_0fc8[i].field_00 + 0x400,
+                               dat_33706a.field_0fc8[i].field_04 + 0x400,
+                               0x1000, 0x1000)) {
+                    dat_33706a.field_04d8[dat_33706a.field_18be].field_30 =
+                        WORM.field_30;
+                    dat_33706a.field_04d8[dat_33706a.field_18be].field_10 =
+                        WORM.field_30 * 1331;
+                    dat_33706a.field_04d8[dat_33706a.field_18be].field_14 =
+                        -0x300;
+                    dat_33706a.field_04d8[dat_33706a.field_18be].field_1c -=
+                        0x200;
+                    dat_33706a.field_04d8[dat_33706a.field_18be].field_38 = 1;
+                    hit = 1;
+                    sub_11f494(dat_33706a.field_18be, WORM.field_70);
+                    dat_33706a.field_0fc8[i].field_00 = 0;
+                    sub_13b472(11, sub_118357(dat_33706a.field_18be), 255,
+                               dat_33706a.field_18be);
+                }
+                sub_12f20d(dat_33706a.field_0fc8[i].field_00 - 0x400,
+                           dat_33706a.field_0fc8[i].field_04 - 0x400, 16);
+                if (dat_33706a.field_1996 != 0)
+                    dat_33706a.field_0fc8[i].field_00 = 0;
+            }
+            if (dat_33706a.field_0fc8[i].field_1c == 56) {
+                int dx, dy;
+
+                dat_33706a.field_19aa = dat_33706a.field_0fc8[i].field_00;
+                dat_33706a.field_19ae = dat_33706a.field_0fc8[i].field_04;
+                dx = (dat_33706a.field_19aa - WORM.field_18) / 512;
+                dy = (dat_33706a.field_19ae - WORM.field_1c) / 512;
+                dx *= dx;
+                dy *= dy;
+                if (dx + dy > 150 * 150 || dat_33706a.field_19ae < 8
+                    || dat_33706a.field_19ae > 0x2f400
+                    || dat_33706a.field_19aa > 0x78000
+                    || dat_33706a.field_19aa < 0x200) {
+                    dat_172224 = 25;
+                    dat_33706a.field_193a = 1;
+                    dat_33706a.field_0fc8[i].field_00 = 0;
+                    dat_33706a.field_19aa = 0;
+                    dat_33706a.field_19ae = 0;
+                    dat_33706a.field_19a2 = 0;
+                    dat_33706a.field_19a6 = 0;
+                    dat_33706a.field_199e = 0;
+                    dat_33706a.field_18ce = 1;
+                    sub_11a93d();
+                } else if (hit != 0) {
+                    dat_33706a.field_19aa = hit_x << 9;
+                    dat_33706a.field_19ae = hit_y << 9;
+                    sub_1327ba();
+                }
+            }
+            if (hit != 0
+                || (dat_33706a.field_0fc8[i].field_1c == 34
+                    && dat_33706a.field_0fc8[i].field_20 == 0)) {
+                if (dat_33706a.field_0fc8[i].field_1c == 34) {
+                    dat_33706a.field_18ea = (x + 4) << 9;
+                    dat_33706a.field_18ee = (y + 1) << 9;
+                    dat_33706a.field_18f2 = 1;
+                    if (dat_33706a.field_0fc8[i].field_10 > 0)
+                        dat_33706a.field_18f6 = dat_201db0[441] + 208;
+                    else
+                        dat_33706a.field_18f6 = dat_201db0[432] + 208;
+                } else if (dat_33706a.field_0fc8[i].field_1c == 39
+                           || dat_33706a.field_0fc8[i].field_1c == 47) {
+                    if (dat_33706a.field_1926 != 0) {
+                        int solid;
+
+                        if (dat_33706a.field_195e == 0) {
+                            dat_33706a.field_195e = hit_x;
+                            dat_33706a.field_1962 = hit_y;
+                        }
+                        dat_33706a.field_1864 = 0;
+                        solid = SOLID(hit_x, hit_y);
+                        dat_33706a.field_1864 = 0xffff;
+                        sub_13020c(x << 9, y << 9,
+                                   dat_33706a.field_0fc8[i].field_10,
+                                   dat_33706a.field_0fc8[i].field_14, solid);
+                    }
+                } else if (dat_33706a.field_0fc8[i].field_1c == 1) {
+                    int solid;
+
+                    dat_33706a.field_1864 = 0;
+                    solid = SOLID(hit_x, hit_y);
+                    dat_33706a.field_1864 = 0xffff;
+                    sub_13009b(hit_x << 9, hit_y << 9,
+                               dat_33706a.field_0fc8[i].field_10,
+                               dat_33706a.field_0fc8[i].field_14, solid);
+                } else if (dat_33706a.field_0fc8[i].field_1c == 56) {
+                    sub_12def3(dat_33706a.field_0fc8[i].field_08,
+                               dat_33706a.field_0fc8[i].field_0c,
+                               dat_33706a.field_0fc8[i].field_10);
+                } else {
+                    dat_33706a.field_1932 = 0;
+                    hit_x -= dat_33706a.field_0fc8[i].field_10 / 1024;
+                    hit_y -= dat_33706a.field_0fc8[i].field_14 / 1024;
+                    sub_12b335((hit_x - 16) << 9, (hit_y - 24) << 9, 45,
+                               WORM.field_70, 0);
+                }
+                dat_33706a.field_0fc8[i].field_00 = 0;
+                dat_33706a.field_1b3a = 0;
+            }
+            if (y > 382 || x < 1 || x > 960) {
+                if (dat_33706a.field_0fc8[i].field_1c == 0
+                    && sub_128021(0, 4) == 0)
+                    sub_13b472(41,
+                               sub_1183b9(dat_33706a.field_0fc8[i].field_00),
+                               128, dat_33706a.field_1876);
+                else if ((dat_33706a.field_0fc8[i].field_1c == 0
+                          || dat_33706a.field_0fc8[i].field_1c == 2)
+                         && y > 382)
+                    sub_129e1b(i, 128);
+                dat_33706a.field_0fc8[i].field_00 = 0;
+                dat_33706a.field_1b3a = 0;
+            }
+        }
+    }
+}
+
+/* 0x12e620: draws the picture of each shot in use, but not of kinds 1, 39 and
+ * 47. */
+void sub_12e620(void)
+{
+    int i;
+
+    i = 0;
+    while (i < 8) {
+        if (dat_33706a.field_0fc8[i].field_00 != 0
+            && dat_33706a.field_0fc8[i].field_1c != 39
+            && dat_33706a.field_0fc8[i].field_1c != 47
+            && dat_33706a.field_0fc8[i].field_1c != 1)
+            sub_118076(dat_33706a.field_0fc8[i].field_18,
+                       dat_33706a.field_0fc8[i].field_00 / 512 - 2,
+                       dat_33706a.field_0fc8[i].field_04 / 512 - 2, 16, 7);
+        i++;
+    }
+}
+
+/* 0x12e692: draws the particles of the sets in use, each as one pixel of the
+ * 320 by 168 view at dat_25b2f0; column 0 and row 0 are left out. */
+void sub_12e692(void)
+{
+    int i, j, y, x;
+
+    i = 0;
+    while (i < 8) {
+        if (dat_1fd090[i] != 0) {
+            for (j = i * 128; j < i * 128 + 128; j++) {
+                if (dat_1d0f50[j].x != 0) {
+                    x = dat_1d0f50[j].x / 512 - dat_33706a.field_1b22;
+                    y = dat_1d0f50[j].y / 512 - dat_33706a.field_1b26;
+                    x = (x << 16) / dat_33706a.field_1b1e;
+                    y = (y << 16) / dat_33706a.field_1b1e;
+                    if (x > 0 && x < 320 && y > 0 && y < 168)
+                        dat_25b2f0[y * 320 + x] = dat_1d0f50[j].colour;
+                }
+            }
+        }
+        i++;
+    }
+}
+
+/* 0x12e78f: a blast of radius pixels. Its centre is (x, y) moved right by half
+ * the radius (by 7/10 of that half, if the radius is over 50) and down by half
+ * the radius, 6 and lower pixels. A worm nearer than that loses energy, from 1
+ * to damage, and is thrown. While dat_17222c is 0, it is then given the
+ * number, from 1, of the worm that lost the most; or else, if some worm was
+ * within 16 pixels beyond the radius, -1, and one time in four what the remark
+ * about that is made from (dat_16f6f4, field_1aca, field_1ace). */
+void sub_12e78f(int x, int y, int radius, int damage, int lower)
+{
+    int i, most = 0, near_own = 0, near_other = 0;
+    int near_worm = dat_33706a.field_1876;
+    int distance;
+
+    if (radius > 50)
+        x += radius / 2 * 7 * 512 / 10;
+    else
+        x += radius / 2 * 512;
+    y += (radius / 2 + 6 + lower) * 512;
+    i = 0;
+    while (i < 16) {
+        if (dat_33706a.field_04d8[i].field_18 != 0) {
+            int amount, dx, dy;
+
+            dx = (dat_33706a.field_04d8[i].field_18 - x) / 512;
+            dy = (dat_33706a.field_04d8[i].field_1c - y) / 512;
+            distance = dx * dx + dy * dy;
+            if (distance < radius * radius) {
+                int larger, push;
+
+                dat_33706a.field_1860 = 1;
+                amount = damage
+                         * ((radius * radius - distance) * 235 / 256)
+                         / (radius * radius);
+                if (amount >= damage * 75 / 100)
+                    amount += damage / 10;
+                if (amount == 0)
+                    amount = 1;
+                else if (amount > damage)
+                    amount = damage;
+                sub_11f494(i, amount);
+                push = amount;
+                if (i == dat_33706a.field_1876)
+                    dat_33706a.field_1ab2 = 1;
+                if (dat_17222c == 0) {
+                    if (i / 4 == dat_33706a.field_187a)
+                        dat_33706a.field_1ab6 = 1;
+                    if (amount > dat_33706a.field_04d8[i].field_64)
+                        amount = dat_33706a.field_04d8[i].field_64;
+                    if (amount > dat_172230) {
+                        most = i + 1;
+                        dat_172230 = amount;
+                        dat_172234 = dat_33706a.field_1aa6;
+                        if (dat_33706a.field_1aa6 == 0 && amount > damage / 2)
+                            dat_33706a.field_1aa2 = 1;
+                    }
+                }
+                larger = sub_12dc03(dx, dy);
+                if (larger == 0) {
+                    larger = 512;
+                    dy = -512;
+                }
+                dat_33706a.field_04d8[i].field_14 =
+                    dat_33706a.field_04d8[i].field_14 / 2;
+                dat_33706a.field_04d8[i].field_10 +=
+                    push * dx * 512 / (larger * 16);
+                dat_33706a.field_04d8[i].field_14 +=
+                    (push * dy * 512 / (larger * 16)) | 1;
+                if (dat_33706a.field_04d8[i].field_10 > 0)
+                    dat_33706a.field_04d8[i].field_30 = 1;
+                else
+                    dat_33706a.field_04d8[i].field_30 = -1;
+                if (!SOLID(dat_33706a.field_04d8[i].field_18 / 512,
+                           dat_33706a.field_04d8[i].field_1c / 512 - 4))
+                    dat_33706a.field_04d8[i].field_1c -= 0x200;
+                dat_33706a.field_04d8[i].field_3c = 0;
+                if (dat_33706a.field_04d8[i].field_38 == 0)
+                    sub_13b472(sub_128021(0, 2) + 6, sub_118357(i), 255, i);
+                dat_33706a.field_04d8[i].field_38 = 1;
+                if (i == dat_33706a.field_1876) {
+                    if (dat_33706a.field_193a == 2)
+                        sub_132993();
+                    if (dat_33706a.field_193e >= 2)
+                        sub_134d25();
+                    if (dat_33706a.field_04d8[i].field_48 == 31) {
+                        dat_33706a.field_18fa = 0;
+                        dat_33706a.field_1b3a = 0;
+                        dat_33706a.field_188a = 16;
+                    }
+                    if (dat_33706a.field_18da != 0)
+                        dat_33706a.field_188a = 16;
+                    dat_33706a.field_18fa = 0;
+                    dat_33706a.field_18da = 0;
+                    dat_33706a.field_191a = 0;
+                    dat_33706a.field_191e = 0;
+                    dat_33706a.field_1926 = 0;
+                    dat_33706a.field_19ca = 1;
+                    if (dat_33706a.field_18ce > 0) {
+                        dat_33706a.field_1a96 = 2;
+                        dat_33706a.field_18ce = 0;
+                        dat_33706a.field_199e = 1;
+                    }
+                }
+            }
+            if (distance > radius * radius
+                && distance < (radius + 16) * (radius + 16)) {
+                if (i / 4 == dat_33706a.field_187a)
+                    near_own = 1;
+                else
+                    near_other = 1;
+                near_worm = i;
+            }
+        }
+        i++;
+    }
+    if (dat_17222c == 0 && most != 0) {
+        dat_17222c = most;
+        if (most - 1 == WORM.field_74) {
+            dat_33706a.field_1ad2 = 1;
+            WORM.field_74 = -1;
+        }
+    }
+    if (dat_17222c == 0 && most == 0 && (near_other != 0 || near_own != 0)) {
+        dat_17222c = -1;
+        if (sub_128021(0, 3) == 0) {
+            dat_16f6f4 = near_worm;
+            dat_33706a.field_1aca = near_own;
+            dat_33706a.field_1ace = near_other;
+        }
+    }
+}
+
+/* SOLID with the mask on the left of &, which 0x12ec91's registers show. */
+#define SOLID_MASK_FIRST(x, y)                                            \
+    ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
+     ((dat_2addb0[(y) * 960 + (x)] != 128) |                              \
+      (dat_33706a.field_1864 & dat_196350[(y) / 2][(x) / 2])))
+
+/* 0x12ec91: as 0x12e78f, for a hit. The centre is moved right by half the
+ * radius and down by half the radius, lower and 3. The energy lost falls off
+ * without 0x12e78f's factor of 235/256, may be 0, gets the extra tenth above
+ * three quarters of damage, and does not set field_1aa2. With the current
+ * worm's weapon 39 or 47, a worm whose field_68 is below 50 or 80 loses the
+ * current worm's field_70 instead and others nothing. For weapons 6, 39 and 47
+ * the throw goes by the side of the centre the worm is on, not by how far.
+ * While field_1926 is not 0 the worm's speed is divided by an eighth of it (a
+ * quarter with the theme 2), or by 1 if that is 0. The test for a worm just
+ * beyond the radius stands inside the test for one within it, so near_own and
+ * near_other stay 0. */
+void sub_12ec91(int x, int y, int radius, int damage, int lower)
+{
+    int i, most, near_own, near_other;
+    int near_worm;
+    int distance, amount, slow;
+
+    most = 0;
+    near_other = 0;
+    near_own = 0;
+    near_worm = dat_33706a.field_1876;
+    x += radius / 2 * 512;
+    y += (radius / 2 + lower + 3) * 512;
+    i = 0;
+    while (i < 16) {
+        if (dat_33706a.field_04d8[i].field_18 != 0) {
+            int dx, dy;
+
+            dx = (dat_33706a.field_04d8[i].field_18 - x) / 512;
+            dy = (dat_33706a.field_04d8[i].field_1c - y) / 512;
+            distance = dx * dx + dy * dy;
+            if (distance < radius * radius) {
+                int larger, push;
+
+                dat_33706a.field_1860 = 1;
+                amount = radius * radius - distance;
+                amount = amount * damage / (radius * radius);
+                if (amount > damage * 3 / 4)
+                    amount += damage / 10;
+                if (WORM.field_48 == 39) {
+                    if (dat_33706a.field_04d8[i].field_68 >= 50)
+                        amount = 0;
+                    else
+                        amount = WORM.field_70;
+                }
+                if (WORM.field_48 == 47) {
+                    if (dat_33706a.field_04d8[i].field_68 >= 80)
+                        amount = 0;
+                    else
+                        amount = WORM.field_70;
+                }
+                if (amount > damage)
+                    amount = damage;
+                if (WORM.field_48 == 6 || WORM.field_48 == 39
+                    || WORM.field_48 == 47) {
+                    if (dat_33706a.field_04d8[i].field_18 - x >= 0)
+                        dx = radius * 512;
+                    else
+                        dx = -radius * 512;
+                    if (dat_33706a.field_04d8[i].field_1c - y >= 0)
+                        dy = radius * 512;
+                    else
+                        dy = -radius * 512;
+                    push = 30;
+                } else {
+                    push = amount;
+                }
+                sub_11f494(i, amount);
+                if (i == dat_33706a.field_1876)
+                    dat_33706a.field_1ab2 = 1;
+                if (dat_17222c == 0) {
+                    if (i / 4 == dat_33706a.field_187a)
+                        dat_33706a.field_1ab6 = 1;
+                    if (amount > dat_33706a.field_04d8[i].field_64)
+                        amount = dat_33706a.field_04d8[i].field_64;
+                    if (amount > dat_172230) {
+                        most = i + 1;
+                        dat_172230 = amount;
+                        dat_172234 = dat_33706a.field_1aa6;
+                    }
+                }
+                larger = sub_12dc03(dx, dy) / 512;
+                if (larger == 0) {
+                    larger = 1;
+                    dy = -512;
+                }
+                dat_33706a.field_04d8[i].field_14 =
+                    dat_33706a.field_04d8[i].field_14 / 2;
+                dat_33706a.field_04d8[i].field_10 += push * dx / (larger * 20);
+                dat_33706a.field_04d8[i].field_14 +=
+                    (push * dy / (larger * 20)) | 1;
+                if (dat_33706a.field_04d8[i].field_10 > 0)
+                    dat_33706a.field_04d8[i].field_30 = 1;
+                else
+                    dat_33706a.field_04d8[i].field_30 = -1;
+                if (!SOLID_MASK_FIRST(dat_33706a.field_04d8[i].field_18 / 512,
+                                      dat_33706a.field_04d8[i].field_1c / 512
+                                      - 4))
+                    dat_33706a.field_04d8[i].field_1c -= 0x200;
+                dat_33706a.field_04d8[i].field_3c = 0;
+                if (dat_33706a.field_1926 != 0) {
+                    if (dat_3354d0 == 2)
+                        slow = dat_33706a.field_1926 / 4;
+                    else
+                        slow = dat_33706a.field_1926 / 8;
+                    if (slow == 0)
+                        slow = 1;
+                    dat_33706a.field_04d8[i].field_10 /= slow;
+                    dat_33706a.field_04d8[i].field_14 /= slow;
+                }
+                if (dat_33706a.field_04d8[i].field_38 == 0)
+                    sub_13b472(sub_128021(0, 2) + 6, sub_118357(i), 255, i);
+                dat_33706a.field_04d8[i].field_38 = 1;
+                if (i == dat_33706a.field_1876) {
+                    if (dat_33706a.field_193a == 2)
+                        sub_132993();
+                    if (dat_33706a.field_193e >= 2)
+                        sub_134d25();
+                    if (dat_33706a.field_04d8[i].field_48 == 31) {
+                        dat_33706a.field_18fa = 0;
+                        dat_33706a.field_1b3a = 0;
+                        dat_33706a.field_188a = 16;
+                    }
+                    dat_33706a.field_1926 = 0;
+                    dat_33706a.field_19ca = 1;
+                    if (dat_33706a.field_18ce > 0) {
+                        dat_33706a.field_1a96 = 2;
+                        dat_33706a.field_18ce = 0;
+                        dat_33706a.field_199e = 1;
+                    }
+                }
+                if (distance > radius * radius
+                    && distance < (radius + 16) * (radius + 16)) {
+                    if (i / 4 == dat_33706a.field_187a)
+                        near_own = 1;
+                    else
+                        near_other = 1;
+                    near_worm = i;
+                }
+            }
+        }
+        i++;
+    }
+    if (dat_17222c == 0 && most != 0) {
+        dat_17222c = most;
+        if (most - 1 == WORM.field_74) {
+            dat_33706a.field_1ad2 = 1;
+            WORM.field_74 = -1;
+        }
+    }
+    if (dat_17222c == 0 && most == 0 && (near_other != 0 || near_own != 0)) {
+        dat_17222c = -1;
+        if (sub_128021(0, 3) == 0) {
+            dat_33706a.field_1aca = near_own;
+            dat_33706a.field_1ace = near_other;
+            dat_16f6f4 = near_worm;
+        }
     }
 }
