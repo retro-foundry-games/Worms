@@ -3556,9 +3556,7 @@ void sub_11fc4a(void)
 /* 0x11fd16: one tick of all 16 worms: says goodbye to one that died, counts
  * down the damage display, starts the death of one without energy and a fall,
  * runs the animation of each that is doing something, moves it and chooses its
- * picture in the two sheets. The original reuses field_04 for the 0 it stores
- * when a worm dies, where ours reuses the value of an earlier test, and sums
- * the picture's offset in EBX. */
+ * picture in the two sheets. */
 void sub_11fd16(void)
 {
     int i, n, frame, row_column, dead;
@@ -3614,8 +3612,8 @@ void sub_11fd16(void)
                 && dat_33706a.field_04d8[i].field_10 == 0
                 && dat_33706a.field_04d8[i].field_6c == 0
                 && dat_33706a.field_1916 == 0) {
-                dat_33706a.field_04d8[i].field_00 = 0;
                 dat_33706a.field_04d8[i].field_04 = 10;
+                dat_33706a.field_04d8[i].field_00 = 0;
                 dat_33706a.field_1916 = 128;
                 sub_11a30c(dat_16419e, i, 50);
                 dat_33706a.field_1a22 = i;
@@ -3666,10 +3664,10 @@ void sub_11fd16(void)
             }
             sub_11f6a8(i);
             row_column = frame / 20 * (16 * 320) + frame % 20 * 16;
-            dat_33706a.field_04d8[i].field_a4 =
-                (dat_33706a.field_04d8[i].field_30 > 0 ? dat_201db0[0]
-                                                       : dat_26edf0[0])
-                + row_column;
+            if (dat_33706a.field_04d8[i].field_30 > 0)
+                dat_33706a.field_04d8[i].field_a4 = dat_201db0[0] + row_column;
+            else
+                dat_33706a.field_04d8[i].field_a4 = dat_26edf0[0] + row_column;
             sub_12a1eb(i);
             dat_33706a.field_04d8[i].field_a8 = dat_201db0[0] + row_column;
         }

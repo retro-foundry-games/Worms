@@ -249,12 +249,12 @@ void sub_117290(int x, int y, int zoom)
 }
 
 /* 0x117a77: draws a picture at (x, y) of the landscape into the view, clipped
- * to its 320x168, scaled as the view is. The original has a second stack local,
- * negates the clipped distances in other registers and shares less of the two
- * calls' tails. */
+ * to its 320x168, scaled as the view is. */
 void sub_117a77(const uint8_t *src, uint8_t *dst, int x, int y, int width,
                 int height)
 {
+    int skip;
+
     x -= dat_33706a.field_1b22;
     y -= dat_33706a.field_1b26;
     if (dat_33706a.field_1b1e == 0x10000) {
@@ -266,13 +266,15 @@ void sub_117a77(const uint8_t *src, uint8_t *dst, int x, int y, int width,
             if (y + height > 168)
                 height -= y + height - 168;
             if (x < 0) {
+                skip = -x;
                 width += x;
-                src += -x;
+                src += skip;
                 x = 0;
             }
             if (y < 0) {
+                skip = -y;
+                src += skip * 320;
                 height += y;
-                src += -y * 320;
                 y = 0;
             }
             sub_147572(src, dst + x + y * 320, width, height);
@@ -291,13 +293,15 @@ void sub_117a77(const uint8_t *src, uint8_t *dst, int x, int y, int width,
             if (y + height > 168)
                 height -= y + height - 168;
             if (x < 0) {
+                skip = -(x * dat_33706a.field_1b1e >> 16);
                 width += x;
-                src += -(x * dat_33706a.field_1b1e >> 16);
+                src += skip;
                 x = 0;
             }
             if (y < 0) {
+                skip = -(y * dat_33706a.field_1b1e >> 16);
+                src += skip * 320;
                 height += y;
-                src += -(y * dat_33706a.field_1b1e >> 16) * 320;
                 y = 0;
             }
             sub_1475a1(src, dst + x + y * 320, width, height,
@@ -437,30 +441,33 @@ void sub_1180c2(void)
 
 /* 0x118117: copies a picture's pixels that are not 128 to (x, y) of a 320x168
  * view, clipped to it. A clipped top is skipped at 320 bytes a row whatever
- * src_pitch says. The original has a second stack local, for the negated top
- * clip, and allocates differently. */
+ * src_pitch says. */
 void sub_118117(const uint8_t *src, uint8_t *dst, int x, int y, int width,
                 int height, int src_pitch, int dst_pitch)
 {
-    if (!(x > 0 && x + width < 320 && y > 0 && y + height < 168)) {
-        if (x + width <= 0 || x >= 320 || y + height <= 0 || y >= 168)
-            return;
+    int skip;
+
+    if (x > 0 && x + width < 320 && y > 0 && y + height < 168) {
+        sub_1181f6(src, dst + x + y * 320, width, height, src_pitch, dst_pitch);
+    } else if (x + width > 0 && x < 320 && y + height > 0 && y < 168) {
         if (x + width > 320)
             width -= x + width - 320;
         if (y + height > 168)
             height -= y + height - 168;
         if (x < 0) {
+            skip = -x;
             width += x;
-            src += -x;
+            src += skip;
             x = 0;
         }
         if (y < 0) {
+            skip = -y;
+            src += skip * 320;
             height += y;
-            src += -y * 320;
             y = 0;
         }
+        sub_1181f6(src, dst + x + y * 320, width, height, src_pitch, dst_pitch);
     }
-    sub_1181f6(src, dst + x + y * 320, width, height, src_pitch, dst_pitch);
 }
 
 /* 0x1181f6: copies the pixels that are not 128. */

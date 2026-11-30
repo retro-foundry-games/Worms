@@ -2634,25 +2634,28 @@ void sub_114817(void)
  * 0x114737's and the shared epilogue leaves 0x11138d, where the original keeps
  * it. */
 
-/* 0x114a32: draws the page's 12 icons, the one under the cursor blinking.
- * Loop addressing and register allocation differ, as does the copy of the
- * shared epilogue reached. */
+/* 0x114a32: draws the page's 12 icons, the one under the cursor blinking. */
 void sub_114a32(void)
 {
-    int i;
+    int x;
+    int n;
     int blink;
 
     if (dat_16f614 == 0)
         return;
-    for (i = 0; i < 12; i++) {
-        if (dat_16f3b4[dat_16dd4f * 12 + i].icon >= 0) {
+    n = dat_16dd4f * 12;
+    x = 16;
+    while (x < 304) {
+        if (dat_16f3b4[n].icon >= 0) {
             blink = 0;
-            if (dat_16dd4f * 12 + i == dat_16dd4f * 12 + dat_16dd5f && dat_16dd47 == 0
+            if (n == dat_16dd4f * 12 + dat_16dd5f && dat_16dd47 == 0
                 && dat_16f610 < 8)
                 blink = 0x3c00;
-            sub_118117(dat_1d5750 + dat_16f3b4[dat_16dd4f * 12 + i].icon + blink,
-                       dat_25b2f0, 16 + i * 24, dat_16dd4b, 24, 24, 320, 320);
+            sub_118117(dat_1d5750 + dat_16f3b4[n].icon + blink,
+                       dat_25b2f0, x, dat_16dd4b, 24, 24, 320, 320);
         }
+        n++;
+        x += 24;
     }
     dat_16f614 = 0;
 }
@@ -2707,8 +2710,7 @@ void sub_114c24(void)
     }
 }
 
-/* 0x114c65: follows the pointer over the panel. Call/store scheduling differs,
- * as does the copy of the shared epilogue reached. */
+/* 0x114c65: follows the pointer over the panel. */
 void sub_114c65(void)
 {
     int x;
@@ -2737,7 +2739,7 @@ void sub_114c65(void)
             && dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].weapon != -1) {
             dat_33706a.field_197e = dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].weapon;
             dat_33706a.field_1982 = dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].text;
-            sub_11a21b(dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].text);
+            sub_11a21b(dat_33706a.field_1982);
         }
         sub_11a349(dat_16f3b4[dat_16dd4f * 12 + dat_16dd5f].text);
         dat_3354fc = -1;
