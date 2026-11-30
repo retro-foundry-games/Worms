@@ -723,28 +723,23 @@ void sub_1197ab(void)
 
 /* 0x1197ed: whether anything of the landscape, the cell map aside (its mask is
  * cleared first), lies on the two diagonals of a 9x9 square at the current
- * worm, shifted by twice its field_30. Differs: the original multiplies the
- * row every round and tests the loop on the row, as the coordinates of a
- * counter (`x + i`, `x + 9 - i`, `y + i`) give, but those test it on the
- * second column. */
+ * worm, shifted by twice its field_30. */
 int sub_1197ed(void)
 {
     int found;
-    int x, x2, y, end;
+    int x, y, i;
 
     found = 0;
     dat_33706a.field_1864 = 0;
-    x = dat_33706a.field_04d8[dat_33706a.field_1876].field_18 / 512 - 4
-        + dat_33706a.field_04d8[dat_33706a.field_1876].field_30 * 2;
+    x = dat_33706a.field_04d8[dat_33706a.field_1876].field_18 / 512;
+    x -= 4;
+    x += dat_33706a.field_04d8[dat_33706a.field_1876].field_30 * 2;
     if (dat_33706a.field_04d8[dat_33706a.field_1876].field_30 < 0)
         x--;
     y = dat_33706a.field_04d8[dat_33706a.field_1876].field_1c / 512 - 13;
-    x2 = x + 9;
-    for (end = y + 9; y != end; y++) {
-        found |= SOLID(x, y);
-        found |= SOLID(x2, y);
-        x++;
-        x2--;
+    for (i = 0; i < 9; i++) {
+        found |= SOLID(x + i, y + i);
+        found |= SOLID(9 - i + x, y + i);
     }
     return found;
 }
@@ -1025,14 +1020,14 @@ void sub_11a21b(char *text)
 void sub_11a30c(char *text, int n, int time)
 {
     if (dat_17278c == 0)
-        sub_111989(text, dat_1c6a50, n, time);
+        sub_111989(text, dat_1c5150 + 20 * 320, n, time);
 }
 
 /* 0x11a326: shows a line for 200 ticks (inferred), unless dat_17278c is set. */
 void sub_11a326(const char *text)
 {
     if (dat_17278c == 0) {
-        sub_111915(text, dat_1c6a50);
+        sub_111915(text, dat_1c5150 + 20 * 320);
         dat_3354fc = 200;
     }
 }
@@ -1042,7 +1037,7 @@ void sub_11a326(const char *text)
 void sub_11a349(char *text)
 {
     if (dat_17278c == 0 || text == dat_164322) {
-        sub_111915(text, dat_1c6a50);
+        sub_111915(text, dat_1c5150 + 20 * 320);
         dat_33550c = 0x1400;
         dat_3354fc = 400;
         dat_3354e4 = 1;
@@ -3676,7 +3671,7 @@ void sub_11fd16(void)
 }
 
 /* 0x1200d1: draws what is shown over a worm: its name and its energy, from
- * pictures kept per worm in the sheet at 0x1c6a50, three to a row, and, while
+ * pictures kept per worm in the sheet at 0x1c8350, three to a row, and, while
  * field_6c runs, the damage rising above them. */
 void sub_1200d1(int worm)
 {
@@ -3686,7 +3681,7 @@ void sub_1200d1(int worm)
         rise = 75 - dat_33706a.field_04d8[worm].field_6c / 512;
         if (rise > 40)
             rise = 40;
-        sub_118076(dat_1c6a50 + 26 * 320 + 20 + worm / 3 * (12 * 320)
+        sub_118076(dat_1c8350 + 6 * 320 + 20 + worm / 3 * (12 * 320)
                        + worm % 3 * 100,
                    dat_33706a.field_04d8[worm].field_18 / 512
                        - ((3 - dat_33706a.field_04d8[worm].field_5c) * 5 / 2
@@ -3695,12 +3690,12 @@ void sub_1200d1(int worm)
                    15, 6);
     }
     width = dat_33706a.field_04d8[worm].field_54 * 5;
-    sub_118076(dat_1c6a50 + 20 * 320 + worm / 3 * (12 * 320)
+    sub_118076(dat_1c8350 + worm / 3 * (12 * 320)
                    + worm % 3 * 100,
                dat_33706a.field_04d8[worm].field_18 / 512
                    - width / 2,
                dat_33706a.field_04d8[worm].field_1c / 512 - 20, width, 6);
-    sub_118076(dat_1c6a50 + 26 * 320 + worm / 3 * (12 * 320)
+    sub_118076(dat_1c8350 + 6 * 320 + worm / 3 * (12 * 320)
                    + worm % 3 * 100,
                dat_33706a.field_04d8[worm].field_18 / 512
                    - ((3 - dat_33706a.field_04d8[worm].field_58) * 5 / 2 + 7),

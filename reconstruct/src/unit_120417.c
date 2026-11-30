@@ -199,7 +199,6 @@ extern int32_t dat_1721b0;
  * of 320-wide lines. */
 extern uint8_t dat_200c30[];
 
-extern int32_t dat_16dd13;
 
 
 /* Per side: how many worms it had after the last turn. */
@@ -3534,7 +3533,7 @@ void sub_125370(int mask)
             sub_1208f1(18, dat_1720cb);
         sub_124bba(48);
         sub_1252b5(mask, 85);
-        if (dat_16dd07 != 0) {
+        if (dat_16dcff[0].field_08 != 0) {
             sub_1401ba();
             if (dat_1745f6 + 1 == 25)
                 sub_120aa3(160, 144, dat_161809);
@@ -3574,7 +3573,7 @@ void sub_125572(int mask)
 {
     int level;
 
-    if (dat_16f6fc != 0 && dat_16dd07 != 0 && dat_1745f6 + 1 == 25) {
+    if (dat_16f6fc != 0 && dat_16dcff[0].field_08 != 0 && dat_1745f6 + 1 == 25) {
         sub_124808();
     } else {
         dat_171cc4 = 160;
@@ -3587,7 +3586,7 @@ void sub_125572(int mask)
         dat_171cfc = dat_33706a.field_1b1a;
         sub_13d102();
         level = dat_1719cc * 255 / 10;
-        if (dat_16f6fc == 0 || dat_16dd07 != 0)
+        if (dat_16f6fc == 0 || dat_16dcff[0].field_08 != 0)
             sub_110096(dat_171ee8[13], level);
         else
             sub_110096(dat_171ee8[15], level);
@@ -3602,7 +3601,7 @@ void sub_125636(void)
     if (dat_3354e0 != 0) {
         if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
             if (dat_16f6fc != 0) {
-                if (dat_16dd07 != 0) {
+                if (dat_16dcff[0].field_08 != 0) {
                     dat_1745f6++;
                     dat_171cf8 = 0;
                     if (dat_1745f6 != 25)
@@ -4534,8 +4533,8 @@ void sub_126def(void)
         sub_13fe80(dat_1745f6);
         dat_34366c[0] = 0;
         dat_34366c[1] = 0;
-        dat_16dd07 = 0;
-        dat_16dd13 = 0;
+        dat_16dcff[0].field_08 = 0;
+        dat_16dcff[1].field_08 = 0;
     }
     dat_16dce3 = 1;
     dat_33706a.field_1b42 = 0;
@@ -5096,8 +5095,6 @@ void sub_127ce5(void)
 }
 
 
-/* The picture the front end's pointer is drawn from. */
-extern uint8_t dat_22c800[];
 /* Nine lines of the credits, 40 characters and a terminator each. */
 extern char dat_163f60[9][41];
 
@@ -5109,7 +5106,7 @@ uint32_t sub_127ddc(const char *text);
 /* 0x127dac: draws the front end's pointer, 16x14 pixels, where it is. */
 void sub_127dac(void)
 {
-    sub_118117(dat_22c800, dat_25b2f0, dat_171cc4, dat_171cc8, 16, 14, 320, 320);
+    sub_118117(dat_201db0[545] + 272, dat_25b2f0, dat_171cc4, dat_171cc8, 16, 14, 320, 320);
 }
 
 /* 0x127ddc: a checksum of a string: each character is exclusive-ored in and the

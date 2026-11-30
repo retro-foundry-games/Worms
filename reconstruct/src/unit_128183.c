@@ -921,7 +921,7 @@ void sub_129a13(uint32_t seed)
             dat_3354d0 = i;
             sub_110b94();
             for (i = 0; i < 14; i++)
-                dat_16433c[i] = dat_164313[i] = dat_164365[i];
+                dat_164322[26 + i] = dat_1642f9[26 + i] = dat_16434b[26 + i];
         }
         dat_16f3a4 = 0;
         sub_1290fc();

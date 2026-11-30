@@ -65,8 +65,10 @@ extern void (__interrupt __far *dat_34360c)(void);
 extern void (__interrupt __far *dat_343600)(void);
 extern void (__interrupt __far *dat_343612)(void);
 void sub_1161e6(int divisor);
-/* By scan code, what the keyboard interrupt queues for a key pressed. */
-extern uint8_t dat_16f62c[128];
+/* By scan code (0x00 to 0x58), what the keyboard interrupt queues for a key
+ * pressed. The interrupt indexes it with any code below 0x80, as the original
+ * does, reading the variables that follow for the codes past 0x58. */
+extern uint8_t dat_16f62c[89];
 
 void __interrupt __far sub_116210(void);
 void __interrupt __far sub_116420(void);

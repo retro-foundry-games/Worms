@@ -247,7 +247,8 @@ pitches are inferred).
 - Worm `field_a4` and `field_a8` (`uint8_t *`): this tick's picture in the
   sheet of the worm's facing and at the same offset in the one at 0x201db0;
   0x1202d9 rebases `field_a8` into the mirrored sheet.
-- 0x1c6a50 holds the worms' labels, three to a row of 12 lines, from line 20.
+- 0x1c8350 holds the worms' labels, three to a row of 12 lines. (0x1c6a50 is
+  the second half of the 40-line message strip at 0x1c5150.)
 
 ## Palette fades (0x1204c9-0x1205b1)
 
@@ -426,12 +427,9 @@ pitches are inferred).
   bytes, those of 0x1276dd's two characters.
 - 0x163f60: nine lines of 41 bytes, credits; 0x127dff compares the sum of
   their checksums (0x127ddc) with 0x685d4392 and exits if it differs.
-- Open: `dat_164313`, `dat_16433c` and `dat_164365` lie at column 26 of rows 0,
-  1 and 2 of 41-byte lines from `dat_1642f9`, so they are likely entries of one
-  `char [][41]` table, still declared apart in `worms.h`. Retyping them needs
-  `unit_11041d.c`, which uses them, matched again.
-- Open: `unit_11041d.c` declares `dat_22c7f0` apart, though it lies in
-  `dat_201db0` (`[545] + 256`).
+- `dat_1642f9`, `dat_164322` and `dat_16434b` are 41-byte lines whose column 26
+  0x113137 writes; 0x22c7f0 and 0x22c800 are rows of `dat_201db0`
+  (`[545] + 256` and `[545] + 272`).
 
 ## The clipped copies (0x12808b-0x128258)
 

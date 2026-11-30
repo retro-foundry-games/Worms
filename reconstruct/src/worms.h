@@ -445,10 +445,8 @@ extern int32_t dat_17278c;
 extern uint8_t dat_175390[];
 /* 0x23f1b0 */
 extern uint8_t dat_23f1b0[];
-/* 0x25b2f0 */
-extern uint8_t dat_25b2f0[];
-/* 0x25b300 */
-extern uint8_t dat_25b300[];
+/* 0x25b2f0: 200 lines of 320 pixels, which 0x11017c clears whole. */
+extern uint8_t dat_25b2f0[64000];
 /* 0x2ac1f0 */
 extern uint8_t dat_2ac1f0[];
 /* 0x3354d0 */
@@ -456,20 +454,18 @@ extern int32_t dat_3354d0;
 /* 0x335510 */
 extern int32_t dat_335510;
 
-/* 0x1642f9: the prompt; 0x164313 and 0x16433c lie inside two such lines */
-extern char dat_1642f9[], dat_164313[], dat_16433c[];
-/* 0x164365: inside the line after 0x16433c's, at the same place in it */
-extern char dat_164365[];
+/* 0x1642f9, 0x164322, 0x16434b: three lines of 41 characters, the prompt for a
+ * landscape's code, the line showing the code of one generated and a third;
+ * the code is at column 26 of each. */
+extern char dat_1642f9[41], dat_164322[41], dat_16434b[41];
 /* 0x164374: weapon text lines */
-extern char dat_164374[][41];
+extern char dat_164374[25][41];
 /* 0x16dcd3 */
 extern int32_t dat_16dcd3;
 /* 0x16f37c */
 extern int32_t dat_16f37c;
 /* 0x16f3a4 */
 extern int32_t dat_16f3a4;
-/* 0x1c6a50 */
-extern uint8_t dat_1c6a50[];
 /* 0x3354e4 */
 extern int32_t dat_3354e4;
 /* 0x3354fc */
@@ -562,8 +558,13 @@ extern int32_t dat_335508;
 /* 0x335514 */
 extern int32_t dat_335514;
 
-/* 0x1c5150 */
-extern uint8_t dat_1c5150[];
+/* 0x1c5150: the message strip, 40 lines of 320 pixels filled whole. A message
+ * is drawn into its second half, from line 20, and shown from two lines for
+ * every 512 of dat_33550c on. */
+extern uint8_t dat_1c5150[12800];
+/* 0x1c8350: each worm's name and energy, drawn three worms to every 12 lines
+ * of 320 pixels. */
+extern uint8_t dat_1c8350[];
 
 /* 0x16dcb3 */
 extern int32_t dat_16dcb3;
@@ -813,7 +814,7 @@ void sub_118ac6(void);
 /* 0x16f6a0: one per team. */
 extern int32_t dat_16f6a0[4];
 /* 0x111989: queues a message; it does not read its second argument, for which
- * 0x11a30c passes dat_1c6a50. */
+ * 0x11a30c passes the second half of dat_1c5150. */
 void sub_111989(char *text, uint8_t *unused, int n, int time);
 /* 0x11a30c: calls 0x111989 with these unless dat_17278c is set */
 void sub_11a30c(char *text, int n, int time);
@@ -905,8 +906,6 @@ extern char dat_16414c[];
 extern int32_t dat_1726d4;
 /* 0x164175 */
 extern char dat_164175[];
-/* 0x164322: " GENERATED LANDSCAPE : " */
-extern char dat_164322[];
 /* 0x16f692 */
 extern int32_t dat_16f692;
 /* 0x171cdc */
@@ -1628,8 +1627,6 @@ int sub_135d8e(int worm, int range);
 int sub_135e51(int worm, int range);
 /* 0x16dce3 */
 extern int32_t dat_16dce3;
-/* 0x16dd07: whether the mission was won (inferred). */
-extern int32_t dat_16dd07;
 extern int32_t dat_16dceb, dat_16dce7;
 /* 0x171b90: a setting of the second page of the options. */
 extern int32_t dat_171b90;
