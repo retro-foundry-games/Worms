@@ -5,7 +5,9 @@ DOS), written to compile with Watcom C/C++32 10.0a to the original's bytes. It i
 stage: a few functions, and nothing here builds into the game yet.
 
 - `src/`: functions in address order, each under the linear address it has when
-  the executable is loaded (LE base plus 0x100000).
+  the executable is loaded (LE base plus 0x100000). Each file is one object
+  of the original, named after its first function's address; where the
+  bytes do not show a boundary's place, its head comment says so.
 - `include/`: what Watcom 10.0a lacks.
 - `symbols.txt`: names and their addresses.
 

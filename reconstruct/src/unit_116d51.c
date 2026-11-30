@@ -1,5 +1,7 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x116d51-0x1183b9. A shared
- * tail ties 0x117cb7-0x1180c2 into one translation unit (docs/units.md). */
+ * tail ties 0x117cb7-0x1180c2 into one translation unit (docs/units.md),
+ * another object than unit_1160a9.c's. It ends after 0x1180c2 and by
+ * 0x118413; where between is not shown. */
 #include <stdint.h>
 #include <stdlib.h>
 

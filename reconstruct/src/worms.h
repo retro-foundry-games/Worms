@@ -1846,7 +1846,7 @@ void sub_12aa78(void);
 void sub_12ab9d(void);
 void sub_12acc2(void);
 
-/* The routines of unit_129ee3.c from 0x12b02a. */
+/* The routines of unit_129dd7.c from 0x12b02a. */
 int sub_12b02a(int *x, int *y, int old_x, int old_y, int *out1, int *out0);
 void sub_12b4d2(void);
 void sub_12b4f5(int x, int y);
@@ -1866,7 +1866,7 @@ extern int32_t dat_171a40;
 /* 0x172228 */
 extern int32_t dat_172228;
 
-/* The routines of unit_129ee3.c from 0x12ba01. */
+/* The routines of unit_129dd7.c from 0x12ba01. */
 void sub_12ba01(void);
 void sub_12bc9f(int x, int y, int *out_x, int *out_y);
 void sub_12c038(int x, int y, int *speed_x, int *speed_y, int slow);
@@ -1876,7 +1876,7 @@ void sub_12c93e(int x, int y);
 void sub_12c977(int x, int y);
 void sub_12c9dc(int n);
 
-/* The routines of unit_129ee3.c from 0x12ca71. */
+/* The routines of unit_129dd7.c from 0x12ca71. */
 void sub_12ca71(void);
 void sub_12d03b(void);
 void sub_12d608(void);
@@ -1901,7 +1901,7 @@ extern int32_t dat_35b8fc;
  * from 0, and from 30 on other things; with 0x172504's names. */
 extern int32_t dat_1723e4[24];
 
-/* The routines of unit_129ee3.c from 0x13182d that another file calls. */
+/* The routines of unit_129dd7.c from 0x13182d that another file calls. */
 void sub_13182d(void);
 void sub_131958(void);
 void sub_131aa2(int n);

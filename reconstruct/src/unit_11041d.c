@@ -1,6 +1,9 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x110010-0x1160a9: part of one
  * translation unit from 0x11017c at least (docs/units.md). No tie reaches the
- * routines before it or after 0x115e1e. */
+ * routines before it or after 0x115e1e. Its jump tables are at 0 modulo 4, so
+ * the object starts at 0x110010 or 0x11017c; which is not shown. It ends
+ * after 0x115e1e and by 0x1160a9: 0x11609b, which 0x115e1e installs, is kept
+ * in it, which is not shown. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <math.h>
 #include <process.h>

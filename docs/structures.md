@@ -682,7 +682,7 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
 - 0x1354a8, 0x1354b4 and 0x1354c0 are three-entry arrays by 0x1726d8, as
   0x135490 and 0x13549c are.
 - 0x35b940-0x35b950: 0x35b940 the ticks of the computer's shot of weapon 0,
-  which 0x13956d (called from `unit_129ee3.c`) counts down
+  which 0x13956d (called from `unit_129dd7.c`) counts down
   at skill 0, to make the shot hit where it then is; 0x35b948 a count of 50
   before 0x138d93 sets 0x3354e0; 0x35b94c/0x35b950 the aim, in 1/512 pixel
   while 0x13631d spoils it and in pixels after.

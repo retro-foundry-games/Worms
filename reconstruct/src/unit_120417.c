@@ -1,4 +1,4 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x120417-0x127dac: the VGA's
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x120417-0x128003: the VGA's
  * retraces and palette, the palette's fades, text in the 10-pixel font, the
  * table of lines on the view, the front end's screens (the table of teams, a
  * team's names and typing them, its flag, the weapons' starting stocks, the
@@ -8,12 +8,14 @@
  * and the artists of the custom levels, the main menu, the front end's tick,
  * the opening of its screens, what is set up for a round, what is counted per
  * worm and per side, the start of a match, the wait before a demonstration,
- * the time left drawn over the view and the front end's pointer. */
+ * the time left drawn over the view, the front end's pointer, a check of the
+ * credits, and the front end's screen sliding in and over the view. */
 /* One translation unit, which starts at 0x1203b1 with data in the code object
- * (initial values of automatic arrays, not in this file) and runs on to
- * 0x127ce5 at least (docs/units.md). Compiled with -ox, without -oa
- * (docs/bytematching.md). The original's shared epilogue that most jumps of
- * 0x1204f8-0x127ce5 reach is at 0x12118d, in 0x121069, and ours keeps its
+ * (initial values of automatic arrays, not in this file) and ends after
+ * 0x127ce5 and by 0x128055 (docs/units.md). It is cut at 0x128003, the
+ * candidate the data favours; that is not shown. Compiled with -ox, without
+ * -oa (docs/bytematching.md). The original's shared epilogue that most jumps
+ * of 0x1204f8-0x127ce5 reach is at 0x12118d, in 0x121069, and ours keeps its
  * copy there too. A jump into a tail that itself ends in a jump matches only
  * when everything between has the original's length. */
 /* wcc-flags: -zq -ox -s -5r */
@@ -5125,4 +5127,115 @@ void sub_127ce5(void)
         dat_171cc8 = 167;
     if (dat_171cc4 > 317)
         dat_171cc4 = 317;
+}
+
+
+/* The picture the front end's pointer is drawn from. */
+extern uint8_t dat_22c800[];
+/* Nine lines of the credits, 40 characters and a terminator each. */
+extern char dat_163f60[9][41];
+
+/* Copies `rows` lines of 320 pixels (inferred from its callers). */
+extern void sub_148ab2(const uint8_t *src, uint8_t *dst, int rows);
+
+uint32_t sub_127ddc(const char *text);
+
+/* 0x127dac: draws the front end's pointer, 16x14 pixels, where it is. */
+void sub_127dac(void)
+{
+    sub_118117(dat_22c800, dat_25b2f0, dat_171cc4, dat_171cc8, 16, 14, 320, 320);
+}
+
+/* 0x127ddc: a checksum of a string: each character is exclusive-ored in and the
+ * sum turned right by a bit. */
+uint32_t sub_127ddc(const char *text)
+{
+    uint32_t sum;
+
+    sum = 0;
+    for (; *text != 0; text++) {
+        sum ^= (uint8_t)*text;
+        sum = (sum >> 1) | ((sum & 1) << 31);
+    }
+    return sum;
+}
+
+/* 0x127dff: exits with status 1 if the nine lines of the credits are not the
+ * ones their checksums were made from. */
+void sub_127dff(void)
+{
+    if (sub_127ddc(dat_163f60[0]) + sub_127ddc(dat_163f60[1])
+            + sub_127ddc(dat_163f60[2]) + sub_127ddc(dat_163f60[3])
+            + sub_127ddc(dat_163f60[4]) + sub_127ddc(dat_163f60[5])
+            + sub_127ddc(dat_163f60[6]) + sub_127ddc(dat_163f60[7])
+            + sub_127ddc(dat_163f60[8])
+        != 0x685d4392) {
+        sub_116a7f(3);
+        sub_1164ee();
+        sub_11630c();
+        sub_13b093();
+        exit(1);
+    }
+}
+
+/* 0x127e98: clears field_18de and puts the front end's pointer at
+ * (160, 100). */
+void sub_127e98(void)
+{
+    dat_33706a.field_18de = 0;
+    dat_171cc4 = 160;
+    dat_171cc8 = 100;
+}
+
+/* 0x127ebd: one tick of the front end: its screen slides in by 5 lines a tick
+ * while dat_171cf8 is set, and then is ticked; or slides out, and then the next
+ * is opened. */
+void sub_127ebd(void)
+{
+    sub_127a63();
+    dat_171cfc = dat_33706a.field_1b1a;
+    if (dat_171cf8 != 0) {
+        if (dat_171cf4 < 0) {
+            dat_171cf4 += 5;
+            if (dat_171cf4 > 0)
+                dat_171cf4 = 0;
+        }
+        if (dat_171cf4 == 0) {
+            sub_127ce5();
+            sub_126a11();
+        }
+    } else if (dat_171cf4 < 168) {
+        sub_120b92(dat_171d15);
+        dat_171cf4 += 5;
+        if (dat_171cf4 > 168) {
+            dat_3354c8 = 0;
+            dat_171cf4 = 168;
+        }
+    } else {
+        sub_126bac();
+    }
+}
+
+/* 0x127f59: while dat_16dcc3 is set, copies what of the front end's screen has
+ * slid into the view, and draws the pointer once it is all there. */
+void sub_127f59(void)
+{
+    int rows;
+
+    if (dat_16dcc3 == 0)
+        return;
+    if (dat_171cf8 != 0) {
+        if (dat_171cf4 < 0)
+            rows = dat_171cf4 + 168;
+        else
+            rows = 168;
+        if (rows > 0)
+            sub_148ab2(dat_34a3bc + (168 - rows) * 320, dat_25b2f0, rows);
+        if (dat_171cf4 == 0 && dat_16dd3f == 0)
+            sub_127dac();
+    } else if (dat_171cf4 < 168) {
+        rows = 168 - dat_171cf4;
+        if (rows > 0)
+            sub_148ab2(dat_34a3bc, dat_25b2f0 + dat_171cf4 * 320, rows);
+    }
 }

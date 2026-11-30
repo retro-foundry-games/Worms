@@ -1,6 +1,8 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x1160a9-0x116d51. Shared tails
- * tie 0x1160a9-0x116bbf into one translation unit; the routines after it have
- * no tie to it either way (docs/units.md). 0x1161e6, which saves and restores
+ * tie 0x1160a9-0x116bbf into one translation unit, another object than
+ * unit_11041d.c's (docs/units.md). It ends after 0x116bbf and by 0x116d51: the
+ * routines from 0x116c1f are kept in it, as their data lies in its block,
+ * which is not shown. 0x1161e6, which saves and restores
  * the flags around its cli, is left out. */
 /* wcc-flags: -zq -oax -s -5r -bt=dos */
 #include <conio.h>

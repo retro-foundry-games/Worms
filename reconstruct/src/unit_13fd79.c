@@ -1,6 +1,8 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x13fd79-0x1402c9: the saved
  * settings put away and brought back around the challenge mode, the set-up of a
- * mission, and the points and rankings of that mode. */
+ * mission, and the points and rankings of that mode. An object starts after
+ * 0x13f8b9 and by 0x13fda5 (docs/units.md); this file starts at 0x13fd79, as
+ * 0x13fcba and 0x13fd6a use the network object's data, which is not shown. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
 

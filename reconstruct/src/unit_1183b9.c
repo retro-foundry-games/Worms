@@ -1,6 +1,7 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x1183b9-0x1203b1. Part of the
  * translation unit whose epilogue is in 0x118413 (docs/units.md), as far as
- * its last tie, 0x1202d9's jump to it. */
+ * its last tie, 0x1202d9's jump to it. Another object than unit_116d51.c's,
+ * which may reach as far as 0x118413 (docs/units.md). */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
 #include <stdlib.h>

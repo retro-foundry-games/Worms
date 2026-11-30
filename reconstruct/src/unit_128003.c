@@ -1,10 +1,23 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x128021-0x128183: the random
- * numbers, a number from a name and a picture drawn behind what is there.
- * Which translation units these are part of is not known (docs/units.md). */
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x128003-0x128183: the random
+ * numbers' state set and stepped, a number from a name and a picture drawn
+ * behind what is there. An object starts after 0x127ce5 and by 0x128055
+ * (docs/units.md); this file starts at 0x128003, the candidate the data
+ * favours, which is not shown. Whether these are in the object of
+ * unit_128183.c, which starts at 3 modulo 4 (at 0x127dff, 0x128003, 0x12808b
+ * or 0x128183), is not shown either. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
 
 #include "worms.h"
+
+/* 0x128003: sets the two halves of the random numbers' state (0x128021 steps
+ * it) from one 32-bit number. */
+void sub_128003(uint32_t seed)
+{
+    dat_33706a.field_1866 = seed & 0xffff;
+    dat_33706a.field_186a = (seed >> 16) & 0xffff;
+}
+
 
 /* 0x128021: the next random number from low to high: steps the 16 bits of
  * field_1866 and scales them to the range. */

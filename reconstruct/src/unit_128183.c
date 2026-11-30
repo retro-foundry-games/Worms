@@ -8,7 +8,8 @@
  * and a landscape made from a number. One translation unit, which starts at
  * 0x128183 or earlier: shared epilogues tie 0x128496 to 0x1299c9, and the
  * padding ahead of 0x129a13's jump table puts the object's start at 3 modulo 4
- * before 0x128496 (docs/units.md). */
+ * before 0x128496 (docs/units.md). Whether it also holds unit_128003.c, ahead
+ * of it, is not shown. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
 #include <stdlib.h>
