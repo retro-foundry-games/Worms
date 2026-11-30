@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **729** | 141,390 | 87.2% | 59.6% |
+| Byte-matched (identical to the original) | **730** | 142,056 | 87.3% | 59.9% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **93** | 54,279 | 11.1% | 22.9% |
+| Reconstructed, not matched | **92** | 53,613 | 11.0% | 22.6% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
