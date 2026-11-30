@@ -46,7 +46,6 @@ extern queued_t dat_1cfb50[];
 
 extern int32_t dat_172234;
 
-extern void sub_12a58e(void);
 
 void sub_1181f6(const uint8_t *src, uint8_t *dst, int width, int height,
                 int src_pitch, int dst_pitch);

@@ -43,8 +43,6 @@ extern int32_t dat_16f6d4;
 extern void sub_134a2f(void);
 /* One step of a flight from (old_x, old_y) towards (*x, *y), inferred: both
  * move *x and *y and return whether something was hit. */
-extern int sub_12a406(int worm, int *x, int *y, int old_x, int old_y,
-                      int *out1, int *out0);
 extern int sub_12b02a(int *x, int *y, int old_x, int old_y, int *out1,
                       int *out0);
 extern void sub_130edd(int x, int y, int worm);

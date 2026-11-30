@@ -415,6 +415,8 @@ extern int32_t dat_335510;
 
 /* 0x1642f9: the prompt; 0x164313 and 0x16433c lie inside two such lines */
 extern char dat_1642f9[], dat_164313[], dat_16433c[];
+/* 0x164365: inside the line after 0x16433c's, at the same place in it */
+extern char dat_164365[];
 /* 0x164374: weapon text lines */
 extern char dat_164374[][41];
 /* 0x16dcd3 */
@@ -1494,5 +1496,109 @@ int sub_1286e9(int x, int y);
 void sub_128cbe(int *px, int *py, int below);
 int sub_128fcb(int x, int y);
 int sub_129062(int x);
+
+/* 0x16f686: PCX state, inferred: replace palette entries, bytes per row and
+ * rows. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+    int32_t field_08;
+} pcx_state_t;
+STATIC_ASSERT(pcx_state_t_size, sizeof(pcx_state_t) == 0x0c);
+extern pcx_state_t dat_16f686;
+/* Unpack a 960x400 PCX picture and its colours, or one of any size
+ * (0x116c1f, 0x116c8f); a file's length, which exits without one
+ * (0x11650a); and reading up to `length` bytes of a file as one item. */
+int sub_116c1f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size);
+int sub_116c8f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size);
+int sub_11650a(const char *name);
+int sub_116752(const char *name, void *dst, int length);
+/* The landscape's theme and what its file of settings says: the water, the
+ * colours moved for a picture drawn to be (0x8888) and further numbers. */
+extern int32_t dat_16dd7b, dat_16dd7f, dat_16dd83, dat_16dd87, dat_16dd8b;
+extern int32_t dat_16dd8f;
+/* A file name that is being built. */
+extern char dat_1fcf90[];
+/* The value 0x110b94 saw last. */
+extern int32_t dat_3354cc;
+/* Settings of the options that more than one unit reads. */
+extern int32_t dat_171b78, dat_171ba0;
+void sub_110b94(void);
+void sub_129eb7(void);
+/* 0x129753: loads the landscape of the name in dat_1fcf90 and places on it. */
+void sub_129753(void);
+
+/* The worms and the objects put on the landscape, its lowest lines cleared,
+ * the first solid line of each column, and a picture of 320 lines' width
+ * copied to the landscape's, with the colours it replaces put aside and
+ * back. */
+void sub_1290fc(void);
+void sub_1292a8(void);
+void sub_129401(void);
+void sub_129419(void);
+void sub_129471(const uint8_t *src, uint8_t *dst);
+void sub_1294e1(const uint8_t *src, uint8_t *dst);
+void sub_129574(void);
+/* 0x1295a1 and 0x1296fe, of the landscape's loading. */
+void sub_1295a1(void);
+void sub_1296fe(int first, int second, int third);
+
+/* The landscape's whole making from a number, or from the file already
+ * loaded; and two plays of the theme's sound, at a worm's place or at a
+ * column in 1/512 pixel. */
+void sub_129a13(uint32_t seed);
+void sub_129e1b(int worm, int volume);
+void sub_129e61(int x, int volume);
+/* 0x1fce90: one entry per bit of the cell map: a 16x16 picture entered into
+ * it by 0x129ee3, and where. The use of `used` is inferred. */
+typedef struct {
+    int32_t used;
+    const uint8_t *picture;
+    int32_t x, y;
+} mapped_t;
+STATIC_ASSERT(mapped_t_size, sizeof(mapped_t) == 0x10);
+extern mapped_t dat_1fce90[16];
+void sub_129ee3(int bit, const uint8_t *picture, int x, int y);
+/* Where a file is read to, and a pointer that 0x129dd7 sets to it. */
+extern uint8_t dat_176350[];
+extern uint8_t *dat_35b8f0;
+/* Cleared by 0x129dd7. */
+extern int32_t dat_172238;
+/* A setting of the options. */
+extern int32_t dat_171ba4;
+
+/* The steps of making a landscape (unit_128258.c). */
+void sub_128258(int skip, int chance, int range, int first);
+void sub_128496(void);
+void sub_128517(const uint8_t *texture);
+void sub_128598(const uint8_t *strip, int mark);
+void sub_12862b(const uint8_t *strip, int mark);
+void sub_1286a7(void);
+void sub_12871f(void);
+void sub_128a7b(void);
+void sub_1299c9(void);
+
+/* 0x1116ed (unit_11041d.c). */
+int sub_1116ed(int x, int y, int *out_x, int *out_y, int dx);
+/* The worms' pictures in the cell map, and the keeping of what a copy draws
+ * over. */
+void sub_12a0c2(int bit);
+void sub_12a334(void);
+int sub_12a406(int worm, int *x, int *y, int old_x, int old_y, int *out1,
+               int *out0);
+void sub_12a58e(void);
+void sub_12a5b3(void);
+void sub_12a65c(const uint8_t *src, uint8_t *dst, int width, int height,
+                int src_pitch, int dst_pitch);
+void sub_12a747(void);
+
+/* The replay and the keys by scan code (unit_12a7e6.c), and 0x11041d. */
+void sub_11041d(void);
+void sub_110437(void);
+void sub_12a7e6(uint32_t keys);
+uint32_t sub_12a92b(void);
+void sub_12aa78(void);
+void sub_12ab9d(void);
+void sub_12acc2(void);
 
 #endif

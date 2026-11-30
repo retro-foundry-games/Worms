@@ -794,6 +794,84 @@ disassembly past the `ret` shows it.
   two equal is a zero, and prints as `(unsigned int)v3 ^ (unsigned int)v2`,
   the first index of the next loop.
 
+## Recurrences in the loading of a landscape
+
+- 0x1295a1 (of 34): ECX, the file's length set at 0x1295f5 (`mov ecx, eax`),
+  is the fourth argument of 0x116c8f at 0x12962a. Kuna gives it to
+  `sub_116752` at 0x12960e, which takes three, as `sub_116752(0x1fcf90,
+  0x176350,0x10000,v2)`, and prints `sub_116c8f` with three. The second time
+  round (0x12968b-0x1296aa) it does the same.
+- 0x1295a1, 0x129753 (of 14): the `push; push; call 0x14a29d; add esp, 8`
+  calls print as `sub_14a29d()`, or with live registers
+  (`sub_14a29d(0,0x30c8b0,0x10000,v2,v2,0x16197c)`).
+- 0x1296fe (of 27): the third parameter, in EBX, which the function does not
+  save, is an unset `v1`, and the signature has two parameters; the call at
+  0x129876 passes three.
+- 0x129753 (of 16): `sub_129eb7(sub_129401(&v7),&v7)` and
+  `sub_1290fc(&v7,0,v4)`: none of the three routines takes an argument.
+
+## 45. A register parameter pushed to serve as a local is lost (extends 27)
+
+- At 0x129ee9-0x129eea: `push eax; push ebx` after `sub esp, 0x1c` store the
+  first and third parameters as the two lowest locals (`add esp, 0x24` drops
+  all of it, and nothing pops them). Kuna prints `sub_129ee3(int a0,char
+  *a1,int a2)`: `a2` is ECX, the fourth, and EBX, the x the routine draws at,
+  is an unset `v3` in `dat_x = v3` and in every clipping test.
+- Cost: the signature is a parameter short and the picture's x reads as junk.
+- Workaround: match `add esp, N` at the end against the pushes.
+- Idea: a push of a register that no `pop` takes back is a store to a local.
+
+## Recurrences in the landscape made from a number
+
+- 0x129a13 (of 44): the arms of its switch enter two shared calls of
+  `sub_128258` at different places. The one printed as
+  `sub_128258(v3,v2,v4,v1)` takes its first argument from `v3` and its fourth
+  from `v1`; the one at 0x129b37, shared by cases 2 and 9, prints as
+  `sub_128258(v1,4,v4,v3)`, and case 13 as a copy of it marked
+  `crossjump-dupe`. Which constant is which argument is read from the
+  registers at each jump.
+- 0x129ad4-0x129ae8 (of 34): EDX = 0x81, loaded ahead of the call of 0x128517,
+  which takes one argument, is the second of 0x128598 after it; kuna prints
+  `sub_128517(0x1ea290,0x81); sub_128598(0x1f4290)`.
+- 0x129a13 (of 16): `sub_128003(a0,a1)`, `sub_129401(v2)`,
+  `sub_12871f(v3,v6,v5)`: one argument, none and none.
+- 0x129e1b, 0x129e61 (of 16): `sub_118357` and `sub_1183b9`, which take one,
+  print with four and five, and 0x129e1b gets three parameters for two.
+
+## 46. A local left unset on some path becomes a parameter
+
+- At 0x12a1eb: `y` lives in ECX and is set only when the worm's x is not 0
+  (0x12a25d); the comparison at 0x12a2cc reads it on both paths. The function
+  takes EAX alone (it pushes ECX at 0x12a1ec). Kuna prints `sub_12a1eb(int
+  a0,unsigned int a1,int a2)` with `a2` as that y, and `a1`, which is unused.
+- Cost: two parameters invented; every caller seems to pass too few.
+- Workaround: a register the function saves and pops is not its parameter.
+- Idea: with a callee-saved push at the entry, treat a later read of the
+  register before a write as an unset local.
+
+## Recurrences in the cell map's routines
+
+- 0x12a374 (of 27): the third parameter, y, in EBX, which the function does not
+  save, is an unset `v1`.
+- 0x12a65c (of 27): the width, in EBX, is an unset `v4`; six parameters print
+  as five.
+- 0x12a346, 0x12a406 (of 14, 36 and 38): both forward arguments, two and three
+  of them on the stack, to one call and return its EAX. They print as `void`,
+  with `sub_1116ed(a1)` of five arguments and `sub_12b02a(a1)` of six.
+
+## Recurrences in the replay's routines
+
+- 0x12ae82 (of 27): the third parameter, dx, in EBX, which the function does
+  not save, is an unset `v5`, and the signature has three parameters of four.
+- 0x12ae82 (of 31): the new x and y of the view are built in EBX (`lea
+  ebx,[edx-0x300]; mov [0x338b94],ebx` at 0x12af7c). For y, kuna prints
+  `dat_338b98 = -0x120; ... dat_338b98 = a1 * 4 + dat_338b98;`: a store of
+  -0x120 to the global that the program never makes, with a `goto` over it.
+- 0x12ae97-0x12aec5 (of 32): `abs` prints as `(v ^ v >> 0x1f) - (v >> 0x1f)`.
+- 0x12acc2 (of 16): `sub_120718(0,a1)` and `sub_1152d1(sub_11147f(),1)` give
+  one- and no-argument routines more, and the function two parameters for
+  none; `sub_118357` gets two and three for one.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,

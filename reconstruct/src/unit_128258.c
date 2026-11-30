@@ -1,10 +1,16 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x128258-0x12871f: pictures
- * placed on the landscape's surface, the marking of its solid runs, textures
- * put into them, its clearing and single pixels of it. 0x128517 jumps into
- * 0x128496, so these two are in one translation unit; nothing found ties
- * 0x128258 to them (docs/units.md). */
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x128258-0x129a13: the
+ * landscape's picture made and loaded. Pictures placed on its surface, the
+ * marking of its solid runs, textures, its clearing and single pixels; a line
+ * of surface drawn at random, a bridge, places for things to stand on it and
+ * tests of a place; the worms and the objects of 0x337182 put on it; the
+ * pictures drawn by hand that belong to a landscape file, and the loading of
+ * such a file with its line of settings. Shared epilogues make 0x128496 to the
+ * end one translation unit; nothing found ties 0x128258 to them
+ * (docs/units.md). */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "worms.h"
 
@@ -15,16 +21,34 @@ typedef struct {
 STATIC_ASSERT(rect16e994_t_size, sizeof(rect16e994_t) == 0x10);
 extern rect16e994_t dat_16e994[];
 
-extern uint8_t dat_1ea290[];
+/* The sine table the surface follows, one value per degree, scaled by 65536
+ * (inferred from the division). */
+extern const int32_t dat_16530f[360];
 
-/* Per column of the landscape: the line its first marked run starts at, as
- * 0x128496 finds it, 0 for none. */
-extern int32_t dat_30b9b0[960];
+/* The parts of the palette that 0x129471 and 0x1294e1 put aside: 16 and 48
+ * colours of 4 bytes. */
+extern uint8_t dat_3590b0[64];
+extern uint8_t dat_3590f0[192];
 
-/* 0x12808b of unit_128021.c. */
-extern void sub_12808b(const uint8_t *src, int sx, int sy, int width, int height,
-                       uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
-                       int unused, int mirrored);
+/* A pair of numbers per sound at 0x16ddf3, the first a sound's number and the
+ * second its rate, both inferred; 0x110065 and 0x110096 read it. */
+typedef struct {
+    int32_t field_00;
+    int32_t field_04;
+} sound_rate_t;
+STATIC_ASSERT(sound_rate_t_size, sizeof(sound_rate_t) == 8);
+extern sound_rate_t dat_16ddf3[];
+/* The rate that goes with each of the numbers a landscape's settings name. */
+extern int32_t dat_16ddbb[14];
+/* The values the three settings of 0x1296fe choose among. */
+extern int32_t dat_1721e0[3], dat_1721ec[3], dat_1721f8[4];
+
+/* The extensions "BK1", "BK2", "PCX" and "INF", and the settings of a
+ * landscape without a file of them. */
+extern char dat_161978[], dat_16197c[], dat_161980[], dat_161984[];
+extern char dat_161988[];
+
+extern int sub_131b8c(int x, int y);
 
 /* 0x128258: stands pictures on the landscape's surface: at every twelfth
  * column that has one, if a draw of 0 to `chance` gives 0, picture `first` plus
@@ -190,4 +214,586 @@ int sub_1286e9(int x, int y)
     if (x >= 0 && x < 960 && y >= 0 && y < 400)
         return dat_2addb0[y * 960 + x];
     return 0;
+}
+
+
+
+/* 0x12871f: draws a line of pixels of the value 1 across the empty landscape,
+ * from the left edge until its pen leaves the right one: its height follows a
+ * sine whose angle, base and amplitude wander at random, and where the angle's
+ * half turn is within 40 of its ends the pen may turn back for a stretch. It
+ * also finds the leftmost and rightmost columns of its stretches more than 80
+ * wide above line 330, which nothing reads. The body differs: ours has other
+ * stack slots, makes the first assignments in another order and is 4 bytes
+ * shorter. */
+void sub_12871f(void)
+{
+    int x, angle, base, amplitude, amplitude_step, turn, thicken, level, dir,
+        y, left, right, first, last;
+
+    first = 960;
+    left = 960;
+    x = 0;
+    thicken = sub_128021(50, 100);
+    angle = sub_128021(0, 359);
+    right = -1;
+    last = -1;
+    dir = 1;
+    if (angle % 180 < 40 || angle % 180 > 140)
+        level = 1;
+    else
+        level = 0;
+    base = sub_128021(250, 350);
+    amplitude = sub_128021(50, 150);
+    amplitude_step = sub_128021(-1, 1);
+    turn = sub_128021(25, 50);
+    while (x < 960) {
+        if (sub_128021(0, 1) == 0) {
+            angle = (angle + sub_128021(0, 1)) % 360;
+            if (angle % 180 < 40 || angle % 180 > 140)
+                level = 1;
+            else
+                level = 0;
+        }
+        y = base + amplitude * dat_16530f[angle] / 65536;
+        if (x >= 0 && y < 399) {
+            if (sub_1286e9(x, y - 1) == 128 && sub_1286e9(x, y) == 128
+                && sub_1286e9(x, y + 1) == 128) {
+                if (y < 330) {
+                    if (x < left)
+                        left = x;
+                    if (x > right)
+                        right = x;
+                }
+                if ((y >= 330 || x == 0 || x == 959) && right > -1) {
+                    if (right - left > 80) {
+                        if (left < first)
+                            first = left;
+                        if (right > last)
+                            last = right;
+                    }
+                    left = 960;
+                    right = -1;
+                }
+                sub_1286bc(x, y, 1);
+                y++;
+                if (level == 1) {
+                    if (dir == -1) {
+                        sub_1286bc(x, y, 1);
+                        dir = 1;
+                        thicken = sub_128021(50, 100);
+                    }
+                } else if (sub_128021(0, thicken) == 0) {
+                    sub_1286bc(x, y, 1);
+                    if (dir == 1)
+                        dir = -1;
+                    else
+                        dir = 1;
+                    thicken = sub_128021(50, 100);
+                }
+                x += dir;
+            }
+        } else {
+            if (level == 1 && dir == -1) {
+                dir = 1;
+                thicken = sub_128021(50, 100);
+            }
+            x += dir;
+        }
+        if (level == 1) {
+            amplitude += amplitude_step;
+            if (amplitude < 50)
+                amplitude = 50;
+            if (amplitude > 150)
+                amplitude = 150;
+            if (sub_128021(0, turn) == 0) {
+                turn = sub_128021(25, 50);
+                amplitude_step = sub_128021(-1, 1);
+            }
+        }
+        base += sub_128021(-1, 1);
+        if (base < 250)
+            base = 250;
+        if (base > 350)
+            base = 350;
+    }
+}
+
+/* 0x128a7b: draws a bridge over the first gap it finds: from the first column
+ * from 48 whose surface is within lines 100 to 334, goes right to a column
+ * before one whose surface is outside lines 100 to 366, where the bridge
+ * starts at that column's height, and on to a column at least 128 further
+ * whose surface is within 8 lines of that height, giving up after 128 columns
+ * that are not. It then draws the bridge's pieces and makes its line the
+ * surface of the columns under it. */
+void sub_128a7b(void)
+{
+    int x, start, end, level, count, i;
+
+    x = 48;
+    while ((dat_30b9b0[x] < 100 || dat_30b9b0[x] > 334) && x < 960)
+        x++;
+    start = 0;
+    end = 0;
+    level = 0;
+    while (start == 0 && x < 960) {
+        x++;
+        if (dat_30b9b0[x] > 366 || dat_30b9b0[x] < 100) {
+            start = x - 1;
+            level = dat_30b9b0[x - 1];
+        }
+    }
+    count = 0;
+    while (start != 0 && end == 0 && x < 960) {
+        x++;
+        if (dat_30b9b0[x] < 366 && dat_30b9b0[x] > 100) {
+            if (x < start + 128)
+                start = 0;
+            if (dat_30b9b0[x] < level - 8 || dat_30b9b0[x] > level + 8) {
+                count++;
+                if (count > 128)
+                    start = 0;
+            } else {
+                end = x - 96;
+            }
+        }
+    }
+    if (start != 0 && end != 0) {
+        level -= 12;
+        x = start - 32;
+        sub_12808b(dat_1ea290, 224, 175, 32, 25, dat_2addb0, x,
+                   level, 320, 960, 400, 0);
+        level -= 16;
+        x += 32;
+        sub_12808b(dat_1ea290, 224, 175, 32, 25, dat_2addb0, x,
+                   level, 320, 960, 400, 0);
+        while (x < end) {
+            x += 32;
+            sub_12808b(dat_1ea290, 256, 175, 32, 9, dat_2addb0, x,
+                       level, 320, 960, 400, 0);
+        }
+        x += 32;
+        sub_12808b(dat_1ea290, 288, 175, 32, 25, dat_2addb0, x,
+                   level, 320, 960, 400, 0);
+        x += 32;
+        sub_12808b(dat_1ea290, 288, 175, 32, 25, dat_2addb0, x,
+                   level + 16, 320, 960, 400, 0);
+        for (i = start - 8; i < x && i < 960; i++)
+            dat_30b9b0[i] = level;
+    }
+}
+
+/* 0x128cbe: draws a column from 32 to 928 whose surface is within lines 32 to
+ * 334, and a line of it for something to stand on, with the cell map left out
+ * of what is solid: with `below` 0, the first solid line from 16 down, or 400.
+ * Else it goes up from line 366: up to what is solid, and on through it; if 5
+ * lines under where that ends is solid, it starts again from the top and goes
+ * down to what is solid. */
+void sub_128cbe(int *px, int *py, int below)
+{
+    int x, y;
+
+    dat_33706a.field_1864 = 0;
+    x = sub_135992(0, 0x380) + 32;
+    while (dat_30b9b0[x] < 32 || dat_30b9b0[x] > 334)
+        x = sub_135992(0, 0x380) + 32;
+    if (below != 0) {
+        y = 366;
+        if (!SOLID(x, y)) {
+            while (!SOLID(x, y--) && y > 16)
+                ;
+        }
+        while (SOLID(x, y--) && y > 16)
+            ;
+        y += 3;
+        if (SOLID(x, y - 8)) {
+            y = 0;
+            while (!SOLID(x, y++) && y < 400)
+                ;
+        }
+    } else {
+        y = 16;
+        while (!SOLID(x, y) && y < 400)
+            y++;
+    }
+    *px = x;
+    *py = y;
+}
+
+/* 0x128fcb: whether a place, in 512ths of a pixel, is within 23 pixels both
+ * ways of one of the 16 worms' field_18 and field_1c, or on line 16 or above or
+ * line 374 or below. */
+int sub_128fcb(int x, int y)
+{
+    int i, found;
+
+    x /= 512;
+    y /= 512;
+    found = 0;
+    for (i = 0; i < 16 && !found; i++) {
+        if ((abs(dat_33706a.field_04d8[i].field_18 / 512 - x) < 24
+             && abs(dat_33706a.field_04d8[i].field_1c / 512 - y) < 24)
+            || y <= 16 || y >= 374)
+            found = 1;
+    }
+    return found;
+}
+
+/* 0x129062: the first solid line of a column from 16 down, above line 334, or
+ * -1. */
+int sub_129062(int x)
+{
+    int y;
+
+    y = 16;
+    while (y < 334 && !SOLID(x, y))
+        y++;
+    if (y >= 334)
+        y = -1;
+    return y;
+}
+
+
+/* 0x1290fc: places the worms of the match's sides. With dat_1719b0 set, each at
+ * a place of 0x128cbe's, from above and from below by turns, that is clear of
+ * the others, in 513 tries. Else each side's four, 24 columns apart and 128
+ * between sides, from column 32, each at the first line 0x129062 gives from the
+ * next column on. Sets dat_16f3a4 if one cannot be placed. The loop that is to
+ * skip columns by their surface asks for it to be under line 8 and over line
+ * 334 at once, and never runs. */
+void sub_1290fc(void)
+{
+    int x, y, i, j, n, below, placed;
+
+    x = 0;
+    y = 0;
+    below = 0;
+    if (dat_1719b0 != 0) {
+        for (i = 0; i < dat_16dcd3 * 4; i++) {
+            n = 0;
+            do {
+                sub_128cbe(&x, &y, below);
+                below ^= 1;
+            } while (sub_128fcb(x << 9, y << 9) && n++ < 512);
+            if (n < 512) {
+                dat_33706a.field_04d8[i].field_18 = x << 9;
+                dat_33706a.field_04d8[i].field_1c = (y - 1) << 9;
+                dat_33706a.field_04d8[i].field_20 =
+                    dat_33706a.field_04d8[i].field_18;
+                dat_33706a.field_04d8[i].field_24 =
+                    dat_33706a.field_04d8[i].field_1c;
+            } else {
+                dat_16f3a4 = 1;
+            }
+        }
+    } else {
+        placed = 0;
+        x = 32;
+        for (i = 0; i < dat_16dcd3 && x < 960; i++) {
+            while (dat_30b9b0[x] < 8 && dat_30b9b0[x] > 334 && x < 928)
+                x++;
+            for (j = 0; j < 4; j++) {
+                y = -1;
+                while (y < 0 && x < 928) {
+                    x++;
+                    y = sub_129062(x);
+                }
+                if (x < 928) {
+                    dat_33706a.field_04d8[i * 4 + j].field_18 = x << 9;
+                    dat_33706a.field_04d8[i * 4 + j].field_1c = y << 9;
+                    placed++;
+                }
+                x += 24;
+            }
+            x += 128;
+        }
+        if (placed < dat_16dcd3 * 4)
+            dat_16f3a4 = 1;
+    }
+}
+
+/* 0x1292a8: places the dat_171a3c objects of field_0118, each 2 lines above a
+ * place of 0x128cbe's that is clear of the worms, of what 0x131b8c looks for
+ * and of what is solid, in 513 tries; one that cannot be placed gets 0 as its
+ * field_00. With dat_171b98 set, one in five gets -1 in field_1c. */
+void sub_1292a8(void)
+{
+    int x, y, i, n;
+
+    for (i = 0; i < dat_171a3c; i++) {
+        n = 0;
+        do {
+            sub_128cbe(&x, &y, 0);
+            y -= 2;
+        } while ((sub_128fcb(x << 9, y << 9) || sub_131b8c(x, y)
+                  || SOLID(x, y)) && n++ < 512);
+        if (n < 512) {
+            dat_33706a.field_0118[i].field_10 = 0;
+            dat_33706a.field_0118[i].field_14 = 0;
+            dat_33706a.field_0118[i].field_18 = 0;
+            dat_33706a.field_0118[i].field_00 = x << 9;
+            dat_33706a.field_0118[i].field_20 = 0;
+            dat_33706a.field_0118[i].field_04 = y << 9;
+            if (dat_171b98 != 0 && sub_128021(0, 4) == 0)
+                dat_33706a.field_0118[i].field_1c = -1;
+            else
+                dat_33706a.field_0118[i].field_1c = 0;
+            dat_33706a.field_0118[i].field_24 = 0;
+        } else {
+            dat_33706a.field_0118[i].field_00 = 0;
+        }
+    }
+}
+
+/* 0x129401: empties the landscape's lines 384 to 399. */
+void sub_129401(void)
+{
+    int i;
+
+    for (i = 384 * 960; i < 400 * 960;)
+        dat_2addb0[i++] = 128;
+}
+
+/* 0x129419: notes in dat_30b9b0 the first line of each column that is not
+ * empty, 0 where the column is. */
+void sub_129419(void)
+{
+    int x, y;
+
+    for (x = 0; x < 960; x++) {
+        dat_30b9b0[x] = 0;
+        y = 0;
+        for (; y < 400; y++) {
+            if (dat_2addb0[y * 960 + x] != 128) {
+                dat_30b9b0[x] = y;
+                y = 400;
+            }
+        }
+    }
+}
+
+/* 0x129471: copies a picture of 200 lines of 320 pixels to lines of 324, adding
+ * 16 to each pixel and repeating each line's first 4 after it; fills the 56
+ * lines after it with the colour at the start of the next to last of its
+ * lines; and puts 16 colours of dat_3350b0 aside. */
+void sub_129471(const uint8_t *src, uint8_t *dst)
+{
+    int i, y;
+    uint8_t c;
+    uint8_t fill;
+
+    for (y = 0; y < 200; y++) {
+        for (i = 0; i < 320; i++) {
+            c = src[i];
+            c += 16;
+            dst[i] = c;
+        }
+        *(int32_t *)(dst + 320) = *(int32_t *)dst;
+        src += 320;
+        dst += 324;
+    }
+    dst -= 324;
+    fill = dst[-324];
+    for (i = 0; i < 56 * 324; i++)
+        dst[i] = fill;
+    for (i = 0; i < 64;) {
+        dat_3590b0[i] = dat_3350b0[i];
+        i++;
+    }
+}
+
+/* 0x1294e1: as 0x129471, for a picture whose pixels of 0 become 128 and the
+ * others move by 128; puts 48 colours aside. */
+void sub_1294e1(const uint8_t *src, uint8_t *dst)
+{
+    int i;
+    uint8_t c;
+    int y;
+    uint8_t fill;
+
+    y = 0;
+    while (y < 200) {
+        for (i = 0; i < 320; i++) {
+            c = src[i];
+            if (c == 0)
+                c = 128;
+            else
+                c += 128;
+            dst[i] = c;
+        }
+        *(int32_t *)(dst + 320) = *(int32_t *)dst;
+        src += 320;
+        dst += 324;
+        y++;
+    }
+    dst -= 324;
+    fill = dst[-324];
+    for (i = 0; i < 56 * 324; i++)
+        dst[i] = fill;
+    for (i = 0; i < 192;) {
+        dat_3590f0[i] = dat_3350b0[i];
+        i++;
+    }
+}
+
+/* 0x129574: puts the colours set aside back into dat_3350b0, from its 17th and
+ * its 129th colour. */
+void sub_129574(void)
+{
+    int i;
+
+    for (i = 0; i < 64;) {
+        dat_3350b0[64 + i] = dat_3590b0[i];
+        i++;
+    }
+    for (i = 0; i < 192;) {
+        dat_3350b0[512 + i] = dat_3590f0[i];
+        i++;
+    }
+}
+
+
+/* 0x1295a1: loads the pictures "BK1" and "BK2" beside the file named in
+ * dat_1fcf90, if the first is there, with dat_16f686's first field set, and
+ * puts the name's extension back to "PCX". A picture is read only if it is
+ * shorter than 0x10000 bytes. dat_16dd87 is 0x8888 once the pictures are the
+ * file's own. */
+void sub_1295a1(void)
+{
+    int length;
+    char *ext;
+
+    dat_16dd87 = 0;
+    dat_16dd83 = -1;
+    dat_16f686.field_00 = 1;
+    ext = &dat_1fcf90[strlen(dat_1fcf90) - 3];
+    sub_14a29d(ext, dat_161978);
+    length = sub_11655b(dat_1fcf90);
+    if (length != 0) {
+        if (sub_116752(dat_1fcf90, dat_176350, 0x10000) == 0) {
+            if (sub_116c8f(dat_176350, dat_2addb0, dat_3350b0, length)) {
+                sub_129471(dat_2addb0, dat_30c8b0);
+                dat_16dd87 = 0x8888;
+                ext = &dat_1fcf90[strlen(dat_1fcf90) - 3];
+    sub_14a29d(ext, dat_16197c);
+                length = sub_11655b(dat_1fcf90);
+                if (sub_116752(dat_1fcf90, dat_176350, 0x10000) == 0) {
+                    if (sub_116c8f(dat_176350, dat_2addb0, dat_3350b0, length))
+                        sub_1294e1(dat_2addb0, dat_320cb0);
+                } else {
+                    dat_16dd87 = 0;
+                }
+            }
+        }
+    }
+    ext = &dat_1fcf90[strlen(dat_1fcf90) - 3];
+    sub_14a29d(ext, dat_161980);
+    dat_16f686.field_00 = 0;
+}
+
+/* 0x1296fe: looks up three settings, each held to its table's entries. */
+void sub_1296fe(int first, int second, int third)
+{
+    if (first < 0)
+        first = 0;
+    if (first > 2)
+        first = 2;
+    dat_33706a.field_1952 = dat_1721e0[first];
+    if (second < 0)
+        second = 0;
+    if (second > 2)
+        second = 2;
+    dat_33706a.field_1956 = dat_1721ec[second];
+    if (third < 0)
+        third = 0;
+    if (third > 3)
+        third = 3;
+    dat_33706a.field_195a = dat_1721f8[third];
+}
+
+/* 0x129753: loads the landscape file named in dat_1fcf90: its pictures
+ * (0x1295a1), the picture itself, after clearing its first 32 lines, and the
+ * numbers of the file "INF" beside it, or else "1,1,1,0,0,0": the three of
+ * 0x1296fe, the colours' move unless the landscape has pictures of its own
+ * (then the number is passed over), dat_16dd8b and, less 3, dat_16dd8f. Then
+ * puts the worms and the objects on it. Sets dat_16f3a4 if the picture cannot
+ * be loaded. */
+void sub_129753(void)
+{
+    int length;
+    char *ext;
+    char *p;
+    int a, b, c;
+    int i;
+
+    dat_16dd87 = 0;
+    sub_1295a1();
+    length = sub_11650a(dat_1fcf90);
+    sub_11666b(dat_1fcf90, dat_176350);
+    if (!sub_116c1f(dat_176350, dat_2addb0, dat_3350b0, length)) {
+        dat_16dd7f = -1;
+        dat_16dd83 = -1;
+        dat_16f3a4 = 1;
+        dat_16dd7b = 0;
+        return;
+    }
+    for (i = 0; i < 32 * 960; i += 4)
+        *(uint32_t *)(dat_2addb0 + i) = 0x80808080;
+    ext = &dat_1fcf90[strlen(dat_1fcf90) - 3];
+    sub_14a29d(ext, dat_161984);
+    sub_14a29d((char *)dat_1ea290, dat_161988);
+    sub_116752(dat_1fcf90, dat_1ea290, 128);
+    p = (char *)dat_1ea290;
+    a = strtol(p, &p, 10);
+    p++;
+    b = strtol(p, &p, 10);
+    p++;
+    c = strtol(p, &p, 10);
+    p++;
+    sub_1296fe(a, b, c);
+    if (dat_16dd87 != 0x8888) {
+        dat_16dd87 = strtol(p, &p, 10);
+        p++;
+        if (dat_16dd87 > 5)
+            dat_16dd87 = 0;
+        if (dat_16dd87 < 0)
+            dat_16dd87 = 0;
+    } else {
+        sub_129574();
+        strtol(p, &p, 10);
+        p++;
+    }
+    dat_16dd8b = strtol(p, &p, 10);
+    p++;
+    if (dat_16dd8b > 3)
+        dat_16dd8b = 0;
+    if (dat_16dd8b < 0)
+        dat_16dd8b = 0;
+    dat_16dd8f = strtol(p, &p, 10) + 3;
+    p++;
+    if (dat_16dd8f < 3)
+        dat_16dd8f = 3;
+    if (dat_16dd8f > 13)
+        dat_16dd8f = 13;
+    dat_16ddf3[18].field_00 = dat_16dd8f;
+    dat_16ddf3[18].field_04 = dat_16ddbb[dat_16dd8f];
+    sub_129419();
+    dat_3354d0 = -1;
+    dat_3354cc = -1;
+    sub_110b94();
+    sub_129401();
+    sub_129eb7();
+    dat_16f3a4 = 0;
+    sub_1290fc();
+    sub_1292a8();
+    dat_16dd7b = 0;
+    if (dat_16f3a4 != 0 && dat_171ba0 != 0)
+        dat_16dce3 = 0;
+}
+
+/* 0x1299c9: the third setting of 0x1296fe as the options have it, not held to
+ * the table's entries. */
+void sub_1299c9(void)
+{
+    dat_33706a.field_195a = dat_1721f8[dat_171b78];
 }

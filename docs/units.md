@@ -76,6 +76,7 @@ reconstructed:
 | `unit_1160a9.c` | 0x1160a9-0x116d51 | jumps back into 0x1160a9, 0x11614b, 0x116210 and 0x116820, the last from 0x116bbf; 0x116c8f jumps into 0x116c1f |
 | `unit_116d51.c` | 0x116d51-0x1183b9 | 0x117cb7 and 0x1180c2 jump into 0x117e20 |
 | `unit_120417.c` | 0x120417-0x127dac | the unit at 0x1203b1 (below) |
+| `unit_128258.c` | 0x128258-0x129a13 | jumps into 0x128496, 0x12862b, 0x1290fc and 0x1296fe, the last from 0x1299c9 (below) |
 | `unit_1183b9.c` | 0x1183b9-0x1203b1 | jumps to 0x118495-0x118499 in 0x118413, the last from 0x11e6d6; also to the call at 0x119781 in 0x11969a, to the epilogue at 0x11917c in 0x118e53, to the one in 0x11b566, and among the routines that choose a weapon; later ones from 0x11e77f to 0x11cfe9, from 0x11eb40, 0x11ef72 and 0x11f2dd to the epilogue in 0x11b566, and from 0x11f2dd on to 0x118498, the last from 0x1202d9 |
 
 The table of bounds above ends that range at 0x120435. That tie came from
@@ -96,7 +97,8 @@ other), before 0x117cb7, after 0x1180c2 and before 0x118413.
 
 `unit_1160a9.c` is compiled with `-bt=dos` as a whole, which costs no match.
 
-`unit_11041d.c`, `unit_1183b9.c` and `unit_120417.c` are compiled with `-ox`,
+`unit_11041d.c`, `unit_1183b9.c`, `unit_120417.c` and the files from 0x127dac
+on are compiled with `-ox`,
 `unit_1160a9.c` and `unit_116d51.c` with the default `-oax`
 (docs/bytematching.md). Nothing here shows two of these files to be one unit, so
 each has its own flags. The counts and byte differences under "What merging
@@ -261,12 +263,43 @@ neither 0x127ddc nor 0x127dff (`UNLISTED`).
 
 0x128496 starts the next tied range (to 0x1299c9). Jumps into its epilogue come
 from 0x128517 (0x128593), 0x12871f (0x128a76), 0x128a7b (0x128cb9), 0x129062
-(0x1290f7), 0x1290fc (0x1292a3) and 0x129419 (0x12946c); 0x129471 (0x1294dc)
-and 0x1294e1 (0x12956f) jump into the epilogue of 0x12862b, and 0x1292a8
-(0x1293fc) into the end of 0x1290fc. So 0x128496-0x1295a1 at least is one unit.
-`unit_128258.c` (0x128258-0x12871f), `unit_12871f.c` (0x12871f-0x1290fc) and
-`unit_1290fc.c` (0x1290fc-0x1295a1) hold it as three batches and **belong in one
-file**: those jumps from the later two reach their targets only then. Nothing
-found ties 0x128258, ahead of the range, to it or to 0x128183 before it, or
-parts it from either. The three files are compiled with `-ox`, under which most
-of the forms that match read as the program.
+(0x1290f7), 0x1290fc (0x1292a3), 0x129419 (0x12946c), 0x1295a1 (0x1296f9, to
+0x128510) and 0x129753 (0x1297bd, 0x1299ab, 0x1299b8, 0x1299c4, to 0x12850d);
+0x129471 (0x1294dc) and 0x1294e1 (0x12956f) jump into the epilogue of 0x12862b,
+0x1292a8 (0x1293fc) into the end of 0x1290fc, and 0x1299c9 (0x1299d5) into the
+store and return of 0x1296fe (0x12974d). So 0x128496-0x1299c9 at least is one
+unit. `unit_128258.c` holds 0x128258-0x129a13, compiled with `-ox`, under which
+the forms that match read as the program.
+
+**The unit reaches further both ways**, by the alignment of 0x129a13's jump
+table (above: from the start of the object's code). The table is at 0x1299db,
+and the byte ahead of it, at 0x1299da, is a `nop` after 0x1299c9's final jump:
+padding that only the compiler of one object puts there, as the segment is byte
+aligned and nothing else is padded between functions here. So 0x129a13 is in the
+unit of 0x1299c9. The object's code then starts at an address that is 3 modulo
+4: 0x128258 (0) and 0x128496 (2) are not, and the nearest routines that are, are
+0x128183 and 0x128003. So the unit begins at 0x128183 or before, and 0x128183
+and 0x128258 are in it. `unit_128021.c` (0x128021-0x128258), `unit_128258.c`
+and `unit_129a13.c` (0x129a13-0x12a0c2) stay three files: every function of the
+first matches as it is, and no jump found ties the third's routines to the
+others. Nothing says whether 0x129a13's followers up to 0x12a0c2, where the
+next tied range starts, belong to this unit or to that one.
+
+## From 0x12a0c2
+
+0x12a0c2 (0x12a1e6) jumps to the pops of 0x12a1eb's epilogue (0x12a32d), as
+0x12a5b3 (0x12a657) does, and 0x12a44a (0x12a45b, 0x12a589) to the `add esp, 4`
+ahead of them. 0x12acc2 (0x12ae6b-0x12ae7d) jumps to 0x12a32e too.
+`unit_12a0c2.c` holds 0x12a0c2-0x12b02a of it, compiled with `-ox`, under which
+its matches read as the program; 0x12acc2 matches only with 0x12a1eb in the same
+file. The code map does not list 0x12a44a, which nothing calls by address (no
+call, jump or dword names it); `bytematch.py` has it in `UNLISTED`, without
+which its bytes count as 0x12a406's.
+
+Joining the files of 0x128258-0x12871f, 0x12871f-0x1290fc, 0x1290fc-0x1295a1
+and 0x1295a1-0x129a13 loses no match and gains ten: 0x128a7b, 0x129062,
+0x1290fc, 0x1292a8, 0x129419, 0x129471, 0x1294e1, 0x1295a1 and 0x1299c9, and
+0x1296fe, which matched before, stays; 0x129753 went from 26 bytes differing to
+5 (it matches since, with a statement moved), and 0x12871f from 716 to 714. Without 0x1295a1-0x129a13 the first three
+files lost 0x128496 and 0x128517 when joined, the shared epilogue landing in
+0x1290fc: where the copy is kept depends on the whole file (above).

@@ -35,14 +35,6 @@ typedef struct {
 } pcx_t;
 STATIC_ASSERT(pcx_t_size, sizeof(pcx_t) == 0x80);
 
-/* PCX state, inferred: replace palette entries, bytes per row and rows. */
-typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-} pcx_state_t;
-STATIC_ASSERT(pcx_state_t_size, sizeof(pcx_state_t) == 0x0c);
-
 /* The text of the checksum failure. */
 extern char dat_16058c[];
 /* "rb", the two messages and the packed files' mark. */
@@ -68,8 +60,6 @@ extern void (__interrupt __far *dat_343600)(void);
 extern void (__interrupt __far *dat_343612)(void);
 /* Where a packed file is read to before it is unpacked. */
 extern uint8_t dat_338bd8[0xa000];
-/* 0x16f686 */
-extern pcx_state_t dat_16f686;
 /* Colours of four bytes, the first one 0, which replace the picture's first 16
  * and last 80. */
 extern uint32_t dat_1fd130[256];
@@ -84,7 +74,6 @@ extern void __interrupt __far sub_116420(void);
 void __interrupt __far sub_116210(void);
 void sub_116339(void);
 int sub_11614b(const uint8_t *src, uint8_t *dst);
-int sub_11650a(const char *name);
 int sub_1165c5(const char *name);
 void sub_1167f6(int x, int y);
 void sub_116b3b(const uint8_t *data, uint8_t *palette, int size);

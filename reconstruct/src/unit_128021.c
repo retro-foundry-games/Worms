@@ -6,14 +6,6 @@
 
 #include "worms.h"
 
-/* 0x12a65c: called with a copy's pointers and sizes while dat_16dd6f is set;
- * not reconstructed. */
-extern void sub_12a65c(const uint8_t *src, uint8_t *dst, int width, int height,
-                       int src_pitch, int dst_pitch);
-
-void sub_12808b(const uint8_t *src, int sx, int sy, int width, int height,
-                uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
-                int unused, int mirrored);
 void sub_128183(const uint8_t *src, int sx, int sy, int width, int height,
                 uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
                 int bottom);

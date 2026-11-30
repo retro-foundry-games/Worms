@@ -121,19 +121,20 @@ extern rank_t dat_3439bc[80];
 extern char dat_16173e[], dat_16174d[], dat_16175c[];
 
 /* The first page of the game options: its settings (meanings inferred from
- * their values), and its eleven lines. */
-extern int32_t dat_1719b0, dat_171a3c, dat_171a40;
+ * their values; worms.h has some), and its eleven lines. */
+extern int32_t dat_171a40;
 extern char *dat_171fa3[11];
 extern char dat_161798[], dat_16177b[];
 
 /* The second page's settings that only the page itself is seen to use
  * (worms.h has the others), and its eleven lines. */
-extern int32_t dat_171b74, dat_171b78, dat_171b84, dat_171b88;
+extern int32_t dat_171b74, dat_171b84, dat_171b88;
 extern char *dat_171fcf[11];
 extern char dat_1617a6[];
 
-/* The third page's settings (meanings not known) and its five lines. */
-extern int32_t dat_171b94, dat_171b98, dat_171b9c, dat_171ba0, dat_171ba4;
+/* The third page's settings (meanings not known; worms.h has some) and its
+ * five lines. */
+extern int32_t dat_171b94, dat_171b9c;
 extern char *dat_171ffb[5];
 extern char dat_1617bb[], dat_1617d0[], dat_1617e2[], dat_1617ec[];
 /* The line with the password, "PASSWORD:" with what is typed from its 10th

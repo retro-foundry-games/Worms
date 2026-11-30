@@ -423,6 +423,10 @@ pitches are inferred).
   bytes, those of 0x1276dd's two characters.
 - 0x163f60: nine lines of 41 bytes, credits; 0x127dff compares the sum of
   their checksums (0x127ddc) with 0x685d4392 and exits if it differs.
+- Open: `dat_164313`, `dat_16433c` and `dat_164365` lie at column 26 of rows 0,
+  1 and 2 of 41-byte lines from `dat_1642f9`, so they are likely entries of one
+  `char [][41]` table, still declared apart in `worms.h`. Retyping them needs
+  `unit_11041d.c`, which uses them, matched again.
 
 ## The clipped copies (0x12808b-0x128258)
 
@@ -450,3 +454,41 @@ pitches are inferred).
   0x1294e1 put 16 and 48 four-byte colours of 0x3350b0 aside (bytes 0 on of
   each); 0x129574 puts them back at 0x3350b0 + 0x40 and + 0x200, at colours 16
   and 128 on, as far on as the two routines move the pixels.
+
+## What the loading of a landscape uses
+
+- 0x16ddf3: records of 8 bytes, two `int32_t`, indexed by `*8` (0x110074,
+  0x11009c, 0x1100df): the first goes to 0x13c2a4 and the second to 0x335518, a
+  sound's number and rate (inferred). 0x129753 writes record 18 (0x16de83),
+  the number being the landscape's own; their number is not known.
+- 0x16ddbb: `int32_t[14]`, ending where 0x16ddf3 starts; 0x129753 takes
+  record 18's second value from entry 3 to 13.
+- 0x1721e0, 0x1721ec and 0x1721f8: `int32_t[3]`, `[3]` and `[4]`, whose
+  values 0x1296fe puts into 0x3389bc, 0x3389c0 and 0x3389c4 (0x1299c9 the last,
+  by 0x171b78).
+- A landscape file's pictures drawn by hand have its name with the extensions
+  "BK1" and "BK2"; "PCX" is put back; the file "INF" holds numbers parted by
+  one character each, read with `strtol`.
+- 0x176350: where those files are read, up to 0x10000 bytes of the first two.
+  0x129dd7 sets the pointer at 0x35b8f0 to it.
+- 0x1fce90: 16 records of 16 bytes, ending at 0x1fcf90 (the loop of 0x129eb7
+  ends at 0x100): `int32_t`, set to 1 by 0x129ee3 and cleared by 0x129eb7; the
+  address of a 16x16 picture in a 320-wide sheet; and its x and y in the
+  landscape. The record's number is the bit 0x129ee3 sets in the cells of the
+  map at 0x196350 under the picture's pixels. That map is `uint16_t[200][480]`
+  (0x129eb7 clears 0x2ee00 bytes); 0x129ee3 indexes it as one run, `y / 2 *
+  480 + x / 2`.
+- 0x3591b0: 256 records of 24 bytes (0x12a65c refuses a 257th): what a copy
+  drew over, as its arguments: source, destination, width, height and the two
+  pitches. The destination's bytes are stacked from 0x176350 (the pointer at
+  0x35b8f0, the count at 0x172238) up to 0x186350 at most; 0x12a5b3 puts them
+  back.
+- 0x186350: `uint32_t` words of the replay's record (inferred), 0x12aa78
+  writing and 0x12ab9d reading at the index at 0x172248; 0x12acc2 plays at most
+  16000 (0x17224c), and nothing found holds the writing to a length. A word
+  with 0 in its top four bits is a tick's number; with 1 to 4, the new value of
+  0x3354f4, 0x3354f0, 0x3354e0 or the keys' bits, in that order. 0x35b8ec,
+  0x35b8e8, 0x35b8e4 and 0x35b8e0 hold the four as last written or read. The
+  keys' bits are 0x12a7e6's, for the table at 0x342bd8.
+- A picture whose address lies from 0x26edf0 up to 0x2ac1f0 is read by
+  0x129ee3 from 0x201db0 at the same offset, each line from its right end.
