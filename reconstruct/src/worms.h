@@ -2411,11 +2411,14 @@ void sub_13d062(void);
 
 /* The network game's buffers, from 0x13d102: an IPX event control block, the
  * packet's header (IPX's) and a frame. 0x13dc31 makes 32 of them in DOS
- * memory. The driver clears in_use when it is done. */
+ * memory. The driver clears in_use when it is done. in_use, completion and the
+ * frame are volatile: the IPX driver writes them while the game polls (the
+ * empty wait on in_use in 0x13d74d); the original reads completion again after
+ * testing it, with no store between (0x13d7a8, 0x13da2b). */
 #pragma pack(1)
 typedef struct {
     uint8_t link[4], esr[4];
-    uint8_t in_use, completion;
+    volatile uint8_t in_use, completion;
     uint16_t socket;
     uint8_t workspace[16];
     uint8_t immediate[6];
@@ -2426,7 +2429,7 @@ typedef struct {
     uint16_t destination_socket;
     uint8_t source[10];
     uint16_t source_socket;
-    netframe_t frame;
+    volatile netframe_t frame;
 } netbuffer_t;
 #pragma pack()
 STATIC_ASSERT(netbuffer_t_size, sizeof(netbuffer_t) == 0x55);

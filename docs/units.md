@@ -561,9 +561,10 @@ None gained a match, so the files stay apart:
 | `unit_116d51.c`, `unit_1183b9.c` (and `unit_1160a9.c`) | `-oax` or `-ox` | 9 or more lost, 0x117e20, 0x1180c2, 0x11b566 and 0x11cfe9 among them |
 | `unit_120417.c`, `unit_127dac.c` | `-ox` | no status changes; with `unit_128021.c` too, 0x128055 lost |
 | `unit_128258.c`, `unit_129a13.c` (with `unit_128021.c`, `unit_127dac.c` or `unit_12a0c2.c`) | `-ox` | 0x129ee3 lost, 2 bytes short; with `unit_12a0c2.c` 35 of its matches lost |
-| `unit_129a13.c`, `unit_12a0c2.c` | `-ox` | no status changes |
+| `unit_129a13.c`, `unit_12a0c2.c` | `-ox` | no status changes; the padding ahead of 0x12bc8f becomes the original's (above) |
 | `unit_1354cc.c`, `unit_138ecc.c` | `-ox` | 0x138d93 lost to the judge (below); 0x138ecc then differs only in one jump table entry, into 0x1383eb's epilogue, 1 byte off |
 | `unit_13c675.c`, `unit_13ded3.c`, `unit_13fd79.c` | `-ox` | 0x13fda5 and 0x14013c lost; `unit_13ded3.c` and `unit_13fd79.c` alone lose 0x14013c |
+| `unit_13c675.c`, `unit_13ded3.c` | `-ox` | no status changes; 0x13da2b then differs only in the distance of its jump into 0x13e372, which does not match |
 
 In the join of `unit_1354cc.c` and `unit_138ecc.c` our 0x138d93 runs on over
 the padding and the words of 0x138ecc's `repne scasw` table, which have no
@@ -573,6 +574,49 @@ with `8bc0`, the original with `8d4000`) keeps 0x138d93's match; the judge
 in `tools/` has no such rule. The padding's length says our code ahead of the
 table is 1 byte off modulo 4 from the original's, which is also the 1 byte of
 0x138ecc's table entry: a length among the unit's `DIFF` functions.
+
+## Order and offsets in each object
+
+Watcom emits a file's functions in source order, except that a function whose
+last block is a tail call to another function of the file gets that
+function's code from its entry to its first unconditional jump placed behind
+it (docs/bytematching.md). Every file's emitted order equals address order;
+the one function whose place in the source differs from its address is
+0x1222e1, by that rule. In the original no function but 0x120435 (to 0x120417,
+the first function of its object) ends in a jump to the start of a function of
+its own object, and only 0x122299 runs on into the next function's entry, so
+no other file's source order can differ from address order. The tail jumps of
+0x112a53 (to 0x11a21b), 0x13dc89 (to 0x139873) and 0x110065 (to 0x13d13e)
+reach functions that do not follow them: each pair lies in two objects.
+
+Compiling each file and comparing each function's offset in the object, plus
+the file's first address, with its address in the original, the offsets step
+only after a function that does not match, except where routines with no C lie
+between (0x1161e6; 0x13a0d5 to 0x13adca; 0x13c8d3 and 0x13c926) and ahead of
+jump tables, where the padding depends on the object's start modulo 4. So no
+other routine or data is missing from the middle of a file.
+
+Jump tables are aligned to 4 from the start of the object: those of
+`unit_11041d.c` are at 0 modulo 4 as 0x110010 is, those of `unit_120417.c` at
+1 as 0x1203b1 is, 0x138e50 at 0 as 0x135490 is, 0x13cd6d at 1 as 0x13c675 is.
+0x12bc8f is at 3, so `unit_12a0c2.c`'s object does not start at 0x12a0c2.
+Joined after `unit_129a13.c`, whose object starts at 0x1299db (3 modulo 4),
+the padding ahead of 0x12bc8f is the original's and no status changes; but the
+1-byte filler at 0x1299da ahead of 0x1299db's table puts that table inside an
+object that starts at 3 modulo 4 before it, at 0x12808b or 0x128183 (or
+0x127dff, 0x128003), which `unit_128021.c` and `unit_128258.c` hold. Joining
+`unit_128258.c`, `unit_129a13.c` and `unit_12a0c2.c` loses 36 matches: in the
+join 0x129ee3's shared epilogue is 0x128258's equal one, where the original
+keeps its own, and with 0x128258 reduced to a declaration 35 are still lost.
+Where these objects start and end is open; the files stay as they are.
+
+A copy of `unit_120417.c` with a function appended whose automatic `char[102]`
+has placeholder initial values gets the object's 102 bytes of initial values
+at the start of its code without their content, and every function up to
+0x12128d then lies at its original address. No status or byte count changes,
+as the judge masks the jump distances that the 2 bytes of alignment move. A
+judge option to append such a function (of a given size) and leave it out of
+the comparison would let the file carry the object's real start.
 
 ## Routines with no C
 

@@ -176,23 +176,9 @@ extern void sub_14761f(const uint8_t *src, uint8_t *dst);
 
 void sub_115477(int wait, const uint8_t *src);
 
-/* A record of a recording, as far as it is read here. */
-#pragma pack(1)
-typedef struct {
-    uint32_t field_00;     /* the tick it belongs to, inferred */
-    uint8_t pad_04[9];
-} rec37fb28_t;
-#pragma pack()
-STATIC_ASSERT(rec37fb28_t_size, sizeof(rec37fb28_t) == 0x0d);
-
 /* "WORMSCD" and the text printed on the way out. */
 extern char dat_16057f[], dat_160587[];
 extern uint32_t dat_16f620, dat_16f624;
-/* The tick counter the timer interrupt advances. */
-/* The keys by scan code, and the copy the keyboard handler writes. Bytes such
- * as dat_342bd8[56] lie inside the first. */
-extern rec37fb28_t dat_37fb28[];
-extern int32_t dat_37fcfc;
 
 extern void sub_11bfa1(void);
 extern void sub_11cfe9(void);
@@ -3330,7 +3316,7 @@ void sub_115da3(void)
 }
 
 /* The tick the loop may run to: the recording's while one plays. */
-#define LIMIT() (dat_1727f8 != 0 ? dat_37fb28[dat_37fcfc].field_00 : (uint32_t)dat_3435e4)
+#define LIMIT() (dat_1727f8 != 0 ? dat_37fb28[dat_37fcfc].number : (uint32_t)dat_3435e4)
 
 /* 0x115e1e: the program: sets up, runs the game until told to leave, puts the
  * machine back and prints the way out. The constants of the start-up stores take

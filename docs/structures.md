@@ -745,7 +745,14 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
 - **A buffer** (`netbuffer_t`, 0x55 bytes) is an IPX event control block with
   one fragment (0x2a bytes), IPX's 30-byte header and a frame. 32 of them are
   one block of DOS memory; 0x37faa8 holds their addresses. 0x13d74d sends from
-  the first; the others receive.
+  the first; the others receive. `in_use`, `completion` and the frame are
+  `volatile` (confirmed as code): the IPX driver writes them while the game
+  waits on `in_use` in an empty loop (0x13d74d), and the original reads
+  `completion` again after testing it with nothing stored between (0x13d7a8,
+  0x13da2b, 0x13daf9).
+- **0x37fb28** is declared once, as `netframe_t[16]`: 0x115e1e's loop reads
+  the tick to run to from the first dword of the entry `dat_37fcfc`, the
+  frame's number.
 - **Addresses.** 0x37fbf8 is 16 entries of 10 bytes, network and node; entry 0
   is this machine's (0x13dc93). 0x37f108 orders the machines by address,
   0x37f148 is the inverse, 0x37fccc the count, 0x37fcfc the first in order.

@@ -841,11 +841,9 @@ int sub_13d9f9(void)
 }
 
 /* 0x13da2b: takes the packets received, keeping each machine's newest frame
- * whose keys are not 0xd72b524d. Differs: alone it reads further off, as the
- * original ends in a jump into 0x13e372's end (unit_13ded3.c). With that
- * joined on: the original reads completion again for printf, where ours keeps
- * it in DH, and where the numbers are compared ours loads the one kept, the
- * original the packet's. */
+ * whose keys are not 0xd72b524d. Differs only in its end: the original jumps
+ * into 0x13e372's epilogue (unit_13ded3.c). With unit_13ded3.c joined on, only
+ * that jump's distance differs, 0x13e372 not matching. */
 void sub_13da2b(void)
 {
     unsigned int i, j;
@@ -874,9 +872,8 @@ void sub_13da2b(void)
  * those whose keys are 0xd72b524d, a new sender is added to the table, and a
  * known one's frame, but not machine 0's, is replaced if its field_8 is less
  * than the one kept. Returns how many machines there are. Differs, with
- * unit_13ded3.c joined on as for 0x13da2b: in completion as 0x13da2b does, and
- * in the loop that copies the address, which the original ends by comparing
- * pointers. */
+ * unit_13ded3.c joined on as for 0x13da2b, in the loop that copies the
+ * address, which the original ends by comparing pointers. */
 int sub_13daf9(void)
 {
     unsigned int i, j;
