@@ -496,13 +496,26 @@ marks; all of it is left out, and 0x13c46d-0x13c473 is in `bytematch.py`'s
 The serial driver and the network game are one object, from 0x13c675 to at
 least 0x13fcb9: functions as far as 0x13f8b9 end in jumps into 0x13cc00's pops
 (0x13cd60, 0x13cd63, 0x13cd64), 0x13c9fb among them; 0x13d526 and 0x13d566
-into 0x13d062's (0x13d0fc); 0x13da2b, 0x13daf9, 0x13e7b1 and others into
-0x13e372's (0x13e548, 0x13e54d). No such jump was found to tie it to
-0x13c459 or earlier, and its flags are `-ox` from its own evidence (`-oax`
-loses 0x13d102 and 0x13dc31; `-4r` loses 0x13d566). So far it is one file,
-`unit_13c675.c` (0x13c675-0x13ded3). It was two, cut at 0x13d102; joining them
-gained 0x13d526 and 0x13d566 and lost nothing. 0x13c9fb, 0x13d68f and 0x13dc93
-differ only in the distance of their jumps into 0x13cc00's end.
+into 0x13d062's (0x13d0fc); 0x13da2b, 0x13daf9 and 0x13e7b1 into 0x13e372's
+(0x13e548, 0x13e54d). No such jump was found to tie it to 0x13c459 or earlier.
+Its flags are `-ox` from its own evidence: in the joined copy below, `-oax`
+loses 0x13d102, 0x13dc31, 0x13ee11, 0x13f225 and 0x13fcba, and `-4r` eight
+matches, 0x13d566 and 0x13e283 among them.
+
+It is two files for the matcher's job size: `unit_13c675.c`
+(0x13c675-0x13ded3; itself once two, and joining them gained 0x13d526 and
+0x13d566 and lost nothing) and `unit_13ded3.c` (0x13ded3-0x13fd79). **A split
+unit is judged** in a copy that has the second file's text after its includes
+appended to the first, with a copy of `worms.h` beside it. That copy gains no
+`MATCH` and loses none, but there the jumps of 0x13da2b into 0x13e372's end
+agree, and 0x13e7b1 differs only in the distance of its own two, by the 5
+bytes that ours of 0x13e555 is too long. What jumps into 0x13cc00's end cannot
+match; of those, 0x13c9fb, 0x13d68f, 0x13dc93, 0x13ded3, 0x13df69, 0x13e555,
+0x13eeca and 0x13f8b9 differ only there.
+
+The 0x13fcba and 0x13fd6a after 0x13f8b9 are the network game's (they use its
+globals) and end in their own `ret`; nothing seen shows whether they, or what
+follows from 0x13fd79 (copies of the settings), are in this object.
 
 **Left out**: 0x13c8d3, 0x13c926, 0x13caee and 0x13cc00 disable interrupts
 with `pushfd; cli` and restore them with `popfd`, which no function or
@@ -519,12 +532,13 @@ takes), 0x13d062 nor 0x13d526 (no call, jump or dword was found for the last
 two); `bytematch.py` has all three in `UNLISTED`. The jump table of 0x13cd7d (0x13cd6d) is
 listed.
 
-**No third-party library was recognised** in 0x13c675-0x13ded3: no copyright
+**No third-party library was recognised** in 0x13c675-0x13fd79: no copyright
 or author's text was found in or referenced by it. Its strings
-(0x161a88-0x161c24) are the serial set-up's and the IPX calls' messages
-(`UART16550A Detected`, `COM:%x HEX  Int No:%d  IRQ:%d`, `Net:Cannot save
-frame`, `Sockets full!`), and further on, in code not reconstructed, is
-`Version:170396.1251` (printed near 0x13eb31). The frames it sends hold the
-game's keys by scan code (0x13d337) and its calls into the runtime match
-10.0a's `CLIB3R.LIB`, so the layer from 0x13d102 is the game's own (inferred);
-whether the serial driver under it was taken from elsewhere is not known.
+(0x161a88-0x161fe8) are the serial set-up's, the IPX calls' and the network
+game's messages, among them `Version:170396.1251`, which 0x13ea65 prints on
+both its paths (a build stamp of 17 March 1996, inferred from its form). The
+frames it sends hold the game's keys by scan code (0x13d337), from 0x13eeca on
+it works on the game's state, teams and screen, and its calls into the runtime
+match 10.0a's `CLIB3R.LIB` (`fflush` at 0x14b8e0 too), so the layer from
+0x13d102 is the game's own (inferred); whether the serial driver under it was
+taken from elsewhere is not known.

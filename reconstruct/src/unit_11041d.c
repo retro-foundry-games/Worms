@@ -84,14 +84,12 @@ extern uint8_t dat_23f24b[], dat_240170[], dat_240290[], dat_241130[], dat_2411c
 extern uint8_t dat_241910[], dat_2419ab[], dat_2420f0[], dat_242210[], dat_2428d0[];
 extern uint8_t dat_2429f0[];
 extern uint8_t dat_2684f0[];
-extern uint8_t dat_26def0[];
 extern int32_t dat_3354ec, dat_3354f8;
 
 extern void sub_126d38(void);
 extern void sub_131f07(void);
 extern void sub_13fe04(void);
 extern void sub_14744a(const uint8_t *src, uint8_t *dst);
-extern void sub_14a122(const uint8_t *src, uint8_t *dst);
 extern char dat_16049a[];
 extern char dat_1604a1[];
 extern char dat_1604a6[];
@@ -164,7 +162,6 @@ extern void sub_134879(void);
 extern char dat_160503[], dat_160519[], dat_16052f[], dat_160543[], dat_160557[];
 extern char dat_16056b[];
 extern int32_t dat_16ddab;
-extern uint8_t *dat_172929;
 /* The squares of 0 to 255. */
 extern int32_t dat_174b00[256];
 extern uint8_t dat_243150[], dat_267870[], dat_268ef0[], dat_269cb0[];
@@ -215,7 +212,6 @@ extern void sub_13ee81(void);
 extern void sub_13f8b9(void);
 extern void sub_13fcba(void);
 /* Returns the recording's value in place of `value` while one plays. */
-extern int sub_13fd6a(int value);
 /* The runtime's: time, getenv and _harderr, by what the calls pass. */
 extern int sub_14a3ff(int *timer);
 extern char *sub_14a42c(const char *name);

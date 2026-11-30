@@ -41,3 +41,6 @@ segread 0x14b7bd
 strstr 0x14b7ea
 kbhit 0x14b8ac
 getch 0x14b8c3
+fflush 0x14b8e0
+# stdio's table of FILE, 26 bytes each (stdout is the second).
+__iob 0x174630

@@ -88,8 +88,6 @@ extern char dat_1616ac[], dat_1616c1[], dat_1616c4[], dat_1616da[],
 
 /* dat_335510 as it was when the settings were last saved. */
 extern int32_t dat_1719e0;
-/* The file of settings, or 0. */
-extern char *dat_171f73;
 /* Which of the three things the screen that asks was asked to do. The action
  * that is about to be done: 1 saves and 2 loads, in the low half, once the high
  * half, a countdown, is used up (0x1231b4 clears it). And ticks until the
@@ -265,7 +263,6 @@ void sub_122a31(int line);
 void sub_122aa6(void);
 void sub_122c34(void);
 void sub_122ebd(void);
-int sub_122f40(const char *name);
 int sub_122fdf(void);
 void sub_12307c(void);
 void sub_123146(void);

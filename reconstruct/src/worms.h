@@ -577,6 +577,11 @@ extern char *dat_16f628;
 extern int32_t dat_1719c0;
 /* 0x1727f8 */
 extern int32_t dat_1727f8;
+/* 0x1727fc: set when NETINFO has a serial port's setting (0x13df69). */
+extern int32_t dat_1727fc;
+
+/* 0x122f40: whether the file can be opened for reading. */
+int sub_122f40(const char *name);
 
 /* 0x16f698, 0x16f69c: added to the row of the layer behind the landscape and
    of the one behind that (use of the layers inferred). */
@@ -2383,5 +2388,76 @@ void sub_13dd67(void);
 void sub_13ddf7(void);
 void sub_13de2a(void);
 char *sub_13de64(const char *text, const char *key);
+/* 0x13ded3, 0x13df69, 0x13e1ca, 0x13e283, 0x13e2fd, 0x13e372, 0x13e555,
+ * 0x13e7b1, 0x13ea65, 0x13ed16; and of the serial port's, not in C: 0x13c8d3,
+ * which puts a byte in the ring to send, 0x13c926, which takes one received or
+ * returns -1, and 0x13caee, which sends a frame */
+int sub_13c8d3(uint8_t byte);
+int sub_13c926(void);
+void sub_13caee(const netframe_t *frame);
+void sub_13e555(void);
+void sub_13e7b1(void);
+void sub_13ea65(void);
+void sub_13ed16(void);
+/* 0x13ee11, 0x13ee5d, 0x13ee81, 0x13eeca, 0x13ef86, 0x13efc4, 0x13efe5,
+ * 0x13f201, 0x13f225, 0x13f38f */
+uint32_t sub_13ee11(void);
+void sub_13ee5d(void);
+void sub_13ee81(void);
+void sub_13eeca(void);
+void sub_13ef86(int machine, int slot, int team);
+int sub_13efc4(int machine, int slot);
+void sub_13efe5(void);
+int sub_13f201(char c);
+void sub_13f225(void);
+void sub_13f38f(const char *text);
+/* 0x13f3e3 */
+void sub_13f3e3(void);
+/* 0x1163b7 takes the oldest of the keys queued, 0 for none; 0x1163e2 queues
+ * one. */
+uint8_t sub_1163b7(void);
+void sub_1163e2(uint8_t key);
+/* 0x116379: hands a key to its entry of the table at 0x16f62c. */
+void sub_116379(uint8_t key);
+/* 0x13f8b9, 0x13fcba, 0x13fd6a */
+void sub_13f8b9(void);
+void sub_13fcba(void);
+int sub_13fd6a(int value);
+/* 0x14a122: copies an 8x8 picture from a source 480 bytes wide to one 640
+ * wide (not in C). */
+void sub_14a122(const uint8_t *src, uint8_t *dst);
+/* 0x26def0: the 8-wide font, from the space on. */
+extern uint8_t dat_26def0[];
+/* 0x37bda0: the strip a net message scrolls through, 640 bytes a row; the text
+ * is drawn at 0x37d6a0, 10 rows down. 0x172929: the part of it shown, 0 for
+ * none. */
+extern uint8_t dat_37bda0[];
+extern uint8_t *dat_172929;
+void sub_13ded3(void);
+int sub_13df69(void);
+int sub_13e1ca(void);
+void sub_13e283(void);
+void sub_13e2fd(int machine);
+void sub_13e372(void);
+
+/* The network game's machines. 0x37fccc: how many there are. 0x37fbf8: their
+ * addresses, a network's 4 bytes and a node's 6. 0x37f148: each one's place in
+ * the order of the addresses. 0x37fcfc: which is first in it. 0x1727e8: the
+ * socket. */
+extern int32_t dat_37fccc, dat_37fcfc;
+extern uint8_t dat_37fbf8[16][10];
+extern int32_t dat_37f148[16];
+extern int32_t dat_1727e8;
+/* 0x161b12 */
+extern char dat_161b12[];
+/* 0x37fcf4: set if machine 0 is first. 0x37f108: the machines in the order of
+ * their addresses. */
+extern int32_t dat_37fcf4;
+extern int32_t dat_37f108[16];
+/* 0x1727b8, 0x1727bc: where the next byte to send goes and the next one the
+ * UART is given from, in the ring at 0x37f1a8. volatile: unit_13c675.c. */
+extern volatile int32_t dat_1727b8, dat_1727bc;
+/* 0x171f73: the file of settings, or 0. */
+extern char *dat_171f73;
 
 #endif

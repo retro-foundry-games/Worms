@@ -15,7 +15,6 @@
 extern char *dat_172384[24], *dat_172444[24], *dat_172504[24],
     *dat_1725c4[24];
 extern int32_t dat_1724a4[24], dat_172564[24], dat_172624[24];
-extern int32_t dat_1727fc;
 /* The times between drops by dat_172308, one table for each setting of
  * dat_171b74 from 1 to 3. Each table lies 10 entries ahead of the next, and
  * dat_172308 goes on to 40: from 10 on the original reads past its table. */

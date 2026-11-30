@@ -752,3 +752,29 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
 - 0x37efe8 is 8 saved values of the tick count, 0x172800 how many
   (0x13d102, 0x13d13e).
 
+## The network game's end (0x13ded3-0x13fd79)
+
+- **NETINFO** is read by letters (0x13df69) into 0x1727c8-0x1727e8; -M_D's
+  text goes in capitals to 0x37f008, and 0x13e555 sends it, with its
+  backslash commands, by the serial port.
+- **While machines are looked for**, a frame's number is a random one (a byte
+  of it over the serial port, kept in the two dwords at 0x37efe0), its first
+  signed byte the seconds left and its second the check byte of the net
+  configuration file.
+- **In play** the two signed bytes are the mouse's movement and the third a
+  key typed. The top byte of keys has 0x60 tested (0x13f8b9).
+- **field_b** is four nibbles, one a team: 0x13ef86 writes one and 0x13efc4
+  reads it. 0x13efe5 puts there each team's machine's place; the teams'
+  machines are four dwords at 0x17281c, and 0x37efa0 is 16 dwords, a machine's
+  chosen teams.
+- 0x13efe5 can write past the four at 0x17281c: it advances the index for
+  every bit of dat_3590a4, 16 of them, and does not stop at four.
+- **A message** is built at 0x172830 (41 bytes) and sent as the 44 bytes at
+  0x37fc98, one a tick through the queue of keys (0x1163e2): two of 0xf0 plus
+  the team it is for, 39 characters with bit 7 set (0x37fc9a to 0x37fcc0) and
+  three of 0x80 plus the sender's team. The loop writes 40 characters from
+  0x37fc9a, and the first of the three overwrites the last. 0x13f225 takes
+  them in at 0x37fd0c (41 bytes).
+- 0x37bda0 is the strip the messages scroll through, 640 bytes a row, with the
+  text drawn at 0x1900 in it; 0x172929 is the part shown.
+

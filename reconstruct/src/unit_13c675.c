@@ -11,8 +11,9 @@
  * 0x13d526 and 0x13d566 in jumps into 0x13d062's (0x13d0fc), so this is one
  * object. What jumps into 0x13cc00's end (0x13c9fb, 0x13d68f, 0x13dc93) cannot
  * match: those differ only there and say "Kept, not matched". 0x13da2b and
- * 0x13daf9 jump into 0x13e372's (0x13e54d), after this file, and differ
- * elsewhere too. */
+ * 0x13daf9 jump into 0x13e372's (0x13e54d), in unit_13ded3.c: in a copy with
+ * that file's text after its includes appended to this one's, those jumps
+ * agree and both still differ. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <conio.h>
 #include <dos.h>
@@ -38,7 +39,7 @@ extern uint8_t dat_37f1a8[0x400], dat_37f5a8[0x400];
  * handler writes 0x1727b0, 0x1727b4 and 0x1727bc (0x13c675, 0x13c6e0) and
  * reads 0x1727b8, and 0x13cc00, 0x13c8d3 and 0x13c926 read or write them with
  * interrupts as the caller had them. */
-extern volatile int32_t dat_1727b0, dat_1727b4, dat_1727b8, dat_1727bc;
+extern volatile int32_t dat_1727b0, dat_1727b4;
 /* 0x37fcd0 to 0x37fce0: the IRQ, its interrupt controller's port and the
  * interrupt's number; the IRQ's bit in the controller's mask, and what that
  * bit was. */
@@ -52,7 +53,6 @@ extern void (__interrupt __far *dat_37fd00)();
 extern void (__interrupt __far *dat_37fd06)();
 extern char dat_161a88[], dat_161aa0[], dat_161aaa[], dat_161ac1[];
 extern char dat_161ad7[], dat_161ae7[], dat_161b06[], dat_161b09[];
-extern char dat_161b12[];
 
 /* 0x13c675: takes what the UART has received into the ring, the oldest byte
  * going when it is full, and enables the receiver's interrupt. */
@@ -361,17 +361,8 @@ extern int32_t dat_37efe8[8];
 /* 0x172808: the tick at which 0x13d4d3 sets 0x172804, 0 when it is not
  * waiting. */
 extern int32_t dat_172804, dat_172808;
-/* 0x37f108: the machines in the order of their addresses; 0x37f148: each
- * one's place in it. 0x37fbf8: their addresses, a network's 4 bytes and a
- * node's 6. 0x37fccc: how many there are. 0x37fcf4: set if machine 0 is first;
- * 0x37fcfc: which is. */
-extern int32_t dat_37f108[16], dat_37f148[16];
-extern uint8_t dat_37fbf8[16][10];
-extern int32_t dat_37fccc, dat_37fcf4, dat_37fcfc;
 /* 0x37fcf8: the DOS memory of the buffers, as 0x1397f2 gave it. */
 extern uint32_t dat_37fcf8;
-/* 0x1727e8: the socket. */
-extern int32_t dat_1727e8;
 extern char dat_161b14[], dat_161b2b[], dat_161b45[], dat_161b4f[];
 extern char dat_161b5f[], dat_161b71[], dat_161b7a[], dat_161b8a[];
 extern char dat_161ba6[], dat_161bbc[], dat_161bd4[], dat_161bed[];
@@ -850,8 +841,9 @@ int sub_13d9f9(void)
 }
 
 /* 0x13da2b: takes the packets received, keeping each machine's newest frame
- * whose keys are not 0xd72b524d. Differs: the original ends in a jump into
- * 0x13e372's end. It also reads completion again for printf, where ours keeps
+ * whose keys are not 0xd72b524d. Differs: alone it reads further off, as the
+ * original ends in a jump into 0x13e372's end (unit_13ded3.c). With that
+ * joined on: the original reads completion again for printf, where ours keeps
  * it in DH, and where the numbers are compared ours loads the one kept, the
  * original the packet's. */
 void sub_13da2b(void)
@@ -881,9 +873,10 @@ void sub_13da2b(void)
 /* 0x13daf9: takes the packets received while machines are looked for: of
  * those whose keys are 0xd72b524d, a new sender is added to the table, and a
  * known one's frame, but not machine 0's, is replaced if its field_8 is less
- * than the one kept. Returns how many machines there are. Differs in its end
- * and completion as 0x13da2b does, and in the loop that copies the address,
- * which the original ends by comparing pointers. */
+ * than the one kept. Returns how many machines there are. Differs, with
+ * unit_13ded3.c joined on as for 0x13da2b: in completion as 0x13da2b does, and
+ * in the loop that copies the address, which the original ends by comparing
+ * pointers. */
 int sub_13daf9(void)
 {
     unsigned int i, j;

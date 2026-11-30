@@ -1266,6 +1266,50 @@ disassembly past the `ret` shows it.
 - 0x13c087 (of 7): `cmp eax,0x8102` of a word zero-extended prints as
   `dat_37bd57 != -0x7efe`.
 
+## 64. A call's result and the next argument go to the call after
+
+- Seen at 0x13ee9b-0x13eea7: `xor edx,edx; call 0x13c459; call 0x110010; call
+  0x13c408`. 0x110010 takes 0x13c459's result in EAX and 0 in EDX, and 0x13c408
+  takes nothing. kuna prints `sub_13c459(); sub_13c408(sub_110010(),0);`: both
+  arguments have moved one call on.
+- Workaround: read what each callee reads before it writes.
+- Idea: take a call's arguments from the callee's own live-in registers, and
+  give a result in EAX to the first call that follows.
+
+## 65. A function that runs on into the next loses the call
+
+- Seen at 0x13ee5d: two tests, `sprintf`, `add esp,8`, and no `ret`: it runs on
+  into 0x13ee81, which shuts the game down and exits. kuna prints the tests and
+  `sub_14a29d()`, with the warning `funcboundflow: fall-through reached the
+  next function entry; truncating flow here`: what the function is for is gone,
+  and so are the call's arguments.
+- Workaround: read the end of the listing wherever the warning shows.
+- Idea: print the fall-through as a tail call of the function it reaches.
+
+## 66. A store of a register known to be zero prints as the global tested
+
+- Seen at 0x13f86a: `mov [0x17282c],edx`, where EDX is `[0x16dcc3]`, tested and
+  found 0 at 0x13f444. kuna prints `dat_17282c = dat_16dcc3;`, which reads as a
+  copy of one variable to another that has nothing to do with it.
+- Workaround: look for the test that made the register 0.
+- Idea: on the edge where a value is known to be a constant, print the constant.
+
+## Recurrences in the network game's end (0x13ded3-0x13fd79)
+
+- 0x13df69 (of 23): `mov edx,0x161c7f; call getenv; call 0x13de64`, EDX being
+  0x13de64's second argument, prints as `sub_14a42c(0x161c77,0x161c7f);
+  dat_1727c8 = sub_13de64();`, ten times over.
+- 0x13e283, 0x13e2fd, 0x13ed16 (varargs): `printf`'s formats and pushed
+  arguments are lost or replaced by live registers.
+- 0x13ea65 (of 14 and 40): the 0x32-byte register block prints as `int v7[4]`
+  and loose `v8`, `v9`, `v10`, and `memset`'s other two arguments are lost.
+- 0x13ef86 (of the dropped parameters): the third, in EBX, is an unset local.
+- 0x13f8b9 (of 3): the calls of 0x13d74d lose the 13-byte struct on the stack,
+  and 0x13d4d3 prints with two of its three arguments. At 0x13fac1-0x13fad3
+  the value of the `volatile` tick counter held in EAX is printed as two more
+  reads of the counter, with the store of it to 0x37fb28 moved ahead of the
+  test.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,
