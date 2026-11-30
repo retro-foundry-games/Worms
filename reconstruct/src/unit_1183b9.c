@@ -520,22 +520,22 @@ void sub_118e53(void)
 
 /* 0x119182: once a tick, moves the turn along: ends the match, and when a turn
  * is over starts the next one, first sliding the view if the next worm is far
- * from its centre. `next` is not set if no worm can be next, in the original
- * too. It ends in a jump to the epilogue in 0x118413. The original enters the
- * search's loops at their tests; ours has a 4 bytes larger frame in place of
- * EBP, other registers and order in the distance to the view's centre, and is
- * 1 byte longer. */
+ * from its centre. The next worm is held in `member`: where no worm can be
+ * next, the view is measured from the search's last member, as the original
+ * does (EBX). It ends in a jump to the epilogue in 0x118413. */
 void sub_119182(void)
 {
-    int team, member, worm, found, next;
-    int i, j, dx, dy;
+    int team, member, worm, found;
+    int i, j, dx, dy, cx, cy, dist;
 
     found = -1;
     team = dat_33706a.field_187a;
-    for (i = 0; i < 4; i++) {
+    i = 0;
+    for (; i < 4; i++) {
         team = (team + 1) & 3;
         member = dat_33706a.field_19e2[team];
-        for (j = 0; j < 4; j++) {
+        j = 0;
+        for (; j < 4; j++) {
             member = (member + 1) & 3;
             worm = member + team * 4;
             if (dat_33706a.field_04d8[worm].field_18 != 0
@@ -547,7 +547,7 @@ void sub_119182(void)
         }
     }
     if (found >= 0)
-        next = found;
+        member = found;
     dat_33706a.field_18de = 0;
     if (dat_16f6b8 == 0 && dat_16f6c0 != 0 && dat_33706a.field_1b0e == 0)
         sub_1188e8();
@@ -564,11 +564,11 @@ void sub_119182(void)
         && dat_33706a.field_1872 != 0
         && dat_33706a.field_04d8[dat_33706a.field_1876].field_18 != 0) {
         sub_129dd7();
+        dat_33706a.field_18ce = 1;
         dat_16f6bc = 0;
         dat_33706a.field_199e = 0;
-        dat_33706a.field_1b0e = 0;
-        dat_33706a.field_18ce = 1;
         dat_33706a.field_1b12 = 50;
+        dat_33706a.field_1b0e = 0;
         sub_119612();
     }
     if (dat_33706a.field_1b12 == 0)
@@ -582,15 +582,19 @@ void sub_119182(void)
         }
         if (dat_33706a.field_1b12 == 0
             && (dat_17278c == 0 || sub_124b89() > 0)) {
-            dx = dat_33706a.field_04d8[next].field_18 / 512
-                 - (dat_33706a.field_1b32 / 4 + 160);
-            dy = dat_33706a.field_04d8[next].field_1c / 512
-                 - (dat_33706a.field_1b36 / 4 + 84);
-            if (dx * dx + dy * dy > 0x10000
-                && dat_33706a.field_1b1e == 0x10000 && dat_171bac != 0)
-                dat_33706a.field_198e = 1;
-            else
+            cx = dat_33706a.field_1b32 / 4 + 160;
+            dx = dat_33706a.field_04d8[member].field_18 / 512;
+            dx -= cx;
+            cy = dat_33706a.field_1b36 / 4 + 84;
+            dy = dat_33706a.field_04d8[member].field_1c / 512;
+            dy -= cy;
+            dist = dx * dx;
+            dist += dy * dy;
+            if (dist <= 0x10000
+                || dat_33706a.field_1b1e != 0x10000 || dat_171bac == 0)
                 sub_118e53();
+            else
+                dat_33706a.field_198e = 1;
             dat_33706a.field_198a = 1;
             dat_33706a.field_1872 = dat_33706a.field_18d2;
         }
