@@ -244,9 +244,28 @@ def trim(data, want):
     return data
 
 
+def table_padding(data, addr, span, image):
+    """Our function cut where the original's last instruction ends, when a jump
+    table follows and all after that point, in both, is padding up to it; None
+    otherwise. The padding's length follows from everything earlier in the
+    object, so it need not be the original's. The cut is the end of a return or
+    jump of the original, never inside an instruction."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    for i in Cs(CS_ARCH_X86, CS_MODE_32).disasm(image[addr:addr + span], addr):
+        at = i.address - addr + i.size
+        if i.mnemonic in ("ret", "jmp") and only_filler(image[addr + at:addr + span]):
+            if len(data) >= at and only_filler(data[at:]):
+                return data[:at]
+    return None
+
+
 def compare(module, seg_index, start, end, addr, span, image, table, tables, shared):
     seg = module.segments[seg_index]
     ours = trim(bytes(seg.data[start:end]), span)
+    if span is not None and addr + span in tables:
+        cut = table_padding(bytes(seg.data[start:end]), addr, span, image)
+        if cut is not None:
+            ours = cut
     theirs = image[addr:addr + len(ours)]
     masked, bad, unchecked = set(shared), [], []
     for f in module.fixups:
