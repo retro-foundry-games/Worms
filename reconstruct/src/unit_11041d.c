@@ -1967,8 +1967,9 @@ void sub_113216(void)
     dat_3354e4 = 1;
 }
 
-/* 0x113635: sets the 16 worms up. Field scheduling and the signed i / 4
- * differ, and so does the copy of the shared epilogue reached. */
+/* 0x113635: sets the 16 worms up. Kept, not matched: only its last jump
+ * differs, into the shared epilogue that the original keeps in 0x11138d; it
+ * reads MATCH in a copy of this file with 0x114847 reduced to a declaration. */
 void sub_113635(void)
 {
     int i;
@@ -1978,7 +1979,6 @@ void sub_113635(void)
         dat_33706a.field_04d8[i].field_a8 = dat_201db0[0];
         dat_33706a.field_04d8[i].field_18 = 1;
         dat_33706a.field_04d8[i].field_20 = 1;
-        dat_33706a.field_04d8[i].field_70 = 50;
         dat_33706a.field_04d8[i].field_24 = 10;
         dat_33706a.field_04d8[i].field_00 = 0;
         dat_33706a.field_04d8[i].field_04 = 0;
@@ -2006,9 +2006,10 @@ void sub_113635(void)
         dat_33706a.field_04d8[i].field_98 = 0;
         dat_33706a.field_04d8[i].field_14 = 0x100;
         dat_33706a.field_04d8[i].field_48 = 4;
-        dat_33706a.field_04d8[i].field_74 = -1;
+        dat_33706a.field_04d8[i].field_70 = 50;
         dat_33706a.field_04d8[i].field_64 = dat_16dcef[i / 4];
         dat_33706a.field_04d8[i].field_78 = 16;
+        dat_33706a.field_04d8[i].field_74 = -1;
         dat_33706a.field_04d8[i].field_88 = 150;
         dat_33706a.field_04d8[i].field_8c = 1;
     }
@@ -2017,11 +2018,11 @@ void sub_113635(void)
     dat_16f6a0[0] = 0;
     dat_16f6a0[1] = 0;
     dat_16f6a0[2] = 0;
+    dat_16f6a0[3] = 0;
     dat_33706a.field_19e2[0] = 3;
     dat_33706a.field_19e2[1] = 3;
     dat_33706a.field_19e2[2] = 3;
     dat_33706a.field_19e2[3] = 3;
-    dat_16f6a0[3] = 0;
     dat_33706a.field_187a = (sub_128021(0, dat_16dcd3 - 1) - 1) & 3;
     sub_118ac6();
     dat_33706a.field_04d8[dat_33706a.field_1876].field_48 = 0;
