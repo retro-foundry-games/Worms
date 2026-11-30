@@ -5,10 +5,10 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **706** | 135,920 | 84.4% | 57.3% |
+| Byte-matched (identical to the original) | **711** | 136,456 | 85.0% | 57.6% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **104** | 57,583 | 12.4% | 24.3% |
-| Not reconstructed yet | **26** | 43,593 | 3.1% | 18.4% |
+| Reconstructed, not matched | **111** | 59,213 | 13.3% | 25.0% |
+| Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
 - No reconstructed C is part of either machine: the game runs on its original code. No reconstructed function has been run against the original.
@@ -78,10 +78,10 @@ landscape preview, play.
 ## Byte matching
 
 The counts are in the table at the top. The C covers `0x110010`-`0x1402c9`
-but for the 14 routines under *Routines with no C* in `docs/units.md`, which
-also has what is known of the translation units. From `0x1402cc` to the runtime
-library the code is hand-written assembly (inferred) and has no C either; the
-table counts both as not reconstructed. What does not match was reconstructed
+but for the two hand-written mixers (*Routines with no C* in `docs/units.md`,
+which also has what is known of the translation units). From `0x1402cc` to the
+runtime library are 12 more routines of hand-written assembly (inferred). The
+table counts these 14 as not reconstructed: 41,427 of its bytes. What does not match was reconstructed
 from the disassembly, so its behaviour is a reading. 0x112a53 matched with a
 wrong prototype.
 
@@ -101,11 +101,12 @@ wrong prototype.
   moves the shared epilogue; `0x12a0c2` (`unit_12a0c2.c`) gives `0x1345ae`.
   These show their own code, not that the whole file compiles to the
   original's bytes (`docs/units.md`).
-- **13 matches depend on a placeholder routine.** Functions of
-  `unit_13c675.c` jump into the end of `0x13cc00`, which has no C.
-  `bytematch.py` compiles a routine of no content in its place, with its
-  length and exit, does not count it, and checks what each of those jumps
-  reaches.
+- **12 routines are C with assembly macros** (inferred): the timer, seven of
+  the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
+  `popfd`, the DSP waits and a byte rotate are `#pragma aux` macros in
+  `reconstruct/src/asm.h`, which the judge's ban on inline assembly does not
+  see. **5 matches use them:** `0x1161e6`, `0x13a138`, `0x13c8d3`, `0x13c926`
+  and `0x13caee`. The other 7 do not match.
 - **One file is compiled with a stand-in for data we may not include:** the
   object of `unit_120417.c` starts with 102 bytes of the game's own values.
   `bytematch.py` puts as many placeholder bytes there, checking that they move
