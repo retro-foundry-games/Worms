@@ -490,13 +490,19 @@ names, and its calls into the runtime match 10.0a's `CLIB3R.LIB`
 
 ## The unit from 0x13b968
 
-`unit_13b968.c` (0x13b968-0x13c46d) is the CD drive's audio, through MSCDEX,
+`unit_13b968.cpp` (0x13b968-0x13c46d) is the CD drive's audio, through MSCDEX,
 up to the mixers. 0x13c019 ends in a jump to 0x13be86, in 0x13be2c's end, so
 they are one object. No jump was found from here into the sound driver, none
 out of 0x13be93-0x13c459 to what follows. `-ox`: with `-oax`, 0x13bc7d and
 0x13be2c are lost. No call, jump or dword was found for 0x13c237, 0x13c23d,
-0x13c28d and 0x13c370, which the code map does not list (`UNLISTED`). The
-compiler may have been C++'s (`bytematching.md`).
+0x13c28d and 0x13c370, which the code map does not list (`UNLISTED`). 
+
+**It is C++ (inferred).** Built by wcc386, four functions' chains of zeros and
+0x13c23d's byte compares were not had; built by WPP386 all five match and no
+match is lost, 28 of 29 in all. The functions have C linkage here, as the C
+units call them; how the original named them is not known. Of the other units
+none gains a match as C++, and the network and serial units lose some, so they
+are C. `unit_13976f.c` matches whole either way.
 
 Behind it: two zeros, then 0x13c470 and 0x13c672, each `pushfd; popfd; ret`,
 around the two mixers 0x13c473 and 0x13c586 (hand-written, above). 0x13b7f1

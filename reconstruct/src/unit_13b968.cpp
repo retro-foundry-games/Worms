@@ -1,13 +1,18 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x13b968-0x13c46d: the code for
- * the CD drive's audio: requests to the CD-ROM device driver,
- * sent through MSCDEX (interrupt 0x2f, 0x1510) as a real-mode interrupt (DPMI
- * function 0x300). 0x13c019 ends in a jump into 0x13be2c's end (0x13be86). No
- * jump was found between this code and the sound driver ahead of it (unit_139915.c). */
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x13b968-0x13c46d: C++
+ * (inferred), the code for the CD drive's audio: requests to the CD-ROM device
+ * driver, sent through MSCDEX (interrupt 0x2f, 0x1510) as a real-mode
+ * interrupt (DPMI function 0x300). 0x13c019 ends in a jump into 0x13be2c's end
+ * (0x13be86). No jump was found between this code and the sound driver ahead
+ * of it (unit_139915.c). As C++ (WPP386), the chains of zeros through the
+ * request pointers (0x13ba92, 0x13bb2a, 0x13bbd4, 0x13bd68) and 0x13c23d's
+ * byte compares are the original's; as C they were not had. Its functions have
+ * C linkage, as the other units call them. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <i86.h>
 #include <stdint.h>
 #include <string.h>
 
+extern "C" {
 #include "worms.h"
 
 #pragma intrinsic(memcpy)
@@ -96,14 +101,7 @@ uint32_t sub_13ba82(const void *address)
 }
 
 /* 0x13ba92: asks where the drive's head is (IOCTL input, code 1) and returns
- * the answer's address.
- * Differs: the original's last two stores of the chain of zeros each read the
- * value back from the field stored before, through two copies of the pointer;
- * ours reads the field at 0x16 once and passes it on in a register, and the
- * registers around the next call differ. Not matched in the repository: the
- * chain as written gives the original's bytes in a copy built by Watcom
- * 10.0a's C++ compiler (WPP386; docs/bytematching.md), where an assignment's
- * value is the object assigned. */
+ * the answer's address. */
 uint32_t sub_13ba92(void)
 {
     dat_37bd5c->length = 0x1e;
@@ -119,9 +117,8 @@ uint32_t sub_13ba92(void)
     return *(uint32_t *)(dat_37bd60 + 2);
 }
 
-/* 0x13bb2a: reads the audio channels' settings (IOCTL input, code 4), 9
- * bytes, to to.
- * Differs as 0x13ba92 does, and matches in the same C++ copy. */
+/* 0x13bb2a: reads the audio channels' settings (IOCTL input, code 4), 9 bytes,
+ * to to. */
 void sub_13bb2a(uint8_t *to)
 {
     dat_37bd30[0] = 4;
@@ -137,8 +134,7 @@ void sub_13bb2a(uint8_t *to)
 }
 
 /* 0x13bbd4: sets the audio channels from the 9 bytes at from (IOCTL output,
- * code 3).
- * Differs as 0x13ba92 does, and matches in the same C++ copy. */
+ * code 3). */
 void sub_13bbd4(const uint8_t *from)
 {
     memcpy(dat_37bd30, from, 9);
@@ -177,10 +173,8 @@ void sub_13bc7d(void)
 }
 
 /* 0x13bd68: asks where track starts and for its control bits (IOCTL input,
- * code 0xb). It uses the request of 0x13ba92. 0x13c2a4 sign-extends track
- * from 16 bits for each call.
- * Differs as 0x13ba92 does, and matches in the same C++ copy. Ours also keeps
- * track in EDX from the start, the original in EBX. */
+ * code 0xb). It uses the request of 0x13ba92. 0x13c2a4 sign-extends track from
+ * 16 bits for each call. */
 void sub_13bd68(int16_t track)
 {
     dat_37bd5c->length = 0x1e;
@@ -336,20 +330,20 @@ void *sub_13c0cd(int size)
 int sub_13c121(void)
 {
     if (!dat_37bd28) {
-        dat_37bd5c = sub_13c0cd(0x1e);
-        dat_37bd60 = sub_13c0cd(6);
-        dat_37bd64 = sub_13c0cd(0xb);
-        dat_37bd68 = sub_13c0cd(0x1a);
-        dat_37bd6c = sub_13c0cd(7);
-        dat_37bd70 = sub_13c0cd(7);
-        dat_37bd74 = sub_13c0cd(5);
-        dat_37bd78 = sub_13c0cd(2);
-        dat_37bd7c = sub_13c0cd(0x18);
-        dat_37bd80 = sub_13c0cd(0x16);
-        dat_37bd84 = sub_13c0cd(0xd);
-        dat_37bd88 = sub_13c0cd(1);
-        dat_37bd2c = sub_13c0cd(0xb);
-        dat_37bd30 = sub_13c0cd(9);
+        dat_37bd5c = (cdreq_t *)sub_13c0cd(0x1e);
+        dat_37bd60 = (uint8_t *)sub_13c0cd(6);
+        dat_37bd64 = (uint8_t *)sub_13c0cd(0xb);
+        dat_37bd68 = (cdreq_t *)sub_13c0cd(0x1a);
+        dat_37bd6c = (uint8_t *)sub_13c0cd(7);
+        dat_37bd70 = (uint8_t *)sub_13c0cd(7);
+        dat_37bd74 = (uint8_t *)sub_13c0cd(5);
+        dat_37bd78 = (uint8_t *)sub_13c0cd(2);
+        dat_37bd7c = (cdseek_t *)sub_13c0cd(0x18);
+        dat_37bd80 = (cdplay_t *)sub_13c0cd(0x16);
+        dat_37bd84 = (cdhead_t *)sub_13c0cd(0xd);
+        dat_37bd88 = (uint8_t *)sub_13c0cd(1);
+        dat_37bd2c = (uint8_t *)sub_13c0cd(0xb);
+        dat_37bd30 = (uint8_t *)sub_13c0cd(9);
         dat_37bd28 = 1;
     }
     if (!sub_13bf70()) {
@@ -367,13 +361,8 @@ int sub_13c237(void)
     return dat_37bd94;
 }
 
-/* 0x13c23d: takes the drive of a letter, if it is one of the CD drives.
- * Differs: the original compares the letter as an unsigned byte and has the
- * return of 0 ahead of the capitals' arm; ours widens it before each pair of
- * signed comparisons and returns at the end. In the C++ copy it matches with
- * letter a char, there and in worms.h, and the range test turned round into an
- * early return of 0. */
-int sub_13c23d(uint8_t letter)
+/* 0x13c23d: takes the drive of a letter, if it is one of the CD drives. */
+int sub_13c23d(char letter)
 {
     int drive;
 
@@ -384,11 +373,11 @@ int sub_13c23d(uint8_t letter)
     } else {
         return 0;
     }
-    if (drive >= dat_37bd35 && drive < dat_37bd35 + dat_37bd34) {
-        dat_37bd90 = drive;
-        return 1;
+    if (drive < dat_37bd35 || drive >= dat_37bd35 + dat_37bd34) {
+        return 0;
     }
-    return 0;
+    dat_37bd90 = drive;
+    return 1;
 }
 
 /* 0x13c28d: sets the driver's unit, 0 to 9. */
@@ -497,4 +486,6 @@ int sub_13c459(void)
 
     sub_13bb2a(settings);
     return settings[2];
+}
+
 }

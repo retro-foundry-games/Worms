@@ -1,7 +1,7 @@
 # Worms, reconstructed
 
-C for functions of `WRMS.EXE` from Team17's Worms (1995, DOS), written to
-compile with Watcom C/C++32 10.0a to the original's bytes. It is at an early
+C, and one file of C++, for functions of `WRMS.EXE` from Team17's Worms (1995,
+DOS), written to compile with Watcom C/C++32 10.0a to the original's bytes. It is at an early
 stage: a few functions, and nothing here builds into the game yet.
 
 - `src/`: functions in address order, each under the linear address it has when

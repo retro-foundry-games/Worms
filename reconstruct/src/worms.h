@@ -2363,7 +2363,7 @@ void sub_13c019(uint8_t lock);
 int sub_13c087(void);
 void *sub_13c0cd(int size);
 int sub_13c237(void);
-int sub_13c23d(uint8_t letter);
+int sub_13c23d(char letter);
 int sub_13c28d(int unit);
 int sub_13c2a4(int track);
 void sub_13c370(void);
