@@ -1037,6 +1037,36 @@ disassembly past the `ret` shows it.
 - 0x13131b (of 14, 27): the picture's offset in EBX is an unassigned `v4`, and
   the fifth argument, on the stack, is not among the four parameters.
 
+## 54. A test that a mask makes impossible is dropped
+
+- Seen at 0x132ba8: `and ebx,0x1fffff` (0x132ccf), later `test ebx,ebx; jl
+  0x132d24; cmp ebx,0x180000; jle ...; cmp [0x17221c],0; jge ...` (0x132d0f).
+  It prints `if (0x180001 <= v2 && dat_17221c <= -1)`: the `v2 < 0 ||` is gone.
+- Cost: behaviour the same, but the source tested it: C without the first
+  operand compiles to other bytes.
+- Workaround: read the branches after a mask in the listing.
+- Idea: keep an unreachable arm of a condition, with a comment.
+
+## Recurrences in the pieces, the drops and the rope (0x131533-0x133007)
+
+- 0x131677 (of 35): after the first call of 0x13131b, which pops its argument,
+  the slots are renamed: the sum of the two results (`add eax,[esp+4]`,
+  0x1316e1, the first result stored at 0x1316b9) prints as `v3 + v7`, `v7`
+  being the second y. Wrong test.
+- 0x131f32 (of 35): after 0x12b02a, which pops its two, the x and y whose
+  addresses it was passed (`v13`, `v12`; `[esp+0xc]`, `[esp+8]` at 0x1320e0 and
+  0x1321e0) print as its two other outputs (`v11`, `v10`): the position put
+  back, the place the picture is saved from and copied to (0x128183) and the
+  call of 0x12d987 all take the wrong pair, and the names of the table at
+  `[esp+0x18]` print as `v16`, the old x. 0x12da8b's arguments, after the
+  paths join, are right.
+- 0x131c49 (of 48): `sub_13b472(0x42,sub_1183b9(0x3c000,0x32,0x80,v2))` is the
+  inner call's one argument and the outer's last two; (of 16)
+  `sub_118a3e(0x32,500,v5 * 9)` for a routine that takes nothing.
+- 0x1327ba (of 21): `sub_14a3e2(v2 * v2)` between the `SQRT` and the store.
+- 0x131533, 0x131677 (of 14, 27): the picture in EDX and x in EBX are lost
+  from the parameters.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,

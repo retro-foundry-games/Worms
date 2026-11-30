@@ -16,8 +16,6 @@ extern int32_t dat_35b8dc, dat_35b8f8;
 void sub_1394ad(int n);
 void sub_13950f(int n);
 void sub_1395ad(int n);
-/* Cleared by 0x12d136. */
-extern int32_t dat_172218;
 
 /* What a copy drew over: the arguments of 0x12a65c, which keeps the
  * destination's bytes on a stack at dat_35b8f0; at most 256 are kept. */
@@ -2240,8 +2238,6 @@ void sub_12ec91(int x, int y, int radius, int damage, int lower)
     }
 }
 
-/* A table of weapons' numbers (use inferred). */
-extern int32_t dat_1723e4[];
 /* Turned over for each piece made. */
 extern int32_t dat_172258;
 

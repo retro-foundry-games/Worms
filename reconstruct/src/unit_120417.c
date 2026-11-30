@@ -125,15 +125,11 @@ extern char dat_16173e[], dat_16174d[], dat_16175c[];
 extern char *dat_171fa3[11];
 extern char dat_161798[], dat_16177b[];
 
-/* The second page's settings that only the page itself is seen to use
- * (worms.h has the others), and its eleven lines. */
-extern int32_t dat_171b74;
+/* The second page's eleven lines (worms.h has its settings). */
 extern char *dat_171fcf[11];
 extern char dat_1617a6[];
 
-/* The third page's settings (meanings not known; worms.h has some) and its
- * five lines. */
-extern int32_t dat_171b94;
+/* The third page's five lines (worms.h has its settings). */
 extern char *dat_171ffb[5];
 extern char dat_1617bb[], dat_1617d0[], dat_1617e2[], dat_1617ec[];
 /* The line with the password, "PASSWORD:" with what is typed from its 10th

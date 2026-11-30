@@ -340,6 +340,28 @@ functions). With 0x12fd0c and 0x12fdeb in, each is 1 byte off in a jump, but
 ours moves the epilogue; so with 0x1304ea added (1 byte off) or 0x130fef (2
 bytes off).
 
+`unit_131533.c` (0x131533-0x131c49), `unit_131c49.c` (0x131c49-0x1327ba) and
+`unit_1327ba.c` (0x1327ba-0x133007) go on. Their jumps into earlier files:
+0x13182d to 0x12a32e, 0x131958 to 0x12a32d, 0x131aa2 to 0x12a32a, 0x131b10 to
+0x12a32d, 0x131c49 to 0x12a32a, 0x132537 to 0x12a32d, 0x13262c to 0x12a32e,
+0x1326e5 to 0x12a741, 0x1327ba to 0x12a32a, 0x132993 to 0x12a32d, 0x132ba8 to
+0x12a32e and 0x132e09 to 0x12a32d, in 0x12a1eb's epilogue and 0x12a65c's end;
+0x131677 to 0x12f6bc, in the epilogue of 0x12f62b, and 0x131f32 to 0x12d033, in
+0x12ca71's end. 0x131bed ends in a jump to 0x131b8c's end.
+
+In the copy above, with 0x131f32 in it and the other six still left out, no
+match of the files alone is lost, and 0x13182d, 0x131958, 0x131aa2, 0x131b10,
+0x132537, 0x1326e5, 0x1327ba, 0x132993, 0x132ba8 and 0x132e09 match too (81 of
+its 95 functions). 0x131f32 differs there in the distance of its last jump
+only, 2 bytes. 0x131677 differs in its end only: ours has an epilogue of its
+own, 0x12f62b not matching. 0x131c49 and 0x13262c differ in registers. Appended
+files lose their includes, so the copy needs `<math.h>` ahead of `worms.h` for
+`unit_1327ba.c`'s `sqrt` to be the x87's instruction.
+
+The code map does not list 0x13262c, which nothing calls by address (no call,
+jump or dword names it); `bytematch.py` has it in `UNLISTED`, without which its
+bytes count as 0x132537's.
+
 Joining the files of 0x128258-0x12871f, 0x12871f-0x1290fc, 0x1290fc-0x1295a1
 and 0x1295a1-0x129a13 loses no match and gains ten: 0x128a7b, 0x129062,
 0x1290fc, 0x1292a8, 0x129419, 0x129471, 0x1294e1, 0x1295a1 and 0x1299c9, and

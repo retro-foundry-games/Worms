@@ -136,7 +136,6 @@ extern int32_t dat_16f610;
 extern int32_t dat_16f614;
 extern int32_t dat_16f618;
 extern int32_t dat_171ba8;
-extern int32_t dat_172308;
 extern uint8_t dat_1d5750[];
 extern uint8_t dat_205820[];
 extern uint8_t dat_22c7f0[];
@@ -144,7 +143,6 @@ extern uint8_t dat_25c1f8[];
 extern int32_t dat_3354b0;
 extern int32_t dat_3354b4;
 extern int32_t dat_3354d4;
-extern int32_t dat_35b8fc;
 extern int sub_14a340(const char *a, const char *b);
 
 void sub_113635(void);

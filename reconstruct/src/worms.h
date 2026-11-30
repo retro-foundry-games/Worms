@@ -100,10 +100,8 @@ typedef struct {
 } rec0c_t;
 STATIC_ASSERT(rec0c_t_size, sizeof(rec0c_t) == 0x0c);
 
-/* 36 bytes; 9 at 0x338032, 2 at 0x338176 (only the first is seen in use) and
- * 5 at 0x3381be, which 0x12f422, 0x131b10 and 0x113985's clearing index from
- * 0x3381be. The counts of the first two are inferred from where the next
- * array starts. */
+/* 36 bytes; 9 at 0x338032 and 2 at 0x338176 (only the first is seen in use).
+ * The counts are inferred from where the next array starts. */
 typedef struct {
     int32_t field_00;
     int32_t field_04;
@@ -116,6 +114,24 @@ typedef struct {
     int32_t field_20;
 } rec24_t;
 STATIC_ASSERT(rec24_t_size, sizeof(rec24_t) == 0x24);
+
+/* 36 bytes; 5 at 0x3381be, which 0x12f422, 0x131c49, 0x131f32 and 0x113985's
+ * clearing index from 0x3381be: what is dropped for the worms to collect
+ * (crates, inferred from 0x131c49's message). */
+typedef struct {
+    int32_t field_00;                   /* x in 1/512 pixel; 0: not in use */
+    int32_t field_04;                   /* y */
+    int32_t field_08;                   /* added to x each tick */
+    int32_t field_0c;                   /* added to y each tick */
+    int32_t field_10;
+    int32_t field_14;                   /* 0 to 23: its place in the tables of
+                                           what it holds */
+    int32_t field_18;                   /* where in dat_2addb0 the picture under
+                                           it was saved from; 0: not drawn there */
+    int32_t field_1c;
+    int32_t field_20;
+} crate_t;
+STATIC_ASSERT(crate_t_size, sizeof(crate_t) == 0x24);
 
 /* 32 bytes; 32 at 0x3383d2. Count: the searches at 0x130eeb and 0x130f56. */
 typedef struct {
@@ -166,7 +182,7 @@ typedef struct {
     rec0c_t field_0f98[4];              /* 0x338002 */
     rec24_t field_0fc8[9];              /* 0x338032 */
     rec24_t field_110c[2];              /* 0x338176 */
-    rec24_t field_1154[5];              /* 0x3381be */
+    crate_t field_1154[5];              /* 0x3381be */
     int32_t field_1208[4 * 22];          /* 0x338272: [team * 22 + weapon], meaning inferred */
     rec20_t field_1368[32];             /* 0x3383d2 */
     rec2c_t field_1768[1];              /* 0x3387d2 */
@@ -1775,5 +1791,39 @@ void sub_12ca71(void);
 void sub_12d03b(void);
 void sub_12d608(void);
 void sub_12d7b6(void);
+
+/* 0x11138d: shows record n's field_64 (unit_11041d.c). */
+void sub_11138d(int n);
+/* 0x128183 */
+void sub_128183(const uint8_t *src, int sx, int sy, int width, int height,
+                uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
+                int bottom);
+/* 0x171b74, 0x171b94: settings of the options' second and third pages.
+ * 0x131c49 drops nothing with dat_171b74 0 and takes the times of its drops
+ * by it. */
+extern int32_t dat_171b74;
+extern int32_t dat_171b94;
+/* 0x172308: how many drops there have been, 40 at most; unsigned: 0x131c49
+ * compares it with jae. 0x35b8fc: when the next is. */
+extern uint32_t dat_172308;
+extern int32_t dat_35b8fc;
+/* 0x1723e4: what each of the 24 places of a drop holds, a weapon's number
+ * from 0, and from 30 on other things; with 0x172504's names. */
+extern int32_t dat_1723e4[24];
+
+/* The routines of unit_131533.c that another file calls. */
+void sub_13182d(void);
+void sub_131958(void);
+void sub_131aa2(int n);
+int sub_131b8c(int x, int y);
+int sub_131bed(int x, int y);
+
+/* 0x172218: what the line of unit_1327ba.c calls 0x12b4d2 for when it is let
+ * go of; 0x12a0c2's routines clear it. */
+extern int32_t dat_172218;
+/* 0x1326e5 */
+void sub_1326e5(int x, int y, int to_x, int to_y, int *step_x, int *step_y);
+/* 0x132993: lets go of the line. */
+void sub_132993(void);
 
 #endif

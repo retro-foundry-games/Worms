@@ -562,9 +562,17 @@ pitches are inferred).
   particles and pieces; 10: ends), `field_0c` the size in pixels, `field_10` the
   damage and `field_14` 0x12e78f's `lower`. Set n of the particles and pieces
   goes with entry n.
-- `field_1154` (0x3381be): 0x12f422 takes an entry away with a blast when it is
-  caught in one; `field_14` indexes the table of weapons' numbers at 0x1723e4,
-  and `field_18` other than 0 sends its number to 0x131b10.
+- `field_1154` (0x3381be, `crate_t`): the things dropped for the worms to
+  collect (crates, inferred from 0x131c49's message). `field_00`/`field_04` the
+  position in 1/512 pixel, `field_08`/`field_0c` what each tick adds to them,
+  `field_1c` and `field_20` waits before it moves and before it falls faster,
+  `field_14` a number from 0 to 23, and `field_18` an offset into the
+  landscape, not a picture as in the other arrays of 36 bytes: where the 13 by
+  12 under it was saved from (0x131aa2, kept in `dat_35b5d0[5][12][13]` at
+  0x35b5d0), 0 while it is not drawn there. `field_10` is set to 4 on landing
+  and 0x131f32 steps it by 4 to 0x100. 0x12f422 takes an entry away with a
+  blast. 0x131c49's search for a free one reads one past those it may use, with
+  5 of them past the array.
 - The shapes 0x12f526 clears out of the landscape are parts of sheets 545 and
   573 of `dat_201db0`; the pieces' pictures are in sheet 753 of it and of
   `dat_26edf0`.
@@ -589,4 +597,29 @@ pitches are inferred).
   the age, 10 further on below size 45.
 - 0x13131b tests a picture of sheet 736 against the landscape and the whole of
   the cell map; 0x13148f cuts a part to 960 by 400 for 0x12808b.
+
+## The pieces, the drops and the rope (0x131533-0x133007)
+
+- 0x17225c: four records of 40 bytes, ten dwords each, to 0x1722fc: a piece's
+  column and line in the sheets from 736 of `dat_201db0` on, its width and
+  height, and three pairs of offsets: the second of two from the first
+  (+0x10), one alone (+0x18) and the first of two (+0x20) from the pointer.
+  `field_1976 % 4` chooses the piece and `field_1976 >= 4` two of it (girders,
+  inferred).
+- The places of a drop: four pairs of 24 dwords, names (pointers) and what they
+  give: 0x172384 with 0x1723e4, 0x172444 with 0x1724a4, 0x172504 with 0x172564,
+  0x1725c4 with 0x172624. A content is a weapon's number or 0, 30 to 34
+  (0x131f32). 0x131f32 chooses a pair by `dat_171b94`, `dat_1727f8` and
+  `dat_1727fc`; 0x132537, drawing, by `dat_171b94` alone between 0x1723e4 and
+  0x1724a4.
+- The times between drops: 0x17230c, 0x172334 and 0x17235c, 40 bytes apart,
+  chosen by `dat_171b74` and indexed by `dat_172308`, which goes to 40. The
+  data from 10 to 100, 8 to 71 and 5 to 50 reads as three tables of 10, so a
+  late drop reads past its own (inferred from the values and the spacing).
+- The rope (inferred), in the state: `field_19a2`/`field_19a6` one end,
+  `field_19aa`/`field_19ae` the other as asked for and
+  `field_19b2`/`field_19b6` its copy, `field_19ba`/`field_19be` the first end
+  as it was before, `field_19c2`/`field_19c6` the step 0x1326e5 gives,
+  `field_1936` the length in 1/512 pixel and `field_193a` 2 while a line is
+  out. 0x169caf is 4097 dwords of angles, by 2048 times dy over the length.
 
