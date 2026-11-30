@@ -362,6 +362,43 @@ The code map does not list 0x13262c, which nothing calls by address (no call,
 jump or dword names it); `bytematch.py` has it in `UNLISTED`, without which its
 bytes count as 0x132537's.
 
+`unit_133007.c` (0x133007-0x133f4e), `unit_133f4e.c` (0x133f4e-0x134f12) and
+`unit_134f12.c` (0x134f12-0x135490) are the unit's end. 0x133007 jumps to
+0x12a1e3, 0x133793 to 0x12a32d, 0x1339da to 0x12a654 (the `add esp, 0x14` of
+0x12a5b3), 0x1345ae to 0x12e787 (in 0x12e692), 0x1348c4 to 0x12a32d, 0x134a2f
+to 0x12a32a, 0x134b2e to 0x12a32e and 0x134f12 to 0x12a32a. With
+`unit_133007.c` and none of the later two, 0x133007, 0x133793 and 0x1339da each
+move the shared epilogue in the copy. With every file of 0x12fd0c-0x135490
+appended, 0x12fd0c, 0x12fdeb, 0x1304ea, 0x130989, 0x130fef and 0x13131b still
+left out, no match of the files alone is lost and 87 of the copy's 108
+functions match, 0x1348c4, 0x134a2f and 0x134b2e among those that match only
+there; 0x1339da and 0x1345ae differ there in the distances of their jumps.
+0x134f12 moves nothing there and does not match.
+
+## The unit at 0x135490
+
+**An object's code begins at 0x135490.** The 60 bytes there, after 0x134f12's
+last jump (0x13548b) and ahead of 0x1354cc, are five groups of three dwords:
+17, 25, 500; 4, 64, 256; 16384, 4096, 1024; 65536, 16384, 4096; 4096, 2304,
+1024. The only dwords in the code object that point into them are at 0x136c36
+and 0x136c40 (in 0x136c28: 0x135490 and 0x13549c), 0x13866a (0x1354a8) and
+0x1389be and 0x1389ca (0x1354b4, 0x1354c0). They are initial values of
+automatic arrays, which Watcom puts ahead of an object's first function, as at
+0x1203b1. So the unit of 0x12a0c2 ends at 0x135490: no jump of 0x1354cc and
+after was found to reach back over it. 0x1354cc jumps forward to 0x138449
+(its epilogue), as 0x1365b1, 0x136c28 and 0x1378bf do and 0x137d29 does, so the
+new unit runs to there at least.
+
+`unit_1354cc.c` holds 0x1354cc-0x135974. 0x135572 ends in a jump into the
+epilogue of 0x1356bd, 0x1355d6 into the end of 0x135572, 0x135635 to the end of
+0x1357f1, 0x13575a into 0x1356bd's and 0x135887 into 0x1357f1's. It is
+compiled with `-ox`: nine of its ten functions match, all but 0x1354cc, and
+under `-oax` 0x1357f1 and 0x135887 differ in 4 bytes each. `bytematch.py` has the 60
+bytes in `DATA`, without which 0x134f12's length reads 1466 for 1406, and
+0x1356bd, 0x13575a, 0x135887 and 0x135974 in `UNLISTED`: no call, jump or dword
+in the code object names any of the first three, and nothing found names
+0x135974.
+
 Joining the files of 0x128258-0x12871f, 0x12871f-0x1290fc, 0x1290fc-0x1295a1
 and 0x1295a1-0x129a13 loses no match and gains ten: 0x128a7b, 0x129062,
 0x1290fc, 0x1292a8, 0x129419, 0x129471, 0x1294e1, 0x1295a1 and 0x1299c9, and

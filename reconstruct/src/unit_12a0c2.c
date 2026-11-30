@@ -1489,9 +1489,6 @@ void sub_12d7b6(void)
     }
 }
 
-/* 0x1354cc: the square root of a whole number, inferred. */
-int sub_1354cc(int n);
-
 /* 0x12d870: whether a worm other than the current one is in a box: a worm
  * whose x is not 0 and whose field_04 and field_38 are 0. Stops at the first
  * and leaves its number in field_18be. */

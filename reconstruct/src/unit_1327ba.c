@@ -12,21 +12,9 @@
 
 #include "worms.h"
 
-/* The angle, 0x800 for a quarter turn, by 2048 times the part of the length
+/* The angle, 0x400 for a quarter turn, by 2048 times the part of the length
  * that goes down, from -2048 to 2048. */
 extern int32_t dat_169caf[4097];
-/* The angle, in 1/512 of the table's units, and a copy of it as it first was.
- * 0x1000000 would be a turn. */
-extern int32_t dat_172210;
-extern int32_t dat_35b8f4;
-/* How fast the angle changes. */
-extern int32_t dat_17221c;
-/* Set to 25 with a new line; what else it is for is not known. */
-extern int32_t dat_172214;
-/* Cleared with a new line. */
-extern int32_t dat_17268c;
-/* With it set the arrows across do not push. */
-extern int32_t dat_172690;
 
 /* 0x1327ba: makes the line from (field_19a2, field_19a6) to what field_19aa
  * and field_19ae give: field_193a goes to 2. A line under 4 pixels long is let

@@ -158,7 +158,7 @@ typedef struct {
     int32_t field_1c;
     int32_t field_20;
     int32_t field_24;
-    int32_t field_28;
+    uint8_t *field_28;                  /* a picture */
 } rec2c_t;
 STATIC_ASSERT(rec2c_t_size, sizeof(rec2c_t) == 0x2c);
 
@@ -1825,5 +1825,45 @@ extern int32_t dat_172218;
 void sub_1326e5(int x, int y, int to_x, int to_y, int *step_x, int *step_y);
 /* 0x132993: lets go of the line. */
 void sub_132993(void);
+/* The line of unit_1327ba.c and unit_133007.c: its angle, 0x200000 to a turn
+ * as the sine table's index times 512, and the angle before the last step (a
+ * new line's first one too). */
+extern int32_t dat_172210;
+extern int32_t dat_35b8f4;
+/* How fast the angle changes. */
+extern int32_t dat_17221c;
+/* Set to 25 with a new line and counted down while the worm swings; at 0 the
+ * arrows act and the line may be let go. */
+extern int32_t dat_172214;
+/* Ticks until the swing may make its first sound again: set to 25 with it,
+ * cleared with a new line. */
+extern int32_t dat_17268c;
+/* With it set the arrows across do not push; counted down by the tick. */
+extern int32_t dat_172690;
+/* 0x165caf: 4096 sines of a turn, 0x10000 for 1. It is not aligned. */
+extern int32_t dat_165caf[4096];
+/* 0x1339da, 0x133b27, 0x133f4e: of the entry of field_1768. */
+void sub_1339da(void);
+void sub_133b27(int x, int y, int dx, int land);
+void sub_133f4e(int x, int y);
+/* 0x1354cc: the whole square root of n, of -n below 0. */
+int sub_1354cc(int n);
+/* 0x1726d0: a worm's number, -1 for none; 0x1356bd and the routines after it
+ * take its team, the number over 4. */
+extern int32_t dat_1726d0;
+/* 0x172694: how much of dat_17221c, in 1/65536, a tick keeps, by its size in
+ * units of 256, up to 8. */
+extern int32_t dat_172694[9];
+/* 0x1726b8: 3 times the way the worm faced when 0x1348c4 hung it; 0x133793
+ * takes it from the line's far end across when field_193e is 2 or more. */
+extern int32_t dat_1726b8;
+/* 0x1726bc, 0x1726c0, 0x1726c8, which 0x1348c4 sets up for the hanging: how
+ * fast the line grows, whether it has its full length, and, from 0x100 up to
+ * 0x800, what divides the swaying of its end. */
+extern int32_t dat_1726bc, dat_1726c0, dat_1726c8;
+/* 0x132ba8, 0x132db2, 0x132e09 */
+void sub_132ba8(void);
+void sub_132db2(void);
+int sub_132e09(void);
 
 #endif

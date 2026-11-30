@@ -622,4 +622,28 @@ pitches are inferred).
   as it was before, `field_19c2`/`field_19c6` the step 0x1326e5 gives,
   `field_1936` the length in 1/512 pixel and `field_193a` 2 while a line is
   out. 0x169caf is 4097 dwords of angles, by 2048 times dy over the length.
+  They are arcsines from -1023 to 1023, 0x400 for a quarter turn (-341 at
+  a half of the length).
+
+## The rope's tick, the entry that walks and the fall's chute (0x133007-0x135490)
+
+- 0x165caf: 4096 dwords, a sine of a turn with 0x10000 for 1 (values 0, 100,
+  201, ...); it ends where 0x169caf starts. `dat_172210 / 512` indexes it, the
+  index 0x400 further on for the other coordinate.
+- 0x172694: 9 dwords, 65534 down to 65450, how much of the swing's speed a
+  tick keeps by that speed. 0x1726b8, after it, is a variable of its own.
+- `field_1768[0]` (44 bytes): +00/+04 place and +08/+0c speed in 1/512 pixel,
+  +10 the way it faces (it walks that many pixels a tick), +14 a count that
+  chooses flying over walking (set to 10 by a jump, cleared on landing; what
+  counts it down is not read here), +18/+1c the place before the tick, +20 the
+  ticks left of 500, +24 the offset of its frame, +28 its picture (a pointer:
+  0x23cf20 or 0x2a9f60, which are `dat_201db0[756] + 112` and
+  `dat_26edf0[756] + 112`, plus `field_24 / 16 * 16`; drawn 16 by 6).
+  0x133007's neighbours index it by a local that is 0. A sheep (inferred).
+- `field_193e` 2 (0x1348c4, after a fall of more than 40 pixels): the line of
+  `field_19a2`... hangs the worm, `field_1936` growing by 0x1726bc to
+  `field_1942`; 0x1726c4 is the angle of a swaying that 0x1726c8, from 0x100 to
+  0x800, divides (a parachute or the like, inferred; 0x134f12 calls 0x134e5c
+  only with `field_193e` 3, which none of these routines sets).
+- 0x1726d0: a worm's number or -1; 0x1356bd-0x135887 take its team, `/ 4`.
 

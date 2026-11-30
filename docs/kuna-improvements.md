@@ -1067,6 +1067,59 @@ disassembly past the `ret` shows it.
 - 0x131533, 0x131677 (of 14, 27): the picture in EDX and x in EBX are lost
   from the parameters.
 
+## 55. A load of a global just stored removes a term of a condition
+
+- Seen at 0x134b2e: `mov [0x3388ce],dx` with EDX 0 (0x134b3b); 0x134bd4-0x134c0f
+  load the cell and the mask from 0x3388ce again, AND them and OR the result
+  with the pixel test. It prints the pixel test alone.
+- Cost: behaviour the same, but the source tested both, with the same macro as
+  elsewhere in the unit; C with the one term compiles to other bytes.
+- Workaround: where a `SOLID` test lacks its cell, look for the load of
+  0x3388ce in the listing. (At 0x134f7d and 0x13524f the original lacks it too:
+  there Watcom folded it.)
+- Idea: keep a term that the instructions compute.
+
+## 56. A global's value from the function's start stands for a later load
+
+- Seen at 0x134f12: 0x1352e0-0x1352f5 copy [0x338a24] to [0x338a0c] and
+  [0x338a28] to [0x338a10]. It prints `dat_338a0c = v8; dat_338a10 = v9;`,
+  with `v8`, `v9` loaded from 0x338a0c and 0x338a10 near the top, before
+  `dat_338a24 = dat_338a0c`.
+- Cost: reads as a restore of what the tick began with, through two locals the
+  original does not have; the two globals' part in it is lost.
+- Workaround: take the source of each store of a restore from the listing.
+- Idea: do not forward a global through another global past calls and other
+  stores.
+
+## 57. Two arms of an `if` are rebuilt as negations
+
+- Seen at 0x1354cc: `cmp edi,eax; jge 0x13552b` chooses `sub eax,ebp; sub
+  edx,esi` or `add eax,ebp; add edx,esi`. It prints `if (a0 < v2) { v7 = -v7;
+  v8 = -v8; } v4 += v8;` and the sum into `v2` after the loop's counters, in
+  the `for`'s step.
+- Cost: two temporaries and negations that are not in the code.
+- Workaround: write the arms from the listing.
+- Idea: keep the two blocks.
+
+## Recurrences in the rope's tick and after (0x133007-0x13591b)
+
+- 0x133b27 (of the dropped parameters above): four parameters, EAX, EDX, EBX
+  and ECX, print as three, `a0, a1, a2` for EAX, EDX and ECX. EBX shows as a
+  `v7` that nothing sets and that is added to the x and negates a speed, which
+  reads as a local the original forgot to set. Take the parameters from which
+  of the four the prologue does not push.
+- 0x133007 (of 48): `sub_1197ab(v10,1)` and `sub_132db2(v7,v10)` for routines
+  that take nothing; at 0x1335fe and 0x13364c `sub_1183b9(dat_338a0c,3,0xff,
+  dat_3388e0)` is the inner call's one argument with the outer's volume and
+  worm (the 3 is the EDX of the call of 0x128021 before), and `sub_13b472`
+  keeps two of its four. 0x133e79 is the same.
+- 0x1357f1 (of the dropped parameters): the third parameter, in EBX, is lost;
+  the limit it is compared with prints as an unset `v4`. 0x13591b passes its
+  caller's EBX on to 0x135635 as that routine's third argument: the call prints
+  as `sub_135635()` and the function has two parameters.
+- 0x1348c4, 0x134f12 (of 48): `sub_1197ab(v2,0x11)` for a routine that takes
+  nothing, `sub_134d25(1,v6 * 0x200,v1)` likewise.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,

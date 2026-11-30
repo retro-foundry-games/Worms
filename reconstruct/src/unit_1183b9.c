@@ -9,8 +9,6 @@
 
 /* "REINFORCEMENT ARRIVED!" and the line a turn starts with. */
 extern char dat_1641f0[];
-/* A table of int32_t read at dat_33706a.field_198a. It is not aligned. */
-extern int32_t dat_165caf[];
 /* "TEAM 0 HAS GIVEN UP!", whose byte 17 is the team's digit. */
 extern char dat_164c0b[];
 

@@ -222,7 +222,6 @@ extern int32_t dat_1721b0;
 extern uint8_t dat_200c30[];
 
 extern int32_t dat_16dd13;
-extern int32_t dat_1726d0;
 
 extern void sub_13fe80(int mission);
 
