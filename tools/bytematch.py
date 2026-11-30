@@ -84,6 +84,40 @@ void bytematch_lead(void)
 }
 """
 
+# Routines with no C (docs/units.md) whose exits compiled code of the same
+# object jumps into: {address: (the function whose definition it goes before,
+# the text)}. The judge compiles a content-free placeholder of the routine's
+# length in its place, so that those jumps can be compared, and does not
+# compare the placeholder. It must have the routine's length, refer to nothing
+# but bytematch_ externals, and change nothing in the unit but jumps into its
+# own exit and calls to its start (placeholder_check).
+PLACEHOLDER_STEPS = "        bytematch_step();\n"
+PLACEHOLDERS = {0x13cc00: (0x13cd7d, """
+extern int bytematch_pad[32];
+void bytematch_sink(char *p);
+void bytematch_sink4(int a, int b, int c, int d);
+void bytematch_step(void);
+int sub_13cc00(netframe_t *frame)
+{
+    char s[4];
+    int a, b, c;
+
+    a = bytematch_pad[0];
+    b = bytematch_pad[1];
+    c = bytematch_pad[2];
+    for (;;) {
+        bytematch_sink(s);
+        if (bytematch_pad[3])
+            break;
+        bytematch_sink4(1, 2, 3, 4);
+        bytematch_pad[4] = a;
+        bytematch_pad[5] = b;
+        bytematch_pad[6] = c;
+%s    }
+    return 0;
+}
+""" % (PLACEHOLDER_STEPS * 51))}
+
 # What a compiler or linker puts between functions.
 FILLERS = [bytes.fromhex(h) for h in (
     "8d9200000000", "8d8000000000", "8d9b00000000", "8d8900000000",
@@ -541,6 +575,157 @@ def lead_check(plain, leaded, length):
     return None
 
 
+def flat(module, si, publics):
+    """{function: its instructions}: each jump into code that runs to a `ret`
+    without a branch or call written out as that code, each branch target as
+    (function, index of the instruction), a call to an external function as one
+    to its name, and the filler after it left out."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    seg = module.segments[si]
+    starts = [s for s, _ in publics]
+    cuts = table_starts(module, si, publics)
+    fields = {f.off: f for f in module.fixups if f.seg == si}
+    tables = sorted(cuts)
+    code = {}
+    for k, (start, public) in enumerate(publics):
+        end = starts[k + 1] if k + 1 < len(starts) else seg.size
+        end = min([c for c in cuts if start < c < end] + [end])
+        code[public] = list(Cs(CS_ARCH_X86, CS_MODE_32).disasm(trim(bytes(seg.data[start:end]), None), start))
+
+    def owner(off):
+        return max(((s, n) for s, n in publics if s <= off), default=(0, "-"))[1]
+
+    def target(i):
+        if (i.mnemonic.startswith("j") or i.mnemonic == "call") and re.fullmatch(r"0x[0-9a-f]+|\d+", i.op_str) \
+                and not any(o in fields for o in range(i.address, i.address + i.size)):
+            return int(i.op_str, 0)
+        return None
+
+    def text(i):
+        rel = [fields[o] for o in range(i.address, i.address + i.size) if o in fields]
+        if not rel:
+            return f"{i.mnemonic} {i.op_str}"
+        f = rel[0]
+        value = struct.unpack_from("<i", seg.data, f.off)[0] + f.disp
+        if f.target[0] & 3 == 0 and f.target[1] == si:
+            table = max((t for t in tables if t <= value), default=None)
+            if table is not None and not any(table < s_ <= value for s_ in starts):
+                return f"{i.mnemonic} +{f.off - i.address}:@table{tables.index(table)}+{value - table:#x}"
+            return f"{i.mnemonic} +{f.off - i.address}:@{undecorate(owner(value))}+{value - max(s_ for s_ in starts if s_ <= value):#x}"
+        if i.mnemonic == "call" and value == -4:
+            return f"call @{undecorate(module.target_name(f))}#0"
+        return f"{i.mnemonic} +{f.off - i.address}:{module.target_name(f)}{value:+#x}"
+
+    expanded, index = {}, {}
+    for public, ins in code.items():
+        lines, where = [], {}
+        for i in ins:
+            where[i.address] = len(lines)
+            t = target(i)
+            tail = epilogue(seg.data, t) if t is not None and i.mnemonic == "jmp" else None
+            if tail is not None and any(t + k in fields for k in range(len(tail))):
+                tail = None
+            if t is not None and tail is None and i.mnemonic.startswith("j"):
+                tail = epilogue(seg.data, t)
+                if tail is not None and not any(t + k in fields for k in range(len(tail))):
+                    lines.append(("", i.mnemonic + " {" + "; ".join(f"{x.mnemonic} {x.op_str}"
+                                  for x in Cs(CS_ARCH_X86, CS_MODE_32).disasm(tail, 0)) + "}"))
+                    continue
+                tail = None
+            if tail is not None:
+                lines += [("", f"{x.mnemonic} {x.op_str}") for x in Cs(CS_ARCH_X86, CS_MODE_32).disasm(tail, 0)]
+            else:
+                lines.append((t, text(i)) if t is not None else ("", text(i)))
+        expanded[public], index[public] = lines, where
+    found = {}
+    for public, lines in expanded.items():
+        out = []
+        for t, line in lines:
+            if t not in ("", None):
+                o = owner(t)
+                line = f"{line.split()[0]} @{undecorate(o)}#{index[o].get(t, hex(t))}"
+            out.append(line)
+        found[undecorate(public)] = out
+    return found
+
+
+def placeholder_exits(data, publics, cuts, names, image):
+    """Why a jump from another function into a placeholder does not reach the
+    instructions that the original has at the same offset, through to a `ret`,
+    or None."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    starts = [s for s, _ in publics]
+    spans_ = {}
+    for k, (start, public) in enumerate(publics):
+        end = starts[k + 1] if k + 1 < len(starts) else len(data)
+        spans_[start] = (min([c for c in cuts if start < c < end] + [end]), undecorate(public))
+    held = [(s, e, names[n]) for s, (e, n) in spans_.items() if n in names]
+    for start, (end, name) in spans_.items():
+        if name in names:
+            continue
+        for i in md.disasm(trim(bytes(data[start:end]), None), start):
+            if not i.mnemonic.startswith("j") or not re.fullmatch(r"0x[0-9a-f]+|\d+", i.op_str):
+                continue
+            t = int(i.op_str, 0)
+            for s, e, addr in held:
+                if s <= t < e:
+                    tail = epilogue(data, t)
+                    there = addr + t - s
+                    if tail is None or bytes(image[there:there + len(tail)]) != tail:
+                        return f"{name} jumps into the placeholder of {addr:#x} at {there:#x}, where its exit differs"
+    return None
+
+
+def placeholder_check(plain, placed, names, sizes, image, table):
+    """Why the unit compiled with placeholders is not the plain unit with jumps
+    into their exits and calls to their starts, or None."""
+    a, b = list(code_segments(plain)), list(code_segments(placed))
+    if len(a) != 1 or len(b) != 1:
+        return "a unit with a placeholder must have one code segment"
+    (ma, sa, _), (mb, sb, segb) = a[0], b[0]
+    pa = sorted((p[2], p[0]) for p in ma.publics if p[1] == sa)
+    pb = sorted((p[2], p[0]) for p in mb.publics if p[1] == sb)
+    if [undecorate(n) for _, n in pb if undecorate(n) not in names] != [undecorate(n) for _, n in pa]:
+        return "the placeholders change the order of the functions"
+    for k, (_, public) in enumerate(pb):
+        if undecorate(public) in names:
+            a_ = names[undecorate(public)]
+            before = [address_of(n, table) for _, n in pb[:k]]
+            after = [address_of(n, table) for _, n in pb[k + 1:]]
+            if any(x is not None and x > a_ for x in before) or any(x is not None and x < a_ for x in after):
+                return f"the placeholder of {a_:#x} is not at its address"
+    cuts = table_starts(mb, sb, pb)
+    starts = [s for s, _ in pb]
+    for k, (start, public) in enumerate(pb):
+        name = undecorate(public)
+        if name not in names:
+            continue
+        addr = names[name]
+        end = starts[k + 1] if k + 1 < len(starts) else segb.size
+        end = min([c for c in cuts if start < c < end] + [end])
+        ours = len(trim(bytes(segb.data[start:end]), None))
+        theirs = len(trim(bytes(image[addr:addr + sizes[addr]]), None))
+        if ours != theirs:
+            return f"the placeholder of {addr:#x} has {ours} bytes of code, the original {theirs}"
+        for f in mb.fixups:
+            if f.seg == sb and start <= f.off < end and not (f.target[0] & 3 == 0 and f.target[1] == sb) \
+                    and not mb.target_name(f).lstrip("_").startswith("bytematch_"):
+                return f"the placeholder of {addr:#x} refers to {mb.target_name(f)}"
+            if f.seg == sb and start <= f.off < end and f.target[0] & 3 == 0 and f.target[1] == sb:
+                value = struct.unpack_from("<i", segb.data, f.off)[0] + f.disp
+                if not start <= value < end:
+                    return f"the placeholder of {addr:#x} reaches into the unit"
+    why = placeholder_exits(segb.data, pb, cuts, names, image)
+    if why:
+        return why
+    fa, fb = flat(ma, sa, pa), flat(mb, sb, pb)
+    for name in fa:
+        if fa[name] != fb.get(name):
+            return f"the placeholders change {name}"
+    return None
+
+
 def compile_unit(path, text, flags, extra=""):
     with tempfile.TemporaryDirectory(prefix="bm") as tmp:
         src = Path(tmp) / Path(path).name
@@ -566,7 +751,24 @@ def check_unit(path, only, image, table, sizes):
         return [{"unit": str(path), "name": "*", "status": "ERROR", "why": out}]
     firsts = [address_of(min((p[2], p[0]) for p in mod.publics if p[1] == si)[1], table)
               for mod, si, _ in code_segments(modules) if any(p[1] == si for p in mod.publics)]
+    present = {address_of(p[0], table) for mod, si, _ in code_segments(modules) for p in mod.publics if p[1] == si}
+    placed = {f"sub_{a:x}": a for a, (before, _) in PLACEHOLDERS.items() if before in present}
+    if placed:
+        spliced = text
+        for name, a in placed.items():
+            before, body = PLACEHOLDERS[a]
+            m = re.search(r"\n/\* %#x:" % before, spliced)
+            if m is None:
+                return [{"unit": str(path), "name": "*", "status": "ERROR", "why": f"no comment at {before:#x} for the placeholder of {a:#x}"}]
+            spliced = spliced[:m.start() + 1] + body.lstrip("\n") + "\n" + spliced[m.start() + 1:]
+        withph, out = compile_unit(path, spliced, flags)
+        why = out if withph is None else placeholder_check(modules, withph, placed, sizes, image, table)
+        if why:
+            return [{"unit": str(path), "name": "*", "status": "ERROR", "why": f"placeholder: {why}"}]
+        modules = withph
     lead = next((LEADS[a] for a in firsts if a in LEADS), None)
+    if lead is not None and placed:
+        return [{"unit": str(path), "name": "*", "status": "ERROR", "why": "a unit with a lead cannot have a placeholder"}]
     if lead is not None:
         leaded, out = compile_unit(path, text, flags, LEAD_TEXT % DATA[lead])
         why = out if leaded is None else lead_check(modules, leaded, DATA[lead])
@@ -582,7 +784,7 @@ def check_unit(path, only, image, table, sizes):
             cuts = table_starts(module, si, publics)
             for k, (start, public) in enumerate(publics):
                 name = undecorate(public)
-                if only and name not in only or lead is not None and name == LEAD_NAME:
+                if only and name not in only or lead is not None and name == LEAD_NAME or name in placed:
                     continue
                 end = publics[k + 1][0] if k + 1 < len(publics) else seg.size
                 end = min([c for c in cuts if start < c < end] + [end])
