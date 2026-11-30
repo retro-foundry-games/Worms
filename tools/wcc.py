@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Compile C with a Watcom wcc386, run on Linux by tools/pe_run (no Wine).
+"""Compile C with a Watcom wcc386, or a .cpp file with its WPP386, run on Linux
+by tools/pe_run (no Wine).
 Adapted from rayman_recon's tools/wcc.py.
 
     python3 tools/wcc.py [--version 10.0a] [-I DIR]... FLAGS... SRC.c -fo=OUT.obj
@@ -52,6 +53,9 @@ INSTALLS = {
     }),
 }
 STUB = "BINNT/WCC386.EXE"
+# The C++ compiler, for .cpp sources: only this release's is known.
+CPP_STUB = "BINNT/WPP386.EXE"
+CPP = {"10.0a": "8fee7d6ab3f2c06a0a874135e3898386898679e7dd53993fcc508e296364767d"}
 
 _checked = set()
 _built = False
@@ -95,6 +99,13 @@ def compile_c(src, obj, flags, version=DEFAULT, include=()):
     """Compile `src` to the OMF object `obj`: (exit status, compiler output).
     A failed compile leaves no object."""
     base = install(version)
+    stub = STUB
+    if Path(src).suffix.lower() == ".cpp":
+        stub = CPP_STUB
+        if version not in CPP:
+            raise SystemExit(f"no known C++ compiler for Watcom {version}")
+        if hashlib.sha256((base / stub).read_bytes()).hexdigest() != CPP[version]:
+            raise SystemExit(f"{base / stub}: not the expected WPP386")
     pe_run_build()
     obj = Path(obj).resolve()
     obj.unlink(missing_ok=True)
@@ -106,7 +117,7 @@ def compile_c(src, obj, flags, version=DEFAULT, include=()):
             "INCLUDE": ";".join(winpath(d) for d in [base / "H", *include]),
             "TMP": winpath(tmp),
             "TEMP": winpath(tmp),
-            "W32L_PE": str(base / STUB),
+            "W32L_PE": str(base / stub),
             "W32L_PLATFORM_QUIET": "1",
             "SDL_VIDEO_DRIVER": "dummy",
         }

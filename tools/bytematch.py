@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Compile reconstructed units and compare each function with WRMS.EXE.
 
-    uv run python tools/bytematch.py [UNIT.c ...] [--only NAME] [--diff] [--json]
+    uv run python tools/bytematch.py [UNIT ...] [--only NAME] [--diff] [--json]
 
-With no unit named, every .c in reconstruct/src. A function is found by its
+With no unit named, every .c and .cpp in reconstruct/src: C++ units are built by
+WPP386, their functions declared extern "C". A function is found by its
 public name: sub_<linear address in hex>, or a name listed in
 reconstruct/symbols.txt. Data is named the same way, dat_<address>.
 
@@ -392,6 +393,11 @@ def check_unit(path, only, image, table, sizes):
     return results
 
 
+def all_units():
+    """Every unit: C in .c files, C++ in .cpp ones."""
+    return sorted(str(p) for pattern in ("*.c", "*.cpp") for p in SRC.glob(pattern))
+
+
 def listing(code, base):
     from capstone import Cs, CS_ARCH_X86, CS_MODE_32
     return [f"{i.mnemonic} {i.op_str}".strip()
@@ -405,7 +411,7 @@ def main():
     ap.add_argument("--diff", action="store_true", help="show an instruction diff for what does not match")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    units = args.units or sorted(str(p) for p in SRC.glob("*.c"))
+    units = args.units or all_units()
     image, table, sizes = worms.image(), symbols(), spans()
     results = [r for u in units for r in check_unit(u, set(args.only), image, table, sizes)]
     found = {r["name"] for r in results}

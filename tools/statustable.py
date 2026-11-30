@@ -63,7 +63,7 @@ def table(units):
 
 def main(argv):
     write = "--write" in argv
-    units = [a for a in argv if a != "--write"] or sorted(str(p) for p in bytematch.SRC.glob("*.c"))
+    units = [a for a in argv if a != "--write"] or bytematch.all_units()
     text = table(units)
     if not write:
         print(text, end="")
