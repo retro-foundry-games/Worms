@@ -1352,6 +1352,11 @@ disassembly past the `ret` shows it.
 - 0x110356 (of 11 and 16): the quotient of the `div` becomes the return value,
   and `sub_11017c` is given six arguments for its two.
 
+## Values a branch fixes
+
+- 0x112762 (0x1126f3): `dat_16dcb3 = dat_16dcc3`, where the store is of EBX on
+  the path on which `test ebx, ebx; jne` has fallen through, so the value is 0.
+
 ## In use here
 
 `tools/kuna.sh` takes the spec of entries 8 and 14 by default:
