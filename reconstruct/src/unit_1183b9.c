@@ -2883,7 +2883,7 @@ void sub_11e41c(int worm)
 /* 0x11e490: one tick of a worm that digs (inferred), with entry n of the table
  * at 0x16e1dc its animation: whoever is just ahead is thrown back and hurt by
  * field_70 of the current worm, and when the animation reaches its seventh step
- * the worm digs and drops. The original holds `direction` in EDX. */
+ * the worm digs and drops. */
 void sub_11e490(int worm, int n)
 {
     int x, y, offset, direction;
@@ -2908,8 +2908,8 @@ void sub_11e490(int worm, int n)
         sub_11f494(dat_33706a.field_18be, WORM.field_70);
     }
     dat_33706a.field_18fe = 0;
-    if ((dat_16e1dc[n].field_00 + 6) << 4
-        == dat_33706a.field_04d8[worm].field_00) {
+    if (dat_33706a.field_04d8[worm].field_00
+        == (dat_16e1dc[n].field_00 + 6) << 4) {
         if (SOLID(x, y + 4))
             sub_13b472(53, sub_118357(worm), 255, worm);
         dat_33706a.field_1902 = 0x600;
