@@ -47,13 +47,16 @@ extern char dat_1605eb[], dat_160602[], dat_160623[], dat_160626[];
 extern char dat_160638[];
 
 /* The timer interrupt's own: its count, and two accumulators in 1/65536 with
- * their increments. Set up before it is installed. */
-extern uint32_t dat_3435e8;
-extern uint32_t dat_3435ec, dat_3435f0, dat_3435f8, dat_3435fc;
+ * their increments. Set up before it is installed. volatile as the original's
+ * accesses show (docs/bytematching.md, Rules). */
+extern volatile uint32_t dat_3435e8;
+extern volatile uint32_t dat_3435ec, dat_3435f0, dat_3435f8, dat_3435fc;
 /* The key buffers' read and write positions; the keyboard interrupt uses the
  * second buffer's, dat_3435d8 and dat_3435dc. */
 extern volatile int32_t dat_3435d8, dat_3435dc;
-extern int32_t dat_3435e0, dat_3435f4;
+/* The first buffer's positions are volatile as the original's accesses show,
+ * though no interrupt uses them (docs/bytematching.md, Rules). */
+extern volatile int32_t dat_3435e0, dat_3435f4;
 extern uint8_t dat_338bb8[16], dat_338bc8[16];
 /* The timer interrupt installed, and the one it replaced. */
 extern void (__interrupt __far *dat_343606)(void);
@@ -183,9 +186,7 @@ void sub_1161e6(int divisor)
 }
 
 /* 0x116210: the timer interrupt. Advances the tick counter by dat_3435f8 and
- * passes on to the old handler at the rate dat_3435fc gives. All agrees but the
- * end of interrupt: the original has `out 0x20, al`, ours the intrinsic's
- * `out dx, al`. */
+ * passes on to the old handler at the rate dat_3435fc gives. */
 void __interrupt __far sub_116210(void)
 {
     dat_3435e8++;
@@ -197,12 +198,11 @@ void __interrupt __far sub_116210(void)
         dat_3435f0 &= 0xffff;
         _chain_intr(dat_34360c);
     } else {
-        outp(0x20, 0x20);
+        asm_out_20(0x20);
     }
 }
 
-/* 0x11628d: installs the timer interrupt. Differs as long as the variables it
- * sets up are plain; volatile would match, but they are not shared yet then. */
+/* 0x11628d: installs the timer interrupt. */
 void sub_11628d(void)
 {
     dat_3435f8 = 0xb1c7;
@@ -238,8 +238,7 @@ void sub_116339(void)
     dat_3435dc = dat_3435d8;
 }
 
-/* 0x11634e: takes the next key of the first buffer, 0 if there is none. Differs
- * with plain positions; no interrupt uses them, so they are not volatile. */
+/* 0x11634e: takes the next key of the first buffer, 0 if there is none. */
 uint8_t sub_11634e(void)
 {
     uint8_t key;
@@ -251,10 +250,7 @@ uint8_t sub_11634e(void)
     return key;
 }
 
-/* 0x116379: adds a key to the first buffer; when full the newest is lost. The
- * original updates the positions in memory, as it does the second buffer's in
- * 0x1163e2; ours holds them in registers. With them volatile it matches, but no
- * interrupt handler touches them (callers: 0x13f904 and 0x13fd11). */
+/* 0x116379: adds a key to the first buffer; when full the newest is lost. */
 void sub_116379(uint8_t key)
 {
     if (key != 0) {

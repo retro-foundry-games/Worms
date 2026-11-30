@@ -27,19 +27,26 @@ instruction, by its value); `UNVERIFIED` means one could not be checked.
   `reconstruct/include/`: say what is needed there in your reply instead.
 - **The C stays a program.** No inline assembly, no `#pragma aux` with code
   bytes outside `asm.h` (below), no `volatile`, dead statement or cast whose
-  only job is to move a byte. `volatile` is for what an interrupt handler shares with other code,
-  shown by both sides' accesses, or what a driver outside the binary writes
-  while the game polls it, shown by the original's reads (the IPX buffers); setting a variable up before the handler is
-  installed is not sharing it. No subscript runs past its declared bounds: if
-  one would match, the declared type is suspect, so change it and rematch every
-  unit. A function that does not match stays as
-  readable, correct C, with the
-  closest form kept and a comment saying what differs. The closest form means
-  the closest that still reads as the program: a rewrite tried for its bytes
-  that did not reach `MATCH` is undone, however many bytes it gained (a
-  multiplication split in two, a symbol invented inside a buffer, a parameter
-  reused as a byte offset).
-- **Assembly macros, the one exception.** Where an instruction sequence comes
+  only job is to move a byte. `volatile` is for what an interrupt handler
+  shares with other code, shown by both sides' accesses, or what a driver
+  outside the binary writes while the game polls it, shown by the original's
+  reads (the IPX buffers); setting a variable up before the handler is
+  installed is not sharing it. **One exception, the project's choice:** the
+  timer interrupt's `dat_3435e8`, `dat_3435ec`, `dat_3435f0`, `dat_3435f8`
+  and `dat_3435fc`, which only it and its installation name, and the first
+  key buffer's positions `dat_3435e0` and `dat_3435f4`, which no interrupt
+  uses, are `volatile` on the evidence of the original's own accesses (a
+  load into EAX that nothing uses ahead of an `inc` in memory, updates in
+  memory and reloads), as the second buffer's positions beside them are by
+  the rule. It extends to no other variable. No subscript runs past its
+  declared bounds: if one would match, the declared type is suspect, so
+  change it and rematch every unit. A function that does not match stays as
+  readable, correct C, with the closest form kept and a comment saying what
+  differs. The closest form means the closest that still reads as the
+  program: a rewrite tried for its bytes that did not reach `MATCH` is
+  undone, however many bytes it gained (a multiplication split in two, a
+  symbol invented inside a buffer, a parameter reused as a byte offset).
+- **Assembly macros.** Where an instruction sequence comes
   neither from C nor from an intrinsic of 10.0a's headers (`<conio.h>`,
   `<i86.h>`, `<dos.h>` and the rest, checked first), a `#pragma aux` macro may
   give it. All of them are in `reconstruct/src/asm.h`, each documented with
@@ -513,3 +520,4 @@ A unit that needs a DOS-only type from `<dos.h>` adds `-bt=dos`: without it
 | 0x115ab4 again: an early `return`, a `half` temporary assigned to `step` after the update, the table entry in a local, the comparison reversed or as `>=` with the arms swapped, and `step = n = 0x80` leave EBP unused | 0x115ab4 (`unit_11041d.c`) |
 | 0x13ba27 with row 397's two statements: `minute, frame, second` declared gives 7 bytes differing, `frame, second, minute` 61 with today's file; the type of the sum (`int`, `long`, `int32_t`, `uint32_t`) and `minute * 60 * 75` change nothing | 0x13ba27 (`unit_13b968.cpp`) |
 | With the timer interrupt's counters (`dat_3435e8`, `dat_3435ec`, `dat_3435f0`, `dat_3435f8`, `dat_3435fc`) and the first key buffer's positions (`dat_3435e0`, `dat_3435f4`) declared `volatile` in a scratch copy of `unit_1160a9.c`, 0x11628d, 0x11634e, 0x116379 and 0x116485 match, and 0x116210 differs only in `out 0x20, al` (ours `mov edx, 0x20; out dx, al`). The original loads `dat_3435e8` into EAX ahead of `inc dword ptr [0x3435e8]` at 0x11621f and reloads `dat_3435ec` after adding to it, as a `volatile` `++` and `+=` do and no plain form does. Only the handler and 0x11628d use the counters, and only 0x11634e, 0x116379, 0x11632f and 0x116485 the first buffer's positions, so the Rules keep them plain; not applied | `unit_1160a9.c`, scratch copy |
+| With the timer's counters and the first key buffer's positions `volatile` (Rules), 0x11628d, 0x11634e, 0x116379 and 0x116485 match, and 0x116210 differs only at its end of interrupt, `out 0x20, al` where `outp` gives `out dx, al`; with `asm_out_20` it matches. 0x116420 still has `outp`: it also wants the other constant ports and `pushfd` | `unit_1160a9.c` |

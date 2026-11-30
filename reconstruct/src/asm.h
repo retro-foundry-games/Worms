@@ -61,6 +61,12 @@ void asm_dsp_wait(void);
 void asm_out(int value, int port);
 #pragma aux asm_out = "out dx,al" parm [eax] [edx];
 
+/* out 20h, al: a write to the interrupt controller's port with the port in
+ * the instruction. outp(0x20, v) loads it into EDX (out dx, al), as asm_out
+ * does with a port passed to it. */
+void asm_out_20(uint8_t value);
+#pragma aux asm_out_20 = "out 20h,al" parm [al];
+
 /* rol al, 1: rotates a byte left by one, bit 7 into bit 0. 10.0a compiles
  * C's (v << 1 | v >> 7) on a uint8_t to shifts and an or, and `<stdlib.h>`'s
  * _rotl and _lrotl rotate the whole dword. */

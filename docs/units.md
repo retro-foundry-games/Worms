@@ -765,7 +765,7 @@ no C form, no header of 10.0a names them, and `<i86.h>`'s `_disable` and
 cli` and `popfd`, but as a hardware interrupt's handler it is entered with
 interrupts off, so the pair changes nothing: it is C with `_disable` alone and
 reads `DIFF`. Its port numbers are also constants in the instructions, as
-0x116210's one is.
+that of the timer interrupt 0x116210 is, which matches with `asm_out_20`.
 
 ## The unit at 0x13fd79, and the end of the game's C
 
