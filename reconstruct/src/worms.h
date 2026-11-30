@@ -1079,8 +1079,9 @@ void sub_13009b(int x, int y, int speed_x, int speed_y, int solid);
 void sub_13020c(int x, int y, int speed_x, int speed_y, int solid);
 /* 0x1327ba */
 void sub_1327ba(void);
-/* 0x13956d: while a replay's count in dat_35b940 runs out, may give the pixel
- * (*x, *y) as the one hit, and then returns 1. */
+/* 0x13956d: while the computer plays at dat_1726d8 0 and its weapon is 0: once
+ * dat_35b940 has run out, gives the pixel (*x, *y) as the one hit, and then
+ * returns 1. */
 int sub_13956d(int *x, int *y, int *hit_x, int *hit_y);
 
 /* 0x172234: field_1aa6 as it was when dat_172230 was last raised by a
@@ -1975,5 +1976,81 @@ extern int32_t dat_35b968, dat_35b96c;
 extern int32_t dat_35b970, dat_35b974, dat_35b978, dat_35b980, dat_35b984;
 /* 0x35ba10, 0x35ba14: the y and x that 0x1116ed gives these routines. */
 extern int32_t dat_35ba10, dat_35ba14;
+
+/* 0x135572, 0x135635: the squared distance from (x, y), in pixels, to the
+ * nearest entry of field_0118, and to the nearest worm whose bit is in mask;
+ * 0x7fffffff for none. */
+int sub_135572(int x, int y);
+int sub_135635(int x, int y, int mask);
+
+/* 0x13865e, 0x1388df, 0x13896e, 0x1389af, 0x138bee, 0x138d93, 0x138ecc,
+ * 0x1394ad, 0x13950f */
+int sub_13865e(void);
+int sub_1388df(int x, int y);
+int sub_13896e(const uint8_t *pixels);
+int sub_1389af(int divisor);
+int sub_138bee(void);
+int sub_138d93(void);
+void sub_138ecc(void);
+void sub_1394ad(int i);
+void sub_13950f(int i);
+/* 0x13555c, 0x1395ad, 0x1395eb, 0x13962e, 0x139653 */
+void sub_13555c(void);
+void sub_1395ad(int i);
+int sub_1395eb(void);
+int sub_13962e(void);
+void sub_139653(void);
+/* 0x1354a8: the range of 0x13865e's 0x1360c6; 0x1354b4, 0x1354c0: what
+ * 0x1389af's place must keep to, from worms and from field_0118, in squared
+ * pixels; each an automatic array's initial values, by dat_1726d8. */
+extern const skill3_t dat_1354a8, dat_1354b4, dat_1354c0;
+/* 0x1726d4: set while the computer plays the current worm. 0x1726dc: what
+ * 0x138ecc is to do next. */
+extern int32_t dat_1726d4, dat_1726dc;
+/* 0x35b940: 0x13950f's copy of dat_35ba3c, which 0x13956d counts down.
+ * 0x35b948: ticks 0x138d93 waits before it lets dat_3354e0 be 1. 0x35b94c,
+ * 0x35b950: the point the computer aims at, in pixels once it is set up. */
+extern int32_t dat_35b940, dat_35b948, dat_35b94c, dat_35b950;
+/* 0x35b944: ticks the computer has played its worm; from 3000 on, 0x1395eb
+ * has it choose weapon 0x3d and press space. */
+extern int32_t dat_35b944;
+
+/* 0x13976f, 0x1397b5, 0x1397d8, 0x1397f2, 0x13983c, 0x139873, 0x13989b,
+ * 0x1398ba, 0x1398d8, 0x1398f7 */
+int sub_13976f(const uint8_t *s);
+int sub_1397b5(const uint8_t *s);
+void sub_1397d8(int colour, int red, int green, int blue);
+uint32_t sub_1397f2(int bytes);
+int sub_13983c(void);
+int sub_139873(uint32_t block);
+void sub_13989b(int voice, int reg, int value);
+void sub_1398ba(int voice, int reg, int value);
+int sub_1398d8(int voice, int reg);
+int sub_1398f7(int voice, int reg);
+/* 0x37bc28 to 0x37bc38: the ports at base + 0x104, + 0x105, + 0x107, + 0x103
+ * and + 0x102 of the card (inferred: a Gravis UltraSound). */
+extern int32_t dat_37bc28, dat_37bc2c, dat_37bc30, dat_37bc34, dat_37bc38;
+
+/* 0x139915, 0x13995a, 0x139997, 0x139a2a, 0x139a7a, 0x139abc, 0x139b44,
+ * 0x139d28, 0x139e85, 0x139ed2 */
+void sub_139915(int address, int value);
+int sub_13995a(int address);
+void sub_139997(const uint8_t *from, int bytes, int address, int unused);
+void sub_139a2a(int address, int bytes, uint8_t *to);
+void sub_139a7a(int voice, int rate);
+void sub_139abc(int voice, int left, int right);
+void sub_139b44(int voice, int begin, int end, int rate, int loop, int unused,
+                int left, int right);
+void sub_139d28(void);
+void sub_139e85(void);
+void sub_139ed2(void);
+/* 0x17270c: the card's base port (inferred). 0x172714: the next byte of the
+ * card's memory (inferred). 0x172764: what 0x139a7a divides a rate by.
+ * 0x172768: the number of voices. 0x17276c: a bit for each voice that
+ * 0x139b44 may start. */
+extern int32_t dat_17270c, dat_172714, dat_172764, dat_172768, dat_17276c;
+/* 0x37bc3c: what 0x139b44 takes from a sample's address to get its address in
+ * the card's memory (inferred). */
+extern int32_t dat_37bc3c;
 
 #endif

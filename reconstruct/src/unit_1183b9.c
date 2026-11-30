@@ -20,7 +20,6 @@ extern char dat_164bf1[], dat_164bfe[];
 extern void sub_1339da(void);
 extern void sub_13295e(void);
 extern void sub_131c49(int arg);
-extern int sub_13962e(void);
 void sub_11a5a8(void);
 void sub_11a768(void);
 void sub_11a88a(void);

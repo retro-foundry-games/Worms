@@ -389,23 +389,60 @@ after was found to reach back over it. 0x1354cc jumps forward to 0x138449
 (its epilogue), as 0x1365b1, 0x136c28 and 0x1378bf do and 0x137d29 does, so the
 new unit runs to there at least.
 
-`unit_1354cc.c` holds 0x1354cc-0x136c28. 0x135572 ends in a jump into the
+`unit_1354cc.c` holds 0x1354cc-0x138e11. 0x135572 ends in a jump into the
 epilogue of 0x1356bd, 0x1355d6 into the end of 0x135572, 0x135635 to the end of
 0x1357f1, 0x13575a into 0x1356bd's and 0x135887 into 0x1357f1's; 0x135d8e and
 0x135e51 jump into 0x1356bd's too, 0x1360c6 to 0x13587d and 0x13587f, in
 0x135887's, and 0x13631d to 0x135754, in 0x1356bd's. It is compiled with `-ox`:
 under `-oax` 0x1357f1 and 0x135887 differ in 4 bytes each, and more of the later
-ones differ. It was two files, cut at 0x1360c6; joining them gained 0x1360c6
-and 0x13631d and lost nothing.
+ones differ. It was five files. Joining the first two gained 0x1360c6 and
+0x13631d; joining the files from 0x136c28, 0x1378bf and 0x13865e to them gained
+0x1354cc, 0x136c28 and 0x1378bf, which need all of them. Neither lost a match.
 
-`unit_136c28.c` (0x136c28-0x1378bf) and `unit_1378bf.c` (0x1378bf-0x13865e) go
-on. 0x1354cc, 0x1365b1, 0x136c28, 0x1378bf and 0x137d29 jump to 0x138449, the
-pops of 0x1383eb's epilogue, so the unit runs to 0x13865e at least. No jump
-tying 0x13865e and after to it was looked for. With the two later files'
-text after their includes appended to `unit_1354cc.c`, no match of the files
-alone is lost and none is gained, so they stay apart.
+`unit_138ecc.c` (0x138ecc-0x13974d) goes on. 0x1354cc, 0x1365b1, 0x136c28, 0x1378bf and 0x137d29 jump to 0x138449, the
+pops of 0x1383eb's epilogue. What ties the code after it: 0x13865e, 0x1389af,
+0x138bee and 0x138ecc end in jumps there too (to 0x1383ba, 0x138441, 0x138446,
+0x138449 and 0x138657, all in 0x137d29's and 0x1383eb's ends), and 0x13865e and
+0x1389af copy their automatic arrays from 0x1354a8, 0x1354b4 and 0x1354c0, the
+last of the 60 bytes.
+
+**The unit ends at 0x13974d.** 0x139653, its last routine, which the game's
+tick calls (0x115c7e), has its own epilogue. After it the 34 bytes at 0x13974d
+are a path's text, `c:\wormsams\english0\12345678.raw`, which the dword at
+0x13b33c names, and the code from 0x13976f is of another kind: no jump from
+there back into this unit was found in 0x13976f-0x139f00.
+
+In a copy of `unit_1354cc.c` with the text of `unit_138ecc.c` after its includes
+appended, 0x138ecc has the original's length and code, and only 0x138d93 is
+lost, to the table below, so the two stay apart.
+
+`unit_1354cc.c` is cut from `unit_138ecc.c` at 0x138e11. Ahead of 0x138ecc lie
+3 bytes of padding, the 30 words that its `repne scasw` searches (0x138e14) and
+its 31 dwords of targets (0x138e50). The code map has the second table and not
+the first, so `bytematch.py` cannot tell where 0x138d93 ends in a file that has
+both (our function then runs on over the words), and leaves 0x138ecc's
+reference to the words unchecked.
 
 `bytematch.py` has the 60 bytes in `DATA`, without which 0x134f12's length
 reads 1466 for 1406, and 0x1356bd, 0x13575a, 0x135887, 0x135974, 0x13615e and
 0x1383c2 in `UNLISTED`: no call, jump or dword was found that names any of the
-six.
+six. The later files need 0x13896e in `UNLISTED` too (again nothing names it)
+and, in `DATA`, the 63 bytes from 0x138e11 (up to the table of dwords) and the
+34 from 0x13974d.
+
+## The unit from 0x13976f
+
+`unit_13976f.c` (0x13976f-0x139915): inferred a Gravis UltraSound driver in C.
+0x1397b5 jumps to 0x13976f's pops (0x1397b0), 0x13983c into 0x1397f2's end
+(0x13981e, 0x139836) and 0x139873 to 0x139836, so these are one object.
+Whether it starts at 0x13976f or ahead of it, with the path's text at 0x13974d
+as its data, is not known. All ten functions match with `-ox` and with `-oax`
+alike, `<conio.h>`'s `inp`, `inpw`, `outp` and `outpw` as intrinsics and
+`<i86.h>`'s `int386`. The code map lists neither 0x1397d8, 0x13983c, 0x1398d8
+nor 0x1398f7 (nor 0x139a2a, further on), for which no call, jump or dword was
+found; `bytematch.py` needs them in `UNLISTED`.
+
+`unit_139915.c` (0x139915-0x139ef4) is more of the driver: it calls that file's
+register writes. No jump ties the two, so whether they are one object is not
+shown; both take `-ox`. 0x13b0cd ends in a jump to 0x139ed2, which it can only
+as a call in tail position, so it says nothing of where an object ends.

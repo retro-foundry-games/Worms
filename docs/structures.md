@@ -647,7 +647,7 @@ pitches are inferred).
   only with `field_193e` 3, which none of these routines sets).
 - 0x1726d0: a worm's number or -1; 0x1356bd-0x135887 take its team, `/ 4`.
 
-## The computer player (0x135974-0x13865e)
+## The computer player (0x135974-0x13974d)
 
 What it does is inferred: it works the game by setting the keys
 (`dat_342bd8`): arrows, space (0x39), F1-F7 and F9 for the weapon's row, 1-5
@@ -669,4 +669,20 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
   EBX, so that is what the count starts as.
 - 0x1365b1 reads its local `energy` and 0x136c28 its `time` and `end_time` on
   paths that do not set them.
+- 0x139653 runs it once a tick. `dat_171d4c[team]` below 3 (0x13962e) makes
+  the current worm's turn the computer's and is the skill copied to 0x1726d8.
+  0x1726d4 says a turn is being played, 0x35b944 counts its ticks (from 3000 on
+  0x1395eb has it choose weapon 0x3d and press space), 0x1726dc is the state of
+  0x138ecc's switch (0 to 960, 30 cases and a default).
+- 0x13865e, 0x1389af and 0x138bee ask first whether a weapon's delay is over
+  (`dat_171b6c`, `dat_171b68`, `dat_171b70` times `dat_16dcd3` against
+  `field_1b42`) and whether `field_1208[team * 22 + n]` is not 0, n 10, 11 and
+  1; they set the weapon in 0x35ba58 to 0x26, 0x16 and 0x2b.
+- 0x1354a8, 0x1354b4 and 0x1354c0 are three-entry arrays by 0x1726d8, as
+  0x135490 and 0x13549c are.
+- 0x35b940-0x35b950: 0x35b940 the ticks of the computer's shot of weapon 0,
+  which 0x13956d (called from `unit_12a0c2.c`) counts down
+  at skill 0, to make the shot hit where it then is; 0x35b948 a count of 50
+  before 0x138d93 sets 0x3354e0; 0x35b94c/0x35b950 the aim, in 1/512 pixel
+  while 0x13631d spoils it and in pixels after.
 

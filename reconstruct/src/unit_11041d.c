@@ -213,7 +213,6 @@ extern void sub_131f32(void);
 extern void sub_133007(void);
 extern void sub_1345ae(void);
 extern void sub_134f12(void);
-extern void sub_139653(void);
 extern void sub_13b7f1(int arg);
 extern void sub_13c121(void);
 extern void sub_13ea65(void);

@@ -1149,6 +1149,53 @@ disassembly past the `ret` shows it.
 - Idea: use the callee-saved set of the convention to tell the two apart: make
   the unpushed register a parameter, and mark the pushed one as read unset.
 
+## 59. A plain signed `jg` prints as two comparisons
+
+- Seen at 0x13865e, 0x1389af and 0x138bee: `mov eax,[0x171b6c]; imul eax,
+  [0x16dcd3]; mov esi,[0x338bac]; cmp eax,esi; jg` prints as
+  `if (!(!(a * b - c) || a * b < c))`, and at 0x1389af as
+  `if (a * b - c && c <= a * b)`.
+- Workaround: it is `a * b > c`, read off the `jg`.
+- Idea: fold `x != y && y <= x` (and its negation) back to `x > y` after the
+  flags are lowered.
+
+## 60. A switch that scans a table of values is lost
+
+- Seen at 0x138ecc, 1505 bytes: Watcom's `dec eax; cmp eax,0x3bf; ja; mov
+  ecx,0x1f; mov edi,0x138e14; repne scasw; jmp cs:[ecx*4+0x138e50]`, 30 words
+  of values and 31 targets, both ahead of the function. kuna prints the scan as
+  a `do` loop and then one indirect "jump-as-call": all 30 cases, the whole body
+  of the function, are missing.
+- Workaround: read the two tables: the case of word `i` is the word plus 1 (the
+  `dec`), and its target is entry `30 - i` of the dwords; entry 0 is the
+  default. Then the listing.
+- Idea: recognise `repne scas` over constant data followed by a jump indexed by
+  ECX, and recover the cases as for a tree of comparisons.
+
+## Recurrences in the computer player's end (0x13865e-0x13974d)
+
+- 0x1388df (of 11, the other way round): the function is printed as `void`; it
+  returns the loop's flag in EAX, which its one caller tests.
+- 0x13865e, 0x1389af (of 43): the automatic arrays are printed one element
+  longer, and at 0x1389af the two arrays of three as one `v6[7]`; the extra
+  element is a stack slot holding `x << 9` (0x13865e) or the index times 4
+  (0x1389af), so the second array's read prints as `*(int *)((int)v6 + v6[6] +
+  0xc)`.
+
+## Recurrences in the sound card's ports (0x13976f-0x139915)
+
+- 0x13989b, 0x1398ba (of the dropped parameters): three parameters, the third
+  in EBX, print as two, with an unset `v1` written to the last port. Their
+  callers' calls lose it too.
+- 0x1397f2, 0x139873 (of 14 and 40): the `union REGS` of `int386` prints as
+  loose locals, and `regs.x.ebx` and `regs.x.edx` as stores to variables that
+  seem never used.
+- 0x139b44 (of 14, 35 and the dropped parameters): four register parameters and
+  four on the stack, popped by `ret 0x10`, print as seven: the EBX one is an
+  unset `v5`, so ECX is called `a2`, and the stack ones, of which the second is
+  never read, are numbered from there. 0x139abc's EBX parameter, the right
+  volume, is an unset `v3`.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,

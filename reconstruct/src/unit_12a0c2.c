@@ -14,8 +14,6 @@
 extern int32_t dat_35b8dc, dat_35b8f8;
 /* 0x1394ad, 0x13950f, 0x1395ad */
 void sub_1394ad(int n);
-void sub_13950f(int n);
-void sub_1395ad(int n);
 
 /* What a copy drew over: the arguments of 0x12a65c, which keeps the
  * destination's bytes on a stack at dat_35b8f0; at most 256 are kept. */
