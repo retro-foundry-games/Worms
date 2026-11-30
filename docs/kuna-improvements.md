@@ -1342,6 +1342,16 @@ disassembly past the `ret` shows it.
 - At 0x12b488-0x12b49a kuna's `a1 <= 0 || 0x78001 <= a0` is right: `jle` goes
   to the body, past the `setg al; and eax,0xff; je` of the second test.
 
+## Recurrences in the routines ahead of 0x11041d
+
+- 0x11017c (of 14): both `sprintf`s print with no arguments, and the two
+  `spawnlp`s (nine and eight dwords on the stack) as `sub_14a2cd(v4,0,a1)`; of
+  the frame's 128 and 64 bytes only one array of 64 is printed.
+- 0x110010 (of 16): `sub_13c425(a0,a0)` and its result kept, and
+  `sub_13d13e(v1,a0,v3)`; the first takes EAX alone, the second nothing.
+- 0x110356 (of 11 and 16): the quotient of the `div` becomes the return value,
+  and `sub_11017c` is given six arguments for its two.
+
 ## In use here
 
 `tools/kuna.sh` takes the spec of entries 8 and 14 by default:

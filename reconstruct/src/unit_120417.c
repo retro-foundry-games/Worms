@@ -207,7 +207,6 @@ extern int32_t dat_172127;
 /* Seconds of 50 ticks without a press before a demonstration starts
  * (inferred), the tick that wait began at, and a flag that holds it off. */
 extern int32_t dat_171cb8, dat_1721d8, dat_171ccc;
-extern int32_t dat_16df32;
 /* What 0x127a8d keeps of dat_33706a.field_1b16 and field_1a8e while dat_16dcc3
  * is set. */
 extern int32_t dat_1721d0, dat_1721d4;

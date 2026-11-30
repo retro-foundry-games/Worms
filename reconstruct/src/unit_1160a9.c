@@ -1,7 +1,7 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x1160a9-0x116d51. Shared tails
  * tie 0x1160a9-0x116bbf into one translation unit; the routines after it have
- * no tie to it either way (docs/units.md). 0x1161e6, which uses pushf and cli,
- * and the keyboard interrupt 0x116420 are left out. */
+ * no tie to it either way (docs/units.md). 0x1161e6, which saves and restores
+ * the flags around its cli, is left out. */
 /* wcc-flags: -zq -oax -s -5r -bt=dos */
 #include <conio.h>
 #include <dos.h>
@@ -58,18 +58,13 @@ extern void (__interrupt __far *dat_34360c)(void);
 /* The keyboard interrupt installed, and the one it replaced. */
 extern void (__interrupt __far *dat_343600)(void);
 extern void (__interrupt __far *dat_343612)(void);
-/* Colours of four bytes, the first one 0, which replace the picture's first 16
- * and last 80. */
-extern uint32_t dat_1fd130[256];
-
-/* Sets the rate of timer 0; written with pushf and cli, so not in C. */
+/* Sets the rate of timer 0; saves the flags around a cli, so not in C. */
 extern void sub_1161e6(int divisor);
-/* The keyboard interrupt: not reconstructed. While dat_16f6c8 is below 3 it
- * sets or clears the key's byte of dat_342cd8, and on a press hands
- * sub_1163e2 the key's entry of the table at 0x16f62c. */
-extern void __interrupt __far sub_116420(void);
+/* By scan code, what the keyboard interrupt queues for a key pressed. */
+extern uint8_t dat_16f62c[128];
 
 void __interrupt __far sub_116210(void);
+void __interrupt __far sub_116420(void);
 void sub_116339(void);
 int sub_11614b(const uint8_t *src, uint8_t *dst);
 void sub_1167f6(int x, int y);
@@ -275,6 +270,32 @@ void sub_1163e2(uint8_t key)
         if (dat_3435dc == dat_3435d8)
             dat_3435dc = (dat_3435dc - 1) & 15;
     }
+}
+
+/* 0x116420: the keyboard interrupt. Reads the scan code and acknowledges it,
+ * and while dat_16f6c8 is below 3 sets or clears the key's byte of dat_342cd8,
+ * queuing on a press the key's entry of dat_16f62c. The original saves the
+ * flags with pushfd ahead of its cli and ends with popfd, which C has no form
+ * for; interrupts are off on entry, so nothing follows from the pair. Its
+ * ports are constants in the instructions; ours go through DX, and the
+ * registers around them differ. */
+void __interrupt __far sub_116420(void)
+{
+    int code;
+
+    _disable();
+    outp(0x61, inp(0x61) | 0x80);
+    code = inp(0x60);
+    outp(0x61, inp(0x61) & 0x7f);
+    if (dat_16f6c8 < 3) {
+        if (code >> 7) {
+            dat_342cd8[code & 0x7f] = 0;
+        } else {
+            dat_342cd8[code & 0x7f] = 1;
+            sub_1163e2(dat_16f62c[code & 0x7f]);
+        }
+    }
+    outp(0x20, 0x20);
 }
 
 /* 0x116485: installs the keyboard interrupt. Ours loads the handler's address

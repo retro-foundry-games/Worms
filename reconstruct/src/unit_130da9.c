@@ -15,9 +15,6 @@
 
 #include "worms.h"
 
-/* The flags' pictures, 16 bytes apart, 320 wide: just ahead of dat_201db0. */
-extern uint8_t dat_1ffd30[];
-
 /* 0x130da9: draws the entries of field_0000 in use, with field_18 for the
  * frame: for 54 from sheet 595, 16 by 11; for 67 from sheet 769, 7 by 16,
  * half as fast; for any other from sheet 354, 3 by 3. Kept, not matched:

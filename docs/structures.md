@@ -464,9 +464,10 @@ pitches are inferred).
 ## What the loading of a landscape uses
 
 - 0x16ddf3: records of 8 bytes, two `int32_t`, indexed by `*8` (0x110074,
-  0x11009c, 0x1100df): the first goes to 0x13c2a4 and the second to 0x335518, a
-  sound's number and rate (inferred). 0x129753 writes record 18 (0x16de83),
-  the number being the landscape's own; their number is not known.
+  0x11009c, 0x1100df): the first goes to 0x13c2a4 and the second to 0x335518,
+  which counts down: a CD track and its length (inferred; `music_t`). 0x129753
+  writes record 18 (0x16de83), the track being the landscape's own. 23 records
+  fit ahead of the text at 0x16deab (the bound is inferred from that).
 - 0x16ddbb: `int32_t[14]`, ending where 0x16ddf3 starts; 0x129753 takes
   record 18's second value from entry 3 to 13.
 - 0x1721e0, 0x1721ec and 0x1721f8: `int32_t[3]`, `[3]` and `[4]`, whose

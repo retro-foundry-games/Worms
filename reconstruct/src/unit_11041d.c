@@ -1,9 +1,11 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x11041d-0x1160a9: part of one
- * translation unit (docs/units.md). No tie reaches the routines after
- * 0x115e1e. */
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x110010-0x1160a9: part of one
+ * translation unit from 0x11017c at least (docs/units.md). No tie reaches the
+ * routines before it or after 0x115e1e. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <math.h>
+#include <process.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -116,7 +118,6 @@ extern char dat_164ec4[];
 extern int32_t dat_16dd4f;
 extern int32_t dat_16dd5f;
 extern int32_t dat_16dd63;
-extern int32_t dat_16ddb7;
 extern char *dat_16e124[];
 extern int32_t dat_16f384;
 extern int32_t dat_16f388;
@@ -186,7 +187,6 @@ STATIC_ASSERT(rec37fb28_t_size, sizeof(rec37fb28_t) == 0x0d);
 
 /* "WORMSCD" and the text printed on the way out. */
 extern char dat_16057f[], dat_160587[];
-extern int32_t dat_16df2e;
 extern uint32_t dat_16f620, dat_16f624;
 /* The tick counter the timer interrupt advances. */
 /* The keys by scan code, and the copy the keyboard handler writes. Bytes such
@@ -194,8 +194,6 @@ extern uint32_t dat_16f620, dat_16f624;
 extern rec37fb28_t dat_37fb28[];
 extern int32_t dat_37fcfc;
 
-extern void sub_110ea5(void);
-extern void sub_1103a0(void);
 extern void sub_11bfa1(void);
 extern void sub_11cfe9(void);
 extern void sub_11fd16(void);
@@ -219,6 +217,175 @@ extern void sub_14a486(int (__far *handler)(unsigned deverr));
 void sub_115da3(void);
 void sub_116054(void);
 int __far sub_11609b(unsigned deverr);
+
+/* The program's name for the player of the films, its arguments and the
+ * name 0x110356 gives it, in the data object. */
+extern char dat_160007[], dat_160015[], dat_160021[], dat_160028[];
+extern char dat_16002f[], dat_160038[], dat_16003f[];
+/* The names of the files 0x110ea5 loads. */
+extern char dat_160311[], dat_160321[], dat_160331[], dat_160344[];
+extern char dat_160357[], dat_160368[], dat_160378[], dat_160388[];
+extern char dat_160398[], dat_1603ab[], dat_1603bb[], dat_1603cc[];
+/* Two settings that 0x110ea5 clears. */
+extern int32_t dat_171a38, dat_171a48;
+/* The track dat_16ddf3 was last asked to play, -1 for none (inferred). */
+extern int32_t dat_16ddb7;
+/* The films 0x1103a0 chooses among by dat_16df2e. */
+extern char *dat_16defe[12];
+/* The tick counter, put aside while a film plays. */
+extern int32_t dat_16df36;
+/* 0x1103a0 plays no film while this is 0. */
+extern int32_t dat_1719dc;
+
+void sub_11017c(const char *name, int fade);
+
+/* 0x110010: runs the CD's volume from `from` to `to` in steps of 8. */
+void sub_110010(int from, int to)
+{
+    int step, level;
+
+    if (from == to)
+        return;
+    sub_13d102();
+    if (from > to)
+        step = -8;
+    else
+        step = 8;
+    from &= -abs(step);
+    to &= -abs(step);
+    for (level = from; level != to; level += step) {
+        sub_120435();
+        sub_13c425(level);
+    }
+    sub_13d13e();
+}
+
+/* 0x110065: starts the current track again. */
+void sub_110065(void)
+{
+    sub_13d102();
+    sub_13c408();
+    sub_13c2a4(dat_16ddf3[dat_16ddb7].track);
+    dat_335518 = dat_16ddf3[dat_16ddb7].ticks;
+    sub_13d13e();
+}
+
+/* 0x110096: unless it is playing already, fades the CD out, plays entry
+ * `track` of dat_16ddf3 and fades in to `level` times dat_1719cc tenths. An
+ * entry without a track only gets the first calls. */
+void sub_110096(int track, int level)
+{
+    if (dat_16ddf3[track].track == 0) {
+        sub_13d102();
+        sub_13c408();
+        dat_16ddb7 = track;
+    } else if (track != dat_16ddb7 || dat_335518 == 0) {
+        sub_13d102();
+        sub_110010(sub_13c459(), 0);
+        sub_13c408();
+        sub_13c2a4(dat_16ddf3[track].track);
+        dat_16ddb7 = track;
+        dat_335518 = dat_16ddf3[track].ticks;
+        sub_110010(0, dat_1719cc * level / 10);
+    } else {
+        return;
+    }
+    sub_13d13e();
+}
+
+/* 0x110123: shows the screen's buffer. */
+void sub_110123(void)
+{
+    if (dat_335510) {
+        sub_14744a(dat_25b2f0, (uint8_t *)0xa0000);
+        sub_14744a(dat_25b2f0, (uint8_t *)0xa4000);
+        sub_14744a(dat_25b2f0, (uint8_t *)0xa8000);
+        sub_14744a(dat_25b2f0, (uint8_t *)0xac000);
+    } else {
+        sub_118053(dat_25b2f0, (uint8_t *)0xa0000);
+    }
+}
+
+/* 0x11017c: plays the film of a name from the CD with another program, and
+ * puts the sound and the screen back; with `fade` it fades back in. */
+void sub_11017c(const char *name, int fade)
+{
+    char film[128];
+    char player[64];
+    int i;
+
+    dat_16df36 = dat_3435e4;
+    dat_171cdc = 0x100;
+    sub_120718(0);
+    for (i = 0; i < 64000; i += 4)
+        *(uint32_t *)&dat_25b2f0[i] = 0;
+    sub_110123();
+    sub_1164ee();
+    sub_11630c();
+    sub_13b093();
+    sub_110010(sub_13c459(), 0);
+    sub_13c3ad();
+    sprintf(film, dat_160007, dat_16f628, name);
+    sprintf(player, dat_160015, dat_16f628);
+    if (dat_335510)
+        spawnlp(P_WAIT, dat_160038, dat_160038, player, dat_16002f,
+                dat_160028, dat_160021, film, NULL);
+    else
+        spawnlp(P_WAIT, dat_160038, dat_160038, player, dat_16002f,
+                dat_160028, film, NULL);
+    sub_120453(NULL);
+    sub_11628d();
+    sub_116485();
+    sub_13b7f1(dat_1719d4 * 1000 + 5000);
+    dat_16dccb = 1;
+    dat_16dcb3 = 40;
+    dat_16dcc3 = 1;
+    dat_33706a.field_199e = 1;
+    sub_1169c7();
+    sub_11686a();
+    sub_112857();
+    sub_112904();
+    sub_1152d1();
+    if (dat_16dd3b)
+        for (i = 0; i < 50560; i += 4)
+            *(uint32_t *)&dat_25b2f0[i] = 0;
+    sub_110123();
+    dat_171cdc = 0x100;
+    if (fade)
+        sub_120718(0xff);
+    dat_171cdc = 0xb0;
+    dat_16dccb = 0;
+    dat_16dcc3 = 0;
+    dat_33706a.field_199e = 0;
+    dat_3435e4 = dat_16df36;
+}
+
+/* 0x110356: nothing seen calls it. */
+void sub_110356(void)
+{
+    if (dat_335510) {
+        dat_16dcbf = 1;
+        sub_11691b();
+    }
+    dat_16dd3b = 1;
+    sub_11017c(dat_16003f, 1);
+    dat_16df2e = dat_33706a.field_1866 % 10u;
+}
+
+/* 0x1103a0: if one is due, plays the next of the films. */
+void sub_1103a0(void)
+{
+    if (dat_16df32 && dat_1719dc) {
+        if (dat_17278c)
+            dat_16df2e = (dat_16df2e + 1) % 12;
+        else
+            dat_16df2e = (dat_16df2e + 1) % 9;
+        if (dat_16df2e == 0 && dat_17278c == 0)
+            dat_16df2e++;
+        sub_11017c(dat_16defe[dat_16df2e], 0);
+    }
+    dat_16df32 = 0;
+}
 
 /* 0x11041d */
 void sub_11041d(void)
@@ -652,6 +819,38 @@ void sub_110e85(uint8_t *p, int n)
             *p = 0;
         p++;
     }
+}
+
+/* 0x110ea5: loads what the game keeps in memory, sets five of the options and
+ * blacks out the first colour of the palette. */
+void sub_110ea5(void)
+{
+    sub_11666b(dat_1600fc, dat_243fb0);
+    sub_11666b(dat_160311, dat_201db0);
+    sub_11666b(dat_160321, dat_1d5750);
+    sub_11666b(dat_160331, dat_1fd530);
+    sub_11666b(dat_160344, dat_2430b0);
+    sub_11666b(dat_160357, dat_23f1b0);
+    sub_11666b(dat_160368, dat_26def0);
+    sub_11666b(dat_160378, dat_2ac1f0);
+    sub_11666b(dat_160388, dat_1dcf50);
+    sub_11666b(dat_160398, dat_34437c);
+    sub_11666b(dat_1603ab, dat_1ffd30);
+    sub_11666b(dat_16016f, dat_3350b0);
+    sub_11666b(dat_16016f, dat_1fd130);
+    sub_11666b(dat_1603bb, dat_30c8b0);
+    sub_11666b(dat_1603cc, dat_320cb0);
+    dat_1719d4 = 7;
+    dat_171a3c = 8;
+    dat_171a40 = 0;
+    dat_171a44 = 1;
+    dat_171a48 = 0;
+    dat_171a38 = 0;
+    sub_123037();
+    dat_3350b0[0] = 0;
+    dat_3350b0[1] = 0;
+    dat_3350b0[2] = 0;
+    dat_3350b0[3] = 0;
 }
 
 /* 0x110fe9 */

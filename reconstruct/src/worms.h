@@ -859,6 +859,8 @@ void sub_11a38d(int fuse, char *line, int column);
 void sub_11a3d5(int bounce, char *line, char *at);
 /* 0x110065 */
 void sub_110065(void);
+/* 0x1103a0 */
+void sub_1103a0(void);
 /* 0x116086 */
 void sub_116086(void);
 /* 0x11628d */
@@ -1394,6 +1396,13 @@ extern uint8_t dat_1dcf50[];
 void sub_120fde(void);
 /* 0x161651: "NEXT". */
 extern char dat_161651[];
+/* 0x1fd130: colours of four bytes, the first one 0, which replace a picture's
+ * first 16 and last 80. */
+extern uint32_t dat_1fd130[256];
+/* 0x1ffd30: the flags' pictures, 16 bytes apart, 320 wide: just ahead of
+ * dat_201db0. */
+extern uint8_t dat_1ffd30[];
+
 /* 0x171a44: a switch of the options (the last of the first page). */
 extern int32_t dat_171a44;
 
@@ -1464,6 +1473,19 @@ int sub_124b89(void);
 extern int32_t dat_16dd77;
 /* 0x171ee8: numbers of music tracks (inferred), 0x110096's first argument. */
 extern int32_t dat_171ee8[17];
+
+/* 0x16ddf3: by such a number, the CD's track that 0x13c2a4 plays and its
+ * length in the ticks of dat_335518, which counts it down (inferred). The
+ * landscape's settings fill element 18. */
+typedef struct {
+    int32_t track;
+    int32_t ticks;
+} music_t;
+STATIC_ASSERT(music_t_size, sizeof(music_t) == 8);
+extern music_t dat_16ddf3[23];
+/* 0x16df2e: which of 0x1103a0's films was last chosen; 0x16df32: whether one
+ * is due. */
+extern int32_t dat_16df2e, dat_16df32;
 
 /* 0x1719bc: the options' time of a round, 5 to 35; 35 is none (it shows as
  * "OFF" and the time does not run). */

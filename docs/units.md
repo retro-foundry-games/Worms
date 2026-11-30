@@ -41,8 +41,8 @@ its last function. Ranges below 0x140000 of two functions or more:
 
 ## The unit at 0x11017c
 
-Everything reconstructed so far, 0x11041d-0x113216, is inside the first range.
-Its ties across the file boundaries the batches had:
+0x11041d-0x113216 is inside the first range. Its ties across the file
+boundaries the first batches had:
 
 | shared tail | in | jumped to from |
 | --- | --- | --- |
@@ -52,10 +52,22 @@ Its ties across the file boundaries the batches had:
 | 0x11190f | 0x1116ed | 0x111ea0 |
 | 0x1128b7, 0x1128ba | 0x112872 | 0x11017c, 0x1128c0, 0x11129c, 0x111dc5, 0x1123b8, 0x1125a1, 0x11561e |
 
-So `reconstruct/src/unit_11041d.c` holds all of 0x11041d-0x113216. The unit
-also has 0x11017c-0x11041d before it and runs on to 0x115e1e at least. Where
-it begins and ends is not known: 0x110010 and 0x110096 before it, and the
-routines from there to 0x1160a9 after it, have no tie either way.
+So the unit runs from 0x11017c to 0x115e1e at least. 0x11017c ends in `add
+esp, 0xc0; jmp 0x1128ba`, into 0x112872's pops, and matches only in
+0x112872's file. `reconstruct/src/unit_11041d.c` holds 0x110010-0x1160a9.
+Where the object begins and ends is not known: 0x110010, 0x110065, 0x110096
+and 0x110123 before it, and the routines after 0x115e1e, have no tie either
+way. They are in the file for want of evidence against it; all four match
+there. Of the flags, `-ox` gives all of 0x110010-0x11041d and 0x110ea5;
+`-oax` loses 0x1103a0 and `-oneatx` also 0x110010 (measured on these
+functions alone, where 0x11017c lacks the end it jumps to). 0x11017c plays a
+film by running `dos4gw` with the CD's player (`spawnlp`, `symbols.txt`).
+Ahead of 0x110010 are 16 bytes the code map does not list, `int3`, a `jmp` and
+`nop`s: no compiled function.
+
+0x110356, between 0x11017c and 0x1103a0, and so in the unit, has no call, jump
+or dword to it; the code map does not list it, and `bytematch.py` needs it in
+`UNLISTED`.
 
 ## What merging did
 
@@ -72,7 +84,7 @@ reconstructed:
 
 | file | range | what ties its later part |
 | --- | --- | --- |
-| `unit_11041d.c` | 0x11041d-0x1160a9 | jumps to 0x111478/9, the last from 0x115e1e |
+| `unit_11041d.c` | 0x110010-0x1160a9 | jumps to 0x111478/9, the last from 0x115e1e |
 | `unit_1160a9.c` | 0x1160a9-0x116d51 | jumps back into 0x1160a9, 0x11614b, 0x116210 and 0x116820, the last from 0x116bbf; 0x116c8f jumps into 0x116c1f |
 | `unit_116d51.c` | 0x116d51-0x1183b9 | 0x117cb7 and 0x1180c2 jump into 0x117e20 |
 | `unit_120417.c` | 0x120417-0x127dac | the unit at 0x1203b1 (below) |
@@ -457,8 +469,9 @@ function's bytes. `-oax` loses 0x13a728 and 0x13a813.
 
 **Assembly in it.** 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594,
 0x13aa9a and 0x13adca wait on the DSP with `mov ecx,0xffff; in al,dx; test
-al,0x80; loopne` (or `loope`), which Watcom's C does not emit, the byte to
-write passed through AH. The code around the waits reads as compiled (0x13a138
+al,0x80; loopne` (or `loope`), which Watcom's C does not emit; a byte to
+write passes through AH. 0x13aa9a and 0x13adca also have `pushfd; cli` and
+`popfd` around their bodies. The code around the waits reads as compiled (0x13a138
 sets and clears the reset port as `outp` does, 0x13a594 keeps a local on the
 stack), so these are taken to be C with assembly macros (inferred); they are
 left out, as `#pragma aux` is not allowed.
@@ -542,6 +555,29 @@ it works on the game's state, teams and screen, and its calls into the runtime
 match 10.0a's `CLIB3R.LIB` (`fflush` at 0x14b8e0 too), so the layer from
 0x13d102 is the game's own (inferred); whether the serial driver under it was
 taken from elsewhere is not known.
+
+## Routines with no C
+
+Of the routines from 0x110010 to 0x1402c9 these alone have no C compared;
+each was checked against its disassembly. `pushfd` and `popfd` have no C form:
+no header of 10.0a names them, and `<i86.h>`'s `_disable` and `_enable` do not
+restore the flags.
+
+| routines | why |
+| --- | --- |
+| 0x1161e6 | `pushfd; cli`, the timer's three port writes, `popfd`: called from ordinary code, it restores what it found |
+| 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594 | the DSP waits, `mov ecx,0xffff; in al,dx; test al,0x80; loopne` or `loope` (the sound driver, above) |
+| 0x13aa9a, 0x13adca | the same waits, inside `pushfd; cli` and `popfd` |
+| 0x13c473, 0x13c586 | the mixers, hand-written: `pushfd; pushad`, and they write into their own instructions |
+| 0x13c8d3, 0x13c926, 0x13caee, 0x13cc00 | `pushfd; cli`, a call or the ring's positions, `popfd` (the serial driver, above) |
+
+Beside them, 0x13c470 and 0x13c672 are `pushfd; popfd; ret`, the mixers' start
+and end marks: the first is in `bytematch.py`'s `DATA`, the second counts as
+0x13c586's. The keyboard interrupt 0x116420 also has `pushfd; cli` and
+`popfd`, but as a hardware interrupt's handler it is entered with interrupts
+off, so the pair changes nothing: it is C with `_disable` alone and reads
+`DIFF`. Its port numbers are also constants in the instructions, as
+0x116210's one is.
 
 ## The unit at 0x13fd79, and the end of the game's C
 

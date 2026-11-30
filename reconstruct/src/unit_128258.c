@@ -30,15 +30,7 @@ extern const int32_t dat_16530f[360];
 extern uint8_t dat_3590b0[64];
 extern uint8_t dat_3590f0[192];
 
-/* A pair of numbers per sound at 0x16ddf3, the first a sound's number and the
- * second its rate, both inferred; 0x110065 and 0x110096 read it. */
-typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-} sound_rate_t;
-STATIC_ASSERT(sound_rate_t_size, sizeof(sound_rate_t) == 8);
-extern sound_rate_t dat_16ddf3[];
-/* The rate that goes with each of the numbers a landscape's settings name. */
+/* The length that goes with each of the tracks a landscape's settings name. */
 extern int32_t dat_16ddbb[14];
 /* The values the three settings of 0x1296fe choose among. */
 extern int32_t dat_1721e0[3], dat_1721ec[3], dat_1721f8[4];
@@ -775,8 +767,8 @@ void sub_129753(void)
         dat_16dd8f = 3;
     if (dat_16dd8f > 13)
         dat_16dd8f = 13;
-    dat_16ddf3[18].field_00 = dat_16dd8f;
-    dat_16ddf3[18].field_04 = dat_16ddbb[dat_16dd8f];
+    dat_16ddf3[18].track = dat_16dd8f;
+    dat_16ddf3[18].ticks = dat_16ddbb[dat_16dd8f];
     sub_129419();
     dat_3354d0 = -1;
     dat_3354cc = -1;
