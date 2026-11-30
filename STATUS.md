@@ -4,11 +4,11 @@
 
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
-| Game functions in total (runtime library excluded) | **835** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **596** | 105,969 | 71.4% | 44.7% |
+| Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
+| Byte-matched (identical to the original) | **604** | 107,330 | 72.2% | 45.3% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **205** | 86,072 | 24.6% | 36.3% |
-| Not reconstructed yet | **34** | 45,055 | 4.1% | 19.0% |
+| Reconstructed, not matched | **206** | 86,173 | 24.6% | 36.3% |
+| Not reconstructed yet | **26** | 43,593 | 3.1% | 18.4% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
 - No reconstructed C is part of either machine: the game runs on its original code. No reconstructed function has been run against the original.
@@ -77,11 +77,13 @@ landscape preview, play.
 
 ## Byte matching
 
-The counts are in the table at the top. The reconstruction so far is the run
-`0x11041d`-`0x1402c9`, but for 0x1161e6 and the keyboard interrupt 0x116420 (`pushf`, `cli`); `docs/units.md` has what is known of its translation
-unit. What does not match was reconstructed from the
-disassembly, so its behaviour is a reading. 0x112a53 matched with a wrong
-prototype.
+The counts are in the table at the top. The C covers `0x110010`-`0x1402c9`
+but for the 14 routines under *Routines with no C* in `docs/units.md`, which
+also has what is known of the translation units. From `0x1402cc` to the runtime
+library the code is hand-written assembly (inferred) and has no C either; the
+table counts both as not reconstructed. What does not match was reconstructed
+from the disassembly, so its behaviour is a reading. 0x112a53 matched with a
+wrong prototype.
 
 - **Types** (`reconstruct/src/worms.h`, `docs/structures.md`): the 0x1b4e-byte
   game state at `0x33706a` is one packed struct. Most meanings are inferred.
@@ -90,6 +92,9 @@ prototype.
   the 431 functions of 472fb2a, changing one thing over every unit: `-3r` keeps
   68 of 274 matches, `-4r` loses 5 and gains none, and 10.5 and 10.6 each gain
   5 and lose 15. The sources were tuned on 10.0a with `-5r`.
+  The CD audio code from `0x13b968` may be C++ (inferred): a scratch copy of its
+  file built by `WPP386` matched 27 of 29 against 23 as C. It is kept and
+  counted as C.
 - **The runtime library** in `WRMS.EXE` is nearest to Watcom 10.0a. With library
   fixup fields masked (their targets are not checked), 10.0a's register
   convention libraries explain 98.1 % of `0x14a28a`-`0x153907`; 10.5 explains
