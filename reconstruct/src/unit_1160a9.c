@@ -72,16 +72,17 @@ void sub_116b3b(const uint8_t *data, uint8_t *palette, int size);
 void sub_116bbf(const uint8_t *data, uint8_t *dst);
 
 /* 0x1160a9: reads a code of 1 to 4 bytes: bit 7 of the first goes to bit 31,
- * bits 5-6 count the further bytes, and the value is one more than stored. The
- * value and the count take each other's registers. */
+ * bits 5-6 count the further bytes, and the value is one more than stored. */
 uint32_t sub_1160a9(const uint8_t **src)
 {
     uint32_t value;
     uint32_t flag;
     int count;
+    const uint8_t *p;
 
-    value = **src;
-    (*src)++;
+    p = *src;
+    value = *p++;
+    *src = p;
     flag = (value >> 7) & 1;
     count = (value >> 5) & 3;
     value &= 0x1f;
@@ -91,7 +92,8 @@ uint32_t sub_1160a9(const uint8_t **src)
         (*src)++;
     }
     value++;
-    return flag << 31 | value;
+    value |= flag << 31;
+    return value;
 }
 
 /* 0x1160ed: the same without the flag: two bits of count, six of value. */
@@ -112,48 +114,49 @@ uint32_t sub_1160ed(const uint8_t **src)
     return value + 1;
 }
 
-/* 0x116122: the checksum: each byte xored into the sum rotated left once. The
- * original enters the loop by a jump to its test; ours tests twice. */
+/* 0x116122: the checksum: each byte xored into the sum rotated left once. */
 uint32_t sub_116122(const uint8_t *p, int length)
 {
-    const uint8_t *end;
     uint32_t sum;
+    const uint8_t *q;
 
     sum = 0;
-    end = p + length;
-    while (p < end)
-        sum = *p++ ^ (((sum >> 31) & 1) | sum << 1);
+    for (q = p; q < p + length; q++)
+        sum = (((sum >> 31) & 1) | sum << 1) ^ *q;
     return sum;
 }
 
 /* 0x11614b: unpacks into dst and returns the length; exits if the checksum is
  * wrong. A code with the flag copies that many bytes from the distance that
- * follows it; one without, that many bytes from the source. Ours reloads src to
- * read the length, and the original also copies dst to ESI on entry. */
+ * follows it; one without, that many bytes from the source. */
 int sub_11614b(const uint8_t *src, uint8_t *dst)
 {
     uint32_t crc;
     uint32_t sum;
     uint32_t code;
     int length;
+    uint8_t *out;
     uint8_t *end;
     const uint8_t *from;
+    packed_t *head;
 
-    crc = ((const packed_t *)src)->crc;
-    *(uint8_t *)&((packed_t *)src)->crc = 0;
-    length = ((const packed_t *)src)->length;
+    head = (packed_t *)src;
+    crc = head->crc;
+    *(uint8_t *)&head->crc = 0;
+    length = head->length;
     src += sizeof(packed_t);
+    out = dst;
     end = dst + length;
-    while (dst < end) {
+    while (out < end) {
         code = sub_1160a9(&src);
         if (code & 0x80000000) {
-            from = dst - sub_1160ed(&src);
+            from = out - sub_1160ed(&src);
             code &= 0x7fffffff;
             while (code--)
-                *dst++ = *from++;
+                *out++ = *from++;
         } else {
             while (code != 0) {
-                *dst++ = *src++;
+                *out++ = *src++;
                 code--;
             }
         }
@@ -554,9 +557,7 @@ void sub_1169a1(void)
     dat_335514 = (dat_335514 + 0x4000) & 0xffff;
 }
 
-/* 0x1169c7: sets the mouse up: its rate and its range, 0 to 0x400 each way. The original
- * ends in a jump to the epilogue in 0x1160a9; ours orders the last stores
- * differently. */
+/* 0x1169c7: sets the mouse up: its rate and its range, 0 to 0x400 each way. */
 void sub_1169c7(void)
 {
     union REGS regs;
@@ -568,18 +569,18 @@ void sub_1169c7(void)
     regs.w.cx = 0;
     regs.w.dx = 0x400;
     int386(0x33, &regs, &regs);
+    regs.w.ax = 8;
     regs.w.cx = 0;
     regs.w.dx = 0x400;
-    regs.w.ax = 8;
     int386(0x33, &regs, &regs);
-    dat_3354e0 = 0;
-    dat_3354e8 = 0;
-    dat_3354dc = 0;
-    dat_335500 = 0;
     dat_3354f4 = 0x200;
     dat_335504 = 0x200;
     dat_3354f0 = 0x200;
     dat_335508 = 0x200;
+    dat_3354e0 = 0;
+    dat_3354e8 = 0;
+    dat_3354dc = 0;
+    dat_335500 = 0;
     sub_1167f6(0x200, 0x200);
 }
 
@@ -632,8 +633,7 @@ int sub_116b1e(const uint8_t *p, int length)
 }
 
 /* 0x116b3b: takes the 256 colours from the end of a PCX file of `size` bytes,
- * four bytes each. The original keeps the end of the colours in ECX across the
- * test, and counts the two copies from dat_1fd130 in bytes. */
+ * four bytes each. */
 void sub_116b3b(const uint8_t *data, uint8_t *palette, int size)
 {
     const uint8_t *p;
@@ -641,21 +641,24 @@ void sub_116b3b(const uint8_t *data, uint8_t *palette, int size)
     int i;
 
     end = data + size;
-    if (end[-0x301] != 12)
+    data = end - 0x300;
+    if (data[-1] != 12)
         return;
-    for (p = end - 0x300; p != end; p += 3) {
+    p = data;
+    do {
         palette[0] = 0;
         palette[1] = p[0];
         palette[2] = p[1];
         palette[3] = p[2];
         palette += 4;
-    }
+        p += 3;
+    } while (p != data + 0x300);
     palette -= 0x400;
     if (dat_16f686.field_00 == 0) {
-        for (i = 0; i < 16; i++)
-            ((uint32_t *)palette)[i] = dat_1fd130[i];
-        for (i = 176; i < 256; i++)
-            ((uint32_t *)palette)[i] = dat_1fd130[i];
+        for (i = 0; i < 0x40; i += 4)
+            *(uint32_t *)(palette + i) = *(uint32_t *)&dat_1fd130[i];
+        for (i = 0x2c0; i < 0x400; i += 4)
+            *(uint32_t *)(palette + i) = *(uint32_t *)&dat_1fd130[i];
     }
 }
 

@@ -774,25 +774,22 @@ void sub_12b5c2(int x, int y)
 
 /* 0x12b62c: starts the first eight entries of field_0000 in a slanting line
  * from line 0 upwards, 112 pixels to one side of field_18e2 (in quarter
- * pixels) and moving towards it, and sets dat_172228. Differs: in each arm the
- * original loads the x step after x, ours before it, and ours loads
- * dat_172228's 1 before x is shifted, not after. */
+ * pixels) and moving towards it, and sets dat_172228. */
 void sub_12b62c(void)
 {
-    int i, x, y, step, dx;
+    int i, x, y, dx, step;
 
     x = dat_33706a.field_18e2 / 4;
     y = 0;
     if (x < 480) {
-        x += 112;
+        x = (x + 112) << 9;
         dx = -0x100;
         step = -0x2000;
     } else {
-        x -= 112;
+        x = (x - 112) << 9;
         dx = 0x100;
         step = 0x2000;
     }
-    x <<= 9;
     for (i = 0; i < 8; i++) {
         dat_33706a.field_0000[i].field_00 = x;
         dat_33706a.field_0000[i].field_04 = y;

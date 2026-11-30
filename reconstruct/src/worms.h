@@ -1398,7 +1398,7 @@ void sub_120fde(void);
 extern char dat_161651[];
 /* 0x1fd130: colours of four bytes, the first one 0, which replace a picture's
  * first 16 and last 80. */
-extern uint32_t dat_1fd130[256];
+extern uint8_t dat_1fd130[0x400];
 /* 0x1ffd30: the flags' pictures, 16 bytes apart, 320 wide: just ahead of
  * dat_201db0. */
 extern uint8_t dat_1ffd30[];

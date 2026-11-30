@@ -429,9 +429,7 @@ void sub_118bed(void)
 
 /* 0x118e53: the same at the end of a turn: it counts the turns, announces the
  * reinforcements the teams' stock holds for this one, and says so when the
- * next turn starts. Ours also saves EDI, which holds the 1 among the stores of
- * the clearing, orders those stores differently and ends in a jump where the
- * original has its own epilogue. */
+ * next turn starts. */
 void sub_118e53(void)
 {
     int worm;
@@ -464,9 +462,9 @@ void sub_118e53(void)
     dat_33706a.field_04d8[worm].field_04 = 0;
     dat_33706a.field_04d8[worm].field_00 = 0;
     dat_33706a.field_04d8[worm].field_08 = 0;
+    dat_33706a.field_04d8[worm].field_78 = 1;
     dat_33706a.field_04d8[worm].field_68 = 0;
     dat_33706a.field_04d8[worm].field_84 = 0;
-    dat_33706a.field_04d8[worm].field_78 = 1;
     if (dat_33706a.field_197e == 18)
         dat_33706a.field_197e = 5;
     if (dat_33706a.field_197e == 19)
@@ -1083,9 +1081,7 @@ void sub_11a3d5(int bounce, char *line, char *at)
 
 /* 0x11a431: chooses a weapon for the current worm: `weapon` becomes its
  * field_48 and `time` its field_70. With a stock index of 0 or more the line is
- * also kept, with its stock written into it. The line is then shown. The
- * original makes the zeros in two registers and loads and stores the rest in
- * another order. */
+ * also kept, with its stock written into it. The line is then shown. */
 void sub_11a431(int time, int weapon, int stock, char *line)
 {
     if (weapon != 63)
@@ -1094,14 +1090,14 @@ void sub_11a431(int time, int weapon, int stock, char *line)
         dat_33706a.field_193a = 0;
     dat_33706a.field_19ce = 0;
     dat_33706a.field_1a86 = 0;
+    dat_33706a.field_18c2 = 1;
+    dat_33706a.field_18ce = 1;
     dat_33706a.field_18de = 0;
     dat_33706a.field_197a = 0;
+    dat_33706a.field_192a = 960;
     dat_33706a.field_1b3a = 0;
     dat_33706a.field_18fa = 0;
     dat_33706a.field_1992 = 0;
-    dat_33706a.field_192a = 960;
-    dat_33706a.field_18c2 = 1;
-    dat_33706a.field_18ce = 1;
     WORM.field_70 = time;
     WORM.field_48 = weapon;
     WORM.field_78 = 1;
@@ -1768,8 +1764,7 @@ int sub_11ba43(void)
 
 /* 0x11bafe: one tick of weapon 22, the teleport: runs the countdowns field_191a
  * and field_191e, and starts it once the team has one in stock, dat_3354e0 is
- * set and the point chosen is clear. Only the end differs: the original jumps
- * to the epilogue in 0x118e53, and ours keeps one of its own. */
+ * set and the point chosen is clear. */
 void sub_11bafe(void)
 {
     if (dat_33706a.field_191a != 0) {
@@ -1813,9 +1808,7 @@ void sub_11bafe(void)
     }
 }
 
-/* 0x11bd19: the same for weapon 38, after the countdown field_1922. Only where
- * it ends differs: the original jumps to the epilogue in 0x118e53, ours to
- * 0x11bafe's. */
+/* 0x11bd19: the same for weapon 38, after the countdown field_1922. */
 void sub_11bd19(void)
 {
     if (dat_33706a.field_1922 != 0 && --dat_33706a.field_1922 == 0) {
@@ -2629,8 +2622,7 @@ int sub_11da8d(int worm)
 
 /* 0x11dbf1: fills in entry n of the table at 0x16e1dc, and the offsets at
  * 0x16f6dc, for an aim in the direction of (dx, dy): sideways, up, down or
- * diagonal, in the mirrored sheet for a negative dx. The arms store their
- * constants in another order and in other registers; ours is 1 byte shorter. */
+ * diagonal, in the mirrored sheet for a negative dx. */
 void sub_11dbf1(int n, int dx, int dy)
 {
     int picture, offset_x, offset_y, part;
@@ -2681,15 +2673,15 @@ void sub_11dbf1(int n, int dx, int dy)
                 dat_16f6e4 = -6;
             }
             offset_y = -3;
+            part = 48;
             dat_16f6dc = 0;
             dat_16f6e0 = 0;
             dat_16f6e8 = 10;
-            part = 48;
         } else {
             picture = 0x37d;
             if (dx > 0) {
-                dat_16f6e4 = 0;
                 offset_x = -2;
+                dat_16f6e4 = 0;
             } else {
                 offset_x = -6;
                 dat_16f6e4 = -4;
@@ -3424,15 +3416,18 @@ void sub_11f7e4(void)
 }
 
 /* 0x11f8c7: sets dat_343658 if the other worms still in the game together lose
- * more than the current one: of each, its damage up to its energy. The
- * original keeps field_1876 in EBP over the loop and its own share in ESI. */
+ * more than the current one: of each, its damage up to its energy. */
 void sub_11f8c7(void)
 {
     int i, own, others;
 
     others = 0;
-    own = WORM.field_68 > WORM.field_64 ? WORM.field_64 : WORM.field_68;
     dat_343658 = 0;
+    i = dat_33706a.field_1876;
+    if (dat_33706a.field_04d8[i].field_68 > dat_33706a.field_04d8[i].field_64)
+        own = dat_33706a.field_04d8[i].field_64;
+    else
+        own = dat_33706a.field_04d8[i].field_68;
     for (i = 0; i < 16; i++) {
         if (dat_33706a.field_04d8[i].field_18 != 0
             && i != dat_33706a.field_1876)
