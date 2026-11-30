@@ -22,10 +22,9 @@
  * into 0x1397f2's; 0x13ab64, 0x13b326 and 0x13b7f1 into 0x13a2e1's pops
  * (0x13a4f9), 0x13b51e into 0x13b13f's end (0x13b1b1), and 0x13b093 in a
  * conditional jump to 0x139ed2, which it matches only with that routine in
- * the same file. Left out, here and in 0x13a0d5 and 0x13a138 ahead of
- * 0x13a185: 0x13a207, 0x13a500, 0x13a594, 0x13aa9a and 0x13adca, whose waits
- * on the sound card are loops ending in loopne or loope, which the compiler
- * does not emit. The code map does not list 0x1397d8, 0x13983c, 0x1398d8,
+ * the same file. 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594, 0x13aa9a
+ * and 0x13adca wait on the DSP, and the last two save the flags around a cli,
+ * with asm.h's macros. The code map does not list 0x1397d8, 0x13983c, 0x1398d8,
  * 0x1398f7, 0x139a2a, 0x13a591, 0x13a900, 0x13b13f, 0x13b1b7, 0x13b326 or
  * 0x13b94f; bytematch.py has them in UNLISTED. No caller was found for them
  * but 0x13a900 and 0x13b13f (inferred: 0x13b1b7 and 0x13b326 made the
@@ -40,6 +39,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "asm.h"
 #include "worms.h"
 
 
@@ -434,6 +434,38 @@ extern char dat_1619b5[];
 extern int32_t dat_37bc4d, dat_37bc51, dat_37bc55, dat_37bc59;
 extern int32_t dat_37bc5d, dat_37bc61, dat_37bc65, dat_37bc69;
 
+/* 0x13a0d5: the DSP's version (command 0xe1), major in the high byte, held to
+ * dat_172774 at most. Differs in the order of two instructions after the
+ * first read: the original keeps the byte before it loads the next wait's
+ * port, ours after. */
+int sub_13a0d5(void)
+{
+    int version;
+
+    asm_dsp_write(dat_37bc14, 0xe1);
+    asm_dsp_wait(dat_37bc0c);
+    version = inp(dat_37bc10);
+    asm_dsp_wait(dat_37bc0c);
+    version <<= 8;
+    version |= inp(dat_37bc10);
+    if (version > dat_172774) {
+        version = dat_172774;
+    }
+    return version;
+}
+
+/* 0x13a138: resets the DSP (1 and then 0 to base + 6, a millisecond each) and
+ * reads the byte it answers with, once one is there or the wait ends. */
+int sub_13a138(void)
+{
+    outp(dat_37bc18 + 6, 1);
+    delay(1);
+    outp(dat_37bc18 + 6, 0);
+    delay(1);
+    asm_dsp_wait(dat_37bc0c);
+    return inp(dat_37bc18 + 0xa);
+}
+
 /* 0x13a185: if dat_37bc04 is set, sets bit 1 of register 0xe of the mixer. */
 void sub_13a185(void)
 {
@@ -457,6 +489,27 @@ int sub_13a1c7(void)
     for (i = 0; (i < 100) & (value != 0xaa); i++)
         value = sub_13a138();
     return value == 0xaa;
+}
+
+/* 0x13a207: resets the DSP, takes its version and from it which of the
+ * versions it is (2 or later, 3, 4, neither 3 nor 4), sets the mixer's bit
+ * for version 3 and turns the speaker on (command 0xd1). Differs: the
+ * original stores the 0 of dat_37bc08 through ESI, which it saves, ours
+ * through ECX. */
+void sub_13a207(void)
+{
+    dat_172770 = sub_13a1c7();
+    dat_37bc24 = sub_13a0d5();
+    dat_37bc1c = dat_37bc24 >= 0x200;
+    dat_37bc04 = dat_37bc24 >> 8 == 3;
+    dat_37bc20 = dat_37bc24 >> 8 == 4;
+    if (dat_37bc04 || dat_37bc20) {
+        dat_37bc08 = 0;
+    } else {
+        dat_37bc08 = 1;
+    }
+    sub_13a185();
+    asm_dsp_write(dat_37bc14, 0xd1);
 }
 
 /* 0x13a2a0: finds the first key in s and copies what follows it, up to a space
@@ -532,10 +585,81 @@ int sub_13a2e1(void)
     return dat_172770;
 }
 
+/* 0x13a500: sets the output rate, for version 4 as the rate itself (command
+ * 0x41, high byte first), else as the time constant (0x40), then the DMA
+ * channel's mode and the page of the buffer to be played next. Differs where
+ * a DSP write's byte comes from memory or a register: the original sets AH
+ * before it loads the port, ours after. */
+void sub_13a500(void)
+{
+    if (dat_37bc20) {
+        asm_dsp_write(dat_37bc14, 0x41);
+        asm_dsp_write(dat_37bc14, dat_172778 >> 8);
+        asm_dsp_write(dat_37bc14, dat_172778);
+    } else {
+        asm_dsp_write(dat_37bc14, 0x40);
+        asm_dsp_write(dat_37bc14, dat_37bbb4);
+    }
+    outp(dat_37bbc0, dat_37bbf8);
+    outp(dat_37bbdc, (int)dat_37bbe4 >> 16);
+}
+
 /* 0x13a591: returns 0. No caller was found. */
 int sub_13a591(void)
 {
     return 0;
+}
+
+/* 0x13a594: starts the DSP on a block of dat_37bbe8 samples, twice as many
+ * for version 3 or 4: for 4, 8-bit auto-initialised output in stereo (0xc6,
+ * mode 0x20); for 2 or later the block's size (0x48) and auto-initialised
+ * output (0x1c), at high speed (0x90) from 23000 on; before 2, single-cycle
+ * output (0x14), at high speed (0x48, 0x91) from 23000 on. Differs: the
+ * original moves the count's low byte to BL, ours the whole count to EBX, and
+ * where a DSP write's byte comes from a register the original sets AH before
+ * it loads the port, ours after. */
+void sub_13a594(void)
+{
+    int rate, count, high, low;
+
+    rate = dat_172778;
+    if (dat_37bc04 || dat_37bc20) {
+        count = dat_37bbe8 * 2;
+    } else {
+        count = dat_37bbe8;
+    }
+    count--;
+    low = count;
+    high = count >> 8;
+    if (dat_37bc20) {
+        asm_dsp_write(dat_37bc14, 0xc6);
+        asm_dsp_write(dat_37bc14, 0x20);
+        asm_dsp_write(dat_37bc14, low);
+        asm_dsp_write(dat_37bc14, high);
+    } else if (dat_37bc1c) {
+        if (rate < 0x59d8) {
+            asm_dsp_write(dat_37bc14, 0x48);
+            asm_dsp_write(dat_37bc14, low);
+            asm_dsp_write(dat_37bc14, high);
+            asm_dsp_write(dat_37bc14, 0x1c);
+        } else {
+            asm_dsp_write(dat_37bc14, 0x48);
+            asm_dsp_write(dat_37bc14, low);
+            asm_dsp_write(dat_37bc14, high);
+            asm_dsp_write(dat_37bc14, 0x90);
+        }
+    } else {
+        if (rate < 0x59d8) {
+            asm_dsp_write(dat_37bc14, 0x14);
+            asm_dsp_write(dat_37bc14, low);
+            asm_dsp_write(dat_37bc14, high);
+        } else {
+            asm_dsp_write(dat_37bc14, 0x48);
+            asm_dsp_write(dat_37bc14, low);
+            asm_dsp_write(dat_37bc14, high);
+            asm_dsp_write(dat_37bc14, 0x91);
+        }
+    }
 }
 
 /* 0x13a728: fills dat_37bbe4 with dat_37bbe8 times 2 bytes. The voices that
@@ -653,6 +777,30 @@ void sub_13aa0a(void)
     }
 }
 
+/* 0x13aa9a: with interrupts disabled, halts the DSP's DMA (0xd0) and masks
+ * the channel, four times, resets the DSP, puts back the interrupt masks
+ * 0x13aa0a found and the interrupt's old handler. Differs: the original loads
+ * each mask port before the mask, ours after. */
+void sub_13aa9a(void)
+{
+    asm_pushf_cli();
+    asm_dsp_write(dat_37bc14, 0xd0);
+    outp(dat_37bbf4, dat_37bbf0);
+    asm_dsp_write(dat_37bc14, 0xd0);
+    outp(dat_37bbf4, dat_37bbf0);
+    asm_dsp_write(dat_37bc14, 0xd0);
+    outp(dat_37bbf4, dat_37bbf0);
+    asm_dsp_write(dat_37bc14, 0xd0);
+    outp(dat_37bbf4, dat_37bbf0);
+    sub_13a1c7();
+    outp(dat_37bbd4, dat_37bbb0);
+    if (dat_37bbcc >= 0x70) {
+        outp(0x21, dat_37bbac);
+    }
+    _dos_setvect(dat_37bbcc, dat_37bc40);
+    asm_popf();
+}
+
 /* 0x13ab64: fills dat_35ba5c, 256 samples for each of 256 volumes: the sample,
  * taken as signed, times the volume times 200, or 400 if dat_37bc20 or
  * dat_37bc04 is set, over 800. */
@@ -759,6 +907,40 @@ void sub_13ad53(int voice, const uint8_t *begin, const uint8_t *end, int rate,
     sub_13ac88(voice, volume);
     sub_13ac38(voice, rate);
     dat_37bb84[voice] = begin;
+}
+
+/* 0x13adca: with interrupts disabled, fills the buffer to be played next,
+ * halts the DSP's DMA and masks the channel four times, sets the rate, then
+ * programs the channel for the buffer as 0x13a900 does, acknowledges the DSP
+ * and starts its block. Differs as 0x13a900 does: the original loads each
+ * port before its value, sends the address's and count's two bytes through
+ * one load (mov al, ah) and reads dat_37bc0c without clearing EAX. */
+void sub_13adca(void)
+{
+    asm_pushf_cli();
+    if (dat_37bc04 || dat_37bc20) {
+        sub_13a728();
+    } else if (dat_37bc08) {
+        sub_13a813();
+    }
+    asm_dsp_write(dat_37bc14, 0xd0);
+    outp(dat_37bbf4, dat_37bbf0);
+    asm_dsp_write(dat_37bc14, 0xd0);
+    outp(dat_37bbf4, dat_37bbf0);
+    asm_dsp_write(dat_37bc14, 0xd0);
+    outp(dat_37bbf4, dat_37bbf0);
+    asm_dsp_write(dat_37bc14, 0xd0);
+    outp(dat_37bbf4, dat_37bbf0);
+    sub_13a500();
+    outp(dat_37bbc4, 0);
+    outp(dat_37bbec, (uint32_t)dat_37bbe4);
+    outp(dat_37bbec, (uint32_t)dat_37bbe4 >> 8);
+    outp(dat_37bbe0, (dat_37bbe8 << (dat_37bc20 | dat_37bc04)) - 1);
+    outp(dat_37bbe0, ((dat_37bbe8 << (dat_37bc20 | dat_37bc04)) - 1) >> 8);
+    outp(dat_37bbf4, dat_37bbd8);
+    inp(dat_37bc0c);
+    sub_13a594();
+    asm_popf();
 }
 
 /* 0x13aed0: sets the output to rate, held within 4000 to 40000 and rounded to

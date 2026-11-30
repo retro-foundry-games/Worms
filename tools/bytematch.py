@@ -91,32 +91,7 @@ void bytematch_lead(void)
 # compare the placeholder. It must have the routine's length, refer to nothing
 # but bytematch_ externals, and change nothing in the unit but jumps into its
 # own exit and calls to its start (placeholder_check).
-PLACEHOLDER_STEPS = "        bytematch_step();\n"
-PLACEHOLDERS = {0x13cc00: (0x13cd7d, """
-extern int bytematch_pad[32];
-void bytematch_sink(char *p);
-void bytematch_sink4(int a, int b, int c, int d);
-void bytematch_step(void);
-int sub_13cc00(netframe_t *frame)
-{
-    char s[4];
-    int a, b, c;
-
-    a = bytematch_pad[0];
-    b = bytematch_pad[1];
-    c = bytematch_pad[2];
-    for (;;) {
-        bytematch_sink(s);
-        if (bytematch_pad[3])
-            break;
-        bytematch_sink4(1, 2, 3, 4);
-        bytematch_pad[4] = a;
-        bytematch_pad[5] = b;
-        bytematch_pad[6] = c;
-%s    }
-    return 0;
-}
-""" % (PLACEHOLDER_STEPS * 51))}
+PLACEHOLDERS = {}
 
 # What a compiler or linker puts between functions.
 FILLERS = [bytes.fromhex(h) for h in (

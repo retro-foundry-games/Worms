@@ -2,8 +2,8 @@
  * tie 0x1160a9-0x116bbf into one translation unit, another object than
  * unit_11041d.c's (docs/units.md). It ends after 0x116bbf and by 0x116d51: the
  * routines from 0x116c1f are kept in it, as their data lies in its block,
- * which is not shown. 0x1161e6, which saves and restores
- * the flags around its cli, is left out. */
+ * which is not shown. 0x1161e6 saves and restores the flags around its cli
+ * with asm.h's macros. */
 /* wcc-flags: -zq -oax -s -5r -bt=dos */
 #include <conio.h>
 #include <dos.h>
@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "asm.h"
 #include "worms.h"
 
 #pragma intrinsic(inp, outp, outpw)
@@ -60,8 +61,7 @@ extern void (__interrupt __far *dat_34360c)(void);
 /* The keyboard interrupt installed, and the one it replaced. */
 extern void (__interrupt __far *dat_343600)(void);
 extern void (__interrupt __far *dat_343612)(void);
-/* Sets the rate of timer 0; saves the flags around a cli, so not in C. */
-extern void sub_1161e6(int divisor);
+void sub_1161e6(int divisor);
 /* By scan code, what the keyboard interrupt queues for a key pressed. */
 extern uint8_t dat_16f62c[128];
 
@@ -169,6 +169,17 @@ int sub_11614b(const uint8_t *src, uint8_t *dst)
         sub_14a306(1);
     }
     return length;
+}
+
+/* 0x1161e6: sets timer 0 to a square wave of the divisor given, with
+ * interrupts disabled and then as the caller had them. */
+void sub_1161e6(int divisor)
+{
+    asm_pushf_cli();
+    outp(0x43, 0x36);
+    outp(0x40, divisor & 0xff);
+    outp(0x40, (divisor >> 8) & 0xff);
+    asm_popf();
 }
 
 /* 0x116210: the timer interrupt. Advances the tick counter by dat_3435f8 and

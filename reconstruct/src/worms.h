@@ -2183,9 +2183,9 @@ extern uint8_t dat_37bc4c;
 /* 0x37bb84: where each of the 8 voices has got to; 0 if it is not playing. */
 extern const uint8_t *dat_37bb84[8];
 
-/* 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594, 0x13aa9a are not
- * reconstructed: they hold port loops in assembly. 0x13c473 and 0x13c586, the
- * mixers, are assembly that writes into its own code. */
+/* 0x13a0d5, 0x13a138, 0x13a207, 0x13a594: the DSP's version, reset, set-up
+ * and block start. 0x13c473 and 0x13c586, the mixers, are assembly that
+ * writes into its own code. */
 int sub_13a0d5(void);
 int sub_13a138(void);
 void sub_13a207(void);
@@ -2238,7 +2238,7 @@ extern const uint8_t *dat_37baa4[8], *dat_37bac4[8];
 extern uint32_t dat_37bae4[8];
 extern int32_t dat_37bb04[8], dat_37bb24[8], dat_37bb44[8], dat_37bb64[8];
 
-/* 0x13adca is not reconstructed (loops in assembly). 0x13aa9a likewise.
+/* 0x13aa9a: stops the Sound Blaster's output. 0x13adca: starts it.
  * 0x13c470 and 0x13c672: the start of the mixers' code, which 0x13b7f1 locks,
  * and the routine that follows it. */
 void sub_13aa9a(void);

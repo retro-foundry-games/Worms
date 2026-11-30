@@ -567,8 +567,16 @@ al,0x80; loopne` (or `loope`), which Watcom's C does not emit; a byte to
 write passes through AH. 0x13aa9a and 0x13adca also have `pushfd; cli` and
 `popfd` around their bodies. The code around the waits reads as compiled (0x13a138
 sets and clears the reset port as `outp` does, 0x13a594 keeps a local on the
-stack), so these are taken to be C with assembly macros (inferred); they are
-left out, as `#pragma aux` is not allowed.
+stack), so these are C with assembly macros (inferred), and they are kept as
+C with `asm.h`'s `asm_dsp_write`, `asm_dsp_wait`, `asm_pushf_cli` and
+`asm_popf` (docs/bytematching.md, Rules). 0x13a138 matches. The others differ
+in the order of a load: where a DSP write's byte comes from a register or
+memory, the original sets AH before it loads the port, ours after (0x13a0d5,
+0x13a500, 0x13a594), and 0x13aa9a and 0x13adca load each `out`'s port before
+its value, as 0x13a900 does, where `outp` loads the value first. A macro
+that loads the port from its global inside gives 0x13a500 whole, so the
+original's macros may have named the ports themselves, which `asm.h` may not.
+0x13a207 stores a 0 through ESI, ours through ECX, two bytes shorter.
 0x13a900, the interrupt handler, has the ordinary `__interrupt` frame and no
 loop, but its port writes load the port first and send two bytes with `mov
 al,ah` between: it is kept as C and reads `DIFF`. The mixers 0x13c473 and
@@ -620,31 +628,31 @@ matches, 0x13d566 and 0x13e283 among them.
 but the jumps of 0x13da2b into 0x13e372's end agree (it matches since 0x13daf9
 has its length).
 
-**What jumps into 0x13cc00's end is judged with a placeholder** (`PLACEHOLDERS`
-in `bytematch.py`): in 0x13cc00's place it compiles a function of no content
-with the routine's 362 bytes of code, six saved registers, 4-byte frame and
-exit. It does not compare the placeholder. It refuses the unit unless the
-length is the original's, the placeholder refers to nothing of the game's, no
-other function changes but in which identical exit its jumps reach and in calls
-to its start, and every jump into it reaches the instructions the original has
-at that offset, through to the `ret`. 13 matches depend on it: 0x13c9fb,
+**What jumps into 0x13cc00's end** reaches its C: with 0x13cc00 in place
+(below), the 13 functions that end in jumps into its pops (0x13c9fb,
 0x13d68f, 0x13dc93, 0x13ded3, 0x13df69, 0x13e1ca, 0x13e372, 0x13e555,
-0x13e7b1, 0x13eeca, 0x13efe5, 0x13f3e3 and 0x13f8b9. 0x13cc00 itself is not
-reconstructed.
+0x13e7b1, 0x13eeca, 0x13efe5, 0x13f3e3 and 0x13f8b9) match, and each jump
+reaches 0x13cc00 at the original's offset (0x13cd60, 0x13cd63, 0x13cd64).
+Until then `bytematch.py` compiled a placeholder in its place.
 
 The 0x13fcba and 0x13fd6a after 0x13f8b9 are the network game's (they use its
 globals: 0x172931, 0x37fb2c-0x37fb32, 0x37fcc8) and end in their own `ret`;
 they are kept in this object, which is not shown, and what follows from
 0x13fd79 (copies of the settings) is not (below).
 
-**Left out**: 0x13c8d3, 0x13c926, 0x13caee and 0x13cc00 disable interrupts
-with `pushfd; cli` and restore them with `popfd`, which no function or
-intrinsic of 10.0a's headers gives (`<i86.h>` has `_disable` and `_enable`,
-which do not restore), as 0x1161e6 does. The rest of them reads as compiled
-(0x13caee and 0x13cc00 rotate a checksum byte with `rol al,1`, which may be
-another such macro), so they are taken to be C with assembly macros
-(inferred). 0x13cc00 holds the copy of the pops that the others jump to
-(the placeholder above). 0x13c675, 0x13c6e0 and the
+**Assembly in it**: 0x13c8d3, 0x13c926, 0x13caee and 0x13cc00 disable
+interrupts with `pushfd; cli` and restore them with `popfd`, which no
+function or intrinsic of 10.0a's headers gives (`<i86.h>` has `_disable` and
+`_enable`, which do not restore), as 0x1161e6 does. The rest of them reads as
+compiled; 0x13caee and 0x13cc00 rotate a checksum byte with `rol al,1`, which
+C does not give (`(v << 1 | v >> 7)` on a byte compiles to shifts and an or,
+`_rotl` rotates the dword). So they are C with assembly macros (inferred),
+kept with `asm.h`'s `asm_pushf_cli`, `asm_popf` and `asm_rolb`: 0x13c8d3,
+0x13c926 and 0x13caee match; 0x13cc00 differs in one byte, the operands of
+its first byte's test compared the other way round. That test reads
+`(first & 0xf) == (check & 0xf) ^ (check >> 4 & 0xf)` as C's precedence
+gives it, the comparison xored with the high nibble, where the sender
+(0x13caee) puts the two nibbles xored. 0x13c675, 0x13c6e0 and the
 handler 0x13c770 are compiled C: 0x13c675 and the handler match.
 
 The code map lists neither 0x13c770 (the handler, whose address 0x13c7c4
@@ -703,8 +711,8 @@ reach functions that do not follow them: each pair lies in two objects.
 Compiling each file and comparing each function's offset in the object, plus
 the file's first address, with its address in the original, the offsets step
 only after a function that does not match, except where routines with no C lie
-between (0x1161e6; 0x13a0d5 to 0x13adca; 0x13c8d3 and 0x13c926) and ahead of
-jump tables, where the padding depends on the object's start modulo 4. So no
+between (0x1161e6; 0x13a0d5 to 0x13adca; 0x13c8d3 and 0x13c926, before
+they had C) and ahead of jump tables, where the padding depends on the object's start modulo 4. So no
 other routine or data is missing from the middle of a file.
 
 Jump tables are aligned to 4 from the start of the object: those of
@@ -732,24 +740,26 @@ offset modulo 4 (0x121a9b's -16 being a multiple of 4).
 ## Routines with no C
 
 Of the routines from 0x110010 to 0x1402c9 these alone have no C compared;
-each was checked against its disassembly. `pushfd` and `popfd` have no C form:
-no header of 10.0a names them, and `<i86.h>`'s `_disable` and `_enable` do not
-restore the flags.
+each was checked against its disassembly.
 
 | routines | why |
 | --- | --- |
-| 0x1161e6 | `pushfd; cli`, the timer's three port writes, `popfd`: called from ordinary code, it restores what it found |
-| 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594 | the DSP waits, `mov ecx,0xffff; in al,dx; test al,0x80; loopne` or `loope` (the sound driver, above) |
-| 0x13aa9a, 0x13adca | the same waits, inside `pushfd; cli` and `popfd` |
 | 0x13c473, 0x13c586 | the mixers, hand-written: `pushfd; pushad`, and they write into their own instructions |
-| 0x13c8d3, 0x13c926, 0x13caee, 0x13cc00 | `pushfd; cli`, a call or the ring's positions, `popfd` (the serial driver, above) |
 
 Beside them, 0x13c470 and 0x13c672 are `pushfd; popfd; ret`, the mixers' start
 and end marks: the first is in `bytematch.py`'s `DATA`, the second counts as
-0x13c586's. The keyboard interrupt 0x116420 also has `pushfd; cli` and
-`popfd`, but as a hardware interrupt's handler it is entered with interrupts
-off, so the pair changes nothing: it is C with `_disable` alone and reads
-`DIFF`. Its port numbers are also constants in the instructions, as
+0x13c586's.
+
+The routines that save the flags around a `cli`, wait on the DSP or rotate a
+byte (0x1161e6; 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594, 0x13aa9a,
+0x13adca; 0x13c8d3, 0x13c926, 0x13caee, 0x13cc00) are C with `asm.h`'s
+macros (above, and docs/bytematching.md, Rules): `pushfd` and `popfd` have
+no C form, no header of 10.0a names them, and `<i86.h>`'s `_disable` and
+`_enable` do not restore the flags. 0x1161e6, 0x13a138, 0x13c8d3, 0x13c926 and
+0x13caee match with them. The keyboard interrupt 0x116420 also has `pushfd;
+cli` and `popfd`, but as a hardware interrupt's handler it is entered with
+interrupts off, so the pair changes nothing: it is C with `_disable` alone and
+reads `DIFF`. Its port numbers are also constants in the instructions, as
 0x116210's one is.
 
 ## The unit at 0x13fd79, and the end of the game's C

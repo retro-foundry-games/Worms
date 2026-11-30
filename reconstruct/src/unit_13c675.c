@@ -10,14 +10,12 @@
  * others in step, the sides' machines, the messages they send, and a tick's
  * exchange of keys and mouse.
  *
- * Left out, as their pushfd, cli and popfd are not C (docs/units.md): 0x13c8d3
- * (puts a byte), 0x13c926 (takes one), 0x13caee (sends a packet) and 0x13cc00
- * (takes one). For 0x13cc00 bytematch.py compiles a placeholder, as the
- * matches of functions that jump into its end need one there. What ties it: functions as far as 0x13f8b9 end in jumps into
- * 0x13cc00's end (0x13cd60, 0x13cd63, 0x13cd64), 0x13d526 and 0x13d566 into
- * 0x13d062's (0x13d0fc), and 0x13da2b, 0x13daf9 and 0x13e7b1 into 0x13e372's
- * (0x13e548, 0x13e54d). What jumps into 0x13cc00's end cannot match: those
- * that differ only there say "Kept, not matched". The object ends after
+ * 0x13c8d3 (puts a byte), 0x13c926 (takes one), 0x13caee (sends a packet)
+ * and 0x13cc00 (takes one) save the flags around a cli and rotate a checksum
+ * byte with asm.h's macros (docs/units.md). What ties it: functions as far as
+ * 0x13f8b9 end in jumps into 0x13cc00's end (0x13cd60, 0x13cd63, 0x13cd64),
+ * 0x13d526 and 0x13d566 into 0x13d062's (0x13d0fc), and 0x13da2b, 0x13daf9
+ * and 0x13e7b1 into 0x13e372's (0x13e548, 0x13e54d). The object ends after
  * 0x13f8b9 and by 0x13fda5 (docs/units.md); 0x13fcba and 0x13fd6a, which use
  * its data, are kept in it, but that is not shown. */
 /* wcc-flags: -zq -ox -s -5r */
@@ -29,6 +27,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "asm.h"
 #include "worms.h"
 
 
@@ -44,9 +43,13 @@ extern uint8_t dat_37f1a8[0x400], dat_37f5a8[0x400];
 /* 0x1727b0, 0x1727b4: where the next byte received goes and the next one is
  * taken from. 0x1727b8, 0x1727bc: the same of the ring to send. volatile: the
  * handler writes 0x1727b0, 0x1727b4 and 0x1727bc (0x13c675, 0x13c6e0) and
- * reads 0x1727b8, and 0x13cc00, 0x13c8d3 and 0x13c926 read or write them with
- * interrupts as the caller had them. */
+ * reads 0x1727b8, and 0x13cc00, 0x13c8d3, 0x13c926 and 0x13caee read or write
+ * them with interrupts as the caller had them. */
 extern volatile int32_t dat_1727b0, dat_1727b4;
+/* 0x1727c0: where the last packet put in the ring to send starts. */
+extern int32_t dat_1727c0;
+/* 0x1727c4: the packets received whose checksum was wrong. */
+extern int32_t dat_1727c4;
 /* 0x37fcd0 to 0x37fce0: the IRQ, its interrupt controller's port and the
  * interrupt's number; the IRQ's bit in the controller's mask, and what that
  * bit was. */
@@ -140,6 +143,43 @@ void sub_13c883(void)
     outp(dat_37fcd4 + 1, inp(dat_37fcd4 + 1) | dat_37fce0);
 }
 
+/* 0x13c8d3: puts a byte in the ring to send, the oldest lost and -1 returned
+ * when it is full, then gives the UART what it can take with interrupts
+ * disabled. */
+int sub_13c8d3(uint8_t byte)
+{
+    int result;
+
+    result = 0;
+    dat_37f1a8[dat_1727b8++] = byte;
+    dat_1727b8 &= 0x3ff;
+    if (dat_1727b8 == dat_1727bc) {
+        dat_1727bc = (dat_1727b8 + 1) & 0x3ff;
+        result = -1;
+    }
+    asm_pushf_cli();
+    sub_13c6e0();
+    asm_popf();
+    return result;
+}
+
+/* 0x13c926: takes what the UART has received with interrupts disabled, then
+ * the next byte of the ring received, -1 if there is none. */
+int sub_13c926(void)
+{
+    uint8_t c;
+
+    asm_pushf_cli();
+    sub_13c675();
+    asm_popf();
+    if (dat_1727b4 != dat_1727b0) {
+        c = dat_37f5a8[dat_1727b4++];
+        dat_1727b4 &= 0x3ff;
+        return c;
+    }
+    return -1;
+}
+
 /* 0x13c962: packs frame into 0x37f198, leaving out the bytes of data that are
  * zero, and returns the length. Of frame's number only the low byte goes. */
 int sub_13c962(const netframe_t *frame)
@@ -204,6 +244,112 @@ int sub_13c9fb(netframe_t *frame)
     frame->bits[0] = dat_37f188[9] & 0x33;
     frame->bits[1] = (dat_37f188[9] & 0xcc) >> 2;
     return sizeof(netframe_t);
+}
+
+/* 0x13caee: puts frame in the ring to send as a packet: a byte of 0x80 and
+ * the checksum's two nibbles xored, the checksum (each byte xored into it
+ * rotated left once), and the bytes sub_13c962 packs. If none of the last
+ * packet has been given to the UART yet, this one takes its place. Then gives
+ * the UART what it can take; interrupts are disabled around both accesses of
+ * the positions the handler moves. */
+void sub_13caee(const netframe_t *frame)
+{
+    unsigned int length, i;
+    unsigned int sum;
+    int head;
+    unsigned int since;
+
+    length = sub_13c962(frame);
+    sum = 0;
+    for (i = 0; i < length; i++) {
+        sum = asm_rolb(sum);
+        sum ^= dat_37f198[i];
+    }
+    head = ((sum & 0xf) | 0x80) ^ ((sum >> 4) & 0xf);
+    asm_pushf_cli();
+    since = (dat_1727b8 - dat_1727c0) & 0x3ff;
+    if (((dat_1727b8 - dat_1727bc) & 0x3ff) > since) {
+        dat_1727b8 = dat_1727c0;
+    }
+    dat_1727c0 = dat_1727b8;
+    asm_popf();
+    for (i = 0; i < length + 2; i++) {
+        switch (i) {
+        case 0:
+            dat_37f1a8[dat_1727b8++] = head;
+            break;
+        case 1:
+            dat_37f1a8[dat_1727b8++] = sum;
+            break;
+        default:
+            dat_37f1a8[dat_1727b8++] = dat_37f198[i - 2];
+            break;
+        }
+        dat_1727b8 &= 0x3ff;
+        if (dat_1727b8 == dat_1727bc) {
+            dat_1727bc = (dat_1727b8 + 1) & 0x3ff;
+        }
+    }
+    asm_pushf_cli();
+    sub_13c6e0();
+    asm_popf();
+}
+
+/* 0x13cc00: takes what the UART has received with interrupts disabled, then
+ * looks in the ring received for a packet: a byte of 0x80 and two nibbles, the
+ * checksum and as many bytes as the third says are not zero. One whose
+ * checksum agrees is taken out and unpacked into frame, and 1 returned. A
+ * wrong checksum is counted in 0x1727c4; past it, or a first byte that is
+ * not a packet's, one byte is passed over and the search goes on. 0 when
+ * what is left is not a whole packet. The first
+ * byte's test reads (low nibble == the checksum's low nibble) ^ its high
+ * nibble, as C's precedence gives it. Differs in one byte: the original
+ * compares the first byte's nibble with the checksum's, ours the other way
+ * round. */
+int sub_13cc00(netframe_t *frame)
+{
+    unsigned int avail, check, bits, packed, sum, i;
+    int first;
+
+    asm_pushf_cli();
+    sub_13c675();
+    asm_popf();
+    for (;;) {
+        avail = (dat_1727b0 - dat_1727b4) & 0x3ff;
+        if (avail < 4) {
+            break;
+        }
+        first = dat_37f5a8[dat_1727b4 & 0x3ff];
+        check = dat_37f5a8[(dat_1727b4 + 1) & 0x3ff];
+        if ((first & 0xf0) == 0x80 && (check & 0xf) == (first & 0xf) ^ ((check >> 4) & 0xf)) {
+            bits = dat_37f5a8[(dat_1727b4 + 2) & 0x3ff];
+            packed = 10;
+            for (i = 0; i < 8; i++) {
+                if (bits & (1 << i)) {
+                    packed--;
+                }
+            }
+            if (packed + 2 > avail) {
+                break;
+            }
+            sum = 0;
+            for (i = 0; i < packed; i++) {
+                sum = asm_rolb(sum);
+                sum ^= dat_37f5a8[(dat_1727b4 + i + 2) & 0x3ff];
+            }
+            if (check == sum) {
+                for (i = 0; i < packed; i++) {
+                    dat_37f188[i] = dat_37f5a8[(dat_1727b4 + i + 2) & 0x3ff];
+                }
+                dat_1727b4 = (dat_1727b4 + packed + 2) & 0x3ff;
+                sub_13c9fb(frame);
+                return 1;
+            }
+            dat_1727c4++;
+        }
+        dat_1727b4 = (dat_1727b4 + 1) & 0x3ff;
+    }
+    return 0;
 }
 
 /* 0x13cd7d: sets up the UART at port: bits of data (5 to 8, else 8), stop bits
@@ -1085,7 +1231,7 @@ extern uint32_t dat_37efe0[2];
 /* 0x17280c, 0x1727ec, 0x1727f0, 0x1727c4: counts that 0x13ed16 prints as O, R,
  * C and E, R and E also as percentages of C. 0x13cc00, which is not in C,
  * counts in 0x1727c4. */
-extern int32_t dat_17280c, dat_1727ec, dat_1727f0, dat_1727c4;
+extern int32_t dat_17280c, dat_1727ec, dat_1727f0;
 extern char dat_161f88[];
 /* 0x37f9a8: a text printed as it stands when the game ends; its size is
  * inferred from what follows it. */
