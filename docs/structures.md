@@ -390,11 +390,45 @@ pitches are inferred).
 - 0x171a50, 14 bytes per team: an int32_t at 0, the number of the team's flag
   (0 to 7, 0x126646; 0x1263bd draws the 13x14 picture 16 pixels times it into
   0x200c30), then at 4 the 8 characters that 0x1266ac copies from a name of
-  `dat_342dd8`. The last 2 bytes are not seen used. It is declared as
-  `char[][14]` in `worms.h`; it should be a struct of these.
+  `dat_342dd8`. The last 2 bytes are not seen used. It is `rec171a50_t` in
+  `worms.h`, packed, its number of records not shown.
 - 0x171d31 holds at +7 the three digits of the team's `dat_171778`, 75 to 500
   in steps of 25.
 - 0x342bf9 and 0x342c0a are the keys of scan codes 0x21 and 0x32 in
   `dat_342bd8`, 0x342c02 and 0x342c0e the shift keys.
 - The front end's tick, 0x126a11, switches on `dat_171d1d`, the screen, 1 to
   46, through the table at 0x126959.
+
+## The count of turns and the end of a round (0x126f6c-0x127616)
+
+- 0x34365c, 0x34366c, 0x34367c, 0x34368c: four `int32_t[4]`, one element per
+  side, ending where `dat_34369c` starts; all are indexed by a side (0x127338,
+  0x12789e) and 0x1270df clears the first three in one loop. Per side: worms
+  lost (0x127338), rounds of the match won (0x12789e; `dat_1719b8` of them win
+  it), what other sides lost in its turns (0x127338, 0x127483) and the worms it
+  had after the last turn. 0x126def clears two elements of 0x34366c, which
+  `unit_120417.c` declares as `dat_34366c` and `dat_343670`: they are
+  `dat_34366c[0]` and `[1]`.
+- Of a record of `dat_34369c`, 0x126f6c counts: +0 the energy as last seen, +4
+  other sides' worms finished off in its turns (+0x1c the most in one), +8
+  times it lost energy, +0xc times another side's worm lost energy in its turn
+  (+0x24 how much), +0x10 and +0x28 incremented when it has none left (+0x18
+  then 2), +0x14 the sum of `dat_1721cc` over its turns, +0x20 energy it lost,
+  +0x2c its turns.
+- 0x1721c0: the worm whose turn is counted, -1 before the first turn, -2 once
+  the round is over; 0x1721c4: the earliest tick for the next count.
+- 0x127483 orders `int order[4]`, the side in the low 4 bits; 0x172123 takes
+  the number of sides sharing the first place and 0x172127 4 less that.
+- 0x120404: `int32_t[4]`, the initial values of 0x127338's counts; 0x120414: 3
+  bytes, those of 0x1276dd's two characters.
+- 0x163f60: nine lines of 41 bytes, credits; 0x127dff compares the sum of
+  their checksums (0x127ddc) with 0x685d4392 and exits if it differs.
+
+## The clipped copies (0x12808b-0x128258)
+
+- Both take the source and the x and y in it, the width, the height, the
+  destination and the x and y in it and the two pitches (0x1321db pushes
+  0x2addb0, the landscape, as the destination and 320 as the source's pitch);
+  0x128183 then the line its clipping stops at, 0x12808b an argument it does
+  not read and one that selects mirroring.
+

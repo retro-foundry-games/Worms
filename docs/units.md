@@ -75,7 +75,7 @@ reconstructed:
 | `unit_11041d.c` | 0x11041d-0x1160a9 | jumps to 0x111478/9, the last from 0x115e1e |
 | `unit_1160a9.c` | 0x1160a9-0x116d51 | jumps back into 0x1160a9, 0x11614b, 0x116210 and 0x116820, the last from 0x116bbf; 0x116c8f jumps into 0x116c1f |
 | `unit_116d51.c` | 0x116d51-0x1183b9 | 0x117cb7 and 0x1180c2 jump into 0x117e20 |
-| `unit_120417.c` | 0x120417-0x125ff1 | the unit at 0x1203b1 (below) |
+| `unit_120417.c` | 0x120417-0x126f6c | the unit at 0x1203b1 (below) |
 | `unit_1183b9.c` | 0x1183b9-0x1203b1 | jumps to 0x118495-0x118499 in 0x118413, the last from 0x11e6d6; also to the call at 0x119781 in 0x11969a, to the epilogue at 0x11917c in 0x118e53, to the one in 0x11b566, and among the routines that choose a weapon; later ones from 0x11e77f to 0x11cfe9, from 0x11eb40, 0x11ef72 and 0x11f2dd to the epilogue in 0x11b566, and from 0x11f2dd on to 0x118498, the last from 0x1202d9 |
 
 The table of bounds above ends that range at 0x120435. That tie came from
@@ -95,6 +95,13 @@ after 0x115e1e, after 0x116bbf (0x116c1f and 0x116c8f are tied only to each
 other), before 0x117cb7, after 0x1180c2 and before 0x118413.
 
 `unit_1160a9.c` is compiled with `-bt=dos` as a whole, which costs no match.
+
+`unit_11041d.c`, `unit_1183b9.c` and `unit_120417.c` are compiled with `-ox`,
+`unit_1160a9.c` and `unit_116d51.c` with the default `-oax`
+(docs/bytematching.md). Nothing here shows two of these files to be one unit, so
+each has its own flags. The counts and byte differences under "What merging
+did" and below were measured with the flags the files had then, `-oax` for all
+but `unit_120417.c`.
 `dat_3435e4`, which the timer interrupt advances, is `volatile` for every unit.
 
 Compared function by function with the separate files, the first merges (to
@@ -156,42 +163,72 @@ segment is byte aligned: the jump tables of this stretch (0x1224fd to 0x1241c1,
 and 0x126959 further on) are at 1 modulo 4, as 0x1203b1 is. (Those of the unit
 at 0x11017c are at 0 modulo 4, as its start is.)
 
-`unit_120417.c` holds 0x120417-0x125ff1 of it; later batches are new files,
-`unit_125ff1.c` (0x125ff1-0x1263bd), `unit_1263bd.c` (0x1263bd-0x126bac) and
-`unit_126bac.c` (0x126bac-0x126f6c).
-The code map lists none of 0x125ff1 (reached by a jump from 0x126bac), 0x126141
-and 0x12639c (no caller found). The first file
-is compiled with `-ox`, without `-oa`: 0x120a30, 0x120aa3, 0x120c75 and
-0x121ca1 match only so, and the retrace and palette routines of 0x120417-0x1204e4
-match under it as they do under `-oax`. 0x120842 first matched only with
-`-oax`, in a form that multiplied `dat_171d11` by a sheet's size before the
-loop. With the sheet's number in the local and the product in the loop's
-expression, `-ox` hoists the product into the same stack slot and matches.
-Besides 0x1205b1's jumps forward to 0x12118d, 0x123e51 and 0x127ce5 jump back
-into 0x12074d. The functions from 0x123607 on jump among the unit's epilogues
-too, back as far as that (0x123e51's to 0x1207a4). Their jump tables at
-0x123729, 0x1239b1, 0x123e25, 0x123fe9, 0x123ffd and 0x1241c1 are indexed
+`unit_120417.c` holds 0x120417-0x126f6c of it; `unit_126f6c.c`
+(0x126f6c-0x127616) and `unit_127616.c` (0x127616-0x127dac) continue it: they
+jump to its epilogues (0x127ce5 to 0x1207a4). The code map lists none of
+0x125ff1 (reached by a jump from 0x126bac), 0x126141 and 0x12639c (no caller
+found). The file is compiled with `-ox`, without `-oa`: 0x120a30, 0x120aa3,
+0x120c75 and 0x121ca1 match only so, and the retrace and palette routines of
+0x120417-0x1204e4 match under it as they do under `-oax`. 0x120842 first
+matched only with `-oax`, in a form that multiplied `dat_171d11` by a sheet's
+size before the loop. With the sheet's number in the local and the product in
+the loop's expression, `-ox` hoists the product into the same stack slot and
+matches. Besides 0x1205b1's jumps forward to 0x12118d, 0x123e51 and 0x127ce5
+jump back into 0x12074d. The functions from 0x123607 on jump among the unit's
+epilogues too, back as far as that (0x123e51's to 0x1207a4). Their jump tables
+at 0x123729, 0x1239b1, 0x123e25, 0x123fe9, 0x123ffd and 0x1241c1 are indexed
 through a scaled register or follow one another, and the code map does not list
 them (`UNLISTED_TABLES`).
 
 The original keeps the epilogue that most of the unit's jumps reach at
-0x12118d, in 0x121069, which does not match; ours keeps one copy too, at the
-end of 0x122366, and the jumps to it differ only in their distances. 0x12261c
-keeps the last call that 0x122aa6, 0x1238e2, 0x124127 and 0x124300 share, which
-the original has in 0x122aa6 (0x12261c itself ends in a jump to 0x1220a0's).
+0x12118d, in 0x121069; ours keeps one copy too, in 0x126423, and the jumps to
+it differ only in their distances. 0x12261c keeps the last call that
+0x122aa6, 0x1238e2, 0x124127 and 0x124300 share, which the original has in
+0x122aa6 (0x12261c itself ends in a jump to 0x1220a0's).
+
+**Where the copy is depends on the whole file**, and a later function can move
+it either way. With every function after 0x12460d left out it is at 0x121069,
+as in the original; adding 0x124711 moves it to 0x122366; with the text up to
+0x1263bd or 0x126423 it is at 0x121069 again, and with 0x126783, the main
+menu's tick, it leaves 0x121069 again; in the whole file it is in 0x126423. In the whole file with 0x126783 alone
+reduced to a declaration it is at 0x121069: 131 of the other 176 functions
+match against 112 of 177 with it, the 19 gained being 0x1205b1, 0x120bd1,
+0x121069, 0x121194, 0x12145d, 0x121df5, 0x121fb1, 0x122366, 0x124499, 0x12460d,
+0x124808, 0x124aec, 0x124bba, 0x124dea, 0x1263bd, 0x126423, 0x126cee, 0x126d38
+and 0x126def. So their forms stand. All 0x126783's instructions agree with the
+original's but for its jumps, and 0x126423 matches (864 bytes) only without it
+in the file. The later functions move the copy back: with `unit_126f6c.c` and
+`unit_127616.c` appended in a scratch copy and nothing left out, it is at
+0x121069 (137 of the 190 functions match; the two `extern`s of `dat_34366c` and
+`dat_343670` replaced by `dat_34366c[4]`, and 0x124dea given the unused
+`int` parameter below). So those two files belong joined to `unit_120417.c`.
+In that copy with 0x126783 reduced to a declaration, every function from
+0x126f12 to 0x127ce5 matches (14 of 14; 144 of the 189 functions in all),
+several of which differ in their own files.
+
+0x12789e calls 0x124dea with an argument that it does not read (`mov eax, ebx`
+at 0x127a3e). Watcom refuses that call in one file with the definition
+`void sub_124dea(void)` ahead of it, so the original's definition took a
+parameter. `worms.h` declares it `void sub_124dea();` until the files are
+joined.
+
+Joining `unit_125ff1.c`, `unit_1263bd.c` and `unit_126bac.c` into
+`unit_120417.c` changed no status (112 of 177 matched). The own epilogues those
+files ended in are gone: 0x125ff1 (17 bytes differing, now 1), 0x1263bd (8, 1)
+and 0x126cee (7, 2) differ only in jumps.
 
 Joining the files of 0x120417-0x124bba, 0x124bba-0x12503f, 0x12503f-0x125821
-and 0x125821-0x125f35 and adding 0x125f35-0x125fa7 gains five matches
-(0x124cac, 0x124f09, 0x1252b5, 0x125636 and 0x125cb4) and 0x125370 and 0x125572
-come to differ only in jumps. 0x125edd keeps its own last call and epilogue
-only with 0x125fa7 in the file, which jumps to them: without it ours jumps back
-to the copy in 0x125370, where the original's 0x125370 jumps forward. 0x1257b7
-is reported DIFF though all its instructions match: the padding ahead of
-0x125821's jump table depends on the lengths of everything before it, ours is 3
-bytes where the original's is 2, and `bytematch.py`'s trim keeps 2 of the 3 as
-part of the function. Ours cannot have the original's offsets from the object's
-start in any case until every earlier function has its length and the object's
-102 bytes of initial values come first.
+and 0x125821-0x125f35 and adding 0x125f35-0x125fa7 gained five matches
+(0x124cac, 0x124f09, 0x1252b5, 0x125636 and 0x125cb4). 0x125edd keeps its own
+last call and epilogue only with 0x125fa7 in the file, which jumps to them:
+without it ours jumps back to the copy in 0x125370, where the original's
+0x125370 jumps forward. 0x1257b7 is reported DIFF though all its instructions
+match: the padding ahead of 0x125821's jump table depends on the lengths of
+everything before it, ours is 3 bytes where the original's is 2, and
+`bytematch.py`'s trim keeps 2 of the 3 as part of the function. Ours cannot
+have the original's offsets from the object's start in any case until every
+earlier function has its length and the object's 102 bytes of initial values
+come first.
 
 ## Jumps into another function
 
@@ -223,3 +260,10 @@ match this way, look for a function of the file that saves a register its
 original does not. What is left of 0x11bafe and 0x11bd19 is that ours keeps
 their epilogue in 0x11bafe instead of in 0x118e53, which does not match and
 saves EDI.
+
+After 0x127ce5 no tie was found to 0x128496, where the next range starts.
+`unit_127dac.c` (0x127dac-0x128021) and `unit_128021.c` (0x128021-0x128258)
+are compiled with `-ox` as the files before them; 0x127dac-0x128003 and
+0x128021 and 0x128055 match so. The code map lists none of 0x1275e1 (no caller
+found), 0x127ddc and 0x127dff (`UNLISTED`).
+

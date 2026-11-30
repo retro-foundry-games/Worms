@@ -1,6 +1,7 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x11041d-0x1160a9: part of one
  * translation unit (docs/units.md). No tie reaches the routines after
  * 0x115e1e. */
+/* wcc-flags: -zq -ox -s -5r */
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -776,8 +777,8 @@ void sub_11115c(void)
     sub_118117(dat_201db0[561] + 288, dat_25b2f0, 44, 161, 20, 7, 320, 320);
 }
 
-/* 0x11118a: some values take other registers, mostly in the divisions and
- * the screen offset. */
+/* 0x11118a: only the jumps to the shared epilogue at 0x111478 differ: ours
+ * reach another copy of it. */
 void sub_11118a(void)
 {
     int value;
@@ -807,11 +808,11 @@ void sub_111245(int c, uint8_t *dst, const uint8_t *font)
     }
 }
 
-/* 0x11129c: ECX, EBP and EDI take other roles. */
+/* 0x11129c: draws the number of up to three digits of value, blank before its
+ * first digit, on record n's picture, and keeps the count of digits. */
 void sub_11129c(int n, int value)
 {
     const uint8_t *font;
-    uint8_t *dst;
     int divisor;
     int digits;
     int i;
@@ -819,7 +820,6 @@ void sub_11129c(int n, int value)
 
     digits = 0;
     font = dat_2ac1f0 + n / 4 * 1776;
-    dst = dat_1c8350 + n / 3 * 3840 + n % 3 * 100 + 1940;
     divisor = 100;
     for (i = 0; i < 3; i++) {
         c = value / divisor % 10 + '0';
@@ -827,37 +827,36 @@ void sub_11129c(int n, int value)
             c = ' ';
         else
             digits++;
-        sub_111245(c, dst, font);
-        dst += 5;
+        sub_111245(c, dat_1c8350 + n / 3 * 3840 + n % 3 * 100 + 1940 + i * 5, font);
         divisor /= 10;
     }
     dat_33706a.field_04d8[n].field_5c = digits;
 }
 
-/* 0x11138d: the original keeps n in ESI and turns it into the record offset
- * in place; ours keeps n on the stack, and saves EAX besides. */
+/* 0x11138d: the same for record n's field_64, 20 pixels further left. Kept,
+ * not matched: only the jumps to the shared epilogue differ (ours keeps
+ * another copy of it); MATCH in a copy of this file cut before 0x113f98. */
 void sub_11138d(int n)
 {
-    const uint8_t *font;
-    uint8_t *dst;
     int divisor;
+    const uint8_t *font;
     int digits;
     int i;
     int c;
 
     digits = 0;
     font = dat_2ac1f0 + n / 4 * 1776;
-    dst = dat_1c8350 + n / 3 * 3840 + n % 3 * 100 + 1920;
     divisor = 100;
-    for (i = 0; i < 3; i++) {
+    i = 0;
+    while (i < 3) {
         c = dat_33706a.field_04d8[n].field_64 / divisor % 10 + '0';
         if (c == '0' && digits == 0 && i < 2)
             c = ' ';
         else
             digits++;
-        sub_111245(c, dst, font);
-        dst += 5;
+        sub_111245(c, dat_1c8350 + n / 3 * 3840 + n % 3 * 100 + 1920 + i * 5, font);
         divisor /= 10;
+        i++;
     }
     dat_33706a.field_04d8[n].field_58 = digits;
 }
@@ -918,15 +917,15 @@ void sub_11162c(int y)
     sub_118117(dat_1cde40, dat_25b2f0, 304 - dat_16e07c[3], y + 15, dat_16e07c[3], 6, 320, 320);
 }
 
-/* 0x1116ed: four steps of dx along the ground from (x, y). The cell-map
- * addressing agrees; mask operands and output/loop registers still differ. */
+/* 0x1116ed: four steps of dx along the ground from (x, y). */
 int sub_1116ed(int x, int y, int *out_x, int *out_y, int dx)
 {
     int i;
     int start;
 
     start = y;
-    for (i = 0; i < 4; i++) {
+    i = 0;
+    while (i < 4) {
         x += dx;
         if (SOLID(x, y)) {
             while (SOLID(x, y) && y > 0)
@@ -936,6 +935,7 @@ int sub_1116ed(int x, int y, int *out_x, int *out_y, int dx)
                 y++;
             y--;
         }
+        i++;
     }
     *out_x = x;
     *out_y = y;
@@ -1087,15 +1087,15 @@ void sub_111dc5(const uint8_t *src, uint8_t *dst)
     }
 }
 
-/* 0x111ea0: copies a rectangle out of a 288-wide source. Some local stack
- * slots differ. */
+/* 0x111ea0: copies a rectangle out of a 288-wide source. */
 void sub_111ea0(const uint8_t *src, uint8_t *dst, int width, int height, int pitch)
 {
-    const uint8_t *s;
-    uint8_t *d;
     int dwords;
+    uint8_t *d;
+    int x;
+    const uint8_t *s;
+    int y;
     int words;
-    int y, x;
 
     dwords = width & ~3;
     words = width & ~1;
@@ -1120,8 +1120,8 @@ void sub_111ea0(const uint8_t *src, uint8_t *dst, int width, int height, int pit
         }
     }
     if (words < width) {
-        s = src + words;
         d = dst;
+        s = src + words;
         for (y = 0; y < height; y++) {
             d[words] = *s;
             s += 288;
@@ -1210,7 +1210,8 @@ void sub_1121b2(int32_t *shown, int32_t *total, int slot, uint8_t *dst, int pitc
 }
 
 /* 0x112282: totals field_64 (energy, inferred) over each team's four worms.
- * Total and clamp registers differ, with an extra EBP save. */
+ * Kept, not matched: only the jumps to the shared epilogue differ (ours keeps
+ * another copy of it); MATCH in a copy of this file cut before 0x113f98. */
 void sub_112282(void)
 {
     int i;
@@ -1219,7 +1220,8 @@ void sub_112282(void)
     dat_16dcff[1].field_04 = 0;
     dat_16dcff[2].field_04 = 0;
     dat_16dcff[3].field_04 = 0;
-    for (i = 0; i < 4; i++) {
+    i = 0;
+    while (i < 4) {
         if (dat_33706a.field_04d8[i].field_18 != 0)
             dat_16dcff[0].field_04 += dat_33706a.field_04d8[i].field_64;
         if (dat_33706a.field_04d8[i + 4].field_18 != 0)
@@ -1228,6 +1230,7 @@ void sub_112282(void)
             dat_16dcff[2].field_04 += dat_33706a.field_04d8[i + 8].field_64;
         if (dat_33706a.field_04d8[i + 12].field_18 != 0)
             dat_16dcff[3].field_04 += dat_33706a.field_04d8[i + 12].field_64;
+        i++;
     }
     if (dat_16dcff[0].field_04 != 0 && dat_16dcff[0].field_04 < 10)
         dat_16dcff[0].field_04 = 10;
@@ -1534,8 +1537,7 @@ void sub_112a5e(void)
     dat_33706a.field_197e = 0;
 }
 
-/* 0x112ce8: counts the records in use. This build caches the count in EDX
- * and stores it after the loop; the original increments memory each time. */
+/* 0x112ce8: counts the records in use. */
 void sub_112ce8(void)
 {
     int i;
@@ -1589,8 +1591,9 @@ void sub_112d8f(void)
     }
 }
 
-/* 0x112e3c: sets a round up. The shared 0x3a0 value uses ECX instead of EBX,
- * and the jump to the shared epilogue reaches another copy (see 0x112904). */
+/* 0x112e3c: sets a round up. Kept, not matched: only the jumps to the shared
+ * epilogue differ (ours keeps another copy of it); MATCH in a copy of this
+ * file cut before 0x113f98. */
 void sub_112e3c(int seed)
 {
     int i;
@@ -1672,8 +1675,8 @@ void sub_112e3c(int seed)
     sub_112857();
     sub_112904();
     dat_33706a.field_1b2a = 0x500;
-    dat_33706a.field_1b32 = 0x500;
     dat_33706a.field_1b2e = 0x3a0;
+    dat_33706a.field_1b32 = 0x500;
     dat_33706a.field_1b36 = 0x3a0;
     sub_1129b6();
     sub_112282();
@@ -1728,8 +1731,9 @@ void sub_1131b2(char *name)
         dat_16dd7b = 1;
 }
 
-/* 0x113216: one key of the landscape code being typed. The mode-3 assignment
- * is tail-merged, and the shared epilogue reached is another copy. */
+/* 0x113216: one key of the landscape code being typed. Kept, not matched:
+ * only the jumps to the shared epilogue differ (ours keeps another copy of
+ * it); MATCH in a copy of this file cut before 0x113f98. */
 void sub_113216(void)
 {
     int c;
@@ -1794,8 +1798,8 @@ void sub_113216(void)
             dat_16f3a8 = 9;
             sub_11319f();
         } else if (!sub_14a340(dat_1604d9, dat_164313)) {
-            dat_16dd37 = 1;
             dat_16f3a8 = 3;
+            dat_16dd37 = 1;
             sub_11319f();
         } else if (dat_171ba4 == 0) {
             if (!sub_14a340(dat_1604dd, dat_164313)) {
@@ -1925,14 +1929,14 @@ void sub_1137fb(void)
     dat_33706a.field_1208[87] = dat_171ba8;
 }
 
-/* 0x11383f: keeps the counts that are -1 and zeroes the rest. Its final
- * stores tail-merge into 0x1137fb; the original uses EDX and its own ret. */
+/* 0x11383f: keeps the counts that are -1 and zeroes the rest. */
 void sub_11383f(void)
 {
     int i;
     int n;
 
-    for (i = 0; i < 21; i++) {
+    i = 0;
+    while (i < 21) {
         n = dat_1719e4[i];
         if (n != -1)
             n = 0;
@@ -1940,6 +1944,7 @@ void sub_11383f(void)
         dat_33706a.field_1208[22 + i] = n;
         dat_33706a.field_1208[44 + i] = n;
         dat_33706a.field_1208[66 + i] = n;
+        i++;
     }
     n = dat_171ba8;
     if (n != -1)
@@ -1950,25 +1955,31 @@ void sub_11383f(void)
     dat_33706a.field_1208[87] = n;
 }
 
-/* 0x113896: adds the stock counts that are not -1. Loop/final register
- * allocation and the copy of the shared epilogue reached differ. */
+/* 0x113896: adds the stock counts that are not -1. Kept, not matched: only
+ * the jumps to the shared epilogue differ (ours keeps another copy of it);
+ * MATCH in a copy of this file cut before 0x113f98. */
 void sub_113896(void)
 {
     int i;
+    int n;
 
-    for (i = 0; i < 21; i++) {
-        if (dat_1719e4[i] != -1) {
-            dat_33706a.field_1208[i] += dat_1719e4[i];
-            dat_33706a.field_1208[22 + i] += dat_1719e4[i];
-            dat_33706a.field_1208[44 + i] += dat_1719e4[i];
-            dat_33706a.field_1208[66 + i] += dat_1719e4[i];
+    i = 0;
+    while (i < 21) {
+        n = dat_1719e4[i];
+        if (n != -1) {
+            dat_33706a.field_1208[i] += n;
+            dat_33706a.field_1208[22 + i] += n;
+            dat_33706a.field_1208[44 + i] += n;
+            dat_33706a.field_1208[66 + i] += n;
         }
+        i++;
     }
-    if (dat_171ba8 != -1) {
-        dat_33706a.field_1208[21] += dat_171ba8;
-        dat_33706a.field_1208[43] += dat_171ba8;
-        dat_33706a.field_1208[65] += dat_171ba8;
-        dat_33706a.field_1208[87] += dat_171ba8;
+    n = dat_171ba8;
+    if (n != -1) {
+        dat_33706a.field_1208[21] += n;
+        dat_33706a.field_1208[43] += n;
+        dat_33706a.field_1208[65] += n;
+        dat_33706a.field_1208[87] += n;
     }
 }
 
@@ -2139,9 +2150,9 @@ void sub_113d7b(void)
     sub_110010(0, dat_1719cc * 255 / 10);
 }
 
-/* 0x113daa: times the weapon message and handles the pause key. A postincrement
- * fill makes everything but the exits agree, but stays out under the matching
- * rules; the exits reach another copy of the shared epilogue. */
+/* 0x113daa: times the weapon message and handles the pause key. Kept, not
+ * matched: only the jumps to the shared epilogue differ (ours keeps another
+ * copy of it); MATCH in a copy of this file cut before 0x113f98. */
 void sub_113daa(void)
 {
     int i;
@@ -2179,8 +2190,11 @@ void sub_113daa(void)
         } else {
             dat_16dda7 = 0;
             sub_110fe9();
-            for (i = 0; i < 16; i++)
+            i = 0;
+            while (i < 16) {
                 dat_164101[i] = ' ';
+                i++;
+            }
             for (i = 0; i < dat_33706a.field_04d8[dat_33706a.field_1876].field_54; i++)
                 dat_164101[i] = dat_16df3a[dat_33706a.field_1876][i];
             for (i = 0; i < 10; i++)
@@ -2586,8 +2600,9 @@ void sub_114a32(void)
     dat_16f614 = 0;
 }
 
-/* 0x114ae1: slides the panel. Three closing-state stores are scheduled
- * differently, and the exits reach another copy of the shared epilogue. */
+/* 0x114ae1: slides the panel. Kept, not matched: only the jumps to the shared
+ * epilogue differ (ours keeps another copy of it, which lies in a function
+ * that does not match). */
 void sub_114ae1(void)
 {
     int ticks;
@@ -2616,16 +2631,16 @@ void sub_114ae1(void)
                 dat_16dd4f = 0;
                 dat_33706a.field_18ce = 0;
                 sub_11a30c(dat_16414c, 0, 50);
-                dat_33706a.field_1b12 = 50;
                 dat_33706a.field_199e = 1;
+                dat_33706a.field_1b12 = 50;
                 dat_33706a.field_1a7e = 1;
                 sub_13b472(45, sub_118357(dat_33706a.field_1876), 255,
                            dat_33706a.field_1876);
             }
         }
     }
-    dat_16f614 = 1;
     dat_16f610 = (dat_16f610 + 1) & 15;
+    dat_16f614 = 1;
 }
 
 /* 0x114c24: draws the pointer. */
@@ -2710,9 +2725,9 @@ void sub_114de0(void)
 }
 
 /* 0x114f76: draws field_08 of each team's dat_16dcff as a picture, at the two
- * sides of the screen: larger ones with two teams, 9x9 with more. Argument
- * setup in the 9x9 arm takes other registers, and the final jump to the call
- * and epilogue in 0x11162c reaches another copy. */
+ * sides of the screen: larger ones with two teams, 9x9 with more. Only the end
+ * differs: the original jumps to the call and epilogue in 0x11162c; ours makes
+ * the call itself and jumps to a copy of the epilogue. */
 void sub_114f76(int y)
 {
     if (dat_16dcd3 == 2) {
@@ -2867,8 +2882,9 @@ void sub_115477(int wait, const uint8_t *src)
     }
 }
 
-/* 0x115502: shows the loading screen. The second fill and the final stores take
- * other registers, and the original ends in the shared epilogue at 0x111479. */
+/* 0x115502: shows the loading screen. Only the final jump differs: the
+ * original's goes to the shared epilogue at 0x111479, ours to another copy of
+ * it. */
 void sub_115502(void)
 {
     int i;

@@ -1,6 +1,7 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x1183b9-0x1203b1. Part of the
  * translation unit whose epilogue is in 0x118413 (docs/units.md), as far as
  * its last tie, 0x1202d9's jump to it. */
+/* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
 #include <stdlib.h>
 
@@ -64,8 +65,8 @@ int sub_1183b9(int x)
 }
 
 /* 0x118413: announces each team whose worms have no energy left, once. The
- * original enters the inner loop at its test and holds the loops' offsets in
- * other registers. */
+ * original enters the inner loop at its test; ours does not, and is 2 bytes
+ * longer. */
 void sub_118413(void)
 {
     int team, i, energy;
@@ -365,9 +366,7 @@ void sub_118b57(void)
 }
 
 /* 0x118bed: starts the next worm's turn: clears the current one, keeps its
- * weapon and settings with it, goes to the next and restores that one's. It
- * ends in a jump to the epilogue in 0x118413. The original saves ESI too and
- * allocates and orders the stores differently. */
+ * weapon and settings with it, goes to the next and restores that one's. */
 void sub_118bed(void)
 {
     int worm;
@@ -440,8 +439,10 @@ void sub_118bed(void)
 }
 
 /* 0x118e53: the same at the end of a turn: it counts the turns, announces the
- * reinforcements the teams' stock holds for this one, and says so when the next
- * turn starts. Register allocation and the order of a few stores differ. */
+ * reinforcements the teams' stock holds for this one, and says so when the
+ * next turn starts. Ours also saves EDI, which holds the 1 among the stores of
+ * the clearing, orders those stores differently and ends in a jump where the
+ * original has its own epilogue. */
 void sub_118e53(void)
 {
     int worm;
@@ -533,7 +534,9 @@ void sub_118e53(void)
  * is over starts the next one, first sliding the view if the next worm is far
  * from its centre. `next` is not set if no worm can be next, in the original
  * too. It ends in a jump to the epilogue in 0x118413. The original enters the
- * search's loops at their tests; same length. */
+ * search's loops at their tests; ours has a 4 bytes larger frame in place of
+ * EBP, other registers and order in the distance to the view's centre, and is
+ * 1 byte longer. */
 void sub_119182(void)
 {
     int team, member, worm, found, next;
@@ -687,9 +690,7 @@ void sub_119661(void)
 
 /* 0x11969a: once field_1b12 has run out: with field_1a86 at 1 ends the turn's
  * activity, with 2 takes the current worm's team out (it has given up); a
- * sound either way. Until then it holds the key at 0x342c11 down. It ends in a
- * jump to the epilogue in 0x118413. The original makes one zero from two equal
- * registers and assigns others differently. */
+ * sound either way. Until then it holds the key at 0x342c11 down. */
 void sub_11969a(void)
 {
     int worm;
@@ -698,14 +699,14 @@ void sub_11969a(void)
         dat_33706a.field_19ce = 1;
         if (dat_33706a.field_1a86 == 1) {
             dat_33706a.field_18ce = 0;
-            dat_33706a.field_1b16 = 1;
             dat_33706a.field_1b12 = 50;
+            dat_33706a.field_1b16 = 1;
             dat_33706a.field_1a8e = 0;
         } else if (dat_33706a.field_1a86 == 2) {
             worm = dat_33706a.field_1876 & ~3;
             dat_33706a.field_18ce = 0;
-            dat_33706a.field_1b16 = 1;
             dat_33706a.field_1b12 = 50;
+            dat_33706a.field_1b16 = 1;
             dat_33706a.field_04d8[worm].field_7c = 1;
             dat_33706a.field_04d8[worm + 1].field_7c = 1;
             dat_33706a.field_04d8[worm + 2].field_7c = 1;
@@ -1896,8 +1897,7 @@ void sub_11beed(void)
 
 /* 0x11bfa1: one tick of the current worm's turn under the player's hands: the
  * clock and the countdowns, the keys that move, aim, fire, jump (Enter) and
- * pass the view on (Alt with M, inferred). The original has three of the
- * constants it stores in EDX or EAX where ours takes another register. */
+ * pass the view on (Alt with M, inferred). */
 void sub_11bfa1(void)
 {
     int worm, sound, team, i;
@@ -1930,8 +1930,8 @@ void sub_11bfa1(void)
             dat_33706a.field_199e = 1;
             dat_33706a.field_1b16 = 1;
             sub_11a30c(dat_16414c, 0, 50);
-            dat_33706a.field_1a7e = 1;
             dat_33706a.field_1b12 = 50;
+            dat_33706a.field_1a7e = 1;
             dat_33706a.field_197a = 0;
             sub_13b472(45, sub_118357(dat_33706a.field_1876), 255,
                        dat_33706a.field_1876);
@@ -1961,8 +1961,8 @@ void sub_11bfa1(void)
             if (dat_33706a.field_18ce != 0 && dat_33706a.field_1872 > 150
                 && dat_33706a.field_189e-- <= 0
                 && dat_33706a.field_04d8[worm].field_3c == 0) {
-                dat_33706a.field_04d8[worm].field_00 = 0;
                 dat_33706a.field_04d8[worm].field_04 = 15;
+                dat_33706a.field_04d8[worm].field_00 = 0;
                 dat_33706a.field_189e = 500;
             }
             if (dat_342bd8[0x39] != 0 && dat_33706a.field_1a86 != 0)
@@ -2073,8 +2073,8 @@ void sub_11bfa1(void)
                                   dat_33706a.field_04d8[worm].field_1c / 512 + 1)
                            != 0
                     && dat_342bd8[0x39] == 0) {
-                    dat_33706a.field_19fe = 0;
                     dat_33706a.field_18c2 = 1;
+                    dat_33706a.field_19fe = 0;
                     dat_33706a.field_04d8[worm].field_3c = 0x92;
                     dat_33706a.field_04d8[worm].field_28 = 0;
                     sub_1182c7();
@@ -2215,8 +2215,8 @@ void sub_11ca06(int worm)
  * it grunts when it starts up against a ceiling, bounces off a wall, and with
  * `landed` set comes down, leaving its body drawn into the landscape if it was
  * thrown and is slow. It then stops or slows the slides. The abs() around a
- * comparison is the original's. The original allocates the landscape tests'
- * registers differently and is 3 bytes longer. */
+ * comparison is the original's. The landscape tests differ in their order of
+ * code, registers and stack slots; ours is 28 bytes longer. */
 void sub_11ca4c(int worm, int landed, int x, int y)
 {
     int bounced, column;
@@ -2301,14 +2301,19 @@ void sub_11ca4c(int worm, int landed, int x, int y)
 }
 
 /* 0x11cfe9: one tick of the worms' movement. One worm a tick, in turn, falls
- * if nothing is under it, and the current one if it is at rest. Then every worm
- * that is moving moves: it is lifted out of the landscape, falls, flies by
- * 0x12a406 or 0x12b02a, and is taken out if it has left the landscape. Ours
- * keeps the cell half of the test after the mask is cleared, a 0, in a 4 bytes
- * larger frame, and loads the operands of two tests in the other order. */
+ * if nothing is under it, and the current one if it is at rest. Then every
+ * worm that is moving moves: it is lifted out of the landscape, falls, flies
+ * by 0x12a406 or 0x12b02a, and is taken out if it has left the landscape. */
 void sub_11cfe9(void)
 {
-    int worm, x, y, old_x, old_y, hit, out1, out0;
+    int x;
+    int y;
+    int old_x;
+    int worm;
+    int old_y;
+    int hit;
+    int out1;
+    int out0;
 
     dat_33706a.field_1864 = 0;
     dat_33706a.field_19f2++;
@@ -2635,9 +2640,8 @@ int sub_11da8d(int worm)
 
 /* 0x11dbf1: fills in entry n of the table at 0x16e1dc, and the offsets at
  * 0x16f6dc, for an aim in the direction of (dx, dy): sideways, up, down or
- * diagonal, in the mirrored sheet for a negative dx. The original keeps a
- * second copy of n on the stack, shares other ends of the branches and holds
- * the offsets in other registers. */
+ * diagonal, in the mirrored sheet for a negative dx. The arms store their
+ * constants in another order and in other registers; ours is 1 byte shorter. */
 void sub_11dbf1(int n, int dx, int dy)
 {
     int picture, offset_x, offset_y, part;
@@ -2972,10 +2976,9 @@ void sub_11e6d6(int worm)
 /* 0x11e77f: one tick of a worm that flies sideways across the landscape
  * (inferred): whoever is just ahead is thrown and hurt, once; after it has hit
  * the landscape it blows up; and at the landscape's sides it is taken out. It
- * draws the picture 0x11dbf1 chose along the way. The original keeps a second
- * copy of worm * 0xac on the stack, in a 4 bytes larger frame, holds other
- * values in EDI and EBP, and ends in a jump into 0x11cfe9, which drops that
- * frame, where ours has an end of its own. */
+ * draws the picture 0x11dbf1 chose along the way. Two stack slots are swapped,
+ * other values are in some registers and a few operations are in another
+ * order; ours is 1 byte longer. */
 void sub_11e77f(int worm)
 {
     const uint8_t *picture;
@@ -3051,17 +3054,24 @@ void sub_11eae5(int x, int y)
         dat_25b2f0[y * 320 + x] = 1;
 }
 
-/* 0x11eb40: one tick of a worm that tunnels along (inferred), level, uphill or
- * downhill by the aim, with entry n of the table at 0x16e1dc its
+/* 0x11eb40: one tick of a worm that tunnels along (inferred), level, uphill
+ * or downhill by the aim, with entry n of the table at 0x16e1dc its
  * animation: whoever is just ahead is thrown back and hurt by field_70 of the
- * current worm, and at every whole frame from the seventh on it draws into the
- * landscape and the worm drops. The original multiplies field_18be and loads
- * the current worm's field_70 through other registers, and reloads n into EDX
- * where ours takes EAX; 7 bytes differ. */
+ * current worm, and at every whole frame from the seventh on it draws into
+ * the landscape and the worm drops. */
 void sub_11eb40(int worm, int n)
 {
     const uint8_t *picture;
-    int box_x, box_y, left, frame_row, step_y, step_x, slope, x, y, direction;
+    int box_x;
+    int step_y;
+    int box_y;
+    int left;
+    int frame_row;
+    int step_x;
+    int slope;
+    int x;
+    int y;
+    int direction;
     int facing;
 
     box_y = -3;
@@ -3369,11 +3379,12 @@ void sub_11f6a8(int worm)
     }
 }
 
-/* 0x11f765: counts field_1916 down, and looks over the worms still in the game:
- * the first at animation 10 starts it again, with a call of 0x11825b, and
- * ends the loop; those before it without energy have field_78 set. The
- * original enters the loop by a jump to its test; no ordinary loop form tried
- * does. */
+/* 0x11f765: counts field_1916 down, and looks over the worms still in the
+ * game: the first at animation 10 starts it again, with a call of 0x11825b,
+ * and ends the loop; those before it without energy have field_78 set. The
+ * original enters the loop by a jump to its test and ends in its own epilogue;
+ * ours tests at the top and leaves by a jump to another one. No ordinary loop
+ * form tried gives the original's. */
 void sub_11f765(void)
 {
     int i;
@@ -3524,29 +3535,27 @@ void sub_11f943(void)
     sub_11825b();
 }
 
-/* 0x11fc4a: deals out the damage the worms have taken: each one's energy drops
- * by it, to 0 at least, with what 0x11138d and 0x11129c do about that, and
- * field_6c starts the display of it. At the first call field_1b0e is set, which
- * makes later damage that takes a worm's energy finish it (0x11f494), and
- * before that the remark is made. The original loads the damage before
- * clearing field_60 and shares the constants among other registers. */
+/* 0x11fc4a: deals out the damage the worms have taken: each one's energy
+ * drops by it, to 0 at least, with what 0x11138d and 0x11129c do about that,
+ * and field_6c starts the display of it. At the first call field_1b0e is set,
+ * which makes later damage that takes a worm's energy finish it (0x11f494),
+ * and before that the remark is made. */
 void sub_11fc4a(void)
 {
     int i, lost;
 
     sub_11f8c7();
-    for (i = 0; i < 16; i++) {
+    i = 0;
+    while (i < 16) {
         dat_33706a.field_04d8[i].field_60 = 0;
         if (dat_33706a.field_04d8[i].field_68 != 0) {
-            if (dat_33706a.field_04d8[i].field_68
-                >= dat_33706a.field_04d8[i].field_64) {
+            lost = dat_33706a.field_04d8[i].field_68;
+            if (lost >= dat_33706a.field_04d8[i].field_64) {
                 lost = dat_33706a.field_04d8[i].field_64;
                 dat_33706a.field_04d8[i].field_64 = 0;
                 dat_33706a.field_1a1e = 1;
             } else {
-                lost = dat_33706a.field_04d8[i].field_68;
-                dat_33706a.field_04d8[i].field_64 -=
-                    dat_33706a.field_04d8[i].field_68;
+                dat_33706a.field_04d8[i].field_64 -= lost;
             }
             dat_33706a.field_04d8[i].field_68 = 0;
             sub_11138d(i);
@@ -3555,6 +3564,7 @@ void sub_11fc4a(void)
             dat_33706a.field_1b12 = 50;
             dat_16f6a0[i / 4] = 1;
         }
+        i++;
     }
     if (dat_33706a.field_1b0e == 0)
         sub_11f943();
@@ -3688,9 +3698,7 @@ void sub_11fd16(void)
 
 /* 0x1200d1: draws what is shown over a worm: its name and its energy, from
  * pictures kept per worm in the sheet at 0x1c6a50, three to a row, and, while
- * field_6c runs, the damage rising above them. Only the end differs: the
- * original has its own `add esp, 0xc` and jumps to the epilogue in 0x118413,
- * where ours jumps to the two in 0x11e77f. */
+ * field_6c runs, the damage rising above them. */
 void sub_1200d1(int worm)
 {
     int rise, width;

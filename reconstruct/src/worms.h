@@ -1135,9 +1135,20 @@ void sub_121c51(const char *src, char *dst);
 extern int32_t dat_171cbc;
 /* 0x171d25: the time of a screen's last repeated press. */
 extern int32_t dat_171d25;
-/* 0x171a50: lines of 14 characters; a team's has 8 characters to show from
- * its 5th. */
-extern char dat_171a50[][14];
+/* 0x171a50: a record of 14 bytes per team: the number of its flag, 0 to 7,
+ * and 8 characters copied from a name of dat_342dd8 (not terminated). The last
+ * 2 bytes are not seen used. It lies in the saved block; the number of records
+ * is not shown. */
+#pragma pack(1)
+typedef struct {
+    int32_t flag;
+    char name[8];
+    uint8_t field_0c[2];
+} rec171a50_t;
+#pragma pack()
+STATIC_ASSERT(rec171a50_t_size, sizeof(rec171a50_t) == 14);
+STATIC_ASSERT(rec171a50_t_name, offsetof(rec171a50_t, name) == 4);
+extern rec171a50_t dat_171a50[];
 /* 0x172794 */
 extern int32_t dat_172794;
 /* 0x1167a4: writes a file; exits if it cannot be opened. */
@@ -1399,5 +1410,67 @@ void sub_1243ec(void);
 void sub_124711(void);
 void sub_125ff1(void);
 void sub_122122(void);
+
+/* The count of a turn, which 0x127338 keeps: the worm whose turn is counted
+ * (-1 before the first, -2 once the round is over), the tick from which the
+ * next may start, and what 0x126f6c adds to that worm's field_14. */
+extern int32_t dat_1721c0, dat_1721c4, dat_1721c8, dat_1721cc;
+/* How many sides share the first place (0x127483). */
+extern int32_t dat_172123;
+/* The line of a team's names being edited has changed (0x125ff1's typing). */
+extern int32_t dat_1721b4;
+/* How many teams the screen lets be chosen. */
+extern int32_t dat_1719c4;
+void sub_11383f(void);
+void sub_124b79(void);
+/* Sets up a round; starts what is counted per worm. */
+void sub_126def(void);
+void sub_126f12(void);
+
+/* Per side, in a match: how many worms it has lost, and what other sides lost
+ * in its turns (0x127338). */
+extern int32_t dat_34365c[4], dat_34367c[4];
+/* The settings of the options that more than one unit reads. */
+extern int32_t dat_1719ac, dat_1719b4, dat_1719b8;
+/* Cleared by 0x127a63. */
+extern int32_t dat_172244, dat_172248;
+/* field_18de as the menu of a round found it. */
+extern int32_t dat_17211f;
+/* The entry of dat_343cfc that is highlighted. */
+extern int32_t dat_171d15;
+/* The 10-pixel font, in 320-wide lines: per sheet two rows of 32 glyphs of
+ * 10x10 pixels. */
+extern uint8_t dat_34437c[];
+/* Copies `rows` lines of 10 pixels between 320-wide pictures, leaving the
+ * destination where the source is 0; nothing if `skip` is not 0 (inferred). */
+void sub_14a1db(const uint8_t *src, uint8_t *dst, int rows, int skip);
+/* The glyph of a character. */
+int sub_1207ed(char c);
+void sub_1204f8(void);
+void sub_12174c(void);
+void sub_122299(void);
+/* Defined with no parameter; 0x12789e passes it one (it reads none). */
+void sub_124dea();
+void sub_12503f(void);
+void sub_125572(int mask);
+void sub_12577d(int mask);
+void sub_1270df(void);
+void sub_12721c(void);
+int sub_127338(void);
+int sub_127483(void);
+void sub_127a8d(void);
+void sub_1276dd(int y);
+void sub_127e98(void);
+void sub_127ebd(void);
+
+void sub_126a11(void);
+void sub_126bac(void);
+void sub_127a63(void);
+void sub_127ce5(void);
+void sub_127dac(void);
+void sub_127f59(void);
+void sub_127dff(void);
+void sub_128003(uint32_t seed);
+void sub_13b093(void);
 
 #endif

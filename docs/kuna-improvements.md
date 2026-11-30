@@ -712,6 +712,42 @@ disassembly past the `ret` shows it.
 - Idea: a jump to an address that opens with a prologue, from outside the
   function's own frame, is a tail call; print the call.
 
+## 43. A frame array is given an element ahead of it, and its subscripts shifted
+
+- Seen at 0x127338, which copies 16 bytes into its 16-byte frame (`sub esp,
+  0x10; mov edi, esp`) and counts into them: `inc dword ptr [esp+eax*4]`
+  (0x1273d6). The array prints as `int v6[5]` and the count as
+  `v6[(i / 4) + 1]`, the copy as stores to `v6[1]` to `v6[4]`, its names
+  mixing `ram 0x120404` with five stack slots. 0x127483, whose frame is four
+  int32_t too, prints `v6[v4 + 1]` for `mov [esp+eax], ebx` with `eax = v4 * 4`.
+- Cost: every subscript and the array's size have to be checked against the
+  frame; copied as printed, the C writes past a four element array.
+- Workaround: size the array from `sub esp` and the subscripts from the
+  instructions.
+- Idea: take an array's base from the lowest address the frame is accessed at
+  with the index at 0, not from a slot below it.
+
+## Recurrences of 27 and 16 in the front end's end and the copies
+
+- 0x128183 and 0x12808b (of 27): both take `sy` in EBX and save only ESI, EDI
+  (and EBP). The source address prints with an unset `v5` or `v4` in it
+  (`v8 = (char *)(a7 * v5 + a0 + a1);`), and one parameter fewer.
+- 0x127f59 (of 27, at a call): `sub_148ab2` takes the number of lines in EBX
+  (`mov ebx, 0xa8` ahead of 0x127fa9) and prints with two arguments, so the
+  local that is tested before the call is used for nothing else.
+- 0x127dff (of 16): each of the nine `sub_127ddc` calls but the first gets the
+  sum so far as a second argument, which is only live in EDX; the two calls
+  without arguments print as `sub_13b093(sub_11630c(),v1)`, and 0x127ebd's as
+  `sub_126a11(sub_127ce5(),v2)`.
+
+## Recurrence of 11
+
+- 0x1276dd: `if (seconds && dat_17206b % 50 >= 25)` skips the drawing by `jge
+  0x12118a` (0x127776), the epilogue of another function. It prints as `if
+  (0x19 <= v4) return dat_17206b / 0x32;` in an `unsigned int` function: the
+  quotient left in EAX is made a result, which no caller reads (0x11041d's
+  units call it as `void`), and the other exits return leftovers too.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x112a53 (`mov [0x3389e8],edx; jmp 0x11a21b`) kuna passes EAX through to
