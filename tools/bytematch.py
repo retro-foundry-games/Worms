@@ -68,6 +68,22 @@ DATA = {0x1203b1: 0x120417 - 0x1203b1,      # initial values of automatic arrays
         0x13974d: 0x13976f - 0x13974d,      # a string in the code object
         0x13c46d: 0x13c473 - 0x13c46d}      # zeros and a hand-written lock marker
 
+# An object whose code starts with the initial values of automatic arrays (an
+# entry of DATA) ahead of the function at the key. The values are the game's,
+# so the judge compiles the unit with as many bytes of placeholder values
+# (LEAD_TEXT), and Watcom aligns the unit's jump tables from the object's start
+# as it did the original's. The placeholder must change nothing but offsets.
+LEADS = {0x120417: 0x1203b1}
+LEAD_NAME = "bytematch_lead"
+LEAD_TEXT = """
+void bytematch_sink(char *lead);
+void bytematch_lead(void)
+{
+    char lead[%d] = { 1 };
+    bytematch_sink(lead);
+}
+"""
+
 # What a compiler or linker puts between functions.
 FILLERS = [bytes.fromhex(h) for h in (
     "8d9200000000", "8d8000000000", "8d9b00000000", "8d8900000000",
@@ -224,6 +240,73 @@ def shared_jumps(module, seg_index, publics, start, end, addr, span, image, tabl
     return found
 
 
+def same_code(module, seg_index, publics, target, theirs, image, table, sizes, depth=0):
+    """Whether our `target` and the original's `theirs` are the same code: in
+    the same function, at the same offset, or at the same distance from its end
+    with equal bytes up to it (an exit after code of another length). A last
+    jump of such a tail must reach the same code too."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    starts = sorted(s for s, _ in publics)
+    owner = max(((s, n) for s, n in publics if s <= target), default=None)
+    base = max((a for a in sizes if a <= theirs), default=None)
+    if owner is None or base is None or address_of(owner[1], table) != base:
+        return False
+    if target - owner[0] == theirs - base:
+        return True
+    seg = module.segments[seg_index]
+    end = next((s for s in starts if s > owner[0]), seg.size)
+    ours = trim(bytes(seg.data[target:end]), None)
+    orig = bytes(image[theirs:base + sizes[base]])
+    if depth or not ours or len(ours) != len(orig) or len(ours) > 32:
+        return False
+    relocated = {f.off - target for f in module.fixups if f.seg == seg_index and target <= f.off < end}
+    last = list(Cs(CS_ARCH_X86, CS_MODE_32).disasm(ours, 0))
+    if not last or sum(i.size for i in last) != len(ours) or not last[-1].mnemonic.startswith(("jmp", "ret")):
+        return False
+    tail = last[-1]
+    for k in range(len(ours)):
+        if k in relocated or tail.mnemonic == "jmp" and k > tail.address:
+            continue
+        if ours[k] != orig[k]:
+            return False
+    if tail.mnemonic == "jmp" and not any(tail.address + k in relocated for k in range(tail.size)):
+        o = next(Cs(CS_ARCH_X86, CS_MODE_32).disasm(orig[tail.address:], theirs + tail.address), None)
+        if o is None or o.size != tail.size:
+            return False
+        return same_code(module, seg_index, publics, (target + int(tail.op_str, 0)) & 0xffffffff,
+                         int(o.op_str, 0), image, table, sizes, depth + 1)
+    return True
+
+
+def wrong_reach(module, seg_index, publics, start, end, addr, image, table, sizes, shared):
+    """The jumps and calls of ours into another function of the segment that do
+    not reach the code the original's reach: the same function, at the same
+    offset in it. A distance can agree while the target is another function's
+    code. Distances that shared_jumps masked were compared there."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    seg = module.segments[seg_index]
+    relocated = {f.off for f in module.fixups if f.seg == seg_index}
+    bad = []
+    for i in Cs(CS_ARCH_X86, CS_MODE_32).disasm(bytes(seg.data[start:end]), 0):
+        if not (i.mnemonic.startswith("j") or i.mnemonic == "call") \
+                or not re.fullmatch(r"0x[0-9a-f]+|\d+", i.op_str):
+            continue
+        target = (start + int(i.op_str, 0)) & 0xffffffff
+        if start <= target < end or any(start + i.address + k in relocated for k in range(i.size)) \
+                or i.address + i.size - 1 in shared:
+            continue                                    # shared_jumps compared it
+        o = next(Cs(CS_ARCH_X86, CS_MODE_32).disasm(bytes(image[addr + i.address:addr + i.address + 8]),
+                                                   addr + i.address), None)
+        if o is None or o.mnemonic != i.mnemonic or o.size != i.size:
+            continue                                    # a difference compare() reports
+        theirs = int(o.op_str, 0)
+        if not same_code(module, seg_index, publics, target, theirs, image, table, sizes):
+            owner = max(((s, n) for s, n in publics if s <= target), default=None)
+            where = f"{undecorate(owner[1])}+{target - owner[0]:#x}" if owner else f"{target:#x}"
+            bad.append(f"+{i.address:#x}: reaches {where}, original {theirs:#x}")
+    return bad
+
+
 def table_starts(module, seg_index, publics):
     """Offsets of our jump tables that a later function uses: each ends the
     function it follows."""
@@ -374,6 +457,101 @@ def compare(module, seg_index, start, end, addr, span, image, table, tables, sha
             "bad_refs": bad, "unchecked": unchecked, "code": ours}
 
 
+def code_segments(modules):
+    for module in modules:
+        for si, seg in enumerate(module.segments):
+            if seg is not None and seg.cls.upper() == "CODE" and seg.size:
+                yield module, si, seg
+
+
+def shape(module, si, publics):
+    """{function: its instructions}, each branch target and each field into
+    the segment written as (function, offset), and the filler after it left
+    out: what must not change when only offsets in the segment do."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    seg = module.segments[si]
+    starts = [s for s, _ in publics]
+    cuts = table_starts(module, si, publics)
+    fields = {f.off: f for f in module.fixups if f.seg == si}
+
+    tables = sorted(cuts)
+
+    def where(off):
+        owner = max(((s, n) for s, n in publics if s <= off), default=(0, "-"))
+        table = max((t for t in tables if owner[0] < t <= off), default=None)
+        if table is not None:
+            return f"table{tables.index(table)}+{off - table:#x}"
+        return f"{undecorate(owner[1])}+{off - owner[0]:#x}"
+
+    found = {}
+    for k, (start, public) in enumerate(publics):
+        end = starts[k + 1] if k + 1 < len(starts) else seg.size
+        end = min([c for c in cuts if start < c < end] + [end])
+        code = trim(bytes(seg.data[start:end]), None)
+        lines = []
+        for i in Cs(CS_ARCH_X86, CS_MODE_32).disasm(code, start):
+            text = f"{i.mnemonic} {i.op_str}"
+            rel = [fields[o] for o in range(i.address, i.address + i.size) if o in fields]
+            if rel:
+                f = rel[0]
+                value = struct.unpack_from("<i", seg.data, f.off)[0] + f.disp
+                inside = f.target[0] & 3 == 0 and f.target[1] == si
+                text = f"{i.mnemonic} +{f.off - i.address}:" + (f"@{where(value)}" if inside else f"{module.target_name(f)}{value:+#x}")
+            elif (i.mnemonic.startswith("j") or i.mnemonic == "call") and re.fullmatch(r"0x[0-9a-f]+|\d+", i.op_str):
+                text = f"{i.mnemonic} @{where(int(i.op_str, 0))}"
+            lines.append(text)
+        found[undecorate(public)] = lines
+    for n, t in enumerate(tables):
+        entries = []
+        while t + 4 * len(entries) in fields and fields[t + 4 * len(entries)].target[1] == si:
+            f = fields[t + 4 * len(entries)]
+            entries.append(where(struct.unpack_from("<i", seg.data, f.off)[0] + f.disp))
+        found[f"table{n}"] = entries
+    return found
+
+
+def lead_check(plain, leaded, length):
+    """Why the unit compiled with `length` bytes of placeholder values is not the
+    plain unit shifted by them, or None."""
+    a, b = list(code_segments(plain)), list(code_segments(leaded))
+    if len(a) != 1 or len(b) != 1:
+        return "a unit with a lead must have one code segment"
+    (ma, sa, _), (mb, sb, segb) = a[0], b[0]
+    pa = sorted((p[2], p[0]) for p in ma.publics if p[1] == sa)
+    pb = sorted((p[2], p[0]) for p in mb.publics if p[1] == sb)
+    if [undecorate(n) for _, n in pb] != [undecorate(n) for _, n in pa] + [LEAD_NAME]:
+        return "the placeholder function is not the last of the segment"
+    if pb[0][0] != length or bytes(segb.data[:length]) != b"\x01" + bytes(length - 1):
+        return f"the placeholder values are not the first {length} bytes of the code"
+    lead_start = pb[-1][0]
+    for f in mb.fixups:
+        if f.seg != sb or f.off >= lead_start or f.target[0] & 3 or f.target[1] != sb:
+            continue
+        value = struct.unpack_from("<i", segb.data, f.off)[0] + f.disp
+        if value < length or value >= lead_start:
+            return f"code at {f.off:#x} refers to the placeholder"
+    sa_, sb_ = shape(ma, sa, pa), shape(mb, sb, pb)
+    for name in sa_:
+        if sa_[name] != sb_.get(name):
+            return f"the placeholder changes {name}"
+    for line in sb_[LEAD_NAME]:
+        for target in re.findall(r"@(\S+)\+0x", line):
+            if target not in (LEAD_NAME, "-"):
+                return f"the placeholder function reaches into the unit: {line}"
+    return None
+
+
+def compile_unit(path, text, flags, extra=""):
+    with tempfile.TemporaryDirectory(prefix="bm") as tmp:
+        src = Path(tmp) / Path(path).name
+        src.write_text(text + extra)
+        obj = Path(tmp) / "unit.obj"
+        rc, out = wcc.compile_c(src, obj, flags, include=[Path(path).resolve().parent, INCLUDE])
+        if rc:
+            return None, out.strip()
+        return omf.load(obj), None
+
+
 def check_unit(path, only, image, table, sizes):
     tables = jump_tables()
     text = Path(path).read_text()
@@ -383,12 +561,18 @@ def check_unit(path, only, image, table, sizes):
                      "why": "inline assembly or #pragma aux code bytes"}]
     m = re.search(r"/\*\s*wcc-flags:(.*?)\*/", text)
     flags = m.group(1).split() if m else FLAGS
-    with tempfile.TemporaryDirectory(prefix="bm") as tmp:
-        obj = Path(tmp) / "unit.obj"
-        rc, out = wcc.compile_c(path, obj, flags, include=[INCLUDE])
-        if rc:
-            return [{"unit": str(path), "name": "*", "status": "ERROR", "why": out.strip()}]
-        modules = omf.load(obj)
+    modules, out = compile_unit(path, text, flags)
+    if modules is None:
+        return [{"unit": str(path), "name": "*", "status": "ERROR", "why": out}]
+    firsts = [address_of(min((p[2], p[0]) for p in mod.publics if p[1] == si)[1], table)
+              for mod, si, _ in code_segments(modules) if any(p[1] == si for p in mod.publics)]
+    lead = next((LEADS[a] for a in firsts if a in LEADS), None)
+    if lead is not None:
+        leaded, out = compile_unit(path, text, flags, LEAD_TEXT % DATA[lead])
+        why = out if leaded is None else lead_check(modules, leaded, DATA[lead])
+        if why:
+            return [{"unit": str(path), "name": "*", "status": "ERROR", "why": f"lead of {lead:#x}: {why}"}]
+        modules = leaded
     results = []
     for module in modules:
         for si, seg in enumerate(module.segments):
@@ -398,7 +582,7 @@ def check_unit(path, only, image, table, sizes):
             cuts = table_starts(module, si, publics)
             for k, (start, public) in enumerate(publics):
                 name = undecorate(public)
-                if only and name not in only:
+                if only and name not in only or lead is not None and name == LEAD_NAME:
                     continue
                 end = publics[k + 1][0] if k + 1 < len(publics) else seg.size
                 end = min([c for c in cuts if start < c < end] + [end])
@@ -408,6 +592,10 @@ def check_unit(path, only, image, table, sizes):
                 else:
                     shared = shared_jumps(module, si, publics, start, end, addr, sizes.get(addr), image, table, sizes)
                     r = compare(module, si, start, end, addr, sizes.get(addr), image, table, tables, shared)
+                    if r["status"] in ("MATCH", "UNVERIFIED"):
+                        wrong = wrong_reach(module, si, publics, start, start + r["size"], addr, image, table, sizes, shared)
+                        if wrong:
+                            r["status"], r["bad_refs"] = "DIFF", r["bad_refs"] + wrong
                     r["address"] = addr
                 results.append({"unit": str(path), "name": name, **r})
     return results
