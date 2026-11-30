@@ -711,3 +711,44 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
   The pointers to them and to the IOCTLs' data are at 0x37bd30-0x37bd7c.
   0x37bc70 is DPMI's 0x32-byte block of real-mode registers, 0x37bca4 a `union
   REGS` and 0x37bcc0 a `struct SREGS`.
+
+## The CD drive's audio, from 0x13be93
+
+- **Requests.** `cdhead_t`, the 13-byte header, is the whole of a stop
+  (0x13bef2, command 0x85, at 0x37bd84). `cdplay_t`, 0x16 bytes at 0x37bd80,
+  adds a mode byte, the first frame and the count of frames (0x13be93).
+  0x13c121 allocates each request and buffer in DOS memory with the size used
+  as its length, but 0x1e for 0x37bd5c, which is also `cdreq_t`'s length byte
+  for most IOCTLs. 0x37bd2c, 0x37bd64, 0x37bd74 and 0x37bd88 are allocated and
+  no other use was seen.
+- 0x37bd8c is a dword (0x13c28d stores all of it); the requests take its low
+  byte.
+- 0x37bccc, 0x37bd00 and 0x37bd1c are a second block of real-mode registers,
+  `union REGS` and `struct SREGS`, for 0x13bf70's question to MSCDEX.
+- The 9 bytes of the audio channels' settings: bytes 2 and 4 are the first two
+  channels' volumes (0x13c425, 0x13c459).
+
+## The serial driver and the network game (0x13c675-0x13ded3)
+
+- **Rings.** 0x37f1a8 (to send) and 0x37f5a8 (received), 1024 bytes each;
+  indices at 0x1727b0-0x1727bc.
+- **A frame** (`netframe_t`, 13 bytes): a dword number, a dword of keys
+  (0x13d337's bits, or 0xd72b524d while machines are looked for: 0x13d9c1,
+  0x13daf9), three signed bytes (0x13daf9 compares the first) and two bytes at
+  0xb that 0x13de2a clears as one word. 0x13c962 and 0x13c9fb send bytes 4 to
+  0xa one by one and of the last two the bits 0x33 of each, in one byte; of
+  the number, only the low byte.
+- **0x37fb28** is 16 frames, one per machine (0x13de2a clears 16). The serial
+  game's "last frame taken", 0x37fb35, is the second.
+- **A buffer** (`netbuffer_t`, 0x55 bytes) is an IPX event control block with
+  one fragment (0x2a bytes), IPX's 30-byte header and a frame. 32 of them are
+  one block of DOS memory; 0x37faa8 holds their addresses. 0x13d74d sends from
+  the first; the others receive.
+- **Addresses.** 0x37fbf8 is 16 entries of 10 bytes, network and node; entry 0
+  is this machine's (0x13dc93). 0x37f108 orders the machines by address,
+  0x37f148 is the inverse, 0x37fccc the count, 0x37fcfc the first in order.
+- `dpmiregs_t` (in `worms.h`) serves both the CD's and IPX's calls of DPMI's
+  function 0x300; 0x13d5b0 makes IPX's with `intr` and a `union REGPACK`.
+- 0x37efe8 is 8 saved values of the tick count, 0x172800 how many
+  (0x13d102, 0x13d13e).
+

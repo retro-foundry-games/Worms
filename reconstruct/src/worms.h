@@ -2190,6 +2190,17 @@ void sub_13b6c0(int slot, const char *name);
 int sub_13b7f1(int rate);
 void sub_13b94f(void);
 
+/* The registers of a real-mode interrupt, as DPMI function 0x300 takes
+ * them. */
+#pragma pack(1)
+typedef struct {
+    uint32_t edi, esi, ebp, reserved, ebx, edx, ecx, eax;
+    uint16_t flags, es, ds, fs, gs, ip, cs, sp, ss;
+} dpmiregs_t;
+#pragma pack()
+STATIC_ASSERT(dpmiregs_t_size, sizeof(dpmiregs_t) == 0x32);
+STATIC_ASSERT(dpmiregs_t_es, offsetof(dpmiregs_t, es) == 0x22);
+
 /* The CD drive's audio, from 0x13b968. A request to the device driver: the
  * header, then an IOCTL's fields or a seek's. */
 #pragma pack(1)
@@ -2213,6 +2224,23 @@ typedef struct {
     uint32_t start;
 } cdseek_t;
 #pragma pack()
+/* The header alone (a command with no more to it, as stop), and a play's. */
+#pragma pack(1)
+typedef struct {
+    uint8_t length, unit, command;
+    uint16_t status;
+    uint8_t reserved[8];
+} cdhead_t;
+typedef struct {
+    cdhead_t head;
+    uint8_t mode;
+    uint32_t start;
+    uint32_t sectors;
+} cdplay_t;
+#pragma pack()
+STATIC_ASSERT(cdhead_t_size, sizeof(cdhead_t) == 0xd);
+STATIC_ASSERT(cdplay_t_size, sizeof(cdplay_t) == 0x16);
+STATIC_ASSERT(cdplay_t_sectors, offsetof(cdplay_t, sectors) == 0x12);
 STATIC_ASSERT(cdreq_t_size, sizeof(cdreq_t) == 0x1a);
 STATIC_ASSERT(cdreq_t_address, offsetof(cdreq_t, address) == 0xe);
 STATIC_ASSERT(cdseek_t_size, sizeof(cdseek_t) == 0x18);
@@ -2220,13 +2248,19 @@ STATIC_ASSERT(cdseek_t_start, offsetof(cdseek_t, start) == 0x14);
 /* 0x37bd30, 0x37bd60, 0x37bd6c, 0x37bd70: the IOCTLs' data; 0x37bd5c,
  * 0x37bd68, 0x37bd7c: requests. All point into DOS memory (inferred, from
  * 0x13b968). 0x37bd57: the last request's status. 0x37bd8c: the driver's
- * unit; 0x37bd90: the drive. */
+ * unit; 0x37bd90: the drive. 0x13c121 allocates 0x1e bytes for 0x37bd5c.
+ * 0x37bd78: the 2 bytes of 0x13c019's IOCTL. 0x37bd80, 0x37bd84: the play's
+ * and the stop's requests. No other use was seen of 0x37bd2c, 0x37bd64,
+ * 0x37bd74 and 0x37bd88 than 0x13c121's allocations. */
 extern uint8_t *dat_37bd30, *dat_37bd60, *dat_37bd6c, *dat_37bd70;
 extern cdreq_t *dat_37bd5c, *dat_37bd68;
 extern cdseek_t *dat_37bd7c;
 extern uint16_t dat_37bd57;
-extern uint8_t dat_37bd8c;
+extern int32_t dat_37bd8c;
 extern int32_t dat_37bd90;
+extern uint8_t *dat_37bd2c, *dat_37bd64, *dat_37bd74, *dat_37bd78, *dat_37bd88;
+extern cdplay_t *dat_37bd80;
+extern cdhead_t *dat_37bd84;
 /* 0x13b968, 0x13ba01, 0x13ba27, 0x13ba82, 0x13ba92, 0x13bb2a, 0x13bbd4,
  * 0x13bc7d, 0x13bd68, 0x13be2c */
 void sub_13b968(void *request);
@@ -2238,7 +2272,116 @@ uint32_t sub_13ba92(void);
 void sub_13bb2a(uint8_t *to);
 void sub_13bbd4(const uint8_t *from);
 void sub_13bc7d(void);
-void sub_13bd68(int track);
+void sub_13bd68(int16_t track);
 void sub_13be2c(uint32_t sector);
+void sub_13be93(uint32_t start, uint32_t end);
+void sub_13bef2(void);
+void sub_13bf2d(void);
+void sub_13bf45(uint32_t start, uint32_t end);
+int16_t sub_13bf70(void);
+void sub_13c019(uint8_t lock);
+int sub_13c087(void);
+void *sub_13c0cd(int size);
+int sub_13c237(void);
+int sub_13c23d(uint8_t letter);
+int sub_13c28d(int unit);
+int sub_13c2a4(int track);
+void sub_13c370(void);
+int sub_13c121(void);
+void sub_13c3ad(void);
+void sub_13c408(void);
+int sub_13c459(void);
+
+/* The serial port's driver, from 0x13c675. A frame of the network game, as it
+ * is sent: only the low byte of number goes, and of each of bits the bits
+ * 0x33 (so unit_13c675.c; the rest of the names say no more). */
+#pragma pack(1)
+typedef struct {
+    uint32_t number;
+    union {
+        uint8_t data[7];                /* as 0x13c962 packs them */
+        struct {
+            uint32_t keys;              /* 0x13d337's, or 0xd72b524d */
+            int8_t field_8, field_9, field_a;
+        };
+    };
+    union {
+        uint8_t bits[2];
+        uint16_t field_b;
+    };
+} netframe_t;
+#pragma pack()
+STATIC_ASSERT(netframe_t_size, sizeof(netframe_t) == 0xd);
+STATIC_ASSERT(netframe_t_bits, offsetof(netframe_t, bits) == 0xb);
+/* 0x37fb28: a frame for each machine. The serial driver and 0x13d9c1 use the
+ * second (0x37fb35) as the last frame taken. */
+extern netframe_t dat_37fb28[16];
+/* 0x13c675, 0x13c6e0, 0x13c7c4, 0x13c883, 0x13c962, 0x13c9fb, 0x13cd7d,
+ * 0x13d03c, 0x13d062 */
+void sub_13c675(void);
+void sub_13c6e0(void);
+void sub_13c7c4(int irq);
+void sub_13c883(void);
+int sub_13c962(const netframe_t *frame);
+int sub_13c9fb(netframe_t *frame);
+int sub_13cd7d(int port, int bits, int stop_bits, uint32_t parity,
+               uint32_t baud, uint32_t clock, int irq, int fifo);
+void sub_13d03c(void);
+void sub_13d062(void);
+
+/* The network game's buffers, from 0x13d102: an IPX event control block, the
+ * packet's header (IPX's) and a frame. 0x13dc31 makes 32 of them in DOS
+ * memory. The driver clears in_use when it is done. */
+#pragma pack(1)
+typedef struct {
+    uint8_t link[4], esr[4];
+    uint8_t in_use, completion;
+    uint16_t socket;
+    uint8_t workspace[16];
+    uint8_t immediate[6];
+    uint16_t fragments, fragment_offset, fragment_segment, fragment_size;
+    uint16_t checksum, length;
+    uint8_t control, type;
+    uint8_t destination[10];            /* network (4), node (6) */
+    uint16_t destination_socket;
+    uint8_t source[10];
+    uint16_t source_socket;
+    netframe_t frame;
+} netbuffer_t;
+#pragma pack()
+STATIC_ASSERT(netbuffer_t_size, sizeof(netbuffer_t) == 0x55);
+STATIC_ASSERT(netbuffer_t_source, offsetof(netbuffer_t, source) == 0x3c);
+STATIC_ASSERT(netbuffer_t_frame, offsetof(netbuffer_t, frame) == 0x48);
+extern netbuffer_t *dat_37faa8[32];
+/* 0x13d4d3, 0x13d509, 0x13d526, 0x13d566, 0x13d5b0, 0x13d603, 0x13d640,
+ * 0x13d68f; and 0x13d17a, 0x13d19d, 0x13d337 */
+void sub_13d17a(void);
+void sub_13d19d(uint32_t keys);
+uint32_t sub_13d337(void);
+void sub_13d4d3(int a, int b, int c);
+void sub_13d509(void);
+int sub_13d526(void);
+int sub_13d566(void);
+void sub_13d5b0(int number, dpmiregs_t *real);
+int sub_13d603(int buffer, int machine);
+int sub_13d640(int a, int b);
+void sub_13d68f(void);
+/* 0x13d74d, 0x13d8f9, 0x13d9c1, 0x13d9f9, 0x13da2b, 0x13daf9, 0x13dc31,
+ * 0x13dc89, 0x13dc93, 0x13dd67, 0x13ddf7, 0x13de2a, 0x13de64; and 0x13cc00,
+ * which takes a frame from the serial port (not in C) */
+int sub_13cc00(netframe_t *frame);
+void sub_13d74d(int machine, netframe_t frame);
+void sub_13d8f9(int buffer);
+void sub_13d9c1(void);
+int sub_13d9f9(void);
+void sub_13da2b(void);
+int sub_13daf9(void);
+void sub_13dc31(void);
+int sub_13dc89(void);
+void sub_13dc93(void);
+void sub_13dd67(void);
+void sub_13ddf7(void);
+void sub_13de2a(void);
+char *sub_13de64(const char *text, const char *key);
 
 #endif

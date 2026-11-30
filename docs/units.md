@@ -477,7 +477,54 @@ names, and its calls into the runtime match 10.0a's `CLIB3R.LIB`
 
 ## The unit from 0x13b968
 
-`unit_13b968.c` (0x13b968-0x13be93) starts the CD drive's audio, through
-MSCDEX. 0x13c019 ends in a jump to 0x13be86, in 0x13be2c's end, so they are one
-object. No jump was found from here into the sound driver. `-ox`: with `-oax`,
-0x13bc7d and 0x13be2c are lost.
+`unit_13b968.c` (0x13b968-0x13c46d) is the CD drive's audio, through MSCDEX,
+up to the mixers. 0x13c019 ends in a jump to 0x13be86, in 0x13be2c's end, so
+they are one object. No jump was found from here into the sound driver, none
+out of 0x13be93-0x13c459 to what follows. `-ox`: with `-oax`, 0x13bc7d and
+0x13be2c are lost. No call, jump or dword was found for 0x13c237, 0x13c23d,
+0x13c28d and 0x13c370, which the code map does not list (`UNLISTED`). The
+compiler may have been C++'s (`bytematching.md`).
+
+Behind it: two zeros, then 0x13c470 and 0x13c672, each `pushfd; popfd; ret`,
+around the two mixers 0x13c473 and 0x13c586 (hand-written, above). 0x13b7f1
+locks from the first to the second, so they are the mixers' start and end
+marks; all of it is left out, and 0x13c46d-0x13c473 is in `bytematch.py`'s
+`DATA`.
+
+## The unit from 0x13c675
+
+The serial driver and the network game are one object, from 0x13c675 to at
+least 0x13fcb9: functions as far as 0x13f8b9 end in jumps into 0x13cc00's pops
+(0x13cd60, 0x13cd63, 0x13cd64), 0x13c9fb among them; 0x13d526 and 0x13d566
+into 0x13d062's (0x13d0fc); 0x13da2b, 0x13daf9, 0x13e7b1 and others into
+0x13e372's (0x13e548, 0x13e54d). No such jump was found to tie it to
+0x13c459 or earlier, and its flags are `-ox` from its own evidence (`-oax`
+loses 0x13d102 and 0x13dc31; `-4r` loses 0x13d566). So far it is one file,
+`unit_13c675.c` (0x13c675-0x13ded3). It was two, cut at 0x13d102; joining them
+gained 0x13d526 and 0x13d566 and lost nothing. 0x13c9fb, 0x13d68f and 0x13dc93
+differ only in the distance of their jumps into 0x13cc00's end.
+
+**Left out**: 0x13c8d3, 0x13c926, 0x13caee and 0x13cc00 disable interrupts
+with `pushfd; cli` and restore them with `popfd`, which no function or
+intrinsic of 10.0a's headers gives (`<i86.h>` has `_disable` and `_enable`,
+which do not restore), as 0x1161e6 does. The rest of them reads as compiled
+(0x13caee and 0x13cc00 rotate a checksum byte with `rol al,1`, which may be
+another such macro), so they are taken to be C with assembly macros
+(inferred). Because 0x13cc00 holds the copy of the pops that the others jump
+to, none of those can match until it is in C. 0x13c675, 0x13c6e0 and the
+handler 0x13c770 are compiled C: 0x13c675 and the handler match.
+
+The code map lists neither 0x13c770 (the handler, whose address 0x13c7c4
+takes), 0x13d062 nor 0x13d526 (no call, jump or dword was found for the last
+two); `bytematch.py` has all three in `UNLISTED`. The jump table of 0x13cd7d (0x13cd6d) is
+listed.
+
+**No third-party library was recognised** in 0x13c675-0x13ded3: no copyright
+or author's text was found in or referenced by it. Its strings
+(0x161a88-0x161c24) are the serial set-up's and the IPX calls' messages
+(`UART16550A Detected`, `COM:%x HEX  Int No:%d  IRQ:%d`, `Net:Cannot save
+frame`, `Sockets full!`), and further on, in code not reconstructed, is
+`Version:170396.1251` (printed near 0x13eb31). The frames it sends hold the
+game's keys by scan code (0x13d337) and its calls into the runtime match
+10.0a's `CLIB3R.LIB`, so the layer from 0x13d102 is the game's own (inferred);
+whether the serial driver under it was taken from elsewhere is not known.

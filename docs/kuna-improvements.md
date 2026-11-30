@@ -1222,6 +1222,50 @@ disassembly past the `ret` shows it.
 - 0x13b006-0x13b0c1, 0x13b7f1: calls print arguments that are only registers a
   call before them kept (`sub_139fe5(0x202,v4)` for a function of none).
 
+## 62. Stores into a frame array between two calls that take it vanish
+
+- Seen at 0x13c425: `call 0x13bb2a` fills 9 bytes at ESP, `mov [esp+2],dl; mov
+  [esp+4],dl` changes two, and `call 0x13bbd4` reads the 9 back. kuna declares
+  `char v1[2]` for the array and prints the two stores as `v2 = (char)a0; v3 =
+  v2;`, two locals nothing reads: the printed function does not set anything.
+- Workaround: compare every store at `[esp+n]` with the size of what the next
+  call is given.
+- Idea: when a frame address escapes to a call, keep every later store above
+  it, up to the next known object, as a store into that object.
+
+## 63. The value written to a port loses its `or`
+
+- Seen at 0x13c6e0: `in al,dx; mov edx,[0x37fcf0]; or al,2; inc edx; out
+  dx,al`. kuna prints `v3 = in(v1 + 1); v4 = v3 | 2; out(v1 + 1,v3);`: the
+  port is written the value read, and the `or` only reaches the return value
+  (of a function that returns none). 0x13c675 has the same instructions with 1
+  and is printed right (`out(v1 + 1,v4)`).
+- Workaround: check the operand of every `out` against the listing.
+- Idea: `out` reads AL as it is at the instruction, whatever EAX is taken for
+  afterwards.
+
+## Recurrences in the CD audio's end, the serial driver and IPX (0x13be93-0x13ded3)
+
+- 0x13da2b, 0x13daf9 (of 18): the calls of 0x13d603, `mov edx,ecx` (or `ebx`)
+  `; mov eax,ebp; call`, print with one argument, `sub_13d603(v6)`. At
+  0x13de64 `strstr` takes both of the function's parameters through untouched
+  and prints with none (of 23).
+- 0x13cd7d (of the dropped parameters, 14 and 35): four register and four stack
+  parameters, popped by `ret 0x10`, print as seven, with the EBX one an unset
+  `v9`; the `printf`s print without their formats, which are pushed, and one
+  `call` reached by two pushes prints its format as a variable.
+- 0x13d74d: a 13-byte struct passed by value on the stack and copied by `movsd`
+  three times and `movsb` prints as four scalar parameters and the copy as four
+  stores (of 3).
+- 0x13dc93, 0x13dd67, 0x13ddf7 (of 14 and 40): the 0x32-byte register block
+  given to a call prints as `char v1[16]` and loose locals, whose stores look
+  dead.
+- 0x13c019, 0x13c2a4, 0x13bf70 (of 16): calls print extra arguments that are
+  registers an earlier call kept (`sub_13bd68(v3,a0,v3)` for a function of
+  one).
+- 0x13c087 (of 7): `cmp eax,0x8102` of a word zero-extended prints as
+  `dat_37bd57 != -0x7efe`.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,

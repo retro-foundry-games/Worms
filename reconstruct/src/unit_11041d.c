@@ -89,9 +89,6 @@ extern int32_t dat_3354ec, dat_3354f8;
 
 extern void sub_126d38(void);
 extern void sub_131f07(void);
-extern void sub_13c3ad(void);
-extern void sub_13c408(void);
-extern int sub_13c459(void);
 extern void sub_13fe04(void);
 extern void sub_14744a(const uint8_t *src, uint8_t *dst);
 extern void sub_14a122(const uint8_t *src, uint8_t *dst);
@@ -212,7 +209,6 @@ extern void sub_131f32(void);
 extern void sub_133007(void);
 extern void sub_1345ae(void);
 extern void sub_134f12(void);
-extern void sub_13c121(void);
 extern void sub_13ea65(void);
 extern void sub_13ed16(void);
 extern void sub_13ee81(void);
