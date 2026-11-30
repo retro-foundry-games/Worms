@@ -103,7 +103,6 @@ extern uint8_t dat_1cdd50[];
 extern uint8_t dat_1cdda0[];
 extern uint8_t dat_1cddf0[];
 extern uint8_t dat_1cde40[];
-extern uint8_t dat_1ea290[];
 extern char dat_1fcf90[];
 extern uint8_t dat_1fd530[];
 extern uint8_t dat_23f24b[], dat_240170[], dat_240290[], dat_241130[], dat_2411cb[];
@@ -115,12 +114,10 @@ extern int32_t dat_3354cc;
 extern int32_t dat_3354ec, dat_3354f8;
 
 extern void sub_126d38(void);
-extern void sub_1276dd(int y);
 extern void sub_129753(void);
 extern void sub_129a13(int seed);
 extern void sub_12a334(void);
 extern void sub_131f07(void);
-extern void sub_13b093(void);
 extern void sub_13b5d4(void);
 extern void sub_13c3ad(void);
 extern void sub_13c408(void);
@@ -189,18 +186,13 @@ extern void sub_129eb7(void);
 extern int sub_14a340(const char *a, const char *b);
 
 void sub_113635(void);
-void sub_1144c0(void);
-void sub_11451c(void);
-void sub_114578(void);
 void sub_114662(void);
 void sub_11138d(int n);
-void sub_111915(const char *text, uint8_t *dst);
 void sub_111ea0(const uint8_t *src, uint8_t *dst, int width, int height, int pitch);
 void sub_11250a(int start, int split, int left, int right, const uint8_t *src, uint8_t *dst);
 void sub_112872(const uint8_t *src, uint8_t *dst);
 void sub_1128c0(const uint8_t *src, uint8_t *dst);
 void sub_112d8f(void);
-void sub_1131b2(char *name);
 
 extern int32_t dat_16f61c;
 
@@ -229,7 +221,6 @@ extern uint8_t *dat_172929;
 extern int32_t dat_174b00[256];
 extern uint8_t dat_243150[], dat_267870[], dat_268ef0[], dat_269cb0[];
 
-extern void sub_127f59(void);
 extern void sub_12e692(void);
 extern void sub_133793(void);
 extern void sub_146e84(const uint8_t *src, uint8_t *dst);
@@ -253,7 +244,6 @@ STATIC_ASSERT(rec37fb28_t_size, sizeof(rec37fb28_t) == 0x0d);
 extern char dat_16057f[], dat_160587[];
 extern int32_t dat_16df2e;
 extern uint32_t dat_16f620, dat_16f624;
-extern int32_t dat_1719d4;
 /* The tick counter the timer interrupt advances. */
 /* The keys by scan code, and the copy the keyboard handler writes. Bytes such
  * as dat_342bd8[56] lie inside the first. */
@@ -265,8 +255,6 @@ extern void sub_1103a0(void);
 extern void sub_11bfa1(void);
 extern void sub_11cfe9(void);
 extern void sub_11fd16(void);
-extern void sub_127a8d(void);
-extern void sub_128003(uint32_t seed);
 extern void sub_12acc2(void);
 extern void sub_12b9c7(void);
 extern void sub_12ca71(void);
@@ -297,7 +285,6 @@ extern void sub_14a486(int (__far *handler)(unsigned deverr));
 
 void sub_115da3(void);
 void sub_116054(void);
-void sub_116086(void);
 int __far sub_11609b(unsigned deverr);
 
 /* 0x11041d */

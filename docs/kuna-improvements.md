@@ -748,8 +748,57 @@ disassembly past the `ret` shows it.
   quotient left in EAX is made a result, which no caller reads (0x11041d's
   units call it as `void`), and the other exits return leftovers too.
 
+## Recurrences of 6, 11, 16 and 27 in the landscape's routines
+
+- 0x128258 (of 6, 10): the `width / 4` of 0x128318-0x128326 (`sar edx, 31;
+  shl edx, 2; sbb eax, edx; sar eax, 2`) prints as `(int)((v1 + (v1 >> 0x1f)
+  * -4) - (unsigned int)((v1 >> 0x1f) << 1 < 0)) >> 2`.
+- 0x128258 (of 16): `sub_128021`, which takes two registers, prints with three
+  or four arguments, and its result is assigned to the leftover that is later
+  returned (of 11) from a function whose callers read nothing.
+- 0x1286bc (of 27): the byte to store arrives in BL, and the function does not
+  save EBX: it prints as `char v1; // bl`, stored without being set, and the
+  third parameter is missing.
+
+## 44. A call shared by two sites prints once, in a loop, with its arguments as variables
+
+- At 0x128bd8: the second call of `sub_12808b` in 0x128a7b and the call in the
+  loop after it are one instruction (`jmp 0x128bd8` at 0x128c1c). The two are
+  printed as a single call inside `while (true)`, with the picture's x and
+  height as variables (`v5 = 0xe0; v9 = 0x19;` ahead of the loop, `v9 = 9; v5 =
+  0x100;` in it) and the `break` between the call and the next round's
+  assignments.
+- Cost: two calls with constant arguments read as one loop with two induction
+  variables; the source has a draw, then a loop of other draws.
+- Workaround: read the pushes ahead of each jump into the call.
+- Idea: where all arguments that differ between the two paths into a call are
+  constants on one of them, print the call once per path.
+
+## Recurrences in the landscape's line, bridge and places
+
+- 0x128cbe (of 27): the third parameter, in EBX, which the function does not
+  save, prints as an unset `v6` in `if (v6)`.
+- 0x12871f (of 16): `sub_128021` gets a third argument of a leftover in most
+  calls (`sub_128021(0xfa,0x15e,0xffffffff)`).
+- 0x128813-0x12881f (of 39): the remainder of 360 and then of 180 prints as a
+  `long long` with a 64-bit division whose dividend is spelled out of both
+  halves.
+- 0x128fcb (of 6, 10 and 32): `x / 512` prints as a `sbb` expression, four
+  times, and `abs` as three operations.
+
+## Recurrences in the placing of worms and the picture copies
+
+- 0x129217 (of 16): `sub_129062` takes the column in EAX (`inc eax; mov
+  [esp+4], eax; call`) and prints without an argument.
+- 0x1294c8 and 0x129555 (of 24): `xor eax, esi` after a loop that ends with the
+  two equal is a zero, and prints as `(unsigned int)v3 ^ (unsigned int)v2`,
+  the first index of the next loop.
+
 ## Seen to be right where the first reading doubted it
 
+- At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,
+  which cannot hold. It is what the instructions say (`cmp 8; jge` out, then
+  `cmp 0x14e; jle` out): the loop never runs.
 - At 0x112a53 (`mov [0x3389e8],edx; jmp 0x11a21b`) kuna passes EAX through to
   the tail-called function; 0x11a21b does read EAX (`add eax,ebx` at 0x11a244)
   although its first instructions do not.

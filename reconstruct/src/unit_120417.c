@@ -1,4 +1,4 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x120417-0x126f6c: the VGA's
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x120417-0x127dac: the VGA's
  * retraces and palette, the palette's fades, text in the 10-pixel font, the
  * table of lines on the view, the front end's screens (the table of teams, a
  * team's names and typing them, its flag, the weapons' starting stocks, the
@@ -6,14 +6,16 @@
  * options, the challenge mode and the worm options), the round's time, the quit
  * options, the results of a round and of a match, the statistics, the credits
  * and the artists of the custom levels, the main menu, the front end's tick,
- * the opening of its screens and what is set up for a round. */
+ * the opening of its screens, what is set up for a round, what is counted per
+ * worm and per side, the start of a match, the wait before a demonstration,
+ * the time left drawn over the view and the front end's pointer. */
 /* One translation unit, which starts at 0x1203b1 with data in the code object
- * (initial values of automatic arrays, not in this file) and runs on past this
- * file (docs/units.md). Compiled with -ox, without -oa (docs/bytematching.md).
- * The original's shared epilogue that most jumps of 0x1204f8-0x126def reach is
- * at 0x12118d, in 0x121069; ours keeps its copy in 0x126423. A jump into a tail
- * that itself ends in a jump matches only when everything between has the
- * original's length. */
+ * (initial values of automatic arrays, not in this file) and runs on to
+ * 0x127ce5 at least (docs/units.md). Compiled with -ox, without -oa
+ * (docs/bytematching.md). The original's shared epilogue that most jumps of
+ * 0x1204f8-0x127ce5 reach is at 0x12118d, in 0x121069, and ours keeps its
+ * copy there too. A jump into a tail that itself ends in a jump matches only
+ * when everything between has the original's length. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <conio.h>
 #include <i86.h>
@@ -29,30 +31,17 @@
 
 extern int32_t dat_171ce8, dat_171cec;
 
-/* The font, in 320-wide lines: per sheet two rows of 32 glyphs of 10x10
- * pixels. The number of sheets is not known. */
-extern uint8_t dat_34437c[];
 /* The characters of glyphs 0x2e onwards; no terminator. */
 extern char dat_171d00[17];
 /* The palette that the 32-step fades work from. */
 extern uint8_t dat_343f7c[0x400];
 
-/* Copies `rows` lines of 10 pixels between 320-wide pictures, leaving the
- * destination where the source is 0. It does nothing if `skip` is not 0 (the
- * name is inferred). */
-extern void sub_14a1db(const uint8_t *src, uint8_t *dst, int rows, int skip);
-
 /* Per entry of dat_343cfc: while it is not 0, 0x120c75 and 0x120d09 draw the
  * line from the font's second sheet. */
 extern int32_t dat_343c7c[32];
 
-/* The entry that 0x120cdd has highlighted. */
-extern int32_t dat_171d15;
-
 extern int32_t dat_1745f2;
 
-/* How many teams the screen lets be chosen. */
-extern int32_t dat_1719c4;
 /* The first team chosen. */
 extern int32_t dat_171dc0;
 
@@ -133,8 +122,7 @@ extern char dat_16173e[], dat_16174d[], dat_16175c[];
 
 /* The first page of the game options: its settings (meanings inferred from
  * their values), and its eleven lines. */
-extern int32_t dat_1719ac, dat_1719b0, dat_1719b4, dat_1719b8, dat_171a3c,
-    dat_171a40;
+extern int32_t dat_1719b0, dat_171a3c, dat_171a40;
 extern char *dat_171fa3[11];
 extern char dat_161798[], dat_16177b[];
 
@@ -201,14 +189,9 @@ extern const line28_t dat_1203e1;
  * OUT)", the challenge's, the same two, and the score. */
 extern char dat_172077[], dat_172091[], dat_1720ad[], dat_1720cb[],
     dat_17212f[];
-/* 0x172123: compared with 1 for "AFTER TIME OUT" (meaning not known). 0x17212b:
- * a line that takes the next password from its 19th character. */
-extern int32_t dat_172123;
+/* A line that takes the next password from its 19th character. */
 extern char *dat_17212b;
-extern int32_t dat_17211f;
 extern int32_t dat_172938;
-/* Whether the mission was won (inferred). */
-extern int32_t dat_172244, dat_172248;
 extern char dat_1618ab[], dat_1618be[], dat_1618cf[], dat_1618eb[];
 extern void sub_1401ba(void);
 
@@ -230,34 +213,56 @@ extern char *dat_172184[11];
 extern char dat_161909[], dat_16191c[], dat_161927[], dat_161935[],
     dat_161943[], dat_16194f[], dat_161953[], dat_161961[];
 
-extern void sub_13b093(void);
-
 /* The line being typed into: where its name starts and how long the name may
  * be. dat_171d2d: where the cursor is. */
 extern char *dat_359098;
 extern int32_t dat_359094;
 extern int32_t dat_171d2d;
-/* Ticks for which no key is taken, and whether the line is to be drawn again
- * with its cursor (both inferred). */
-extern int32_t dat_1721b0, dat_1721b4;
+/* Ticks for which no key is taken (inferred). */
+extern int32_t dat_1721b0;
 
 /* The pictures of the flags: 13x14 pixels each, side by side every 16 pixels
  * of 320-wide lines. */
 extern uint8_t dat_200c30[];
 
-extern int32_t dat_34366c, dat_343670;
 extern int32_t dat_16dd13;
-extern int32_t dat_1721c0, dat_1721c4, dat_1721c8, dat_1721cc;
 extern int32_t dat_1726d0;
 
 extern void sub_13fe80(int mission);
+
+/* Per side: how many worms it had after the last turn. */
+extern int32_t dat_34368c[4];
+/* 4 less dat_172123, or 0 once the match is decided (0x127483). */
+extern int32_t dat_172127;
+/* Seconds of 50 ticks without a press before a demonstration starts
+ * (inferred), the tick that wait began at, and a flag that holds it off. */
+extern int32_t dat_171cb8, dat_1721d8, dat_171ccc;
+extern int32_t dat_16df32;
+/* What 0x127a8d keeps of dat_33706a.field_1b16 and field_1a8e while dat_16dcc3
+ * is set. */
+extern int32_t dat_1721d0, dat_1721d4;
+/* Cleared with dat_171d15. */
+extern int32_t dat_171d19;
+
+/* The initial values of 0x127338's counts. */
+typedef struct {
+    int32_t n[4];
+} counts4_t;
+STATIC_ASSERT(counts4_t_size, sizeof(counts4_t) == 16);
+extern const counts4_t dat_120404;
+/* The two characters the time left is drawn from, and a terminator: the
+ * initial value of 0x1276dd's. */
+typedef struct {
+    char text[3];
+} text3_t;
+STATIC_ASSERT(text3_t_size, sizeof(text3_t) == 3);
+extern const text3_t dat_120414;
 
 void sub_120417(void);
 void sub_120426(void);
 void sub_1204e4(int target);
 void sub_12074d(void);
 void sub_1207aa(void);
-int sub_1207ed(char c);
 void sub_121069(void);
 void sub_121194(void);
 int sub_121904(const char *a, const char *b, int n);
@@ -308,6 +313,10 @@ void sub_126423(void);
 void sub_126783(void);
 void sub_126905(void);
 void sub_126cee(void);
+void sub_126f6c(int worm);
+int sub_1275e1(int team);
+void sub_127616(int winners);
+int sub_12789e(void);
 
 /* 0x120417: waits for a vertical retrace to be under way. */
 void sub_120417(void)
@@ -449,9 +458,7 @@ void sub_120593(void)
  * level towards its target and computes dat_3575bc from the first dat_171cdc
  * colours of dat_3350b0, either scaled by the level out of 255 or moved that
  * far towards the palette at dat_171cd0. At the target, a fade to a palette
- * makes what is shown the one at dat_3350b0. Only the jumps differ: the
- * original's go to the epilogue at 0x12118d, in 0x121069; ours to the copy it
- * keeps in 0x126423. */
+ * makes what is shown the one at dat_3350b0. */
 void sub_1205b1(void)
 {
     int step, i;
@@ -660,9 +667,7 @@ void sub_120b92(int n)
 }
 
 /* 0x120bd1: erases entry n: copies its rectangle, widened to whole 4-byte
- * words, from the picture at 0x1dcf50. Only the final jump differs: the
- * original's goes to the epilogue at 0x12118d, in 0x121069, ours to the copy
- * it keeps in 0x126423. */
+ * words, from the picture at 0x1dcf50. */
 void sub_120bd1(int n)
 {
     uint8_t *src, *dst;
@@ -866,11 +871,7 @@ void sub_121013(char *dst, int value, int width)
 
 /* 0x121069: fills in the table's 16 lines: the name's first 8 characters, four
  * of the counts, and the difference of the last two, with its sign just before
- * the first digit. It has the epilogue at 0x12118d that others jump to. Only
- * the end differs: ours jumps to the copy of that epilogue it keeps in
- * 0x126423. With 0x126783 reduced to a declaration, or in a copy cut after
- * 0x12460d, ours keeps it here and the function matches
- * (docs/bytematching.md). */
+ * the first digit. It has the epilogue at 0x12118d that others jump to. */
 void sub_121069(void)
 {
     int i, j, difference, sign;
@@ -900,10 +901,7 @@ void sub_121069(void)
 
 /* 0x121194: sorts the teams: those whose field_00 is not 0 first, by field_14
  * from the highest and then field_00 from the lowest; and a team moves down
- * past one with a higher named[0] (0x1709e0). At most 255 passes are made.
- * Only the jumps differ: the original's go back to the epilogue in 0x121069,
- * ours forward to the copy in 0x126423, in long forms, so ours is 8 bytes
- * longer. It matches where ours keeps the epilogue in 0x121069. */
+ * past one with a higher named[0] (0x1709e0). At most 255 passes are made. */
 void sub_121194(void)
 {
     int i, again, passes, swap;
@@ -1012,8 +1010,7 @@ void sub_1213e0(void)
 /* 0x12145d: one tick of the table's screen with a button held: chooses and
  * drops teams, leaves by lines 9 and 10 of the screen, changes line 11 and
  * turns the page by line 12. All but the leaving waits 35 ticks between
- * presses. Only the jumps differ: the original's go to the epilogue at
- * 0x12118d, in 0x121069; ours to the copy it keeps in 0x126423. */
+ * presses. */
 void sub_12145d(void)
 {
     int direction, elapsed, i, team, mask, chosen;
@@ -1104,15 +1101,13 @@ void sub_12145d(void)
 
 /* 0x12174c: sets up the four sides from the teams chosen for them: the names,
  * each team name's width at 5 pixels a character, and two values per team. A
- * side without a team gets blank names. The original keeps the side's number
- * and four values derived from it on the stack, in a frame 4 bytes larger than
- * ours, and blanks a name by one index that ours does not use for the end of
- * that loop. It ends in a jump to the epilogue in 0x121069. */
+ * side without a team gets blank names. */
 void sub_12174c(void)
 {
     int side, team, i, worm;
 
-    for (side = 0; side < 4; side++) {
+    side = 0;
+    while (side < 4) {
         team = dat_171d3c[side];
         if (team >= 0) {
             if (dat_17278c != 0)
@@ -1120,14 +1115,16 @@ void sub_12174c(void)
             else
                 dat_171d4c[side] = dat_171728[team];
             dat_171d5c[side] = dat_171778[team];
-            for (i = 0; i < 16; i++) {
+            i = 0;
+            while (i < 16) {
                 if (i < 8)
                     dat_16e03b[side][i] = dat_1709e0[team].name[0][i];
                 else
                     dat_16e03b[side][i] = ' ';
                 for (worm = 0; worm < 4; worm++)
-                    dat_16df3a[side * 4 + worm][i] =
+                    (dat_16df3a + side * 4)[worm][i] =
                         dat_1709e0[team].name[worm + 1][i];
+                i++;
             }
             for (i = 7; i > 0 && dat_16e03b[side][i] == ' '; i--)
                 ;
@@ -1135,12 +1132,15 @@ void sub_12174c(void)
         } else {
             dat_171d4c[side] = 3;
             for (i = 0; i < 16; i++) {
-                for (worm = 0; worm < 4; worm++)
-                    dat_16df3a[side * 4 + worm][i] = ' ';
                 dat_16e03b[side][i] = ' ';
+                dat_16df3a[side * 4][i] = ' ';
+                dat_16df3a[side * 4 + 1][i] = ' ';
+                dat_16df3a[side * 4 + 2][i] = ' ';
+                dat_16df3a[side * 4 + 3][i] = ' ';
             }
             dat_16e07c[side] = 5;
         }
+        side++;
     }
     sub_11147f();
     sub_11158f();
@@ -1206,7 +1206,7 @@ int sub_12194a(const char *name, int team, int entry)
 
 /* 0x121a2b: writes the names of team dat_171d21 into the five lines, from
  * their 14th character. Only the final jump's distance differs: it goes to the
- * end of 0x120bd1, which ends in a jump that does not match. */
+ * end of 0x120bd1. */
 void sub_121a2b(void)
 {
     int length, j, i;
@@ -1330,9 +1330,7 @@ void sub_121ca1(void)
 }
 
 /* 0x121df5: blanks the names of team dat_171d21 and clears what is kept for
- * it, and sets its dat_171728 to 3 and its dat_171778 to 100. Only the jump
- * differs: the original's goes to the epilogue at 0x12118d, in 0x121069, ours
- * to the copy it keeps in 0x126423. */
+ * it, and sets its dat_171728 to 3 and its dat_171778 to 100. */
 void sub_121df5(void)
 {
     int i, j;
@@ -1392,9 +1390,7 @@ void sub_121f16(void)
 }
 
 /* 0x121fb1: one tick of the screen of a team's names with a button held: line
- * 1 blanks the team, and lines 1 and 2 leave the screen (inferred). Only the
- * jumps differ: the original's go to the epilogue at 0x12118d, in 0x121069;
- * ours to the copy it keeps in 0x126423. */
+ * 1 blanks the team, and lines 1 and 2 leave the screen (inferred). */
 void sub_121fb1(void)
 {
     if (dat_3354e0 != 0) {
@@ -1586,9 +1582,7 @@ void sub_122299(void)
     }
 }
 
-/* 0x122366: opens the screen of stocks. Only the end differs: the original
- * jumps to the epilogue at 0x12118d, in 0x121069; ours to the copy it keeps in
- * 0x126423. */
+/* 0x122366: opens the screen of stocks. */
 void sub_122366(void)
 {
     dat_171cc4 = 160;
@@ -1603,9 +1597,7 @@ void sub_122366(void)
 
 /* 0x1223c2: one tick of the screen of stocks with a button held: either button
  * steps the stock of the line pointed at, within -1 to 9, once in 36 ticks;
- * line 19 leaves the screen. Only the ends differ: the original's jumps go to
- * the epilogue at 0x12118d, in 0x121069, ours to the copy it keeps in
- * 0x126423. */
+ * line 19 leaves the screen. */
 void sub_1223c2(void)
 {
     int elapsed, i, step, stock;
@@ -1691,7 +1683,7 @@ void sub_122519(int line)
  * line's y from i behind a `cmp ecx, 6` whose result nothing uses, perhaps two
  * arms that came out alike; ours steps y instead. The original ends in a jump
  * to the last call of 0x1220a0; ours keeps its own last call, which 0x122aa6
- * and others use, and jumps to the epilogue in 0x126423. */
+ * and others use, and jumps to the epilogue. */
 void sub_12261c(void)
 {
     int i;
@@ -1724,9 +1716,8 @@ void sub_122670(void)
 
 /* 0x122701: one tick of the audio options with a button held: either button
  * steps the value of the line pointed at, once in 36 ticks, and lets it be
- * heard; line 8 leaves the screen. Only the jumps differ: the original's go to
- * the epilogue at 0x12118d, in 0x121069; ours to the copy it keeps in
- * 0x126423. */
+ * heard; line 8 leaves the screen. Only a jump's distance differs: it reaches
+ * the same code as the original's. */
 void sub_122701(void)
 {
     int elapsed, i, step, sound;
@@ -1988,8 +1979,7 @@ void sub_122cf0(void)
 /* 0x122d5e: one tick of that list with a button held: lines 1 and 2 scroll it,
  * once in 6 ticks; line 4 changes the kind of file, once in 26; line 3 leaves
  * the screen. Only the jumps differ: they reach the same code as the
- * original's, with the epilogue in 0x126423 where the original's is in
- * 0x121069. */
+ * original's. */
 void sub_122d5e(void)
 {
     int elapsed;
@@ -2136,7 +2126,7 @@ void sub_12307c(void)
 /* 0x123099: one tick of the screen with a button held: lines 1 to 3 choose
  * what is to be done; lines 5 and 6 leave the screen. Only the jumps differ:
  * they reach the same code as the original's (0x1224f0, in 0x1223c2, among
- * it), with the epilogue in 0x126423 where the original's is in 0x121069. */
+ * it). */
 void sub_123099(void)
 {
     int i;
@@ -2382,8 +2372,7 @@ void sub_12364a(void)
 
 /* 0x1236c3: one tick of that screen: line 1 clears the counts, line 2 does
  * not, and both leave. Only the jumps differ: they reach the same code as the
- * original's, with the epilogue in 0x126423 where the original's is in
- * 0x121069, and the last goes to 0x122010, in 0x121fb1. */
+ * original's, and the last goes to 0x122010, in 0x121fb1. */
 void sub_1236c3(void)
 {
     if (dat_3354e0 != 0) {
@@ -2555,8 +2544,7 @@ void sub_123974(void)
  * the line pointed at steps its setting, up with the button of dat_3354e0 and
  * down with the other; line 9 goes to screen 8. Lines 12 and 13 leave for the
  * screens 4 and 41. Only the jumps differ: they reach the same code as the
- * original's (0x1224f0, in 0x1223c2, and 0x122a20, in 0x122701, among it),
- * with the epilogue in 0x126423 where the original's is in 0x121069. */
+ * original's (0x1224f0, in 0x1223c2, and 0x122a20, in 0x122701, among it). */
 void sub_1239dd(void)
 {
     int step, elapsed, i;
@@ -2921,8 +2909,7 @@ void sub_124187(void)
 /* 0x1241d5: one tick of the third page, as 0x1239dd of the first: line 1 steps
  * through 0 to 3, line 3 through 0 to 4, the others flip. Only the jumps
  * differ: they reach the same code as the original's (0x1224f0, in 0x1223c2,
- * among it), with the epilogue in 0x126423 where the original's is in
- * 0x121069. */
+ * among it). */
 void sub_1241d5(void)
 {
     int step, elapsed, i;
@@ -3036,9 +3023,7 @@ int sub_124456(void)
 
 /* 0x124499: takes a key of the password: a capital, a digit or a space is
  * added, 8 takes the last one away, and 10 ends: with a mission's password,
- * its screen is left for screen 43. Only the jumps differ: the original's go
- * to the epilogue at 0x12118e, in 0x121069; ours to the copy it keeps in
- * 0x126423. */
+ * its screen is left for screen 43. */
 void sub_124499(void)
 {
     uint8_t c;
@@ -3093,9 +3078,7 @@ void sub_12456b(void)
         sub_124499();
 }
 
-/* 0x12460d: writes the rankings' lines. Only the final jump's distance
- * differs: it reaches the same code as the original's, at 0x12118a, in
- * 0x121069. */
+/* 0x12460d: writes the rankings' lines. */
 void sub_12460d(void)
 {
     int i, j;
@@ -3173,9 +3156,7 @@ void sub_1247b3(void)
     sub_120aa3(160, 147, dat_161809);
 }
 
-/* 0x124808: opens that screen and starts a tune. Only the jumps differ: the
- * original's go to the epilogue at 0x12118d, in 0x121069; ours to the copy it
- * keeps in 0x126423. */
+/* 0x124808: opens that screen and starts a tune. */
 void sub_124808(void)
 {
     dat_171cc4 = 160;
@@ -3238,8 +3219,7 @@ void sub_12494c(void)
 
 /* 0x124986: one tick of it: each of its six lines goes to a screen. Only the
  * jumps differ: they reach the same code as the original's (0x1224df, in
- * 0x1223c2, among it), with the epilogue in 0x126423 where the original's is
- * in 0x121069. */
+ * 0x1223c2, among it). */
 void sub_124986(void)
 {
     if (dat_3354e0 != 0) {
@@ -3285,8 +3265,7 @@ void sub_124a85(void)
 
 /* 0x124aec: sets the round's time: 3000 ticks per step of the option, 15000
  * with dat_171dbc set, and 250 more. With dat_17278c set it is 6000, and once,
- * one time in six, 14000. Only the jumps differ: the original's go to the
- * epilogue at 0x12118e, in 0x121069; ours to the copy it keeps in 0x126423. */
+ * one time in six, 14000. */
 void sub_124aec(void)
 {
     if (dat_17278c != 0) {
@@ -3319,8 +3298,7 @@ int sub_124b89(void)
 }
 
 /* 0x124bba: writes the round's time, minutes and seconds of 50 ticks, into a
- * line and draws it at y. Only the end differs: the original jumps to the
- * epilogue at 0x12118e, in 0x121069. */
+ * line and draws it at y. */
 void sub_124bba(int y)
 {
     int total, minutes, seconds;
@@ -3388,9 +3366,9 @@ void sub_124d7a(void)
         sub_120aa3(160, 144, dat_16184f);
 }
 
-/* 0x124dea: opens that screen. Only the end differs: the original jumps to
- * the epilogue at 0x12118d, in 0x121069. */
-void sub_124dea(void)
+/* 0x124dea: opens that screen. It takes an argument that it does not read:
+ * 0x12789e passes the winners' bits. */
+void sub_124dea(int unused)
 {
     dat_171cc4 = 160;
     dat_171cc8 = 150;
@@ -3503,11 +3481,7 @@ void sub_12503f(void)
 
 /* 0x1250c5: one tick of them: lines 1 and 2, not there in the challenge mode,
  * start sudden death and draw the round; line 3 resumes and line 4 leaves for
- * the main menu. The body differs in register allocation: after the first two
- * lines' test the original keeps 50 and 1 in ECX and ESI and stores that 1
- * again after the call of 0x124aec; ours keeps them in ESI and EDI, loads
- * another 1 for that store, and later blocks use other registers too. Its
- * jumps to the end go to the epilogue at 0x12118d, in 0x121069. */
+ * the main menu. */
 void sub_1250c5(void)
 {
     int time;
@@ -3518,9 +3492,9 @@ void sub_1250c5(void)
             sub_13c3d9();
             sub_113d7b();
             sub_13d13e();
-            dat_16f390 = 0;
             dat_16dda7 = 50;
             dat_16dcd7 = 1;
+            dat_16f390 = 0;
             dat_33706a.field_18de = dat_17211f;
             dat_171dbc = 1;
             dat_33706a.field_18d6 = 1;
@@ -3657,10 +3631,8 @@ void sub_125370(int mask)
 }
 
 /* 0x125572: opens that screen with its tune; after the last mission, goes to
- * the end of the challenge mode instead. Only the jumps differ: they reach the
- * same code as the original's (the two calls of 0x110096 share the tail of
- * 0x124808 at 0x124883), with the epilogue in 0x126423 where the original's is
- * in 0x121069. */
+ * the end of the challenge mode instead. The two calls of 0x110096 share the
+ * tail of 0x124808 at 0x124883. */
 void sub_125572(int mask)
 {
     int level;
@@ -3745,11 +3717,7 @@ void sub_12577d(int mask)
     dat_171cfc = dat_33706a.field_1b1a;
 }
 
-/* 0x1257b7: one tick of it: line 1 goes on to screen 23. The instructions all
- * match. DIFF only in the padding ahead of 0x125821's jump table, which
- * follows from the lengths of everything before it in the object: ours pads 3
- * bytes where the original pads 2, and bytematch.py takes 2 of ours into the
- * function. */
+/* 0x1257b7: one tick of it: line 1 goes on to screen 23. */
 void sub_1257b7(void)
 {
     if (dat_3354e0 != 0) {
@@ -4181,8 +4149,8 @@ void sub_1261f9(void)
  * body differs in register allocation: the original also saves ECX and uses it
  * for the count of ticks it steps down, and loads the cursor into EDX before
  * testing it for 8, where ours tests it in memory. The original's jumps go to
- * the epilogue at 0x12118d, in 0x121069, ours, which does not save ECX, to one
- * in 0x120d73. Ours is 330 bytes of 326. */
+ * the epilogue at 0x12118d, in 0x121069, ours, which does not save ECX, to
+ * another epilogue. Ours is 330 bytes of 326. */
 void sub_126256(void)
 {
     uint8_t c;
@@ -4236,10 +4204,7 @@ void sub_12639c(void)
 }
 
 /* 0x1263bd: draws the flag of team dat_171d21 on the view, at (268, 94). The
- * number of the flag is in the team's record in dat_171a50. Only the final
- * jump differs: the original's goes to 0x12118a, in 0x121069; ours reaches
- * that `add esp, 4` there, which in ours goes on with a jump to the copy of
- * the epilogue. */
+ * number of the flag is in the team's record in dat_171a50. */
 void sub_1263bd(void)
 {
     int x, y;
@@ -4262,9 +4227,7 @@ void sub_1263bd(void)
  * steps a number of 75 to 500 by 25, 11 blanks the team, 12 steps the flag and
  * 13 the name of a picture. Line 9 leaves, whether or not the 36 ticks have
  * passed; before they have, the original tests a line number that has not been
- * set. The original's jumps go to the epilogue at 0x12118d, in 0x121069, ours
- * to the copy it keeps after its own stores: with its other distances, ours is
- * 855 bytes of 864. It matches with 0x126783 reduced to a declaration. */
+ * set. Its jumps go to the epilogue at 0x12118d, in 0x121069. */
 void sub_126423(void)
 {
     int elapsed, step, line, i;
@@ -4365,10 +4328,7 @@ void sub_126423(void)
 
 /* 0x126783: one tick of the main menu. Lines 1 and 7, which need 0x120d4b's
  * answer, go to screen 10, 7 to the challenge mode from its first mission; 7
- * and 8 are not looked at while dat_1727f8 is set. Only the jumps differ: the
- * original's go to the epilogue at 0x12118d, in 0x121069, ours to the copy it
- * keeps in 0x126423 (382 bytes of 386), and for line 8 both go to 0x126768, in
- * 0x126423. */
+ * and 8 are not looked at while dat_1727f8 is set. */
 void sub_126783(void)
 {
     if (dat_3354e0 != 0) {
@@ -4579,8 +4539,7 @@ void sub_126bac(void)
 }
 
 /* 0x126cee: gives each side's worms the value of dat_171d5c as their field_64
- * (energy, inferred). Only the final jump differs: the original's goes to the
- * epilogue at 0x12118d, in 0x121069, ours to the copy in 0x126423. */
+ * (energy, inferred). */
 void sub_126cee(void)
 {
     int i, j, value;
@@ -4597,9 +4556,7 @@ void sub_126cee(void)
 
 /* 0x126d38: sets up the sides' worms: a worm of a team with a name for it is
  * counted in dat_34369c, any other worm of such a team has three fields
- * cleared; for sides from dat_16dcd3 on, only field_18 of both is cleared.
- * Only the final jump differs: the original's goes to the epilogue at
- * 0x12118d, in 0x121069, ours to the copy in 0x126423. */
+ * cleared; for sides from dat_16dcd3 on, only field_18 of both is cleared. */
 void sub_126d38(void)
 {
     int i, j;
@@ -4632,16 +4589,15 @@ void sub_126d38(void)
 /* 0x126def: sets up a round: in the challenge mode the mission, then one of
  * 0x1137fb and 0x113896, the sides, the round's values and time, and as many
  * draws from 0x135992 as a first draw of 5 to 10, drawn anew at each test,
- * says; and counts the round. Only the final jump differs: the original's goes
- * to the epilogue at 0x12118d, in 0x121069, ours to the copy in 0x126423. */
+ * says; and counts the round. */
 void sub_126def(void)
 {
     int i;
 
     if (dat_16f6fc != 0) {
         sub_13fe80(dat_1745f6);
-        dat_34366c = 0;
-        dat_343670 = 0;
+        dat_34366c[0] = 0;
+        dat_34366c[1] = 0;
         dat_16dd07 = 0;
         dat_16dd13 = 0;
     }
@@ -4691,4 +4647,514 @@ void sub_126f12(void)
         dat_34369c[i].field_28 = 0;
         dat_34369c[i].field_2c = 0;
     }
+}
+
+/* 0x126f6c: counts what the turn of `worm` did: for every worm still counted
+ * whose energy changed, what it lost, and for `worm` what it took from other
+ * sides' worms and how many of them it finished off, the most in one turn too.
+ * Then adds the turn's time and counts the turn. */
+void sub_126f6c(int worm)
+{
+    int kills, team, i;
+
+    kills = dat_34369c[worm].field_04;
+    team = worm / 4;
+    for (i = 0; i < dat_16dcd3 * 4; i++) {
+        if (dat_34369c[i].field_18 == 1
+            && dat_34369c[i].field_00 != dat_33706a.field_04d8[i].field_64) {
+            if (i / 4 != team) {
+                dat_34369c[worm].field_0c++;
+                dat_34369c[worm].field_24 +=
+                    dat_34369c[i].field_00 - dat_33706a.field_04d8[i].field_64;
+            }
+            dat_34369c[i].field_20 +=
+                dat_34369c[i].field_00 - dat_33706a.field_04d8[i].field_64;
+            dat_34369c[i].field_08++;
+            if (dat_33706a.field_04d8[i].field_64 == 0) {
+                dat_34369c[i].field_18 = 2;
+                dat_34369c[i].field_28++;
+                if (i / 4 != team)
+                    dat_34369c[worm].field_04++;
+                dat_34369c[i].field_10++;
+            }
+            dat_34369c[i].field_00 = dat_33706a.field_04d8[i].field_64;
+        }
+    }
+    kills = dat_34369c[worm].field_04 - kills;
+    if (kills > dat_34369c[worm].field_1c)
+        dat_34369c[worm].field_1c = kills;
+    dat_34369c[worm].field_14 += dat_1721cc;
+    dat_34369c[worm].field_2c++;
+}
+
+/* 0x1270df: starts a match: the sides, drawn for a demonstration, else the
+ * teams chosen (the bits of dat_3590a4), and its first round. */
+void sub_1270df(void)
+{
+    int i, n;
+
+    sub_11383f();
+    dat_16dce7 = 1;
+    dat_1720ef = 0;
+    if (dat_17278c != 0)
+        dat_3590a0 = sub_128021(2, 4);
+    if (dat_16f6fc != 0) {
+        dat_3590a0 = 2;
+        dat_3590a4 |= 0x80000;
+    }
+    dat_16dcd3 = dat_3590a0;
+    dat_16dcff[3].field_08 = 0;
+    dat_16dcff[2].field_08 = 0;
+    dat_16dcff[1].field_08 = 0;
+    dat_16dcff[0].field_08 = 0;
+    sub_126f12();
+    for (i = 0; i < 4; i++) {
+        dat_34366c[i] = 0;
+        dat_34367c[i] = 0;
+        dat_34365c[i] = 0;
+        dat_171d3c[i] = -1;
+    }
+    if (dat_17278c != 0) {
+        n = sub_128021(0, 3);
+        for (i = 0; i < dat_16dcd3; i++) {
+            dat_171d3c[i] = n + 16;
+            n = (n + 1) & 3;
+        }
+    } else {
+        for (i = 0, n = 0; i < dat_16dcd3; i++, n++) {
+            while ((dat_3590a4 & (1 << n)) == 0)
+                n++;
+            dat_171d3c[i] = n;
+        }
+    }
+    sub_124b79();
+    sub_126def();
+    dat_16df32 = 1;
+}
+
+/* 0x12721c: unless dat_16f6c8 is 2 or 3: after dat_171cb8 seconds on a screen
+ * of the front end with nothing pressed, starts a demonstration between 2 to
+ * dat_1719c4 teams. */
+void sub_12721c(void)
+{
+    int past, i, delay;
+
+    past = dat_171d1d > 1;
+    if (dat_16f6c8 == 2 || dat_16f6c8 == 3)
+        return;
+    delay = dat_171cb8;
+    if (dat_33706a.field_18d6 != 0 || past || dat_171d1d >= 20)
+        dat_1721d8 = dat_33706a.field_1b1a;
+    if (dat_16dcc3 == 0 || dat_171ccc != 0 || dat_1721b4 != 0 || dat_171d29 != 0)
+        dat_1721d8 = dat_33706a.field_1b1a;
+    if (delay * 50 + dat_1721d8 < (int32_t)dat_33706a.field_1b1a
+        && dat_171d1d > 0) {
+        dat_17278c = 1;
+        dat_3590a0 = sub_135992(2, dat_1719c4);
+        dat_3590a4 = 0;
+        for (i = 0; i < dat_3590a0; i++)
+            dat_3590a4 |= 1 << i;
+        dat_171cf8 = 0;
+        dat_171d1d = -1;
+        sub_120510();
+    }
+}
+
+/* 0x127338: once a turn is over (another worm is the current one, or the
+ * round's tick has stopped), counts what each side lost in it, and calls
+ * 0x126f6c for the worm whose turn it was. Returns that worm's successor, -1
+ * before the first turn, or -2 once the round is over. */
+int sub_127338(void)
+{
+    counts4_t alive = dat_120404;
+    int i, lost;
+
+    if (dat_1721c0 == -2)
+        return dat_1721c0;
+    if (dat_33706a.field_1aaa != 0)
+        dat_1721cc = 1;
+    if ((dat_33706a.field_1876 != dat_1721c0
+         && (int32_t)dat_33706a.field_1b1a >= dat_1721c4)
+        || dat_33706a.field_18d6 == 0) {
+        if (dat_1721c0 == -1) {
+            for (i = 0; i < 4;)
+                dat_34368c[i++] = 4;
+        } else {
+            i = 0;
+            while (i < 16) {
+                if (dat_33706a.field_04d8[i].field_18 != 0)
+                    alive.n[i / 4]++;
+                i++;
+            }
+            for (i = 0; i < dat_16dcd3; i++) {
+                lost = dat_34368c[i] - alive.n[i];
+                if (lost != 0) {
+                    dat_34365c[i] += lost;
+                    if (i != dat_1721c0 / 4)
+                        dat_34367c[dat_1721c0 / 4] += lost;
+                }
+                dat_34368c[i] = alive.n[i];
+            }
+            sub_126f6c(dat_1721c0);
+        }
+        dat_1721c0 = dat_33706a.field_1876;
+        dat_1721cc = 0;
+        dat_1721c4 = dat_33706a.field_1b1a;
+    }
+    if (dat_33706a.field_18d6 == 0) {
+        dat_1721c0 = -2;
+        dat_1721cc = 0;
+    }
+    return dat_1721c0;
+}
+
+/* 0x127483: orders the sides: those with a worm left by their worms' energy
+ * (2000 added for each), the rest by what others lost in their turns; with
+ * dat_1719c8 set, only whether a worm is left counts. dat_172123 takes the
+ * number that share the first place. While 4 less that is more than 0 and not
+ * ruled out by dat_1719c8, returns their bits; else 0. */
+int sub_127483(void)
+{
+    int order[4];
+    int i, team, swapped, top, winners, t;
+
+    i = 0;
+    while (i < 4) {
+        if (dat_171d3c[i] >= 0) {
+            if (dat_1719c8 != 0)
+                order[i] = i;
+            else
+                order[i] = ((dat_34367c[i] << 4) | i) & 0xff;
+        } else {
+            order[i] = -1;
+        }
+        i++;
+    }
+    for (i = 0; i < 16; i++) {
+        if (dat_33706a.field_04d8[i].field_18 != 0
+            && dat_33706a.field_04d8[i].field_7c == 0) {
+            team = i / 4;
+            if (dat_1719c8 != 0)
+                order[team] = team + 0x10000;
+            else
+                order[team] += (dat_33706a.field_04d8[i].field_64 + 2000) << 8;
+        }
+    }
+    swapped = 1;
+    while (swapped != 0) {
+        swapped = 0;
+        for (i = 0; i < 3; i++) {
+            if (order[i] < order[i + 1]) {
+                t = order[i];
+                order[i] = order[i + 1];
+                order[i + 1] = t;
+                swapped = 1;
+            }
+        }
+    }
+    top = order[0] & ~0xf;
+    dat_172123 = 0;
+    winners = 0;
+    if (top != 0) {
+        for (i = 0; i < 4; i++) {
+            if ((order[i] & ~0xf) == top) {
+                winners |= 1 << (order[i] & 0xf);
+                dat_172123++;
+            }
+        }
+    }
+    dat_172127 = dat_16dcd3 - dat_172123;
+    if (dat_1719c8 != 0 && dat_172123 > 1)
+        dat_172127 = 0;
+    if (dat_172127 > 0)
+        return winners;
+    dat_172127 = 0;
+    return 0;
+}
+
+/* 0x1275e1: how many of a team's four worms have field_18 clear. No caller was
+ * found. */
+int sub_1275e1(int team)
+{
+    int i, n;
+
+    n = 0;
+    for (i = team * 4; i < team * 4 + 4; i++) {
+        if (dat_33706a.field_04d8[i].field_18 == 0)
+            n++;
+    }
+    return n;
+}
+
+/* 0x127616: adds a round to what is counted for the teams that played it, with
+ * the sides of the bits of `winners` first: nothing for a demonstration, or
+ * with dat_1719a8 set. */
+void sub_127616(int winners)
+{
+    int i, team;
+
+    if (dat_1719a8 != 0 || dat_17278c != 0)
+        return;
+    for (i = 0; i < 4; i++) {
+        team = dat_171d3c[i];
+        if (team >= 0) {
+            if ((winners & (1 << i)) != 0)
+                dat_1717c8[team].field_04++;
+            else
+                dat_1717c8[team].field_08++;
+            dat_1717c8[team].field_00++;
+            dat_1717c8[team].field_0c += dat_34367c[i];
+            dat_1717c8[team].field_10 += dat_34365c[i];
+            dat_1717c8[team].field_14 = dat_1717c8[team].field_04 << 16;
+            dat_1717c8[team].field_14 +=
+                dat_1717c8[team].field_0c - dat_1717c8[team].field_10;
+        }
+    }
+}
+
+/* 0x1276dd: with dat_1719b4 set and dat_1719bc not 35, takes the round's time
+ * left as minutes, or from 59 down as seconds, to two digits; and draws the
+ * two characters at the top of the view, y lines down or cut off above it.
+ * Seconds are drawn for the first half of each second only. */
+void sub_1276dd(int y)
+{
+    text3_t time = dat_120414;
+    int left, value, seconds, c;
+    const uint8_t *glyph;
+
+    left = sub_124b89();
+    seconds = 0;
+    if (dat_1719b4 != 0 && dat_1719bc != 35) {
+        value = left;
+        if (value < 0)
+            value = 0;
+        if (value > 99 * 60)
+            value = 99 * 60;
+        if (value > 59)
+            value /= 60;
+        else
+            seconds = 1;
+        sub_121013(time.text, value, 2);
+        if (time.text[0] == ' ')
+            time.text[0] = '0';
+    }
+    if (y > -10) {
+        if (seconds == 0 || dat_17206b % 50 < 25) {
+            c = sub_1207ed(time.text[0]);
+            if (c < 64) {
+                glyph = dat_34437c + c / 32 * (10 * 320) + c % 32 * 10;
+                if (y < 0) {
+                    glyph += -y * 320;
+                    sub_14a1db(glyph, dat_25b2f0 + 150, y + 10, 0);
+                } else {
+                    sub_14a1db(glyph, dat_25b2f0 + 150 + y * 320, 10, 0);
+                }
+            }
+            c = sub_1207ed(time.text[1]);
+            if (c < 64) {
+                glyph = dat_34437c + c / 32 * (10 * 320) + c % 32 * 10;
+                if (y < 0) {
+                    glyph += -y * 320;
+                    sub_14a1db(glyph, dat_25b2f0 + 160, y + 10, 0);
+                } else {
+                    sub_14a1db(glyph, dat_25b2f0 + 160 + y * 320, 10, 0);
+                }
+            }
+        }
+    }
+}
+
+/* 0x12789e: once the round's tick has stopped (field_18d6 clear and nothing
+ * left of field_1b12): finds who has won (0x127483), counts it, keeps what
+ * 0x127a8d keeps, and opens the screen of the result: a round's, a match's, or
+ * with dat_17206b at -1 or in a demonstration the main menu. Returns 0. */
+int sub_12789e(void)
+{
+    int i, winners;
+
+    if (dat_17206b == -1) {
+        sub_12174c();
+        dat_33706a.field_18d6 = 0;
+        dat_33706a.field_1b12 = 0;
+    }
+    if (sub_124b89() == 0 && dat_33706a.field_1a6e != 0) {
+        dat_33706a.field_18d6 = 0;
+        dat_33706a.field_1b12 = 0;
+    }
+    dat_33706a.field_1a6e = 0;
+    if (dat_33706a.field_1b12 != 0 || dat_16f6c8 == 2 || dat_16f6c8 == 3)
+        return 0;
+    if (dat_33706a.field_18d6 != 0)
+        return 0;
+    dat_1721c8 = 1;
+    winners = sub_127483();
+    if (dat_172123 == 0)
+        dat_171dbc = 1;
+    if (winners != 0) {
+        dat_1721c8 = 2;
+        i = 0;
+        while (i < 4) {
+            if ((winners & (1 << i)) != 0) {
+                dat_34366c[i]++;
+                if (dat_34366c[i] >= dat_1719b8 || dat_17278c != 0)
+                    dat_1721c8 = 3;
+            }
+            i++;
+        }
+        if (dat_1721c8 == 3)
+            sub_127616(winners);
+        if ((winners & 1) != 0)
+            dat_16dcff[0].field_08++;
+        if ((winners & 2) != 0)
+            dat_16dcff[1].field_08++;
+        if ((winners & 4) != 0)
+            dat_16dcff[2].field_08++;
+        if ((winners & 8) != 0)
+            dat_16dcff[3].field_08++;
+    }
+    dat_16dcc3 = 1;
+    sub_127e98();
+    dat_1721d0 = dat_33706a.field_1b16;
+    dat_33706a.field_1b16 = 1;
+    dat_33706a.field_1a8e = 0;
+    if (dat_17206b == -1 || dat_17278c != 0) {
+        if (dat_17278c != 0)
+            dat_171cb8 = 5;
+        sub_120d73();
+    } else {
+        switch (dat_1721c8) {
+        case 1:
+            sub_124dea(winners);
+            break;
+        case 2:
+            sub_125572(winners);
+            break;
+        case 3:
+            sub_12577d(winners);
+            break;
+        }
+    }
+    sub_1204f8();
+    return 0;
+}
+
+/* 0x127a63: clears what the front end counts for a screen that is opened. */
+void sub_127a63(void)
+{
+    dat_16f6c8 = 0;
+    dat_172244 = 0;
+    dat_17223c = 0;
+    dat_172248 = 0;
+    dat_16f6bc = -16;
+}
+
+/* 0x127a8d: the front end's part of a tick of the game: counts the turn, opens
+ * the menu of a round for Esc (a key in a demonstration ends it), starts a
+ * match or a round that a screen has asked for by its number -1 to -3, ticks
+ * the screen shown and the wait for a demonstration. */
+void sub_127a8d(void)
+{
+    int key;
+
+    dat_1721b4 = 0;
+    sub_127338();
+    dat_1719ac = dat_16dcc7 != 0;
+    if (dat_17278c != 0 && (key = sub_11634e()) != 0) {
+        dat_171cb8 = 30;
+        dat_342bd8[1] = 1;
+    }
+    if (dat_171d1d == 0 && dat_171cf4 >= 168 && dat_171cd4 == 255) {
+        if (dat_16dcc3 != 0) {
+            dat_33706a.field_1b16 = dat_1721d0;
+            dat_16dcc3 = 0;
+            dat_33706a.field_1a8e = dat_1721d4;
+        }
+        if (dat_342bd8[1] != 0 && dat_16dccb == 0 && dat_16f6b8 == 0
+            && dat_16f6c8 != 3) {
+            dat_33706a.field_18a2 = 0;
+            dat_16dcc3 = 1;
+            dat_17211f = dat_33706a.field_18de;
+            sub_127e98();
+            dat_1721d0 = dat_33706a.field_1b16;
+            dat_33706a.field_1b16 = 1;
+            dat_1721d4 = dat_33706a.field_1a8e;
+            dat_33706a.field_1a8e = 0;
+            if (dat_17278c != 0)
+                sub_120d73();
+            else
+                sub_12503f();
+            sub_1204f8();
+        } else {
+            sub_12789e();
+        }
+    }
+    if (dat_171d1d == -1 && dat_171cf4 >= 168 && dat_171cd4 == 0) {
+        sub_1152d1();
+        sub_1270df();
+        dat_16dcc3 = 0;
+        dat_33706a.field_1b16 = 0;
+        dat_33706a.field_1a8e = 0;
+        dat_171d1d = 0;
+    }
+    if (dat_171d1d == -2 && dat_171cf4 >= 168 && dat_171cd4 == 0) {
+        sub_1152d1();
+        sub_126def();
+        dat_16dcc3 = 0;
+        dat_33706a.field_1b16 = 0;
+        dat_33706a.field_1a8e = 0;
+        dat_171d1d = 0;
+    }
+    if (dat_171d1d == -3 && dat_171cf4 >= 168 && dat_171cd4 == dat_171cd8) {
+        sub_1152d1();
+        dat_16dcc3 = 0;
+        dat_33706a.field_1b16 = 0;
+        dat_33706a.field_1a8e = 0;
+        dat_171d1d = 0;
+    }
+    if (dat_16dcc3 != 0)
+        sub_127ebd();
+    sub_122299();
+    dat_16dcc7 = dat_1719ac != 0;
+    sub_12721c();
+}
+
+/* 0x127cb1: clears the highlights of dat_343cfc, and copies the 320x168
+ * picture at 0x1dcf50 over the view. */
+void sub_127cb1(void)
+{
+    int i;
+
+    sub_120cc6();
+    dat_171d15 = 0;
+    dat_171d19 = 0;
+    dat_171d29 = 0;
+    for (i = 0; i < 168 * 320; i += 4)
+        *(int32_t *)(dat_34a3bc + i) = *(const int32_t *)(dat_1dcf50 + i);
+}
+
+/* 0x127ce5: unless dat_16dd3f is set, moves the front end's pointer by what
+ * the mouse has moved, within 0 to 317 and 0 to 167, and notes whether the
+ * mouse moved or a button is held. */
+void sub_127ce5(void)
+{
+    int x, y;
+
+    if (dat_16dd3f != 0)
+        return;
+    x = dat_3354f4 - dat_335504;
+    y = dat_3354f0 - dat_335508;
+    if (x != 0 || y != 0 || dat_3354e0 != 0 || dat_3354dc != 0)
+        dat_171ccc = 1;
+    else
+        dat_171ccc = 0;
+    dat_171cc4 += x;
+    dat_171cc8 += y;
+    if (dat_171cc4 < 0)
+        dat_171cc4 = 0;
+    if (dat_171cc8 < 0)
+        dat_171cc8 = 0;
+    if (dat_171cc8 > 167)
+        dat_171cc8 = 167;
+    if (dat_171cc4 > 317)
+        dat_171cc4 = 317;
 }

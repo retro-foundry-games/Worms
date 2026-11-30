@@ -432,3 +432,21 @@ pitches are inferred).
   0x128183 then the line its clipping stops at, 0x12808b an argument it does
   not read and one that selects mirroring.
 
+## What the landscape's routines from 0x128258 use
+
+- 0x30b9b0: `int32_t[960]`, a line of the landscape's surface per column.
+  0x128496 sets it to the first line of the column that it marks 129 (0 for
+  none); 0x128258 places pictures by it, and 0x128a7b looks for a gap in it and
+  writes the bridge's line over the columns it covers.
+- 0x16e994: records of 16 bytes, `int32_t` x, y, width and height, of pictures
+  in the 320-wide sheet at 0x1ea290 (indexed by 0x128258; their number is not
+  known).
+- 0x16530f: `int32_t[360]`, the table 0x12871f multiplies by an amplitude and
+  divides by 65536 to get a height: a sine (inferred from the use and the 360).
+- In the landscape, 128 is empty. 0x128496 marks the pixels of a column that
+  are not 128 with 129 and 130 in turn, and 0x128517, 0x128598 and 0x12862b
+  fill from those marks with textures.
+- 0x3590b0 (`uint8_t[64]`) and 0x3590f0 (`uint8_t[192]`): where 0x129471 and
+  0x1294e1 put 16 and 48 four-byte colours of 0x3350b0 aside (bytes 0 on of
+  each); 0x129574 puts them back at 0x3350b0 + 0x40 and + 0x200, at colours 16
+  and 128 on, as far on as the two routines move the pixels.

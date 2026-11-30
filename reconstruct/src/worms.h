@@ -1430,6 +1430,9 @@ void sub_126f12(void);
 /* Per side, in a match: how many worms it has lost, and what other sides lost
  * in its turns (0x127338). */
 extern int32_t dat_34365c[4], dat_34367c[4];
+/* Per side: the rounds of the match it has won (0x12789e); dat_1719b8 of them
+ * win the match. */
+extern int32_t dat_34366c[4];
 /* The settings of the options that more than one unit reads. */
 extern int32_t dat_1719ac, dat_1719b4, dat_1719b8;
 /* Cleared by 0x127a63. */
@@ -1449,8 +1452,8 @@ int sub_1207ed(char c);
 void sub_1204f8(void);
 void sub_12174c(void);
 void sub_122299(void);
-/* Defined with no parameter; 0x12789e passes it one (it reads none). */
-void sub_124dea();
+/* 0x12789e passes it the winners' bits, which it does not read. */
+void sub_124dea(int unused);
 void sub_12503f(void);
 void sub_125572(int mask);
 void sub_12577d(int mask);
@@ -1472,5 +1475,24 @@ void sub_127f59(void);
 void sub_127dff(void);
 void sub_128003(uint32_t seed);
 void sub_13b093(void);
+
+/* 0x30b9b0: per column of the landscape, a line of its surface
+ * (docs/structures.md). */
+extern int32_t dat_30b9b0[960];
+/* A 320-wide sheet of pictures. */
+extern uint8_t dat_1ea290[];
+/* More settings of the options that more than one unit reads: worms placed at
+ * random, not 0; the number of the objects at 0x337182; and an option of
+ * theirs. */
+extern int32_t dat_1719b0, dat_171a3c, dat_171b98;
+/* The landscape's routines from 0x12808b on that another file calls. */
+void sub_12808b(const uint8_t *src, int sx, int sy, int width, int height,
+                uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
+                int unused, int mirrored);
+void sub_1286bc(int x, int y, uint8_t value);
+int sub_1286e9(int x, int y);
+void sub_128cbe(int *px, int *py, int below);
+int sub_128fcb(int x, int y);
+int sub_129062(int x);
 
 #endif
