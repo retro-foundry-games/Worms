@@ -119,9 +119,8 @@ The meaning of the other records is not known; they are `rec<size>_t`.
   at 0x172940; +4 a title and +8 eight lines of text (0x124300 draws them),
   +0x28 a name (0x112f44), +0xd6 the password that 0x124456 compares what was
   typed with and 0x124300 shows.
-- The rest is not typed: 0x13fe80 copies fields from +0x2c to +0x122 into the
-  options, the teams and the starting stocks, among them 8 and five times 16
-  characters of names from +0x3c and +0x44.
+- 0x13fe80 copies fields from +0x2c to +0x122 into the options, the teams and
+  the starting stocks ("The missions and the rankings" below).
 - 0x34399c is the line 0x124300 builds with `sprintf`; the password being typed
   is its 10th character on (0x124499, 0x124456), after "PASSWORD:".
 
@@ -320,9 +319,10 @@ pitches are inferred).
   the copy at 0x16f708 (`mov ecx,0x4b6; rep movsd`). So `dat_1709e0`,
   0x171728, 0x171778, `dat_1717c8`, 0x1719a8, 0x1719cc-0x1719e4 and
   `dat_171a50` are members of one object. They are still separate symbols;
-  `saved_t` in `worms.h` is opaque and used only for the whole copy. Typing
-  the block means changing every unit that names one of them and rematching.
-  0x12300b writes 0x12d8 bytes from 0x357dbc to the same file.
+  `saved_t` in `worms.h` has only the rankings at its end typed. Typing the
+  rest means changing every unit that names one of them and rematching.
+  0x12300b writes 0x12d8 bytes from 0x357dbc, the block's second copy, to the
+  same file.
 - 0x171f77: which of three things 0x123146 asks about (0 to 2).
 
 ## The ranking (0x12334b-0x1235c8)
@@ -353,9 +353,10 @@ pitches are inferred).
 
 ## The rankings of the challenge mode (0x124426-0x1247b3)
 
-- 0x171bb0: ten records of 24 bytes, in the saved block: a name (8 bytes of it
-  are shown; its size, 16, is what is left before +0x10), an int32_t shown in 5
-  characters and an int32_t shown as a percentage of 25 (0x12460d).
+- 0x171bb0: records of 24 bytes at the end of the saved block, ten of them
+  shown: a name (8 bytes of it are shown; its size, 16, is what is left before
+  +0x10), an int32_t shown in 5 characters and an int32_t shown as a
+  percentage of 25 (0x12460d). 0x14013c sorts 11 (below).
 - 0x172017, 0x17203f: ten `char *` each, the two screens' lines; 0x17200f: an
   int32_t, whether the password is being typed; 0x172013: its length.
 
@@ -777,4 +778,32 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
   them in at 0x37fd0c (41 bytes).
 - 0x37bda0 is the strip the messages scroll through, 640 bytes a row, with the
   text drawn at 0x1900 in it; 0x172929 is the part shown.
+
+## The missions and the rankings (0x13fd79-0x1402c9)
+
+- **The saved block** (0x12d8 bytes at 0x1709e0) has a second copy at
+  0x357dbc (`dat_357dbc`), which 0x13fd79 writes and 0x13fd91 reads back, both
+  whole. Its last 11 records of 0x18 bytes, at offset 0x11d0 (0x171bb0 and
+  0x358f8c), are the rankings of the challenge mode: ten that are shown and one
+  that takes a new entry before 0x14013c sorts all 11. The block ends with
+  them exactly. A record's score is at 0x10 and the mission reached, from 1, at
+  0x14; the sort moves those and the first 8 bytes of the name only.
+- **The team a mission brings** is team 19 of the 20: 0x13fe80 copies from the
+  mission record the five names (`dat_1709e0[19].name`, from offset 0x44), the
+  flag and its 8 characters (`dat_171a50[19]`, offsets 0x38 and 0x3c), and the
+  dwords of `dat_171728[19]` (0xa6) and `dat_171778[19]` (0x9e). Its offset
+  0xa2 goes to `dat_171778` of the first side's team, `dat_171d3c[0]`.
+- **How many names count** is the mission's 0x30 for the first side's team and
+  0x34 for team 19: 0x13fda5 sets `named[i]` for i up to that number and
+  blanks the 16 characters of the names above it.
+- The mission's 11 dwords at 0xaa are options (0x171b6c, 0x171b70, 0x171b68,
+  0x171b74, 0x171b78, 0x171b7c, 0x171b8c, 0x171b90, 0x171b94, 0x171b98,
+  0x171b9c, in that order). Of the 18 at 0xda, 17 are entries of the starting
+  stocks `dat_1719e4` in an order of their own and the 16th is 0x171a3c; the
+  fourth is stored twice. Stocks 5, 6, 7 and 17 are set to -1. 0x13fe04 turns
+  weapons on for all 16 worms (`field_94`, `field_98`, `field_90`) by stocks
+  20, 19 and 18.
+- The dword at 0x122 is the mission's points: 0x1401ba takes one off per second
+  of the round (50 ticks), but keeps half, and adds `field_64` plus 100 for
+  each of the first 4 worms with `field_18` set. The sum is kept at 0x172938.
 

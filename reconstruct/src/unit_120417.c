@@ -40,7 +40,6 @@ extern uint8_t dat_343f7c[0x400];
  * line from the font's second sheet. */
 extern int32_t dat_343c7c[32];
 
-extern int32_t dat_1745f2;
 
 /* Whether the line at the bottom of the view is shown. */
 extern int32_t dat_35909c;
@@ -52,7 +51,6 @@ extern char dat_161514[], dat_161526[], dat_16153b[],
     dat_1615da[], dat_1615f3[], dat_161616[], dat_16162e[], dat_161633[],
     dat_161638[], dat_16164c[], dat_161656[], dat_16165c[];
 
-extern void sub_13fd91(void);
 
 /* The lines that are changed while the cheat is on, and what each of three of
  * the lines of dat_171e0a reads with the cheat on and off. */
@@ -93,9 +91,6 @@ extern int32_t dat_1719e0;
  * half, a countdown, is used up (0x1231b4 clears it). And ticks until the
  * screen closes after an action. */
 extern int32_t dat_171f77, dat_171f7b, dat_171f7f;
-/* A second block of 0x12d8 bytes that can be saved, laid out as the one at
- * 0x1709e0 (inferred). */
-extern saved_t dat_357dbc;
 extern char dat_161706[], dat_161713[], dat_161720[];
 
 /* The eight lines of the ranking. */
@@ -132,19 +127,9 @@ extern char dat_34399c[];
 extern int32_t dat_17200f, dat_172013;
 extern char dat_1617f1[];
 
-/* The ten records of the rankings: a name, of which 8 characters are shown,
- * a number and a count of 25, shown as a percentage. */
-typedef struct {
-    char name[16];
-    int32_t field_10;
-    int32_t field_14;
-} rec171bb0_t;
-STATIC_ASSERT(rec171bb0_t_size, sizeof(rec171bb0_t) == 0x18);
-extern rec171bb0_t dat_171bb0[10];
-/* Their lines. */
+/* The lines of the ten records of the rankings that are shown. */
 extern char *dat_172017[10];
 
-extern void sub_140223(void);
 
 /* Ten lines of the screen of the challenge mode, and the five of the worm
  * options. */
@@ -180,9 +165,7 @@ extern char dat_172077[], dat_172091[], dat_1720ad[], dat_1720cb[],
     dat_17212f[];
 /* A line that takes the next password from its 19th character. */
 extern char *dat_17212b;
-extern int32_t dat_172938;
 extern char dat_1618ab[], dat_1618be[], dat_1618cf[], dat_1618eb[];
-extern void sub_1401ba(void);
 
 /* The text that takes an award's number, as an automatic array starts. */
 typedef struct {
@@ -216,7 +199,6 @@ extern uint8_t dat_200c30[];
 
 extern int32_t dat_16dd13;
 
-extern void sub_13fe80(int mission);
 
 /* Per side: how many worms it had after the last turn. */
 extern int32_t dat_34368c[4];

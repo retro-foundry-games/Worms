@@ -1317,13 +1317,31 @@ extern rec171a50_t dat_171a50[];
 extern int32_t dat_172794[4];
 /* 0x1167a4: writes a file; exits if it cannot be opened. */
 int sub_1167a4(const char *name, const void *data, int length);
+/* A record of the rankings of the challenge mode: a name, of which 8
+ * characters are used, a score and the number of a mission from 1, shown as a
+ * percentage of 25. The screen shows 10; the 11th takes a new entry before
+ * 0x14013c sorts. */
+typedef struct {
+    char name[16];
+    int32_t field_10;
+    int32_t field_14;
+} rec171bb0_t;
+STATIC_ASSERT(rec171bb0_t_size, sizeof(rec171bb0_t) == 0x18);
+/* 0x171bb0: the last 11 records of the saved block. */
+extern rec171bb0_t dat_171bb0[11];
+
 /* The 0x12d8 bytes from 0x1709e0 are saved to a file, loaded from one and
- * set to defaults as one block: dat_1709e0 to dat_1719e4 and more lie in it.
- * It is one object, which is not typed as such yet (docs/structures.md); this
+ * set to defaults as one block: dat_1709e0 to dat_171bb0 lie in it. It is one
+ * object, of which only the end is typed yet (docs/structures.md); this
  * stands for it where it is copied whole. */
 typedef struct {
-    uint8_t bytes[0x12d8];
+    uint8_t bytes[0x11d0];
+    rec171bb0_t ranking[11];
 } saved_t;
+STATIC_ASSERT(saved_t_whole, sizeof(saved_t) == 0x12d8);
+/* 0x357dbc: a second block laid out as the one at 0x1709e0, which 0x13fd79
+ * and 0x13fd91 copy to and from it. */
+extern saved_t dat_357dbc;
 /* 0x16f708: that block's defaults. */
 extern saved_t dat_16f708;
 /* 0x1719d4: a setting of 0 to 10 that 0x13af91 takes as 1000 a step above
@@ -1379,26 +1397,61 @@ extern char dat_161651[];
 /* 0x171a44: a switch of the options (the last of the first page). */
 extern int32_t dat_171a44;
 
-/* The 25 challenge missions. The constants at 0x13feb7 to 0x14012b read
- * more of a record than is typed here. */
+/* The 25 challenge missions. 0x13fe80 takes a mission's options and the
+ * team it brings, which becomes team 19 of dat_1709e0. */
 #pragma pack(1)
 typedef struct {
     int32_t number;
     char *title;
     char *text[8];
     char *name;
-    uint8_t field_2c[0xd6 - 0x2c];
+    int32_t field_2c;           /* dat_1719c0 */
+    int32_t field_30;           /* 0x13fda5's n for the first side's team */
+    int32_t field_34;           /* the same for team 19 */
+    int32_t flag;               /* dat_171a50[19] */
+    char flag_name[8];
+    char team_name[5][0x12];    /* dat_1709e0[19].name */
+    int32_t field_9e;           /* dat_171778[19] */
+    int32_t field_a2;           /* dat_171778 of the first side's team */
+    int32_t field_a6;           /* dat_171728[19] */
+    int32_t field_aa[11];       /* options of the second page */
     char *password;
-    uint8_t field_da[0x126 - 0xda];
+    int32_t field_da[18];       /* the stocks of weapons, and dat_171a3c */
+    int32_t field_122;          /* the points, which the round's seconds
+                                   lessen (0x1401ba) */
 } mission_t;
 #pragma pack()
 STATIC_ASSERT(mission_t_size, sizeof(mission_t) == 0x126);
 STATIC_ASSERT(mission_t_name, offsetof(mission_t, name) == 0x28);
+STATIC_ASSERT(mission_t_team, offsetof(mission_t, team_name) == 0x44);
+STATIC_ASSERT(mission_t_options, offsetof(mission_t, field_aa) == 0xaa);
 STATIC_ASSERT(mission_t_password, offsetof(mission_t, password) == 0xd6);
+STATIC_ASSERT(mission_t_points, offsetof(mission_t, field_122) == 0x122);
 /* 0x17293c: 25 records, up to 0x1745f2. */
 extern mission_t dat_17293c[25];
-/* 0x1745f6: the mission chosen, from 0. */
+/* 0x172938: the points of the challenge mode. */
+extern int32_t dat_172938;
+/* 0x12300b: saves dat_357dbc to the settings' file. Returns 0. */
+int sub_12300b(void);
+/* 0x1745f2: set once 0x13fe80 has put the settings away in dat_357dbc;
+ * 0x120d73 then brings them back. 0x1745f6: the mission chosen, from 0. */
+extern int32_t dat_1745f2;
 extern int32_t dat_1745f6;
+/* 0x13fd79, 0x13fd91: copy the saved block to dat_357dbc, and back. */
+void sub_13fd79(void);
+void sub_13fd91(void);
+/* 0x13fda5: of a team's five names keeps those up to number n. */
+void sub_13fda5(int team, int n);
+/* 0x13fe04: turns on three weapons for all worms, by their options. */
+void sub_13fe04(void);
+/* 0x13fe80: sets the game up for a mission. */
+void sub_13fe80(int mission);
+/* 0x14013c: sorts the rankings. */
+void sub_14013c(void);
+/* 0x1401ba: adds a won mission's points to dat_172938. */
+void sub_1401ba(void);
+/* 0x140223: puts dat_172938 into the rankings of dat_357dbc and saves it. */
+void sub_140223(void);
 /* 0x16157f: "CHALLENGE MODE". */
 extern char dat_16157f[];
 

@@ -542,3 +542,31 @@ it works on the game's state, teams and screen, and its calls into the runtime
 match 10.0a's `CLIB3R.LIB` (`fflush` at 0x14b8e0 too), so the layer from
 0x13d102 is the game's own (inferred); whether the serial driver under it was
 taken from elsewhere is not known.
+
+## The unit at 0x13fd79, and the end of the game's C
+
+`unit_13fd79.c` (0x13fd79-0x1402c9) puts the saved settings away and brings
+them back around the challenge mode, sets a mission up and keeps that mode's
+points and rankings: eight functions, all `MATCH`. 0x13fd91 ends in a jump
+into 0x13fd79's `rep movsd` and pops, so the two are one object. No other jump
+was found between this code and anything else, in either direction.
+
+**Whether it is the network object's is not shown.** The network game's last
+functions, 0x13fcba and 0x13fd6a, end in their own `ret`, and 0x13fd79 follows
+at once with nothing to do with the network. Three zeros follow 0x1402c8, up to
+0x1402cc. Its flags do not tell either: `-ox`, as the network object's, and
+`-oax` both match all eight. `-oneatx` loses six.
+
+**0x1402cc-0x14a28a is hand-written assembly** (inferred), and is left out.
+Cut after each `ret`, every piece but one starts a routine with `pushad`
+(0x1402cc, 0x142cf0, 0x1474d9, 0x1475a1 and 0x14748d after a `push ebp; mov
+ebp, esp` frame); the one, 0x147555, is the rest of 0x1474d9. 0x1402cc and
+those with it write into their own instructions (0x140313 stores into the
+displacement of the `mov` at 0x140398), take an `addr16 lea`, and set their
+loops off with `jmp`s to the next instruction; none of it is Watcom's output.
+They are the blitters and screen copies that units declare `extern`, two of
+them `__cdecl`. 0x1474d9 is not in the code map. A linear disassembly of the
+range has no call or jump that leaves it, and it holds no run of 12 or more
+printable bytes, so no text names who wrote it. The runtime starts at
+0x14a28a, so **no compiled code of the game follows 0x1402c9**.
+

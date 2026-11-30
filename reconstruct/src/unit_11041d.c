@@ -88,7 +88,6 @@ extern int32_t dat_3354ec, dat_3354f8;
 
 extern void sub_126d38(void);
 extern void sub_131f07(void);
-extern void sub_13fe04(void);
 extern void sub_14744a(const uint8_t *src, uint8_t *dst);
 extern char dat_16049a[];
 extern char dat_1604a1[];

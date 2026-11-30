@@ -1310,6 +1310,26 @@ disassembly past the `ret` shows it.
   reads of the counter, with the store of it to 0x37fb28 moved ahead of the
   test.
 
+## 67. A load after a loop is printed inside it
+
+- Seen at 0x13fe80: the byte loop at 0x1400bb-0x1400fc ends, and then 0x1400fe
+  loads EAX from 0x171d3c (the side's team, for the store at 0x14010f and the
+  call at 0x140116). kuna prints `v6 = dat_171d3c;` as the last statement of
+  the loop's body. It gives the same value here, but reads as part of the loop.
+- Workaround: place a statement by its address in the disassembly.
+- Idea: do not sink a load from a loop's exit block into the body.
+
+## Recurrences in the saved settings and missions (0x13fd79-0x1402c9)
+
+- 0x13fe80 (of 16 and 66): `sub_120fde(sub_13fd91(),v5)`, two calls of
+  functions that take and return nothing; `dat_172938 = v5` is the 0 of the
+  register just tested.
+- 0x140223 (of 16): the function prints with two parameters and
+  `sub_12300b(v3,a1,0)`; neither function takes any. The bytes copied through
+  DL print as merges into the invented `a1`.
+- 0x13fd79, 0x13fd91: both `rep movsd`s, the second of which is reached by a
+  jump into the first, print as the right `builtin_memcpy` each.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,
