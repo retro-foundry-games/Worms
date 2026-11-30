@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **678** | 123,318 | 81.1% | 52.0% |
+| Byte-matched (identical to the original) | **692** | 128,846 | 82.8% | 54.3% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **132** | 70,185 | 15.8% | 29.6% |
+| Reconstructed, not matched | **118** | 64,657 | 14.1% | 27.3% |
 | Not reconstructed yet | **26** | 43,593 | 3.1% | 18.4% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -95,6 +95,12 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
+- **14 matches depend on a function left out of its file:** `0x114847`'s C does
+  not match, and compiled in its place in `unit_11041d.c` it changes where the
+  shared epilogue is kept. It is compiled apart, in `unit_114847.c`, and only
+  declared there. The 14 show their own code, not that the whole file compiles
+  to the original's bytes (`docs/units.md`, *Which copy of the shared tail is
+  kept*).
 - **One file is compiled with a stand-in for data we may not include:** the
   object of `unit_120417.c` starts with 102 bytes of the game's own values.
   `bytematch.py` puts as many placeholder bytes there, checking that they move
