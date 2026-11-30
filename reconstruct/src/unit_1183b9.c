@@ -2557,8 +2557,7 @@ int sub_11d980(int worm)
     return frame;
 }
 
-/* 0x11da8d: returns what it puts in field_08, or 0 for a weapon without. The
- * original keeps the weapon in EDX and the value in EAX from the start. */
+/* 0x11da8d: returns what it puts in field_08, or 0 for a weapon without. */
 int sub_11da8d(int worm)
 {
     int sprite;
@@ -2572,6 +2571,7 @@ int sub_11da8d(int worm)
             sprite = 2;
         else
             sprite = 1;
+        dat_33706a.field_04d8[worm].field_08 = sprite;
         break;
     case 43:
         if (dat_33706a.field_1896 > 16)
@@ -2580,6 +2580,7 @@ int sub_11da8d(int worm)
             sprite = 45;
         else
             sprite = 44;
+        dat_33706a.field_04d8[worm].field_08 = sprite;
         break;
     case 6:
         if (dat_33706a.field_1896 > 16)
@@ -2588,6 +2589,7 @@ int sub_11da8d(int worm)
             sprite = 8;
         else
             sprite = 7;
+        dat_33706a.field_04d8[worm].field_08 = sprite;
         break;
     case 39:
         if (dat_33706a.field_1896 > 16)
@@ -2596,6 +2598,7 @@ int sub_11da8d(int worm)
             sprite = 41;
         else
             sprite = 40;
+        dat_33706a.field_04d8[worm].field_08 = sprite;
         break;
     case 47:
         if (dat_33706a.field_1896 > 16)
@@ -2604,6 +2607,7 @@ int sub_11da8d(int worm)
             sprite = 49;
         else
             sprite = 48;
+        dat_33706a.field_04d8[worm].field_08 = sprite;
         break;
     case 16:
         sprite = 17;
@@ -2613,11 +2617,9 @@ int sub_11da8d(int worm)
             else if (dat_33706a.field_1896 < -16)
                 sprite = 18;
         }
+        dat_33706a.field_04d8[worm].field_08 = sprite;
         break;
-    default:
-        return sprite;
     }
-    dat_33706a.field_04d8[worm].field_08 = sprite;
     return sprite;
 }
 

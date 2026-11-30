@@ -1271,22 +1271,21 @@ void sub_111fc8(void)
     dat_16f378 = 0;
 }
 
-/* 0x1121b2: moves *shown towards *total and marks the bar for redrawing.
- * Step registers and the timeout store's scheduling still differ. */
+/* 0x1121b2: moves *shown towards *total, by full * rate * 2 / 100, and marks
+ * the bar for redrawing. */
 void sub_1121b2(int32_t *shown, int32_t *total, int slot, uint8_t *dst, int pitch, int rate,
                 int full)
 {
-    int step;
     int width;
 
-    step = full * (rate * 2) / 100;
+    rate = full * (rate * 2) / 100;
     if (*shown != *total) {
         if (*shown < *total) {
-            *shown += step;
+            *shown += rate;
             if (*shown > *total)
                 *shown = *total;
         } else {
-            *shown -= step;
+            *shown -= rate;
             if (*shown < *total)
                 *shown = *total;
         }
