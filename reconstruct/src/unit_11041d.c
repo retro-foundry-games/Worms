@@ -2652,10 +2652,10 @@ void sub_114817(void)
     dat_16dd4b = 176;
 }
 
-/* 0x114847: takes the entry under the cursor, if it may be taken. Extra saved
- * registers differ, and its final sound call and exits tail-merge into
- * 0x114737; the original keeps its own. Reordering the locals did not resolve
- * that. */
+/* 0x114847: takes the entry under the cursor, if it may be taken. Ours saves
+ * ESI and EBP besides and has `icon` and `weapon` in other registers; its final
+ * sound call and exits tail-merge into 0x114737, where the original keeps its
+ * own. That puts the unit's shared epilogue in 0x114737, not 0x11138d. */
 void sub_114847(void)
 {
     int icon;

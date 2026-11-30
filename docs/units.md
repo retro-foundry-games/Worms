@@ -175,7 +175,10 @@ everything from 0x1203b1 to at least 0x127ce5 in one translation unit.
 Watcom aligns a jump table to 4 from the start of the object's code, whose
 segment is byte aligned: the jump tables of this stretch (0x1224fd to 0x1241c1,
 and 0x126959 further on) are at 1 modulo 4, as 0x1203b1 is. (Those of the unit
-at 0x11017c are at 0 modulo 4, as its start is.)
+at 0x11017c are at 0 modulo 4, as its start is.) Our object starts at 0x120417,
+without those values, so each of our tables gets 2 bytes of filler more or
+less than the original's, and no jump across one has the original's distance
+whatever the lengths of the functions between.
 
 `unit_120417.c` holds 0x120417-0x127dac of it. 0x126f6c, 0x127616 and the
 routines after them jump to its epilogues (0x127ce5 to 0x1207a4). The code map
@@ -247,8 +250,11 @@ with 0x11041d-0x113216, or with any prefix of the merged file ending at or
 before 0x114817, the jumps reach the copy in 0x11158f; with all of
 0x11041d-0x114de0 they reach one in 0x114737. With the file to 0x1160a9 they
 reach copies in 0x114737 or 0x114847. So 0x112904 and 0x113b8e, which
-differ only in those jumps, cannot match while the copy is elsewhere. What
-chooses the copy is not known; 0x11138d and 0x11158f do not match yet.
+differ only in those jumps, cannot match while the copy is elsewhere. With the
+whole file, 0x114847 decides it: ours saves ESI and EBP besides, merges its
+final sound call and exits into 0x114737's, and the copy goes with that longer
+tail. With 0x114847 or 0x114737 reduced to a declaration the copy is in
+0x11138d and twelve more functions match (docs/bytematching.md).
 
 In `unit_1183b9.c` the copy to keep, in 0x118413, moved to 0x11a21b once
 0x11bafe or 0x11bd19 followed. The original's two functions do not save EDI
