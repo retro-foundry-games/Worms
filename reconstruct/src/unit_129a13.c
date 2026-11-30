@@ -8,10 +8,6 @@
 
 #include "worms.h"
 
-/* 320-wide sheets, and the bounds between which a picture's address makes
- * 0x129ee3 read the picture mirrored, from the sheet at 0x201db0. */
-extern uint8_t dat_201db0[], dat_26edf0[];
-
 /* 0x129a13: makes the landscape of the number `seed`, which chooses its theme
  * too, of 10 or, without dat_171ba4, of 14; with dat_16f3a8 not below 0, only
  * that theme will do, and dat_16f3a4 is set for another. Then, if the options
@@ -203,13 +199,13 @@ void sub_129ee3(int bit, const uint8_t *picture, int x, int y)
     width = 16;
     if (x + 16 > 960)
         width = 16 - (x - 944);
-    if (picture >= dat_26edf0 && picture < dat_2ac1f0) {
+    if (picture >= dat_26edf0[0] && picture < dat_2ac1f0) {
         if (x < 0) {
             width += x;
             picture += x;
             x = 0;
         }
-        row = dat_201db0 + (picture - dat_26edf0);
+        row = dat_201db0[0] + (picture - dat_26edf0[0]);
         for (j = y; j < y + height; j++) {
             for (i = x; i < x + width; i++) {
                 if (row[15 - (i - x)] != 128)

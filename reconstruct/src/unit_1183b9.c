@@ -52,16 +52,15 @@ int sub_1183b9(int x)
     return (320 - result) * 255 / 320;
 }
 
-/* 0x118413: announces each team whose worms have no energy left, once. The
- * original enters the inner loop at its test; ours does not, and is 2 bytes
- * longer. */
+/* 0x118413: announces each team whose worms have no energy left, once. */
 void sub_118413(void)
 {
     int team, i, energy;
 
     for (team = 0; team < dat_16dcd3; team++) {
         energy = 0;
-        for (i = 0; i < 4; i++)
+        i = 0;
+        for (; i < 4; i++)
             energy += dat_33706a.field_04d8[team * 4 + i].field_64;
         if (energy == 0 && dat_33706a.field_1af2[team] == 0) {
             dat_33706a.field_1af2[team] = 1;
@@ -279,8 +278,7 @@ void sub_118975(void)
 
 /* 0x118a3e: the next worm that is in the game and has field_7c clear: teams in
  * turn after field_187a, each from the worm after its field_19e2. The current
- * worm if there is none. The original enters both loops at their tests and ends
- * in a jump to the epilogue in 0x118413. */
+ * worm if there is none. */
 int sub_118a3e(void)
 {
     int team, member, worm, found;
@@ -288,10 +286,12 @@ int sub_118a3e(void)
 
     found = -1;
     team = dat_33706a.field_187a;
-    for (i = 0; i < 4; i++) {
+    i = 0;
+    for (; i < 4; i++) {
         team = (team + 1) & 3;
         member = dat_33706a.field_19e2[team];
-        for (j = 0; j < 4; j++) {
+        j = 0;
+        for (; j < 4; j++) {
             member = (member + 1) & 3;
             worm = member + team * 4;
             if (dat_33706a.field_04d8[worm].field_18 != 0
@@ -306,19 +306,20 @@ int sub_118a3e(void)
 }
 
 /* 0x118ac6: makes that worm the current one and its team field_187a, and
- * remembers it in field_19e2. The original enters both loops at their tests and
- * ends in a jump into 0x118a3e. */
+ * remembers it in field_19e2. */
 void sub_118ac6(void)
 {
     int team, member, worm, found;
-    int i, j;
+    int j, i;
 
     found = -1;
     team = dat_33706a.field_187a;
-    for (i = 0; i < 4; i++) {
+    i = 0;
+    for (; i < 4; i++) {
         team = (team + 1) & 3;
         member = dat_33706a.field_19e2[team];
-        for (j = 0; j < 4; j++) {
+        j = 0;
+        for (; j < 4; j++) {
             member = (member + 1) & 3;
             worm = member + team * 4;
             if (dat_33706a.field_04d8[worm].field_18 != 0
@@ -2939,21 +2940,20 @@ void sub_11e490(int worm, int n)
 }
 
 /* 0x11e6d6: every third call, draws another piece into the landscape under a
- * rising worm. The original has `picture` in ESI and `x` in EDI, ours the
- * other way round. */
+ * rising worm. */
 void sub_11e6d6(int worm)
 {
     const uint8_t *picture;
-    int x, y;
+    int left, x, y;
 
     if (dat_33706a.field_04d8[worm].field_30 == 1) {
         picture = dat_201db0[688] + 304;
-        x = -4;
+        left = -4;
     } else {
         picture = dat_26edf0[688] + 304;
-        x = -12;
+        left = -12;
     }
-    x += dat_33706a.field_04d8[worm].field_20 / 512;
+    x = dat_33706a.field_04d8[worm].field_20 / 512 + left;
     y = dat_33706a.field_04d8[worm].field_24 / 512 - 15;
     if (dat_33706a.field_1a72 == 0
         && dat_33706a.field_04d8[worm].field_14 < 0)
@@ -3369,10 +3369,7 @@ void sub_11f6a8(int worm)
 
 /* 0x11f765: counts field_1916 down, and looks over the worms still in the
  * game: the first at animation 10 starts it again, with a call of 0x11825b,
- * and ends the loop; those before it without energy have field_78 set. The
- * original enters the loop by a jump to its test and ends in its own epilogue;
- * ours tests at the top and leaves by a jump to another one. No ordinary loop
- * form tried gives the original's. */
+ * and ends the loop; those before it without energy have field_78 set. */
 void sub_11f765(void)
 {
     int i;
@@ -3382,7 +3379,7 @@ void sub_11f765(void)
         dat_33706a.field_1916--;
     }
     i = 0;
-    while (i < 16) {
+    for (; i < 16; i++) {
         if (dat_33706a.field_04d8[i].field_18 != 0) {
             if (dat_33706a.field_04d8[i].field_04 == 10) {
                 sub_11825b();
@@ -3393,7 +3390,6 @@ void sub_11f765(void)
                 dat_33706a.field_04d8[i].field_78 = 1;
             }
         }
-        i++;
     }
 }
 

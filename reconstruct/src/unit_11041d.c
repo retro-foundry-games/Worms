@@ -2102,8 +2102,9 @@ void sub_113896(void)
     }
 }
 
-/* 0x113934: clears what a round leaves behind. Some fills become __STOSB or
- * __STOSD, and register allocation and the epilogue reached differ. */
+/* 0x113934: clears what a round leaves behind. Kept, not matched: only its
+ * last jump differs, into the copy of the shared epilogue that ours keeps
+ * elsewhere (0x114847). */
 void sub_113934(void)
 {
     int i;
@@ -2122,7 +2123,8 @@ void sub_113934(void)
     sub_129eb7();
     sub_113635();
     sub_11267e();
-    for (i = 0; i < 0x3200; i++)
+    i = 0;
+    for (; i < 0x3200; i++)
         dat_1c5150[i] = 0x80;
     dat_3354d4 = 0x50000;
     sub_111c5c();
@@ -2134,7 +2136,8 @@ void sub_113934(void)
     dat_33706a.field_1986 = 0;
     dat_33706a.field_198a = 0;
     dat_33706a.field_199a = 1;
-    for (i = 0; i < 4; i++)
+    i = 0;
+    for (; i < 4; i++)
         dat_33706a.field_1af2[i] = 0;
     for (i = 0; i < 10; i++)
         dat_33706a.field_0000[i].field_00 = 0;
@@ -2145,9 +2148,11 @@ void sub_113934(void)
         dat_33706a.field_1368[i].field_00 = 0;
     for (i = 0; i < 5; i++)
         dat_33706a.field_1154[i].field_00 = 0;
-    for (i = 0; i < 8; i++)
+    i = 0;
+    for (; i < 8; i++)
         dat_1fd090[i] = 0;
-    for (i = 0; i < 8; i++)
+    i = 0;
+    for (; i < 8; i++)
         dat_35b5b0[i] = 0;
     for (i = 0; i < 128; i++)
         dat_35a9b0[i].x = 0;
@@ -2568,8 +2573,7 @@ void sub_1145d4(void)
 }
 
 /* 0x114662: takes the first of 19 entries whose weapon the team has, or the
- * skipped turn. The loop's initial jump and fallback register allocation
- * differ. */
+ * skipped turn. */
 void sub_114662(void)
 {
     int saved;
@@ -2577,10 +2581,12 @@ void sub_114662(void)
 
     saved = dat_17278c;
     dat_17278c = 1;
-    for (i = 0; i < 19; i++) {
+    i = 0;
+    for (; i < 19; i++) {
         if (dat_33706a.field_1208[dat_33706a.field_187a * 22 + dat_16f3b4[i].weapon] != 0) {
             dat_16f3b4[i].select();
-            break;
+            dat_17278c = saved;
+            return;
         }
     }
     if (i == 19) {

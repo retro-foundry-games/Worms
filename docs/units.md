@@ -254,7 +254,8 @@ differ only in those jumps, cannot match while the copy is elsewhere. With the
 whole file, 0x114847 decides it: ours saves ESI and EBP besides, merges its
 final sound call and exits into 0x114737's, and the copy goes with that longer
 tail. With 0x114847 or 0x114737 reduced to a declaration the copy is in
-0x11138d and twelve more functions match (docs/bytematching.md).
+0x11138d and twelve more functions match (docs/bytematching.md), and with
+0x114847 so reduced 0x113934 too.
 
 In `unit_1183b9.c` the copy to keep, in 0x118413, moved to 0x11a21b once
 0x11bafe or 0x11bd19 followed. The original's two functions do not save EDI
@@ -546,6 +547,32 @@ it works on the game's state, teams and screen, and its calls into the runtime
 match 10.0a's `CLIB3R.LIB` (`fflush` at 0x14b8e0 too), so the layer from
 0x13d102 is the game's own (inferred); whether the serial driver under it was
 taken from elsewhere is not known.
+
+## Joins of neighbouring files tested
+
+Each joined copy holds the files' texts after their includes, includes merged,
+compared function by function with the files apart.
+None gained a match, so the files stay apart:
+
+| files joined | flags | result |
+| --- | --- | --- |
+| `unit_11041d.c`, `unit_1160a9.c` (and `unit_116d51.c`) | `-ox -bt=dos` | 0x11666b and 0x116bbf lost (and 0x117e20, 0x1180c2) |
+| `unit_1160a9.c`, `unit_116d51.c` | `-oax -bt=dos` or `-ox -bt=dos` | no status changes |
+| `unit_116d51.c`, `unit_1183b9.c` (and `unit_1160a9.c`) | `-oax` or `-ox` | 9 or more lost, 0x117e20, 0x1180c2, 0x11b566 and 0x11cfe9 among them |
+| `unit_120417.c`, `unit_127dac.c` | `-ox` | no status changes; with `unit_128021.c` too, 0x128055 lost |
+| `unit_128258.c`, `unit_129a13.c` (with `unit_128021.c`, `unit_127dac.c` or `unit_12a0c2.c`) | `-ox` | 0x129ee3 lost, 2 bytes short; with `unit_12a0c2.c` 35 of its matches lost |
+| `unit_129a13.c`, `unit_12a0c2.c` | `-ox` | no status changes |
+| `unit_1354cc.c`, `unit_138ecc.c` | `-ox` | 0x138d93 lost to the judge (below); 0x138ecc then differs only in one jump table entry, into 0x1383eb's epilogue, 1 byte off |
+| `unit_13c675.c`, `unit_13ded3.c`, `unit_13fd79.c` | `-ox` | 0x13fda5 and 0x14013c lost; `unit_13ded3.c` and `unit_13fd79.c` alone lose 0x14013c |
+
+In the join of `unit_1354cc.c` and `unit_138ecc.c` our 0x138d93 runs on over
+the padding and the words of 0x138ecc's `repne scasw` table, which have no
+fixup to cut at. A judge that takes bytes after a function's span as data when
+the original's `DATA` follows there and ours equal it after padding (ours pads
+with `8bc0`, the original with `8d4000`) keeps 0x138d93's match; the judge
+in `tools/` has no such rule. The padding's length says our code ahead of the
+table is 1 byte off modulo 4 from the original's, which is also the 1 byte of
+0x138ecc's table entry: a length among the unit's `DIFF` functions.
 
 ## Routines with no C
 
