@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **711** | 136,456 | 85.0% | 57.6% |
+| Byte-matched (identical to the original) | **714** | 136,902 | 85.4% | 57.7% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **111** | 59,213 | 13.3% | 25.0% |
+| Reconstructed, not matched | **108** | 58,767 | 12.9% | 24.8% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -103,10 +103,12 @@ wrong prototype.
   original's bytes (`docs/units.md`).
 - **12 routines are C with assembly macros** (inferred): the timer, seven of
   the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
-  `popfd`, the DSP waits and a byte rotate are `#pragma aux` macros in
-  `reconstruct/src/asm.h`, which the judge's ban on inline assembly does not
-  see. **5 matches use them:** `0x1161e6`, `0x13a138`, `0x13c8d3`, `0x13c926`
-  and `0x13caee`. The other 7 do not match.
+  `popfd`, the DSP waits, a port write and a byte rotate are `#pragma aux`
+  macros in `reconstruct/src/asm.h`, which the judge's ban on inline assembly
+  does not see; the two DSP macros load their status port from the game's
+  variable. **8 matches use them:** `0x1161e6`, `0x13a0d5`, `0x13a138`,
+  `0x13a500`, `0x13aa9a`, `0x13c8d3`, `0x13c926` and `0x13caee`. The other 4
+  (`0x13a207`, `0x13a594`, `0x13adca`, `0x13cc00`) do not match.
 - **One file is compiled with a stand-in for data we may not include:** the
   object of `unit_120417.c` starts with 102 bytes of the game's own values.
   `bytematch.py` puts as many placeholder bytes there, checking that they move
