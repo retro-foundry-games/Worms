@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **714** | 136,902 | 85.4% | 57.7% |
+| Byte-matched (identical to the original) | **719** | 137,364 | 86.0% | 57.9% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **108** | 58,767 | 12.9% | 24.8% |
+| Reconstructed, not matched | **103** | 58,305 | 12.3% | 24.6% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -103,12 +103,18 @@ wrong prototype.
   original's bytes (`docs/units.md`).
 - **12 routines are C with assembly macros** (inferred): the timer, seven of
   the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
-  `popfd`, the DSP waits, a port write and a byte rotate are `#pragma aux`
+  `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
   macros in `reconstruct/src/asm.h`, which the judge's ban on inline assembly
   does not see; the two DSP macros load their status port from the game's
-  variable. **8 matches use them:** `0x1161e6`, `0x13a0d5`, `0x13a138`,
-  `0x13a500`, `0x13aa9a`, `0x13c8d3`, `0x13c926` and `0x13caee`. The other 4
-  (`0x13a207`, `0x13a594`, `0x13adca`, `0x13cc00`) do not match.
+  variable. 4 of the 12 (`0x13a207`, `0x13a594`, `0x13adca`, `0x13cc00`) do
+  not match.
+- **9 matches use those macros:** `0x116210`, `0x1161e6`, `0x13a0d5`,
+  `0x13a138`, `0x13a500`, `0x13aa9a`, `0x13c8d3`, `0x13c926` and `0x13caee`.
+- **`volatile` on the original's evidence alone:** the timer interrupt's
+  counters and the first key buffer's positions are not shared with an
+  interrupt as the rule asks, and are `volatile` by the project's choice
+  (`docs/bytematching.md`, Rules). `0x11628d`, `0x11634e`, `0x116379` and
+  `0x116485` match by it, and `0x116210` needs it with its macro.
 - **One file is compiled with a stand-in for data we may not include:** the
   object of `unit_120417.c` starts with 102 bytes of the game's own values.
   `bytematch.py` puts as many placeholder bytes there, checking that they move
