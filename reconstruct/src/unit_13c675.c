@@ -12,7 +12,8 @@
  *
  * Left out, as their pushfd, cli and popfd are not C (docs/units.md): 0x13c8d3
  * (puts a byte), 0x13c926 (takes one), 0x13caee (sends a packet) and 0x13cc00
- * (takes one). What ties it: functions as far as 0x13f8b9 end in jumps into
+ * (takes one). For 0x13cc00 bytematch.py compiles a placeholder, as the
+ * matches of functions that jump into its end need one there. What ties it: functions as far as 0x13f8b9 end in jumps into
  * 0x13cc00's end (0x13cd60, 0x13cd63, 0x13cd64), 0x13d526 and 0x13d566 into
  * 0x13d062's (0x13d0fc), and 0x13da2b, 0x13daf9 and 0x13e7b1 into 0x13e372's
  * (0x13e548, 0x13e54d). What jumps into 0x13cc00's end cannot match: those
@@ -168,9 +169,7 @@ int sub_13c962(const netframe_t *frame)
 
 /* 0x13c9fb: unpacks the packet at 0x37f188 into frame and returns 13, a
  * frame's size. The number's other bytes are those of the last frame's
- * (0x37fb35), one 256 higher if the low byte is less than that one's.
- * Differs only in its end: the original jumps into 0x13cc00's end, which is
- * not in C; ours has its own pops. */
+ * (0x37fb35), one 256 higher if the low byte is less than that one's. */
 int sub_13c9fb(netframe_t *frame)
 {
     unsigned int i;
@@ -701,8 +700,7 @@ int sub_13d640(int a, int b)
 }
 
 /* 0x13d68f: puts the machines in the order of their addresses, with each one's
- * place and who is first. Kept, not matched: it ends in a jump into
- * 0x13cc00's end. */
+ * place and who is first. */
 void sub_13d68f(void)
 {
     int i, j, swapped, machine;
@@ -943,9 +941,8 @@ int sub_13dc89(void)
     return sub_139873(dat_37fcf8);
 }
 
-/* 0x13dc93: asks IPX for this machine's address (function 9) and puts it
- * first in the table. Kept, not matched: it ends in a jump into 0x13cc00's
- * end. */
+/* 0x13dc93: asks IPX for this machine's address (function 9) and puts it first
+ * in the table. */
 void sub_13dc93(void)
 {
     dpmiregs_t real;
@@ -1129,8 +1126,7 @@ extern char dat_161f96[], dat_161fbf[], dat_161fe8[];
 extern int32_t dat_172931;
 extern uint32_t dat_1727f4;
 
-/* 0x13ded3: prints the settings. Kept, not matched: it
- * differs only in its jumps into 0x13cc00's end. */
+/* 0x13ded3: prints the settings. */
 void sub_13ded3(void)
 {
     if (!dat_1727c8) {
@@ -1146,8 +1142,7 @@ void sub_13ded3(void)
 }
 
 /* 0x13df69: takes the settings from NETINFO and prints them; 0 if there is no
- * such variable. Kept, not matched: it differs only in its
- * jumps into 0x13cc00's end. */
+ * such variable. */
 int sub_13df69(void)
 {
     char *value;
@@ -1219,9 +1214,7 @@ int sub_13df69(void)
 }
 
 /* 0x13e1ca: a check byte of the net configuration file: 0 when none is named
- * or there is no memory for it, 1 when it cannot be opened, else 2 or more.
- * Kept, not matched: it differs only in its last jump, into
- * 0x13cc00's end. */
+ * or there is no memory for it, 1 when it cannot be opened, else 2 or more. */
 int sub_13e1ca(void)
 {
     uint8_t *data;
@@ -1290,13 +1283,12 @@ void sub_13e2fd(int machine)
     printf(dat_161d6f, dat_37f148[machine]);
 }
 
-/* 0x13e372: sends and takes frames with the keys 0xd72b524d until -W's
- * seconds are over. Each carries a random number in number, the seconds left
- * in field_8 and the configuration file's check byte in field_9; the least
+/* 0x13e372: sends and takes frames with the keys 0xd72b524d until -W's seconds
+ * are over. Each carries a random number in number, the seconds left in
+ * field_8 and the configuration file's check byte in field_9; the least
  * seconds heard are taken, and a key pressed leaves 1. Then orders the
  * machines, takes the first one's number as the seed and compares the check
- * bytes. Kept, not matched: it differs only in its last
- * jump, into 0x13cc00's end. */
+ * bytes. */
 void sub_13e372(void)
 {
     int last_seconds;
@@ -1369,13 +1361,11 @@ void sub_13e372(void)
 }
 
 /* 0x13e555: sends -M_D's text, if any, by the serial port, printing it, then
- * waits for the ring to send to empty. A backslash starts a command: '.' prints
- * a message; '0' turns a spinner until a key is pressed and prints what has
- * come in; '1' to '9' wait that many seconds, or until a key, and print what
- * has come in; '\\', 'E', 'N' and 'R' send a backslash, '=', a line feed and
- * a carriage return. Kept, not matched: the original jumps into 0x13cc00's
- * end; it differs only there, ours having the pops at its
- * own end. */
+ * waits for the ring to send to empty. A backslash starts a command: '.'
+ * prints a message; '0' turns a spinner until a key is pressed and prints what
+ * has come in; '1' to '9' wait that many seconds, or until a key, and print
+ * what has come in; '\\', 'E', 'N' and 'R' send a backslash, '=', a line feed
+ * and a carriage return. */
 void sub_13e555(void)
 {
     int i, c, until, received;
@@ -1475,10 +1465,7 @@ void sub_13e555(void)
  * takes a number of a byte, again if the other's frame has the same one; the
  * higher comes first, and the seed is made from both frames' numbers. players,
  * which the count printed is redrawn for, is set only when a frame with
- * another number comes: until then the original compares what EDI holds. Kept,
- * not matched: its only differing bytes are the distances
- * of its jumps into 0x13e372's end, 5 less because ours of 0x13e555, between
- * them, is 5 bytes longer. */
+ * another number comes: until then the original compares what EDI holds. */
 void sub_13e7b1(void)
 {
     int send;
@@ -1724,8 +1711,7 @@ void sub_13ee81(void)
 
 /* 0x13eeca: on the first machine, waits until every other's number has reached
  * its own, sending its frame again every -T ticks. The tick count is set back
- * if more than 50 have passed. Kept, not matched: it
- * differs only in its jumps into 0x13cc00's end. */
+ * if more than 50 have passed. */
 void sub_13eeca(void)
 {
     uint32_t send, start;
@@ -1774,8 +1760,7 @@ int sub_13efc4(int machine, int slot)
  * dat_3590a4), and gives the machines' places for the first four chosen in
  * machine 0's field_b. The second test of dat_171d1d is the original's. With
  * more than 4 bits set in dat_3590a4, the original writes past the four of
- * 0x17281c, as this does. The last loop counts in team. Kept, not matched: it
- * differs only in its jumps into 0x13cc00's end. */
+ * 0x17281c, as this does. The last loop counts in team. */
 void sub_13efe5(void)
 {
     uint32_t changed;
@@ -1929,10 +1914,8 @@ void sub_13f38f(const char *text)
 
 /* 0x13f3e3: scrolls the strip, a row a tick, up to where the text is, and runs
  * the message being typed: T when it is this machine's turn, the team it is
- * for (1 to 4, or A for all), the text, Enter to send and Esc to give up.
- * i and n each also count loops, three of each: the bytes need that sharing.
- * Kept, not matched: it differs only in its jumps into
- * 0x13cc00's end. */
+ * for (1 to 4, or A for all), the text, Enter to send and Esc to give up. i
+ * and n each also count loops, three of each: the bytes need that sharing. */
 void sub_13f3e3(void)
 {
     int i;
@@ -2102,8 +2085,7 @@ void sub_13f3e3(void)
  * mouse's movement of those 0x172818 has a bit for, and sends the sum in its
  * frame, with one key typed; bit 29 or 30 of a machine's keys (those that set
  * dat_3354e0 and dat_3354dc) has 0x13efe5 take more calls. The others send
- * theirs to it until its next frame comes. Kept, not matched: it differs only
- * in its last jump, into 0x13cc00's end. */
+ * theirs to it until its next frame comes. */
 void sub_13f8b9(void)
 {
     int dy;

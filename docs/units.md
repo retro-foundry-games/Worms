@@ -31,6 +31,7 @@ grade is for the boundary ahead of the file.
 
 `unit_114847.c` is no object of its own: it holds 0x114847 of `unit_11041d.c`'s,
 compiled apart until it matches (*Which copy of the shared tail is kept*).
+`unit_12a0c2.c` likewise holds 0x12a0c2 of `unit_129dd7.c`'s (*From 0x12a0c2*).
 
 Inside the files, the old cuts at 0x139915 and 0x13ded3 are one object each
 (0x13974d's initial values; jumps into 0x13cc00's and 0x13e372's ends), and
@@ -462,6 +463,21 @@ short), 0x12feca (3 long) and 0x13020c (1 short) cancelled; with 0x13020c and
 a jump into 0x12a0c2's `add esp, 0xc`. 0x12feca, 0x130989 and 0x133007 all end
 there and cannot match before 0x12a0c2 has its frame of 12 bytes.
 
+**0x12a0c2 is compiled apart**, in `unit_12a0c2.c`, and `unit_129dd7.c` only
+declares it. 0x1345ae's jumps into 0x12e692's exit (0x12e787) then reach
+it at the original's offset, and 0x1345ae matches; with 0x12a0c2 in the file
+they reach 3 bytes further on, and 0x1345ae differs only there. Its jumps into
+other functions reach the same function at the same offset as the original's.
+This match depends on 0x12a0c2 being left out of its object; nothing else of
+the file changes. 0x12a0c2 does not match (apart from the file it keeps its own
+exit, where the original jumps into 0x12a1eb's); once it matches in its place
+it goes back there and 0x1345ae must still match. No other single function of
+the round's `DIFF` ones, compiled apart, gains a match in its file without
+losing others: in `unit_120417.c` leaving out 0x12261c gains 0x122aa6,
+0x1238e2, 0x124127 and 0x124300 but loses 23 whose jumps cross it; in
+`unit_11041d.c`, `unit_1183b9.c`, `unit_129dd7.c`, `unit_1354cc.c` and
+`unit_13c675.c` some lose matches; the rest change nothing.
+
 ## The unit at 0x135490
 
 **An object's code begins at 0x135490.** The 60 bytes there, after 0x134f12's
@@ -600,11 +616,21 @@ loses 0x13d102, 0x13dc31, 0x13ee11, 0x13f225 and 0x13fcba, and `-4r` eight
 matches, 0x13d566 and 0x13e283 among them.
 
 `unit_13c675.c` holds it, 0x13c675-0x13fd79. Joined from two files
-(0x13c675-0x13ded3 and 0x13ded3-0x13fd79), it gains no `MATCH` and loses none,
-but the jumps of 0x13da2b into 0x13e372's end agree (it matches since 0x13daf9 has its length), and 0x13e7b1 differs only in the distance of its own two, by the 5
-bytes that ours of 0x13e555 is too long. What jumps into 0x13cc00's end cannot
-match; of those, 0x13c9fb, 0x13d68f, 0x13dc93, 0x13ded3, 0x13df69, 0x13e555,
-0x13eeca and 0x13f8b9 differ only there.
+(0x13c675-0x13ded3 and 0x13ded3-0x13fd79), it gained no `MATCH` and lost none,
+but the jumps of 0x13da2b into 0x13e372's end agree (it matches since 0x13daf9
+has its length).
+
+**What jumps into 0x13cc00's end is judged with a placeholder** (`PLACEHOLDERS`
+in `bytematch.py`): in 0x13cc00's place it compiles a function of no content
+with the routine's 362 bytes of code, six saved registers, 4-byte frame and
+exit. It does not compare the placeholder. It refuses the unit unless the
+length is the original's, the placeholder refers to nothing of the game's, no
+other function changes but in which identical exit its jumps reach and in calls
+to its start, and every jump into it reaches the instructions the original has
+at that offset, through to the `ret`. 13 matches depend on it: 0x13c9fb,
+0x13d68f, 0x13dc93, 0x13ded3, 0x13df69, 0x13e1ca, 0x13e372, 0x13e555,
+0x13e7b1, 0x13eeca, 0x13efe5, 0x13f3e3 and 0x13f8b9. 0x13cc00 itself is not
+reconstructed.
 
 The 0x13fcba and 0x13fd6a after 0x13f8b9 are the network game's (they use its
 globals: 0x172931, 0x37fb2c-0x37fb32, 0x37fcc8) and end in their own `ret`;
@@ -617,8 +643,8 @@ intrinsic of 10.0a's headers gives (`<i86.h>` has `_disable` and `_enable`,
 which do not restore), as 0x1161e6 does. The rest of them reads as compiled
 (0x13caee and 0x13cc00 rotate a checksum byte with `rol al,1`, which may be
 another such macro), so they are taken to be C with assembly macros
-(inferred). Because 0x13cc00 holds the copy of the pops that the others jump
-to, none of those can match until it is in C. 0x13c675, 0x13c6e0 and the
+(inferred). 0x13cc00 holds the copy of the pops that the others jump to
+(the placeholder above). 0x13c675, 0x13c6e0 and the
 handler 0x13c770 are compiled C: 0x13c675 and the handler match.
 
 The code map lists neither 0x13c770 (the handler, whose address 0x13c7c4

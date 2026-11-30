@@ -153,40 +153,9 @@ void sub_129ee3(int bit, const uint8_t *picture, int x, int y)
     }
 }
 
-/* 0x12a0c2: takes entry `bit`'s picture out of the cell map, if it is in it:
- * clears the bit in every cell under the 16x16 square at its place, clipped to
- * the landscape. Differs: the original keeps x on the stack and the height in
- * EAX, ours the height on the stack, and the cell loops' registers follow. */
-void sub_12a0c2(int bit)
-{
-    int i, j, x, y, width, height;
-    uint16_t mask;
-
-    if (dat_1fce90[bit].used != 0) {
-        x = dat_1fce90[bit].x;
-        dat_1fce90[bit].used = 0;
-        mask = (1 << bit) ^ 0xffff;
-        y = dat_1fce90[bit].y;
-        height = 16;
-        if (y < 0) {
-            height += y;
-            y = 0;
-        }
-        if (y + height > 400)
-            height -= y + height - 400;
-        width = 16;
-        if (x + 16 > 960)
-            width = 16 - (x - 944);
-        if (x < 0) {
-            width += x;
-            x = 0;
-        }
-        for (j = y / 2; j < (y + height - 1) / 2 + 1; j++) {
-            for (i = x / 2; i < (x + width - 1) / 2 + 1; i++)
-                dat_196350[j][i] &= mask;
-        }
-    }
-}
+/* 0x12a0c2 belongs here. Its C is in unit_12a0c2.c and only its declaration
+ * (worms.h) is compiled in this file: built here, 0x1345ae's jumps into
+ * 0x12e692's exit (0x12e787) land 3 bytes further on. */
 
 /* 0x12a1eb: keeps a worm's picture in the cell map up to date. It is in it if
  * the worm's x is not 0, its square at its saved place reaches the landscape,
@@ -4428,9 +4397,7 @@ void sub_133f4e(int x, int y)
  * less each tick, is 0, or on the key once field_20 is 484 or less: a blast
  * of 150 and twice the current worm's field_70 if its team's field_0f98 has
  * field_08 set, else of 75 and field_70. It is gone, too, left or right of
- * the landscape or below line 386, there with a splash. Differs: only in the
- * distances of its four jumps to 0x12e787, in 0x12e692, its returns (4
- * bytes). */
+ * the landscape or below line 386, there with a splash. */
 void sub_1345ae(void)
 {
     int y, x, way, i = 0;
