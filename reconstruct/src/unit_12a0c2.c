@@ -1,10 +1,22 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x12a0c2-0x12fd0c: part of a
- * long translation unit, which starts at 0x12a0c2 or earlier and goes on past
- * the end of this file (docs/units.md). In it: the worms' pictures in the cell
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x12a0c2-0x135490: a long
+ * translation unit, which starts at 0x12a0c2 or earlier and ends here
+ * (docs/units.md). In it, in address order: the worms' pictures in the cell
  * map, the game's keys, the instant replay (inferred), the view, the shots,
  * the particles, what a blast does to the worms and the pieces thrown out where
- * a shot hits. */
+ * a shot hits; what a blast leaves behind, the blasts' tick and a shot's end;
+ * the blasts' flashes and the ticks of field_0118 and field_0000; the drawing
+ * of field_0000 and field_1368, and a test and a copy of a picture at a place
+ * of the landscape; a piece put into the landscape where the pointer is (a
+ * girder, inferred), the pictures saved from under field_1154 and two box
+ * tests; what is dropped for the worms to collect (crates, inferred),
+ * field_1154; a line from the worm that it swings on (the rope, inferred),
+ * from (field_19a2, field_19a6) to (field_19aa, field_19ae) as asked for, with
+ * field_1936 for its length and dat_172210 for its angle, its tick and its
+ * drawing, and the entry of field_1768; and what starts that line in a second
+ * way, with field_193e 2, after a long enough fall, with the tick of the worm
+ * that hangs so. */
 /* wcc-flags: -zq -ox -s -5r */
+#include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 
@@ -2238,9 +2250,7 @@ extern int32_t dat_172258;
 
 /* 0x12f20d: throws the entries of field_0118 whose position is within size
  * pixels of the middle of the size by size square at (x, y) away from it, the
- * nearer the harder, and sets field_1996 if there was one. Differs: ours
- * adds up the squared distance in EAX, the original in EDI, which changes the
- * registers of the lines to the division. */
+ * nearer the harder, and sets field_1996 if there was one. */
 void sub_12f20d(int x, int y, int size)
 {
     int i, dx, dy, distance, push, larger;
@@ -2252,9 +2262,11 @@ void sub_12f20d(int x, int y, int size)
         if (dat_33706a.field_0118[i].field_00 != 0) {
             dx = (dat_33706a.field_0118[i].field_00 - x) / 512;
             dy = (dat_33706a.field_0118[i].field_04 - y) / 512;
-            distance = dx * dx + dy * dy;
+            distance = dx * dx;
+            distance += dy * dy;
             if (distance < size * size) {
-                push = (size * size - distance) * 50 / (size * size);
+                push = size * size - distance;
+                push = push * 50 / (size * size);
                 larger = sub_12dc03(dx, dy);
                 if (larger == 0) {
                     dy = -512;
@@ -2365,24 +2377,23 @@ void sub_12f526(const uint8_t *src, uint8_t *dst, int x, int y, int width,
 /* 0x12f62b: gives a set of particles the colours 65 to 68, then replaces them,
  * one after another, with those found in every second line from (x, y) down,
  * height lines, passing over 128 and the one found last. The colour found last
- * is read from set 0, whatever the set. Differs: ours keeps the number of the
- * one found last in EBP, the original in a second dword of its frame, and
- * other registers hold the four colours, the count and the pointers. */
+ * is read from set 0, whatever the set. */
 void sub_12f62b(int x, int y, int set, int height)
 {
     const uint8_t *pixel;
-    int line, count, last, colour;
+    int line, count, colour;
+    long last;
 
+    pixel = dat_2addb0 + y * 960 + x;
     dat_1fd0b0[set * 4] = 65;
     dat_1fd0b0[set * 4 + 1] = 66;
     dat_1fd0b0[set * 4 + 2] = 67;
     dat_1fd0b0[set * 4 + 3] = 68;
-    pixel = &dat_2addb0[y * 960 + x];
     count = 0;
     last = 0;
     for (line = 0; line < height && count < 4; line += 2) {
         colour = *pixel;
-        if (colour != 128 && colour != dat_1fd0b0[last]) {
+        if (colour != 128 && dat_1fd0b0[last] != colour) {
             dat_1fd0b0[set * 4 + count] = colour;
             last = count;
             count++;
@@ -2532,4 +2543,2110 @@ void sub_12fc28(int n)
     sub_12f526(dat_201db0[573] + 256, dat_2addb0,
                dat_33706a.field_1794[n].field_00 / 512 - 4,
                dat_33706a.field_1794[n].field_04 / 512 - 4, 61, 61, 320, 960);
+}
+
+/* 0x12fd0c: the same for a size from 32 to 49: 41 by 41, and 12 pieces. */
+void sub_12fd0c(int n)
+{
+    sub_12f62b(dat_33706a.field_1794[n].field_00 / 512 + 24,
+               dat_33706a.field_1794[n].field_04 / 512, n, 47);
+    sub_12f9ca(dat_33706a.field_1794[n].field_00 + 0x3000,
+               dat_33706a.field_1794[n].field_04 + 0x4000, n, 64);
+    sub_12f6c3(dat_33706a.field_1794[n].field_00 + 0x3000,
+               dat_33706a.field_1794[n].field_04 + 0x4000, n, 12);
+    sub_12f526(dat_201db0[545] + 200, dat_2addb0,
+               dat_33706a.field_1794[n].field_00 / 512 - 2,
+               dat_33706a.field_1794[n].field_04 / 512 + 6, 41, 41, 320, 960);
+}
+
+/* 0x12fdeb: the same for a size below 32: 25 by 25, half the particles and 8
+ * pieces. */
+void sub_12fdeb(int n)
+{
+    sub_12f62b(dat_33706a.field_1794[n].field_00 / 512 + 12,
+               dat_33706a.field_1794[n].field_04 / 512, n, 21);
+    sub_12f9ca(dat_33706a.field_1794[n].field_00 + 0x1800,
+               dat_33706a.field_1794[n].field_04 + 0x4000, n, 32);
+    sub_12f6c3(dat_33706a.field_1794[n].field_00 + 0x1800,
+               dat_33706a.field_1794[n].field_04 + 0x4000, n, 8);
+    sub_12f526(dat_201db0[545] + 168, dat_2addb0,
+               dat_33706a.field_1794[n].field_00 / 512 - 2,
+               dat_33706a.field_1794[n].field_04 / 512 + 10, 25, 25, 320, 960);
+}
+
+/* 0x12feca: a tick. Counts dat_17220c down, and as it ends plays sound 17 one
+ * time in eight. Moves the particles and pieces of the eight sets; both put
+ * what is returned, field_1b12, into dat_1fd090, the pieces too, whose own
+ * flags in dat_35b5b0 stay set. Then steps the entries of field_1794 in use,
+ * with field_08 their age and field_0c their size: at 2 an entry pushes what
+ * is near it and blasts the worms, at 5 it leaves its mark by its size, and
+ * at 10 it ends. Differs: only the end. The original jumps to the add esp,
+ * 0xc that ends 0x12a0c2; ours of that has a frame of 0x10, so this keeps its
+ * own. */
+void sub_12feca(void)
+{
+    int i;
+
+    if (dat_17220c != 0) {
+        dat_17220c--;
+        if (dat_17220c == 0 && sub_128021(0, 7) == 0)
+            sub_13b472(17, sub_1183b9(0x3c000), 255, dat_33706a.field_1876);
+    }
+    i = 0;
+    while (i < 8) {
+        if (dat_1fd090[i] != 0)
+            dat_1fd090[i] = sub_12fa63(i * 128);
+        if (dat_35b5b0[i] != 0)
+            dat_1fd090[i] = sub_12f760(i * 16);
+        if (dat_33706a.field_1794[i].field_00 != 0) {
+            dat_33706a.field_1b12 = 50;
+            dat_33706a.field_1794[i].field_08++;
+            if (dat_33706a.field_1794[i].field_08 >= 10)
+                dat_33706a.field_1794[i].field_00 = 0;
+            if (dat_33706a.field_1794[i].field_08 == 2) {
+                int size;
+
+                size = dat_33706a.field_1794[i].field_0c;
+                if ((dat_171a40 == 0 && size != 23 && size != 56
+                     && dat_33706a.field_19d6 == 0)
+                    || (dat_171a40 != 0 && size != 34 && size != 84
+                        && dat_33706a.field_19d6 == 0))
+                    sub_12f32a(dat_33706a.field_1794[i].field_00,
+                               dat_33706a.field_1794[i].field_04, size);
+                sub_12f20d(dat_33706a.field_1794[i].field_00,
+                           dat_33706a.field_1794[i].field_04, size);
+                sub_12f422(dat_33706a.field_1794[i].field_00,
+                           dat_33706a.field_1794[i].field_04, size);
+                sub_12e78f(dat_33706a.field_1794[i].field_00,
+                           dat_33706a.field_1794[i].field_04, size,
+                           dat_33706a.field_1794[i].field_10,
+                           dat_33706a.field_1794[i].field_14);
+            }
+            if (dat_33706a.field_1794[i].field_08 == 5) {
+                if (dat_33706a.field_1794[i].field_0c >= 50)
+                    sub_12fc28(i);
+                else if (dat_33706a.field_1794[i].field_0c >= 32)
+                    sub_12fd0c(i);
+                else
+                    sub_12fdeb(i);
+            }
+        }
+        i++;
+    }
+}
+
+/* 0x13009b: a shot's end: clears a shape 21 by 21 out of the landscape and,
+ * if solid, takes set 0 for 128 particles thrown away from the way the shot
+ * went. Then a blast of 20 pixels with the current worm's field_70, and
+ * pushes. The particles are placed back by a 1024th of -1 or 1, which is
+ * nothing. */
+void sub_13009b(int x, int y, int speed_x, int speed_y, int solid)
+{
+    int i, side;
+
+    sub_12f526(dat_201db0[545] + 144, dat_2addb0, x / 512 - 10,
+               y / 512 - 10, 21, 21, 320, 960);
+    if (speed_x > 0)
+        side = -1;
+    else
+        side = 1;
+    x += 0xc00;
+    y += 0x400;
+    if (solid != 0) {
+        dat_1fd090[0] = 1;
+        for (i = 0; i < 128; i++) {
+            dat_1d0f50[i].x = x - side / 1024;
+            dat_1d0f50[i].y = y - speed_y / 1024;
+            dat_1d0f50[i].speed_x = sub_128021(-0x200, 0x600) * side;
+            dat_1d0f50[i].speed_y = sub_128021(-0x400, 0x400);
+            dat_1d0f50[i].colour = dat_1fd0b0[sub_128021(0, 3)];
+            dat_1d0f50[i].age = 0;
+        }
+    }
+    if (side == 1)
+        x += 0x1400;
+    x -= 0x2000;
+    y -= 0x2000;
+    sub_12ec91(x, y, 20, WORM.field_70, 0);
+    sub_12f20d(x, y, 20);
+    sub_12f422(x, y, 32);
+}
+
+/* 0x13020c: another shot's end, with a shape 9 by 9 put back along the speed.
+ * The particles are 64 of the first set not in use, or of set 0 if all are,
+ * and the blast is of 16 pixels, the pushes 6 above it. As in
+ * 0x12f9ca, it reads the colour at (set * 4 + n) * 4. */
+void sub_13020c(int x, int y, int speed_x, int speed_y, int solid)
+{
+    int i, set, side;
+
+    set = 0;
+    sub_12f526(dat_201db0[545] + 128, dat_2addb0,
+               x / 512 - 4 - speed_x / 4096, y / 512 - 4 - speed_y / 4096,
+               9, 9, 320, 960);
+    if (speed_x > 0)
+        side = -1;
+    else
+        side = 1;
+    i = 0;
+    for (; i < 8; i++) {
+        if (dat_1fd090[i] == 0) {
+            set = i;
+            i = 8;
+        }
+    }
+    y += 0x400;
+    if (solid != 0) {
+        dat_1fd090[set] = 1;
+        for (i = set * 128; i < set * 128 + 64; i++) {
+            dat_1d0f50[i].x = x;
+            dat_1d0f50[i].y = y;
+            dat_1d0f50[i].speed_x = sub_128021(-0x200, 0x600) * side;
+            dat_1d0f50[i].speed_y = sub_128021(-0x400, 0x400);
+            dat_1d0f50[i].colour = dat_1fd0b0[set * 4 + sub_128021(0, 3)];
+            dat_1d0f50[i].age = 0;
+        }
+    }
+    x += 0xc00;
+    if (side == 1)
+        x += 0x1400;
+    y -= 0x1000;
+    x -= 0x2000;
+    sub_12ec91(x, y, 16, WORM.field_70, 0);
+    y -= 0xc00;
+    sub_12f20d(x, y, 16);
+    sub_12f422(x, y, 32);
+}
+
+/* A part of a sheet of dat_201db0, from its byte x on line sheet. */
+typedef struct {
+    int32_t x, sheet, width, height;
+} rec16e854_t;
+STATIC_ASSERT(rec16e854_t_size, sizeof(rec16e854_t) == 0x10);
+/* The pictures of a flash. How many there are is not known. */
+extern rec16e854_t dat_16e854[];
+
+/* 0x1303cb: draws a picture of dat_16e854 for each entry of field_1794 in
+ * use: the one of its age, 10 further on for a size below 45, and 12 to the
+ * left for one below 32. */
+void sub_1303cb(void)
+{
+    int i, left, picture;
+
+    for (i = 0; i < 8; i++) {
+        if (dat_33706a.field_1794[i].field_00 != 0) {
+            if (dat_33706a.field_1794[i].field_0c < 32)
+                left = -12;
+            else
+                left = 0;
+            if (dat_33706a.field_1794[i].field_0c >= 45)
+                picture = dat_33706a.field_1794[i].field_08;
+            else
+                picture = dat_33706a.field_1794[i].field_08 + 10;
+            sub_118076(dat_201db0[dat_16e854[picture].sheet]
+                           + dat_16e854[picture].x,
+                       dat_33706a.field_1794[i].field_00 / 512 + left,
+                       dat_33706a.field_1794[i].field_04 / 512,
+                       dat_16e854[picture].width, dat_16e854[picture].height);
+        }
+    }
+}
+
+/* 0x130479: starts the first free entry of field_0118 at (x, y), at rest, or
+ * entry 0 if none is free. */
+void sub_130479(int x, int y)
+{
+    int i;
+
+    i = 0;
+    while (i < 24 && dat_33706a.field_0118[i].field_00 != 0)
+        i++;
+    if (i >= 24)
+        i = 0;
+    dat_33706a.field_0118[i].field_04 = y;
+    dat_33706a.field_0118[i].field_00 = x;
+    dat_33706a.field_0118[i].field_10 = 0;
+    dat_33706a.field_0118[i].field_14 = 0;
+    dat_33706a.field_0118[i].field_18 = 0;
+    dat_33706a.field_0118[i].field_1c = 0x600;
+    dat_33706a.field_0118[i].field_24 = 0;
+    dat_33706a.field_0118[i].field_20 = 0;
+}
+
+/* 0x1304ea: the tick of field_0118. Each entry in use falls, turns its
+ * picture with its speed across, bounces off the landscape (0x12a406,
+ * 0x12c038), with a sound for a fast bounce, and ends off the bottom or the
+ * sides. One in a box with a worm that 0x12d987 finds goes off at once, or,
+ * with dat_171b9c set and field_1c 0, after a delay in field_20 of 50 for
+ * each step of dat_171b9c (at 4, a random one from 2 to 150), with a sound
+ * every 16; either way the worm of field_18be is first put back by its speed.
+ * Differs: only in the distance of the last jump, into the end of 0x12df80 (1
+ * byte), by the 3 bytes that ours of 0x12feca is too long.
+ * */
+void sub_1304ea(void)
+{
+    int i, x, y, old_x, old_y, hit_x, hit_y, speed_x, speed_y, turn;
+
+    for (i = 0; i < 24; i++) {
+        if (dat_33706a.field_0118[i].field_00 != 0) {
+            dat_33706a.field_0118[i].field_14 += dat_33706a.field_1952;
+            dat_33706a.field_0118[i].field_08 =
+                dat_33706a.field_0118[i].field_00;
+            dat_33706a.field_0118[i].field_0c =
+                dat_33706a.field_0118[i].field_04;
+            dat_33706a.field_0118[i].field_00 +=
+                dat_33706a.field_0118[i].field_10;
+            dat_33706a.field_0118[i].field_04 +=
+                dat_33706a.field_0118[i].field_14;
+            x = dat_33706a.field_0118[i].field_00 / 512;
+            y = dat_33706a.field_0118[i].field_04 / 512;
+            if (dat_33706a.field_0118[i].field_24 < 0)
+                dat_33706a.field_0118[i].field_24 = 0;
+            if (dat_33706a.field_0118[i].field_24 != 0)
+                dat_33706a.field_0118[i].field_24--;
+            if (dat_33706a.field_0118[i].field_10 != 0)
+                dat_33706a.field_1b12 = 50;
+            old_x = dat_33706a.field_0118[i].field_08 / 512;
+            old_y = dat_33706a.field_0118[i].field_0c / 512;
+            turn = dat_33706a.field_0118[i].field_10 / 64;
+            if (turn == 0 && dat_33706a.field_0118[i].field_10 >= 0)
+                turn = 1;
+            if (turn == 0 && dat_33706a.field_0118[i].field_10 < 0)
+                turn = -1;
+            dat_33706a.field_0118[i].field_18 += turn;
+            dat_33706a.field_0118[i].field_18 &= 0x7f;
+            if (sub_12a406(i, &x, &y, old_x, old_y, &hit_x, &hit_y)) {
+                dat_33706a.field_0118[i].field_00 =
+                    (x << 9) | (dat_33706a.field_0118[i].field_00 & 0x1ff);
+                dat_33706a.field_0118[i].field_04 =
+                    (y << 9) | (dat_33706a.field_0118[i].field_04 & 0x1ff);
+                speed_x = dat_33706a.field_0118[i].field_10;
+                speed_y = dat_33706a.field_0118[i].field_14;
+                sub_12c038(x, y, &speed_x, &speed_y, 0);
+                dat_33706a.field_0118[i].field_10 = speed_x;
+                dat_33706a.field_0118[i].field_14 = speed_y;
+                if (speed_x == 0)
+                    dat_33706a.field_0118[i].field_18 = 0;
+                if (abs(speed_y) > 0x100 || abs(speed_x) > 0x100)
+                    sub_13b472(40, sub_1183b9(x << 9), 255,
+                               dat_33706a.field_1876);
+            }
+            if (sub_12d987((x - 1) * 512, (y - 2) * 512, 0x2400, 0x2c00)
+                && dat_33706a.field_191e == 0 && WORM.field_04 != 24
+                && (dat_33706a.field_1a92 == 0
+                    || (dat_33706a.field_0118[i].field_1c == 0
+                        && dat_33706a.field_1a92 != 0))
+                && dat_33706a.field_0118[i].field_1c != -1) {
+                if (dat_171b9c != 0
+                    && dat_33706a.field_0118[i].field_1c == 0) {
+                    if (dat_33706a.field_0118[i].field_20 == 0) {
+                        if (dat_171b9c == 4)
+                            dat_33706a.field_0118[i].field_20 =
+                                sub_128021(2, 150) & ~1;
+                        else
+                            dat_33706a.field_0118[i].field_20 =
+                                dat_171b9c * 50;
+                    }
+                } else {
+                    dat_33706a.field_0118[i].field_00 = 0;
+                    dat_33706a.field_04d8[dat_33706a.field_18be].field_18 -=
+                        dat_33706a.field_04d8[dat_33706a.field_18be].field_10;
+                    dat_33706a.field_04d8[dat_33706a.field_18be].field_1c -=
+                        dat_33706a.field_04d8[dat_33706a.field_18be].field_14;
+                    sub_12b335((x - 24) * 512, (y - 24) * 512, 45, 50, 5);
+                }
+            }
+            if (dat_33706a.field_0118[i].field_20 != 0) {
+                int fuse = dat_33706a.field_0118[i].field_20;
+
+                if ((fuse & 15) == 0)
+                    sub_13b472(30,
+                               sub_1183b9(dat_33706a.field_0118[i].field_00),
+                               128, dat_33706a.field_1876);
+                dat_33706a.field_0118[i].field_20 -= 2;
+                if (dat_33706a.field_0118[i].field_20 == 0) {
+                    dat_33706a.field_0118[i].field_00 = 0;
+                    dat_33706a.field_04d8[dat_33706a.field_18be].field_18 -=
+                        dat_33706a.field_04d8[dat_33706a.field_18be].field_10;
+                    dat_33706a.field_04d8[dat_33706a.field_18be].field_1c -=
+                        dat_33706a.field_04d8[dat_33706a.field_18be].field_14;
+                    sub_12b335((x - 24) * 512, (y - 24) * 512, 45, 50, 5);
+                }
+            }
+            if (y > 382 || (uint32_t)x > 960) {
+                if (y > 382)
+                    sub_129e61(x << 9, 128);
+                dat_33706a.field_0118[i].field_00 = 0;
+            }
+        }
+    }
+}
+
+/* 0x130914: draws the entries of field_0118 in use, 16 by 7, by field_18 from
+ * sheet 357. */
+void sub_130914(void)
+{
+    int i;
+
+    for (i = 0; i < 24; i++) {
+        if (dat_33706a.field_0118[i].field_00 != 0)
+            sub_118076(dat_201db0[357]
+                           + dat_33706a.field_0118[i].field_18 / 16 * 16,
+                       dat_33706a.field_0118[i].field_00 / 512 - 4,
+                       dat_33706a.field_0118[i].field_04 / 512 - 4, 16, 7);
+    }
+}
+
+/* 0x130989: the tick of field_0000, where field_10 is a weapon's number. Each
+ * entry in use moves, and falls up to a speed of 0x2000. One of 67 that is on
+ * something solid, or just above it, gets a fuse of 12 in field_14, goes off
+ * as it ends, and until then draws its shape into the landscape: every fourth
+ * step, and at any step while it moves down faster than 100 or across faster
+ * than 0x400. Any other goes off on touching: 54 with a radius of 55; else with
+ * 45 and twice the current worm's field_70, if its team's field_0f98 has
+ * field_04 set and dat_172228 is 0; else with 24. Differs: in the solid tests
+ * other registers hold the cell's and the pixel's offsets; the two parts of the
+ * blast's place that the original keeps in its frame lie the other way round;
+ * the last arm takes other registers; and ours does not end as the original
+ * does, with a jump to the epilogue of 0x12a0c2. */
+void sub_130989(void)
+{
+    int i, x, y;
+
+    for (i = 0; i < 10; i++) {
+        if (dat_33706a.field_0000[i].field_00 != 0) {
+            dat_33706a.field_1b12 = 50;
+            dat_33706a.field_0000[i].field_00 +=
+                dat_33706a.field_0000[i].field_08;
+            dat_33706a.field_0000[i].field_04 +=
+                dat_33706a.field_0000[i].field_0c;
+            if (dat_33706a.field_0000[i].field_0c < 0x2000)
+                dat_33706a.field_0000[i].field_0c += dat_33706a.field_1952;
+            if (dat_33706a.field_0000[i].field_08 > 0)
+                dat_33706a.field_0000[i].field_18 += 8;
+            else
+                dat_33706a.field_0000[i].field_18 -= 8;
+            x = dat_33706a.field_0000[i].field_00 / 512;
+            y = dat_33706a.field_0000[i].field_04 / 512;
+            dat_33706a.field_0000[i].field_18 &= 0x7f;
+            if (y > 8 && y < 386 && (uint32_t)x < 960) {
+                if (dat_33706a.field_0000[i].field_10 == 67) {
+                    if (dat_33706a.field_0000[i].field_14 == 0) {
+                        if (SOLID(x, y) || SOLID(x, y + 1))
+                            dat_33706a.field_0000[i].field_14 = 12;
+                    }
+                    if (dat_33706a.field_0000[i].field_14 != 0) {
+                        dat_33706a.field_0000[i].field_14--;
+                        if (dat_33706a.field_0000[i].field_14 == 0) {
+                            dat_33706a.field_0000[i].field_00 = 0;
+                            sub_12b335((x - 8) * 512, (y - 28) * 512, 55,
+                                       WORM.field_70, 10);
+                        } else if ((dat_33706a.field_0000[i].field_14 & 3) == 0
+                                   || dat_33706a.field_0000[i].field_0c > 100
+                                   || abs(dat_33706a.field_0000[i].field_08)
+                                      > 0x400) {
+                            sub_12f526(dat_201db0[721] + 272, dat_2addb0,
+                                       x, y, 11, 11, 320, 960);
+                        }
+                    }
+                } else if (SOLID(x, y) || SOLID(x, y + 1)) {
+                    dat_33706a.field_0000[i].field_00 = 0;
+                    if (dat_33706a.field_0000[i].field_10 == 54)
+                        sub_12b335((x - 8) * 512, (y - 28) * 512, 55,
+                                   WORM.field_70, 10);
+                    else if (dat_33706a.field_0f98[dat_33706a.field_1876 / 4]
+                                 .field_04 != 0 && dat_172228 == 0)
+                        sub_12b335((x - 8) * 512, (y - 28) * 512, 45,
+                                   WORM.field_70 * 2, 10);
+                    else
+                        sub_12b335((x - 8) * 512, (y - 28) * 512, 24,
+                                   WORM.field_70, 10);
+                }
+            }
+            if (y > 386 || (uint32_t)x > 960) {
+                if (y > 386) {
+                    if (dat_33706a.field_0000[i].field_10 == 54
+                        || dat_33706a.field_0000[i].field_10 == 67)
+                        sub_129e61(x << 9, 255);
+                    else
+                        sub_129e61(x << 9, 128);
+                }
+                dat_33706a.field_0000[i].field_00 = 0;
+            }
+        }
+    }
+}
+
+/* 0x130da9: draws the entries of field_0000 in use, with field_18 for the
+ * frame: for 54 from sheet 595, 16 by 11; for 67 from sheet 769, 7 by 16,
+ * half as fast; for any other from sheet 354, 3 by 3. */
+void sub_130da9(void)
+{
+    int i;
+
+    for (i = 0; i < 10; i++) {
+        if (dat_33706a.field_0000[i].field_00 != 0) {
+            if (dat_33706a.field_0000[i].field_10 == 54)
+                sub_118076(dat_201db0[595] + 128
+                               + dat_33706a.field_0000[i].field_18 / 16 * 16,
+                           dat_33706a.field_0000[i].field_00 / 512 - 5,
+                           dat_33706a.field_0000[i].field_04 / 512 - 4,
+                           16, 11);
+            else if (dat_33706a.field_0000[i].field_10 == 67)
+                sub_118076(dat_201db0[769] + 144
+                               + dat_33706a.field_0000[i].field_18 / 32 * 16,
+                           dat_33706a.field_0000[i].field_00 / 512 - 3,
+                           dat_33706a.field_0000[i].field_04 / 512 - 6,
+                           7, 16);
+            else
+                sub_118076(dat_201db0[354] + 128
+                               + dat_33706a.field_0000[i].field_18 / 16 * 16,
+                           dat_33706a.field_0000[i].field_00 / 512 - 5,
+                           dat_33706a.field_0000[i].field_04 / 512 - 4,
+                           3, 3);
+        }
+    }
+}
+
+/* 0x130edd: puts two entries of field_1368 at (x, y), each with a random speed
+ * upwards: in the first free one, or entry 0 if none is, one with field_1c 0;
+ * then in the next free one, or entry 1, one with field_1c 1 whose field_18 is
+ * 16 times the number of the flag of the worm's team. Each search reads
+ * field_00 of the entry it is at before it looks at the end, so with none free
+ * it reads one past the 32, which is field_1768's. */
+void sub_130edd(int x, int y, int worm)
+{
+    int i;
+
+    i = 0;
+    while (dat_33706a.field_1368[i].field_00 != 0 && i < 32)
+        i++;
+    if (i >= 32)
+        i = 0;
+    dat_33706a.field_1368[i].field_00 = x;
+    dat_33706a.field_1368[i].field_1c = 0;
+    dat_33706a.field_1368[i].field_04 = y;
+    dat_33706a.field_1368[i].field_10 = sub_128021(-0x100, 0x100);
+    dat_33706a.field_1368[i].field_14 = sub_128021(-0x300, -0x200);
+    dat_33706a.field_1368[i].field_18 = 0;
+    while (dat_33706a.field_1368[i].field_00 != 0 && i < 32)
+        i++;
+    if (i >= 32)
+        i = 1;
+    dat_33706a.field_1368[i].field_00 = x;
+    dat_33706a.field_1368[i].field_04 = y;
+    dat_33706a.field_1368[i].field_1c = 1;
+    dat_33706a.field_1368[i].field_10 = sub_128021(-0x100, 0x100);
+    dat_33706a.field_1368[i].field_14 = sub_128021(-0x200, -0x100);
+    dat_33706a.field_1368[i].field_18 =
+        dat_171a50[dat_171d3c[worm / 4]].flag << 4;
+}
+
+/* 0x130fef: the tick of field_1368, with field_1864 0 while it runs, so that
+ * the cell map stops nothing, and 0xffff after. Each entry in use falls and
+ * bounces (0x12b02a, 0x12c038), with a sound for a fast bounce, and ends off
+ * the bottom or the sides. One with field_1c 0 turns its picture with its
+ * speed across, showing the first below 64; any other loses that speed.
+ * Differs: only in the distance of the last jump, into the end of 0x12df80 (1
+ * byte), which depends on the lengths of the routines between that do not
+ * match. */
+void sub_130fef(void)
+{
+    int i, x, y, old_x, old_y, hit_x, hit_y, speed_x, speed_y, turn;
+
+    dat_33706a.field_1864 = 0;
+    for (i = 0; i < 32; i++) {
+        if (dat_33706a.field_1368[i].field_00 != 0) {
+            dat_33706a.field_1368[i].field_08 =
+                dat_33706a.field_1368[i].field_00;
+            dat_33706a.field_1368[i].field_0c =
+                dat_33706a.field_1368[i].field_04;
+            dat_33706a.field_1368[i].field_00 +=
+                dat_33706a.field_1368[i].field_10;
+            dat_33706a.field_1368[i].field_04 +=
+                dat_33706a.field_1368[i].field_14;
+            x = dat_33706a.field_1368[i].field_00 / 512;
+            y = dat_33706a.field_1368[i].field_04 / 512;
+            dat_33706a.field_1368[i].field_14 += dat_33706a.field_1952;
+            old_x = dat_33706a.field_1368[i].field_08 / 512;
+            old_y = dat_33706a.field_1368[i].field_0c / 512;
+            if (dat_33706a.field_1368[i].field_1c == 0) {
+                turn = dat_33706a.field_1368[i].field_10 / 16;
+                if (turn == 0) {
+                    if (dat_33706a.field_1368[i].field_10 >= 0)
+                        turn = 1;
+                    else
+                        turn = -1;
+                }
+                dat_33706a.field_1368[i].field_18 += turn;
+                dat_33706a.field_1368[i].field_18 &= 0x7f;
+                if (abs(dat_33706a.field_1368[i].field_10) < 64)
+                    dat_33706a.field_1368[i].field_18 = 0;
+            } else {
+                dat_33706a.field_1368[i].field_10 = 0;
+            }
+            if (sub_12b02a(&x, &y, old_x, old_y, &hit_x, &hit_y)) {
+                dat_33706a.field_1368[i].field_00 =
+                    (x << 9) | (dat_33706a.field_1368[i].field_00 & 0x1ff);
+                dat_33706a.field_1368[i].field_04 =
+                    (y << 9) | (dat_33706a.field_1368[i].field_04 & 0x1ff);
+                speed_x = dat_33706a.field_1368[i].field_10;
+                speed_y = dat_33706a.field_1368[i].field_14;
+                sub_12c038(x, y, &speed_x, &speed_y, 0);
+                dat_33706a.field_1368[i].field_10 = speed_x;
+                dat_33706a.field_1368[i].field_14 = speed_y;
+                if (speed_x == 0 && dat_33706a.field_1368[i].field_1c == 0)
+                    dat_33706a.field_1368[i].field_18 = 0;
+                if (abs(speed_y) > 0x100 || abs(speed_x) > 0x100)
+                    sub_13b472(30, sub_1183b9(x << 9), 255,
+                               dat_33706a.field_1876);
+            }
+            if (y > 382 || (uint32_t)x > 960) {
+                if (y > 382)
+                    sub_129e61(x << 9, 128);
+                dat_33706a.field_1368[i].field_00 = 0;
+            }
+        }
+    }
+    dat_33706a.field_1864 = 0xffff;
+}
+
+/* 0x131253: draws the entries of field_1368 in use: one with field_1c 0 from
+ * sheet 359, 2 by 2; any other, the flag that field_18 gives, 10 by 11. */
+void sub_131253(void)
+{
+    int i;
+
+    for (i = 0; i < 32; i++) {
+        if (dat_33706a.field_1368[i].field_00 != 0) {
+            if (dat_33706a.field_1368[i].field_1c == 0)
+                sub_118076(dat_201db0[359] + 128
+                               + dat_33706a.field_1368[i].field_18 / 16 * 16,
+                           dat_33706a.field_1368[i].field_00 / 512 - 1,
+                           dat_33706a.field_1368[i].field_04 / 512 - 1, 2, 2);
+            else
+                sub_118076(dat_1ffd30 + dat_33706a.field_1368[i].field_18,
+                           dat_33706a.field_1368[i].field_00 / 512 - 5,
+                           dat_33706a.field_1368[i].field_04 / 512 - 8,
+                           10, 11);
+        }
+    }
+}
+
+/* 0x13131b: with dat_171b84 set, returns 1 for an (x, y) over 200 pixels from
+ * the current worm. Otherwise sets field_1864 to 0xffff and goes through the
+ * width by height picture from the byte picture of sheet 736 on, put at
+ * (x, y): 1 if a pixel of it that is not 128 lies, below line 0 and within the
+ * 960 columns, on a landscape pixel that is not 128 or on a cell with any bit,
+ * else 0. Differs: ours zero-extends the cell before loading it, where the
+ * original masks it with 0xffff after, so ours is 7 bytes shorter; the two
+ * squares are added the other way round, and the two offsets stepped at the
+ * end of a row, the picture's and the landscape's, lie in each other's frame
+ * slots. */
+int sub_13131b(int width, int height, int picture, int x, int y)
+{
+    int row, column, count;
+
+    count = 0;
+    if (dat_171b84 != 0) {
+        int dx, dy;
+
+        dx = WORM.field_18 / 512 - x;
+        dy = WORM.field_1c / 512 - y;
+        if (dx * dx + dy * dy > 200 * 200)
+            return 1;
+    }
+    dat_33706a.field_1864 = 0xffff;
+    for (row = 0; row < height; row++) {
+        for (column = 0; column < width; column++) {
+            if (dat_201db0[736][picture + column] != 128
+                && y > 0 && (uint32_t)(x + column) < 960
+                && ((dat_2addb0[y * 960 + (x + column)] != 128)
+                    | dat_196350[y / 2][(x + column) / 2])) {
+                count++;
+                column = width;
+                row = height;
+            }
+        }
+        y++;
+        picture += 320;
+    }
+    return count;
+}
+
+/* 0x13148f: 0x12808b into a 960 wide destination from a 320 wide source, the
+ * part at (x, y) cut to 960 by 400, with 40 and 0 for its last two arguments.
+ * A part wholly off to one side or above or below is left out. */
+void sub_13148f(const uint8_t *src, int sx, int sy, int width, int height,
+                uint8_t *dst, int x, int y)
+{
+    if (x < -width || x > width + 960 || y < -height || y > height + 400)
+        return;
+    if (x < 0) {
+        width += x;
+        sx -= x;
+        x = 0;
+    }
+    if (x + width > 960)
+        width = 960 - x;
+    if (y < 0) {
+        height += y;
+        sy -= y;
+        y = 0;
+    }
+    if (y + height > 400)
+        height = 400 - y;
+    sub_12808b(src, sx, sy, width, height, dst, x, y, 320, 960, 40, 0);
+}
+
+/* 40 bytes; 4 at 0x17225c: the pieces. The picture is in the sheets from 736
+ * on. The offsets, in pixels, are added to the pointer's place. */
+typedef struct {
+    int32_t src_x, src_y;
+    int32_t width, height;
+    int32_t second_x, second_y;         /* of the second of two from the first */
+    int32_t one_x, one_y;               /* of one alone */
+    int32_t first_x, first_y;           /* of the first of two */
+} piece_t;
+STATIC_ASSERT(piece_t_size, sizeof(piece_t) == 0x28);
+extern piece_t dat_17225c[4];
+/* 0x172300: set while the key at 0x342c11 is down and 0x13182d acts on it;
+ * keeps the sound of a refusal from being repeated. */
+extern int32_t dat_172300;
+/* 0x172304: set while dat_3354e0 stays as it was when it turned the piece. */
+extern int32_t dat_172304;
+/* 0x35b5d0: what lay under each of field_1154, 13 by 12. */
+extern uint8_t dat_35b5d0[5][12][13];
+
+/* 0x131533: if piece n would touch nothing (0x13131b) at one_x, one_y from
+ * (x, y), puts it into the landscape, at (field_18e2, field_18e6) over 4
+ * without that offset; else makes a sound twice, unless dat_172300 is set. */
+void sub_131533(int n, int picture, int x, int y)
+{
+    int place_x, place_y;
+
+    x += dat_17225c[n].one_x;
+    y += dat_17225c[n].one_y;
+    if (!sub_13131b(dat_17225c[n].width, dat_17225c[n].height, picture, x, y)) {
+        sub_13b472(53, sub_1183b9(x << 9), 255,
+                   dat_33706a.field_1876);
+        dat_33706a.field_199e = 1;
+        dat_33706a.field_18de = 0;
+        dat_33706a.field_18ce = 0;
+        dat_33706a.field_1b12 = 50;
+        dat_33706a.field_19ce = 1;
+        dat_33706a.field_197a = 0;
+        place_x = dat_33706a.field_18e2 / 4;
+        place_y = dat_33706a.field_18e6 / 4;
+        sub_12808b(dat_201db0[736], dat_17225c[n].src_x, dat_17225c[n].src_y,
+                   dat_17225c[n].width, dat_17225c[n].height, dat_2addb0,
+                   place_x, place_y, 320, 960, 400, 0);
+        sub_119661();
+    } else if (dat_172300 == 0) {
+        sub_13b472(30, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+        sub_13b472(30, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    }
+}
+
+/* 0x131677: the same for two of piece n, the first at first_x, first_y from
+ * (x, y) and the second at second_x, second_y from the first; both must touch
+ * nothing. They are put, by 0x13148f, at those offsets from (field_18e2,
+ * field_18e6) over 4. */
+void sub_131677(int n, int picture, int x, int y)
+{
+    int touching;
+
+    x += dat_17225c[n].first_x;
+    y += dat_17225c[n].first_y;
+    touching = sub_13131b(dat_17225c[n].width, dat_17225c[n].height, picture,
+                          x, y);
+    x += dat_17225c[n].second_x;
+    y += dat_17225c[n].second_y;
+    if (!(sub_13131b(dat_17225c[n].width, dat_17225c[n].height, picture, x, y)
+          + touching)) {
+        sub_13b472(53, sub_1183b9(x << 9), 255, dat_33706a.field_1876);
+        dat_33706a.field_199e = 1;
+        dat_33706a.field_18de = 0;
+        dat_33706a.field_18ce = 0;
+        dat_33706a.field_1b12 = 50;
+        dat_33706a.field_19ce = 1;
+        dat_33706a.field_197a = 0;
+        x = dat_33706a.field_18e2 / 4;
+        y = dat_33706a.field_18e6 / 4;
+        x += dat_17225c[n].first_x;
+        y += dat_17225c[n].first_y;
+        sub_13148f(dat_201db0[736], dat_17225c[n].src_x, dat_17225c[n].src_y,
+                   dat_17225c[n].width, dat_17225c[n].height, dat_2addb0,
+                   x, y);
+        x += dat_17225c[n].second_x;
+        y += dat_17225c[n].second_y;
+        sub_13148f(dat_201db0[736], dat_17225c[n].src_x, dat_17225c[n].src_y,
+                   dat_17225c[n].width, dat_17225c[n].height, dat_2addb0,
+                   x, y);
+        sub_119661();
+    } else if (dat_172300 == 0) {
+        sub_13b472(30, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+        sub_13b472(30, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    }
+}
+
+/* 0x13182d: the tick while field_197a is set and the current team has of
+ * weapon field_197e. With dat_3354e0 other than 0 and than dat_3354e8,
+ * field_1976 goes to the next of 8, once until dat_3354e0 has been 0 again:
+ * the low 2 bits are the piece, and from 4 on two of it are placed. While the
+ * key at 0x342c11 is down it tries to place them. */
+void sub_13182d(void)
+{
+    int n, picture, x, y;
+
+    if (dat_33706a.field_197a != 0
+        && dat_33706a.field_1208[dat_33706a.field_187a * 22
+                                 + dat_33706a.field_197e] != 0) {
+        if (dat_3354e0 != 0 && dat_3354e0 != dat_3354e8 && dat_172304 == 0) {
+            dat_33706a.field_1976 = (dat_33706a.field_1976 + 1) % 8;
+            dat_172304 = 1;
+        }
+        if (dat_3354e0 == 0)
+            dat_172304 = 0;
+        n = dat_33706a.field_1976 % 4;
+        picture = dat_17225c[n].src_y * 320 + dat_17225c[n].src_x;
+        x = dat_33706a.field_18e2 / 4;
+        y = dat_33706a.field_18e6 / 4;
+        if (dat_342bd8[57] != 0) {
+            if (dat_33706a.field_1976 < 4)
+                sub_131533(n, picture, x, y);
+            else
+                sub_131677(n, picture, x, y);
+            dat_172300 = 1;
+        } else {
+            dat_172300 = 0;
+        }
+    }
+}
+
+/* 0x131958: under the conditions of 0x13182d, draws the piece, or the two of
+ * them, at its offsets from (field_18e2, field_18e6) over 4. */
+void sub_131958(void)
+{
+    int n, x, y;
+
+    n = dat_33706a.field_1976 % 4;
+    if (dat_33706a.field_197a != 0
+        && dat_33706a.field_1208[dat_33706a.field_187a * 22
+                                 + dat_33706a.field_197e] != 0) {
+        x = dat_33706a.field_18e2 / 4;
+        y = dat_33706a.field_18e6 / 4;
+        if (dat_33706a.field_1976 >= 4) {
+            x += dat_17225c[n].first_x;
+            y += dat_17225c[n].first_y;
+        } else {
+            x += dat_17225c[n].one_x;
+            y += dat_17225c[n].one_y;
+        }
+        sub_118076(dat_201db0[736 + dat_17225c[n].src_y] + dat_17225c[n].src_x,
+                   x, y, dat_17225c[n].width, dat_17225c[n].height);
+        if (dat_33706a.field_1976 >= 4)
+            sub_118076(dat_201db0[736 + dat_17225c[n].src_y]
+                           + dat_17225c[n].src_x,
+                       x + dat_17225c[n].second_x,
+                       y + dat_17225c[n].second_y,
+                       dat_17225c[n].width, dat_17225c[n].height);
+    }
+}
+
+/* 0x131aa2: saves the 13 by 12 of the landscape at field_18 of entry n of
+ * field_1154. */
+void sub_131aa2(int n)
+{
+    int row, column;
+    const uint8_t *from;
+    uint8_t *to;
+
+    from = dat_2addb0 + dat_33706a.field_1154[n].field_18;
+    to = dat_35b5d0[n][0];
+    for (row = 0; row < 12; row++) {
+        for (column = 0; column < 13; column++)
+            to[column] = from[column];
+        from += 960;
+        to += 13;
+    }
+}
+
+/* 0x131b10: puts them back, and, with dat_16dd6f set, draws them there by
+ * 0x12a65c as well, before the copy. */
+void sub_131b10(int n)
+{
+    uint8_t *to;
+    const uint8_t *from;
+    int row, column;
+
+    to = dat_2addb0 + dat_33706a.field_1154[n].field_18;
+    from = dat_35b5d0[n][0];
+    if (dat_16dd6f != 0)
+        sub_12a65c(from, to, 13, 12, 13, 960);
+    for (row = 0; row < 12; row++) {
+        for (column = 0; column < 13; column++)
+            to[column] = from[column];
+        to += 960;
+        from += 13;
+    }
+}
+
+/* 0x131b8c: whether one of the 24 of field_0118 is within 23 pixels of (x, y)
+ * both ways. Neither whether an entry is in use is looked at. */
+int sub_131b8c(int x, int y)
+{
+    int i, found;
+
+    found = 0;
+    for (i = 0; i < 24; i++)
+        if (abs(dat_33706a.field_0118[i].field_00 / 512 - x) < 24
+            && abs(dat_33706a.field_0118[i].field_04 / 512 - y) < 24)
+            found = 1;
+    return found;
+}
+
+/* 0x131bed: the same for the 5 of field_1154. */
+int sub_131bed(int x, int y)
+{
+    int i, found;
+
+    found = 0;
+    for (i = 0; i < 5; i++)
+        if (abs(dat_33706a.field_1154[i].field_00 / 512 - x) < 24
+            && abs(dat_33706a.field_1154[i].field_04 / 512 - y) < 24)
+            found = 1;
+    return found;
+}
+
+/* The names and the contents of a drop's 24 places, in four pairs, of which
+ * dat_171b94, dat_1727f8 and dat_1727fc choose one (0x131f32); dat_1723e4 is
+ * in worms.h. */
+extern char *dat_172384[24], *dat_172444[24], *dat_172504[24],
+    *dat_1725c4[24];
+extern int32_t dat_1724a4[24], dat_172564[24], dat_172624[24];
+/* The times between drops by dat_172308, one table for each setting of
+ * dat_171b74 from 1 to 3. Each table lies 10 entries ahead of the next, and
+ * dat_172308 goes on to 40: from 10 on the original reads past its table. */
+extern int32_t dat_17230c[], dat_172334[], dat_17235c[];
+/* The place in the landscape of the last drop, in pixels, which the view
+ * follows by 0x12ae82 while it falls. */
+extern int32_t dat_172684, dat_172688;
+/* The message of a drop. */
+extern char dat_164c34[];
+
+/* 0x131c49: once time has come to dat_35b8fc, with dat_171b74 set: looks in
+ * up to 16 columns for a place where there is something solid below with none
+ * of a worm (0x128fcb), field_0118 or field_1154 near, and, if one of the
+ * first 3 of field_1154 is free (5 with dat_171b74 3), drops one of a random
+ * kind there from 128 higher, no higher than line 8, or from line 8 with
+ * field_1b1e other than 0x10000. Sets the time of the next drop either way.
+ * With all of those in use the search reads one entry further, which with 5
+ * is past the array, in field_1208. Differs (700 of 702 bytes): ours keeps
+ * the count of entries in EBP, where the original has it in ESI after reading
+ * dat_171b74 into it, and from there other registers hold the constants of
+ * the new entry, with one zero for all its zeros, and what is read to set the
+ * next time. */
+void sub_131c49(int time)
+{
+    int found, tries, x, y, i, count, spread;
+    int32_t *times;
+
+    found = 0;
+    if (dat_171b74 != 0 && time >= dat_35b8fc) {
+        dat_33706a.field_1a96 = 0;
+        for (tries = 0; tries < 16 && !found; tries++) {
+            x = sub_128021(0x40, 0x380);
+            for (y = 0; y < 366 && !found; y++)
+                found = SOLID(x, y);
+            if (found && (sub_128fcb(x << 9, y << 9) || sub_131b8c(x, y)
+                          || sub_131bed(x, y)))
+                found = 0;
+        }
+        if (tries >= 16)
+            found = 0;
+        if (found) {
+            i = 0;
+            if (dat_171b74 == 3)
+                count = 5;
+            else
+                count = 3;
+            while (dat_33706a.field_1154[i].field_00 != 0 && i++ < count)
+                ;
+            if (i < count) {
+                dat_172688 = y;
+                y -= 128;
+                dat_172684 = x;
+                if (y < 8)
+                    y = 8;
+                if (dat_33706a.field_1b1e != 0x10000)
+                    y = 8;
+                dat_33706a.field_1154[i].field_00 = x << 9;
+                dat_33706a.field_1154[i].field_04 = y << 9;
+                dat_33706a.field_1154[i].field_0c = 0x155;
+                dat_33706a.field_1154[i].field_10 = 0;
+                dat_33706a.field_1154[i].field_08 = 0;
+                dat_33706a.field_1154[i].field_14 = sub_128021(0, 23);
+                dat_33706a.field_1154[i].field_18 = 0;
+                dat_33706a.field_1154[i].field_20 = 175;
+                dat_33706a.field_1154[i].field_1c = 100;
+                sub_11a326(dat_164c34);
+                dat_33706a.field_1b12 = 50;
+                dat_33706a.field_18ce = 0;
+                dat_172250 = 0;
+                dat_33706a.field_187e = 500;
+                dat_33706a.field_199e = 1;
+                sub_13b472(66, sub_1183b9(0x3c000), 128, sub_118a3e());
+                sub_12ae82(dat_172684, dat_172688, 0x78000, 0);
+            }
+        }
+        if (dat_171b74 == 1) {
+            times = dat_17230c;
+            spread = 5;
+        } else if (dat_171b74 == 2) {
+            times = dat_172334;
+            spread = 5;
+        } else {
+            times = dat_17235c;
+            spread = 3;
+        }
+        dat_35b8fc = sub_128021(1, spread) + times[dat_172308];
+        if (dat_172308 < 40)
+            dat_172308++;
+    }
+}
+
+/* 0x131f07: 0x131b10 for each of field_1154 in use and drawn into the
+ * landscape. */
+void sub_131f07(void)
+{
+    int i;
+
+    for (i = 0; i < 5; i++)
+        if (dat_33706a.field_1154[i].field_00 != 0
+            && dat_33706a.field_1154[i].field_18 != 0)
+            sub_131b10(i);
+}
+
+/* 0x131f32: the tick of field_1154. Each in use waits, falls, and bounces off
+ * what it hits until slow, when it is drawn into the landscape. A worm that
+ * 0x12d987 finds at it once it lies still, or that 0x12da8b finds, collects
+ * it, unless its field_38 is set: kind 0 blows up; 30 and 31 add 25 and 50 to
+ * the worm's energy; 32 to 34 set field_00 to field_08 of the team's
+ * field_0f98, 34 then giving a weapon 19 as well; any other is one more of
+ * that weapon for the team. The first time for the current worm's team,
+ * weapons 18 to 20 call 0x1144c0, 0x11451c or 0x114578, 18 then setting the
+ * count to -1. dat_172254 is set meanwhile. Differs: only in the distance of
+ * its last jump (2 bytes), into 0x12ca71's code, which depends on the lengths
+ * of the routines between that do not match. */
+void sub_131f32(void)
+{
+    int x, y, old_x, old_y, hit_x, hit_y, i;
+    int kind, weapon, first, power;
+    char **names;
+    const int32_t *holds;
+
+    dat_172254 = 1;
+    for (i = 0; i < 5; i++) {
+        if (dat_33706a.field_1154[i].field_00 != 0) {
+            old_x = dat_33706a.field_1154[i].field_00 / 512;
+            old_y = dat_33706a.field_1154[i].field_04 / 512;
+            if (dat_33706a.field_1154[i].field_1c != 0) {
+                dat_33706a.field_1154[i].field_1c--;
+            } else {
+                dat_33706a.field_1154[i].field_00 +=
+                    dat_33706a.field_1154[i].field_08;
+                dat_33706a.field_1154[i].field_04 +=
+                    dat_33706a.field_1154[i].field_0c;
+            }
+            if (dat_33706a.field_1154[i].field_20 != 0)
+                dat_33706a.field_1154[i].field_20--;
+            else if (dat_33706a.field_1154[i].field_0c != 0)
+                dat_33706a.field_1154[i].field_0c += dat_33706a.field_1952;
+            x = dat_33706a.field_1154[i].field_00 / 512;
+            y = dat_33706a.field_1154[i].field_04 / 512;
+            if (dat_33706a.field_1154[i].field_0c != 0) {
+                dat_33706a.field_1872 = dat_33706a.field_18d2;
+                sub_12ae82(dat_172684, dat_172688, 0x78000, 0);
+                dat_33706a.field_1a82 = 1;
+            }
+            if (dat_171b94 != 0) {
+                if (dat_1727f8 == 0 && dat_1727fc == 0) {
+                    names = dat_1725c4;
+                    holds = dat_172624;
+                } else {
+                    names = dat_172444;
+                    holds = dat_1724a4;
+                }
+            } else {
+                if (dat_1727f8 == 0 && dat_1727fc == 0) {
+                    names = dat_172504;
+                    holds = dat_172564;
+                } else {
+                    names = dat_172384;
+                    holds = dat_1723e4;
+                }
+            }
+            kind = holds[dat_33706a.field_1154[i].field_14];
+            if (sub_12b02a(&x, &y, old_x, old_y, &hit_x, &hit_y)) {
+                dat_33706a.field_1154[i].field_00 = x << 9;
+                dat_33706a.field_1154[i].field_04 = y << 9;
+                dat_33706a.field_1154[i].field_0c =
+                    -dat_33706a.field_1154[i].field_0c / 4;
+                if (abs(dat_33706a.field_1154[i].field_0c) < 0x100) {
+                    dat_33706a.field_1154[i].field_0c = 0;
+                    dat_33706a.field_1154[i].field_10 = 4;
+                    dat_33706a.field_1a82 = 0;
+                    dat_33706a.field_1154[i].field_18 =
+                        (y - 11) * 960 + (x - 6);
+                    sub_131aa2(i);
+                    if (kind == 30 || kind == 31)
+                        sub_128183(dat_201db0[0], 240, 78, 13, 12,
+                                   dat_2addb0, x - 6, y - 11, 320, 960, 400);
+                    else
+                        sub_128183(dat_201db0[0], 304, 30, 13, 12,
+                                   dat_2addb0, x - 6, y - 11, 320, 960, 400);
+                }
+            }
+            if ((sub_12d987(x << 9, (y - 6) << 9, 0x2000, 0x1c00)
+                 && dat_33706a.field_191e == 0
+                 && dat_33706a.field_1154[i].field_0c == 0)
+                || sub_12da8b(x << 9, (y - 6) << 9, 0x2000, 0x1c00)) {
+                if (dat_33706a.field_04d8[dat_33706a.field_18be].field_38
+                    == 0) {
+                    weapon = dat_33706a.field_18be / 4 * 22 + kind;
+                    if (kind == 0) {
+                        if (dat_171b94 == 1)
+                            power = 5;
+                        else if (dat_171b94 == 2)
+                            power = 15;
+                        else
+                            power = 25;
+                        sub_12b335(dat_33706a.field_1154[i].field_00 - 0x3000,
+                                   dat_33706a.field_1154[i].field_04 - 0x3000,
+                                   45, power, 0);
+                    } else {
+                        if (kind == 30) {
+                            dat_33706a.field_04d8[dat_33706a.field_18be]
+                                .field_64 += 25;
+                            sub_11138d(dat_33706a.field_18be);
+                        } else if (kind == 31) {
+                            dat_33706a.field_04d8[dat_33706a.field_18be]
+                                .field_64 += 50;
+                            sub_11138d(dat_33706a.field_18be);
+                        } else if (kind == 32) {
+                            dat_33706a.field_0f98[dat_33706a.field_18be / 4]
+                                .field_00 = 1;
+                        } else if (kind == 33) {
+                            dat_33706a.field_0f98[dat_33706a.field_18be / 4]
+                                .field_04 = 1;
+                        } else {
+                            if (kind == 34) {
+                                dat_33706a.field_0f98[dat_33706a.field_18be
+                                                      / 4].field_08 = 1;
+                                weapon = dat_33706a.field_18be / 4 * 22 + 19;
+                                kind = 19;
+                            }
+                            if (dat_33706a.field_1208[weapon] >= 0)
+                                dat_33706a.field_1208[weapon]++;
+                            if (kind == 18
+                                && dat_33706a.field_04d8[
+                                       dat_33706a.field_1876].field_90 == 0) {
+                                first = dat_33706a.field_1876 & ~3;
+                                dat_33706a.field_04d8[first].field_90 = 1;
+                                dat_33706a.field_04d8[first + 1].field_90 = 1;
+                                dat_33706a.field_04d8[first + 2].field_90 = 1;
+                                dat_33706a.field_04d8[first + 3].field_90 = 1;
+                                sub_1144c0();
+                                dat_33706a.field_1208[weapon] = -1;
+                            } else if (kind == 20
+                                && dat_33706a.field_04d8[
+                                       dat_33706a.field_1876].field_94 == 0) {
+                                first = dat_33706a.field_1876 & ~3;
+                                dat_33706a.field_04d8[first].field_94 = 1;
+                                dat_33706a.field_04d8[first + 1].field_94 = 1;
+                                dat_33706a.field_04d8[first + 2].field_94 = 1;
+                                dat_33706a.field_04d8[first + 3].field_94 = 1;
+                                sub_11451c();
+                            } else if (kind == 19
+                                && dat_33706a.field_04d8[
+                                       dat_33706a.field_1876].field_98 == 0) {
+                                first = dat_33706a.field_1876 & ~3;
+                                dat_33706a.field_04d8[first].field_98 = 1;
+                                dat_33706a.field_04d8[first + 1].field_98 = 1;
+                                dat_33706a.field_04d8[first + 2].field_98 = 1;
+                                dat_33706a.field_04d8[first + 3].field_98 = 1;
+                                sub_114578();
+                            }
+                        }
+                        sub_13b472(68,
+                                   sub_1183b9(dat_33706a.field_1154[i]
+                                                  .field_00 / 512),
+                                   255, dat_33706a.field_1876);
+                    }
+                    if (dat_33706a.field_1154[i].field_18 != 0)
+                        sub_131b10(i);
+                    sub_11a30c(names[dat_33706a.field_1154[i].field_14],
+                               0, 50);
+                    dat_16dda7 = 75;
+                    dat_33706a.field_1154[i].field_00 = 0;
+                }
+            }
+            if (dat_33706a.field_1154[i].field_10 != 0
+                && dat_33706a.field_1154[i].field_10 < 0x100) {
+                dat_33706a.field_1154[i].field_10 += 4;
+                if (dat_33706a.field_1154[i].field_10 == 0x100)
+                    dat_33706a.field_1b12 = 0;
+            }
+        }
+    }
+    dat_172254 = 0;
+}
+
+/* 0x132537: draws field_1154: one waiting to move not at all, one with
+ * field_20 set as the 23 lines falling, any other still moving as the 12
+ * lines below them; one at rest is part of the landscape. The picture is one
+ * for kinds 30 and 31 and another for the rest, by the tables that dat_171b94
+ * chooses, not 0x131f32's choice of four. */
+void sub_132537(void)
+{
+    int i;
+    const int32_t *holds;
+    const uint8_t *picture;
+
+    if (dat_171b94 != 0)
+        holds = dat_1724a4;
+    else
+        holds = dat_1723e4;
+    for (i = 0; i < 5; i++) {
+        if (dat_33706a.field_1154[i].field_00 != 0) {
+            if (holds[dat_33706a.field_1154[i].field_14] == 30
+                || holds[dat_33706a.field_1154[i].field_14] == 31)
+                picture = dat_201db0[67] + 240;
+            else
+                picture = dat_201db0[19] + 304;
+            if (dat_33706a.field_1154[i].field_20 != 0) {
+                if (dat_33706a.field_1154[i].field_1c == 0)
+                    sub_118076(picture,
+                               dat_33706a.field_1154[i].field_00 / 512 - 6,
+                               dat_33706a.field_1154[i].field_04 / 512 - 22,
+                               13, 23);
+            } else if (dat_33706a.field_1154[i].field_0c != 0) {
+                sub_118076(picture + 11 * 320,
+                           dat_33706a.field_1154[i].field_00 / 512 - 6,
+                           dat_33706a.field_1154[i].field_04 / 512 - 11,
+                           13, 12);
+            }
+        }
+    }
+}
+
+/* 0x13262c: whether any of five points of the landscape on a diagonal is
+ * solid, from 2 left of and 5 above (field_18e2, field_18e6) over 4 down to
+ * the right. No call of it and no pointer to it was found, and the code map
+ * does not list it. Differs: ours has x, y and the y to stop at in other
+ * registers, and sets found to 0 sooner. */
+int sub_13262c(void)
+{
+    int i, x, y, found;
+
+    found = 0;
+    x = dat_33706a.field_18e2 / 4 - 2;
+    y = dat_33706a.field_18e6 / 4 - 5;
+    for (i = 0; i < 5 && !found; i++)
+        found = SOLID(x + i, y + i);
+    return found;
+}
+
+/* 0x1326e5: the step from (x, y) towards (to_x, to_y), all in 1/512 pixel:
+ * 512 along the axis with more pixels to go, y if they are equal, and along
+ * the other the share of it. */
+void sub_1326e5(int x, int y, int to_x, int to_y, int *step_x, int *step_y)
+{
+    int dx, dy;
+
+    dx = (to_x - x) / 512;
+    dy = (to_y - y) / 512;
+    if (abs(dx) > abs(dy)) {
+        if (x < to_x)
+            *step_x = 0x200;
+        else
+            *step_x = -0x200;
+        if (dx == 0)
+            dx = 1;
+        *step_y = (dy << 9) / abs(dx);
+    } else {
+        if (y < to_y)
+            *step_y = 0x200;
+        else
+            *step_y = -0x200;
+        if (dy == 0)
+            dy = 1;
+        *step_x = (dx << 9) / abs(dy);
+    }
+}
+
+/* 0x1327ba: makes the line from (field_19a2, field_19a6) to what field_19aa
+ * and field_19ae give: field_193a goes to 2. A line under 4 pixels long is
+ * let go at once, from the worm's own place. Then, if dat_172210 is 0x17fe00,
+ * 32 is taken from dat_17221c. */
+void sub_1327ba(void)
+{
+    int dx, dy, entry;
+
+    dat_17221c = 0;
+    dat_33706a.field_193a = 2;
+    dat_33706a.field_19b2 = dat_33706a.field_19aa;
+    dat_33706a.field_19b6 = dat_33706a.field_19ae;
+    sub_1326e5(dat_33706a.field_19a2, dat_33706a.field_19a6,
+               dat_33706a.field_19b2, dat_33706a.field_19b6,
+               &dat_33706a.field_19c2, &dat_33706a.field_19c6);
+    dat_33706a.field_19ba = dat_33706a.field_19a2;
+    dat_33706a.field_19be = dat_33706a.field_19a6;
+    dx = (dat_33706a.field_19b2 - dat_33706a.field_19a2) / 512;
+    dy = (dat_33706a.field_19b6 - dat_33706a.field_19a6) / 512;
+    dat_33706a.field_1936 = sqrt(dx * dx + dy * dy);
+    if (dat_33706a.field_1936 == 0)
+        dat_33706a.field_1936 = 1;
+    entry = (dy << 11) / dat_33706a.field_1936 + 0x800;
+    dat_172210 = dat_169caf[entry];
+    if (dx < 0)
+        dat_172210 = 0x1000 - dat_172210;
+    else
+        dat_172210 += 0x800;
+    dat_172210 <<= 9;
+    dat_35b8f4 = dat_172210;
+    dat_33706a.field_1936 <<= 9;
+    dat_172214 = 25;
+    dat_17268c = 0;
+    dat_172690 = 0;
+    if (dat_33706a.field_1936 < 0x800) {
+        dat_33706a.field_19a2 = WORM.field_18;
+        dat_33706a.field_19a6 = WORM.field_1c;
+        dat_33706a.field_19ba = dat_33706a.field_19a2;
+        dat_33706a.field_19be = dat_33706a.field_19a6;
+        sub_132993();
+    }
+    if (dat_172210 == 0x17fe00)
+        dat_17221c -= 0x20;
+}
+
+/* 0x13295e: forgets the line, field_193a and field_193e. */
+void sub_13295e(void)
+{
+    dat_33706a.field_19a2 = 0;
+    dat_33706a.field_19a6 = 0;
+    dat_33706a.field_19aa = 0;
+    dat_33706a.field_19ae = 0;
+    dat_33706a.field_19b2 = 0;
+    dat_33706a.field_19b6 = 0;
+    dat_33706a.field_193a = 0;
+    dat_33706a.field_193e = 0;
+}
+
+/* 0x132993: lets go: the current worm gets 17/16 of the last step of
+ * (field_19a2, field_19a6) from (field_19ba, field_19be) for its speed, is
+ * moved 2 pixels down if that point is not solid, has field_30 set to 1 or -1
+ * by the sign of its speed across, and field_38 set. A sound if dat_17221c
+ * was over 0x2000 either way. The line is forgotten, 0x11a93d sets field_193a
+ * again, and the key at 0x342c11 is let go. */
+void sub_132993(void)
+{
+    int x, y;
+
+    x = WORM.field_18 / 512;
+    y = WORM.field_1c / 512;
+    dat_33706a.field_193a = 0;
+    WORM.field_10 = (dat_33706a.field_19a2 - dat_33706a.field_19ba) * 272
+                    / 256;
+    WORM.field_14 = (dat_33706a.field_19a6 - dat_33706a.field_19be) * 272
+                    / 256;
+    if (!SOLID(x, y + 2))
+        WORM.field_1c += 0x400;
+    if (WORM.field_10 > 0)
+        WORM.field_30 = 1;
+    else
+        WORM.field_30 = -1;
+    WORM.field_38 = 1;
+    WORM.field_9c = 0;
+    WORM.field_a0 = 0;
+    if (abs(dat_17221c) > 0x2000)
+        sub_13b472(63, sub_118357(dat_33706a.field_1876), 255,
+                   dat_33706a.field_1876);
+    dat_33706a.field_19a2 = 0;
+    dat_33706a.field_19a6 = 0;
+    dat_33706a.field_19aa = 0;
+    dat_33706a.field_19ae = 0;
+    dat_33706a.field_19b2 = 0;
+    dat_33706a.field_19b6 = 0;
+    dat_33706a.field_1a6a = 1;
+    dat_33706a.field_18fa = 0;
+    dat_33706a.field_199e = 0;
+    sub_11a93d();
+    if (dat_172218 != 0)
+        sub_12b4d2();
+    dat_172218 = 0;
+    dat_342bd8[57] = 0;
+}
+
+/* 0x132ba8: the arrows while swinging, with field_1864 0. Either arrow
+ * across, with dat_172690 0, changes dat_17221c away from 0, downwards if it
+ * is 0: by 0x1000 if it is under 0x200 and (field_19a2, field_19a6) is solid,
+ * else by 32. Then, with dat_16dd73 0, it is cut to 232/256 if the angle,
+ * taken in 21 bits, is between 0x100000 and 0x180000 and it is above 0, or
+ * above 0x180000 and it is below 0. The test of the angle below 0, which the
+ * mask rules out, is the original's. The arrows up and down shorten and
+ * lengthen the line, from 4 to 150 pixels. */
+void sub_132ba8(void)
+{
+    int angle, way;
+
+    dat_33706a.field_1864 = 0;
+    if ((dat_342bd8[77] != 0 || dat_342bd8[75] != 0) && dat_172690 == 0) {
+        if (dat_17221c > 0)
+            way = 1;
+        else
+            way = -1;
+        if (abs(dat_17221c) < 0x200
+            && SOLID(dat_33706a.field_19a2 / 512,
+                     dat_33706a.field_19a6 / 512))
+            dat_17221c += way << 12;
+        else
+            dat_17221c += way << 5;
+        if (dat_16dd73 == 0) {
+            angle = dat_172210 & 0x1fffff;
+            if (angle > 0x100000 && angle < 0x180000 && dat_17221c > 0)
+                dat_17221c = dat_17221c * 232 / 256;
+            if (angle < 0 || (angle > 0x180000 && dat_17221c < 0))
+                dat_17221c = dat_17221c * 232 / 256;
+        }
+    }
+    if (dat_342bd8[72] != 0) {
+        dat_33706a.field_1936 -= 0x400;
+        if (dat_33706a.field_1936 < 0x800)
+            dat_33706a.field_1936 = 0x800;
+    }
+    if (dat_342bd8[80] != 0) {
+        dat_33706a.field_1936 += 0x400;
+        if (dat_33706a.field_1936 > 0x12c00)
+            dat_33706a.field_1936 = 0x12c00;
+    }
+}
+
+/* 0x132db2: forgets the line altogether, calls 0x11849f for the current worm
+ * and clears field_18ce. */
+void sub_132db2(void)
+{
+    dat_33706a.field_19a2 = 0;
+    dat_33706a.field_19a6 = 0;
+    dat_33706a.field_19aa = 0;
+    dat_33706a.field_19ae = 0;
+    dat_33706a.field_19b2 = 0;
+    dat_33706a.field_19b6 = 0;
+    dat_33706a.field_18fa = 0;
+    dat_33706a.field_199e = 0;
+    dat_172218 = 0;
+    dat_33706a.field_193a = 0;
+    dat_33706a.field_193e = 0;
+    sub_11849f(dat_33706a.field_1876);
+    dat_33706a.field_18ce = 0;
+}
+
+/* 0x132e09: whether the landscape is solid at (field_19a2, field_19a6), 4
+ * above it, 4 above and 3 to the left, or 4 above and 4 to the right. */
+int sub_132e09(void)
+{
+    int x, y;
+
+    x = dat_33706a.field_19a2 / 512;
+    y = dat_33706a.field_19a6 / 512;
+    if (SOLID(x, y) || SOLID(x, y - 4) || SOLID(x - 3, y - 4)
+        || SOLID(x + 4, y - 4))
+        return 1;
+    return 0;
+}
+
+/* 0x133007: a tick of the line. With field_193a 2 the worm swings: the arrows
+ * act once dat_172214 is 0; the line is let go if there is nothing solid from
+ * 1 above to 1 below (field_19aa, field_19ae), or, with the key at 0x342c11,
+ * at (field_19a2, field_19a6). Otherwise the worm goes to field_1936 from
+ * there at the angle dat_172210; if 0x132e09 finds it in the landscape, the
+ * angle goes back and dat_17221c turns round, at half speed without an arrow
+ * across. Then gravity, from field_1952, and the speed move the angle, a
+ * shorter line faster; a fast swing passing a quarter turn either way makes a
+ * sound; the speed is damped; and the worm's picture follows the angle.
+ * Whatever field_193a, a worm that has left the landscape gives the line up.
+ * Differs: 1927 bytes for 1932. Ours keeps the two angles, the point (x, y)
+ * and values of the second half in other registers, loads the mask and the
+ * cell in another order in some of the SOLID tests, orders some loads and
+ * stores differently around the reads of dat_165caf, and ends in an epilogue
+ * of its own where the original jumps to 0x12a1e3. */
+void sub_133007(void)
+{
+    int length, angle, side, x, y, new_angle, old_angle, speed, frame;
+
+    if (dat_172224 != 0)
+        dat_172224--;
+    if (dat_33706a.field_193a == 0)
+        return;
+    length = dat_33706a.field_1936;
+    if (dat_172214 == 0)
+        sub_132ba8();
+    angle = dat_172210 / 512 & 0xfff;
+    side = (angle + 0x400) & 0xfff;
+    if (dat_33706a.field_193a == 2) {
+        if (dat_172690 != 0)
+            dat_172690--;
+        dat_33706a.field_199e = 1;
+        if (dat_172214 != 0 && --dat_172214 == 0)
+            sub_1197ab();
+        x = dat_33706a.field_19aa / 512;
+        y = dat_33706a.field_19ae / 512;
+        if ((dat_342bd8[57] != 0
+             && !SOLID(dat_33706a.field_19a2 / 512,
+                       dat_33706a.field_19a6 / 512)
+             && dat_172214 == 0)
+            || (!SOLID(x, y - 1) && !SOLID(x, y) && !SOLID(x, y + 1)
+                && dat_172214 == 0)) {
+            sub_132993();
+        } else {
+            dat_172218 = 1;
+            dat_33706a.field_19ba = dat_33706a.field_19a2;
+            dat_33706a.field_19be = dat_33706a.field_19a6;
+            dat_33706a.field_19a2 = dat_33706a.field_19aa
+                + (dat_165caf[side] << 9) / 65536
+                * (dat_33706a.field_1936 / 512);
+            dat_33706a.field_19a6 = dat_33706a.field_19ae
+                + (dat_33706a.field_1936 / 512)
+                * ((dat_165caf[angle] << 9) / 65536);
+            WORM.field_10 = 1;
+            WORM.field_14 = 1;
+            WORM.field_18 = dat_33706a.field_19a2;
+            WORM.field_1c = dat_33706a.field_19a6;
+            WORM.field_20 = dat_33706a.field_19a2;
+            WORM.field_24 = dat_33706a.field_19a6;
+            dat_33706a.field_18fa = 1;
+            dat_33706a.field_1864 = 0;
+            if (sub_132e09()) {
+                dat_172210 = dat_35b8f4;
+                if (dat_342bd8[75] != 0 || dat_342bd8[77] != 0)
+                    dat_17221c = -dat_17221c;
+                else
+                    dat_17221c = -dat_17221c / 2;
+                dat_33706a.field_1936 = length;
+                dat_172690 = 1;
+                if (dat_342bd8[57] != 0)
+                    sub_132993();
+            }
+            dat_33706a.field_1864 = 0xffff;
+            dat_17221c += (dat_165caf[side] << 9) * dat_33706a.field_1952
+                          / 65536 / 128;
+            dat_35b8f4 = dat_172210;
+            length = dat_33706a.field_1936 / 2048;
+            if (length < 4)
+                length = 4;
+            else if (length > 50)
+                length = 50;
+            dat_172210 += dat_17221c * 25 / length;
+            new_angle = dat_172210 / 512 & 0xfff;
+            old_angle = dat_35b8f4 / 512 & 0xfff;
+            if (abs(dat_17221c) > 0x200) {
+                if (sub_128021(0, 3) == 0 && dat_17268c == 0
+                    && new_angle < 0x800 && old_angle < 0x800
+                    && ((new_angle > 0x400 && old_angle < 0x400)
+                        || (new_angle < 0x400 && old_angle > 0x400))) {
+                    dat_17268c = 25;
+                    sub_13b472(62, sub_1183b9(dat_33706a.field_19a2), 255,
+                               dat_33706a.field_1876);
+                } else if (new_angle > 0x800 && old_angle > 0x800
+                           && ((new_angle > 0xc00 && old_angle < 0xc00)
+                               || (new_angle < 0xc00 && old_angle > 0xc00))) {
+                    sub_13b472(63, sub_1183b9(dat_33706a.field_19a2), 255,
+                               dat_33706a.field_1876);
+                }
+            }
+            speed = abs(dat_17221c) / 256;
+            if (speed > 8)
+                speed = 8;
+            dat_17221c = dat_17221c * dat_172694[speed] / 65536;
+            frame = (dat_172210 & 0x1fffff) / 256 / 512 & 0xf;
+            WORM.field_9c = -4;
+            if (WORM.field_30 > 0) {
+                WORM.field_9c = -3;
+                frame = (7 - frame) & 0xf;
+            }
+            WORM.field_00 = frame * 16 + 0x3840;
+            WORM.field_04 = 57;
+            WORM.field_a0 = 6;
+        }
+    }
+    if (WORM.field_18 < 0 || WORM.field_18 > 0x78000
+        || WORM.field_1c > 0x2fc00)
+        sub_132db2();
+    if (dat_17268c != 0)
+        dat_17268c--;
+}
+
+/* 0x133793: draws the line, from (field_19aa, field_19ae) to just short of
+ * (field_19a2, field_19a6), into the screen's 168 rows through the view
+ * (field_1b22, field_1b26, field_1b1e), in colours 9 and 10 by turns. It does
+ * so with field_193a set or field_193e at least 2, unless field_19a2 is 0.
+ * Differs: 590 bytes for 583. Ours keeps the ends and dx and dy in other
+ * registers and stack slots, and rotates both loops, with the test at the
+ * bottom where the original has it at the top. */
+void sub_133793(void)
+{
+    int x0, y0, x1, y1, dx, dy, x, y, step, slope;
+
+    if ((dat_33706a.field_193a == 0 && dat_33706a.field_193e < 2)
+        || dat_33706a.field_19a2 == 0)
+        return;
+    x0 = dat_33706a.field_19a2 / 512 - dat_33706a.field_1b22;
+    x1 = dat_33706a.field_19aa / 512 - dat_33706a.field_1b22;
+    y0 = dat_33706a.field_19a6 / 512 - dat_33706a.field_1b26;
+    y1 = dat_33706a.field_19ae / 512 - dat_33706a.field_1b26;
+    dx = dat_33706a.field_19a2 - dat_33706a.field_19aa;
+    dy = dat_33706a.field_19a6 - dat_33706a.field_19ae;
+    if (dat_33706a.field_193e >= 2) {
+        x1 -= dat_1726b8;
+        dx += dat_1726b8 << 9;
+    }
+    x1 = (x1 << 16) / dat_33706a.field_1b1e;
+    x0 = (x0 << 16) / dat_33706a.field_1b1e;
+    y1 = (y1 << 16) / dat_33706a.field_1b1e;
+    y0 = (y0 << 16) / dat_33706a.field_1b1e;
+    if (abs(dy) < abs(dx)) {
+        step = x1 < x0 ? 1 : -1;
+        if (dx == 0)
+            dx = 1;
+        slope = (dy << 9) / abs(dx);
+        y = (y1 << 9) + 0x100;
+        for (x = x1; x != x0; x += step) {
+            if ((uint32_t)x < 320 && (uint32_t)y < 0x15000)
+                dat_25b2f0[y / 512 * 320 + x] = (x & 1) + 9;
+            y += slope;
+        }
+    } else {
+        step = y1 < y0 ? 1 : -1;
+        if (dy == 0)
+            dy = 1;
+        slope = (dx << 9) / abs(dy);
+        x = (x1 << 9) + 0x100;
+        for (y = y1; y != y0; y += step) {
+            if ((uint32_t)x < 0x28000 && (uint32_t)y < 168)
+                dat_25b2f0[y * 320 + x / 512] = (y & 1) + 9;
+            x += slope;
+        }
+    }
+}
+
+/* 0x1339da: puts the entry of field_1768 into the landscape: one pixel from
+ * the current worm the way it faces, 6 above it, or, if the way there is
+ * blocked, one pixel the other way; if that is blocked too, nothing is done.
+ * Its way is the one taken, and its picture is of dat_201db0 going right,
+ * else of dat_26edf0. Differs: only in the distances of its three jumps to
+ * the add esp, 0x14 of 0x12a5b3 (3 bytes), which depend on the lengths of the
+ * routines between that do not match. */
+void sub_1339da(void)
+{
+    int x, y, old_x, old_y, way, hit_x, hit_y, i = 0;
+
+    dat_33706a.field_1864 = 0;
+    old_x = WORM.field_18 / 512;
+    old_y = WORM.field_1c / 512;
+    old_y -= 6;
+    way = WORM.field_30;
+    x = old_x + way;
+    y = old_y;
+    if (sub_12b02a(&x, &y, old_x, old_y, &hit_x, &hit_y)) {
+        way = -way;
+        x = old_x + way;
+        if (sub_12b02a(&x, &y, old_x, old_y, &hit_x, &hit_y))
+            return;
+    }
+    dat_33706a.field_1b02 = 0;
+    dat_33706a.field_1768[i].field_00 = x << 9;
+    dat_33706a.field_1768[i].field_08 = 0;
+    dat_33706a.field_1768[i].field_0c = 0;
+    dat_33706a.field_1768[i].field_24 = 0;
+    dat_33706a.field_1768[i].field_14 = 0;
+    dat_33706a.field_1768[i].field_20 = 500;
+    dat_33706a.field_1768[i].field_04 = (y + 6) << 9;
+    dat_33706a.field_1768[i].field_18 = dat_33706a.field_1768[i].field_00;
+    dat_33706a.field_1768[i].field_1c = dat_33706a.field_1768[i].field_04;
+    dat_33706a.field_1b06 = 12;
+    dat_33706a.field_1768[i].field_10 = way;
+    if (way > 0)
+        dat_33706a.field_1768[i].field_28 = dat_201db0[756] + 112;
+    else
+        dat_33706a.field_1768[i].field_28 = dat_26edf0[756] + 112;
+}
+
+/* 0x133b27: what the ground does to the entry of field_1768, at (x, y) in
+ * pixels, going dx across. It jumps, up and the way of dx, for 10 ticks, with
+ * a sound if field_1b06 is 0, which is then set to 50: if x, y + 1 is solid, x,
+ * y - 15 is not, and x + dx or x + dx / 2, 4 above, is; or if x, y + 8 is not
+ * solid and field_14 is 0. Else, with land above 0 and x, y + 1 solid, it
+ * stands there, at y. Differs: 1069 bytes for 1063. Ours has a frame of 16
+ * bytes for 12, with its slots 4 further up, so that the accesses at [ESP] in
+ * the original are longer in ours; in the third and fourth SOLID tests it also
+ * adds up the cell's and the pixel's address in another order. */
+void sub_133b27(int x, int y, int dx, int land)
+{
+    int i = 0;
+
+    dat_33706a.field_1864 = (1 << dat_33706a.field_1876) ^ 0xffff;
+    if (y > 0) {
+        if ((SOLID(x, y + 1) && !SOLID(x, y - 15)
+             && (SOLID(x + dx, y - 4) || SOLID(x + dx / 2, y - 4)))
+            || (!SOLID(x, y + 8) && dat_33706a.field_1768[i].field_14 == 0)) {
+            dat_33706a.field_1768[i].field_08 = 0x251;
+            dat_33706a.field_1768[i].field_0c = -0x500;
+            if (dx < 0)
+                dat_33706a.field_1768[i].field_08 =
+                    -dat_33706a.field_1768[i].field_08;
+            dat_33706a.field_1768[i].field_14 = 10;
+            if (dat_33706a.field_1b06 == 0) {
+                sub_13b472(17, sub_1183b9(x << 9), 255,
+                           dat_33706a.field_1876);
+                dat_33706a.field_1b06 = 50;
+            }
+        } else if (SOLID(x, y + 1) && land > 0) {
+            dat_33706a.field_1768[i].field_04 = y << 9;
+            dat_33706a.field_1768[i].field_0c = 0;
+            dat_33706a.field_1768[i].field_08 = 0;
+            dat_33706a.field_1768[i].field_14 = 0;
+        }
+    }
+}
+
+/* A word 0x134e5c sets by the picture it chooses. */
+extern int32_t dat_16e818;
+
+void sub_1348c4(int fall);
+
+/* 0x133f4e: a tick of the entry of field_1768 at (x, y), in pixels, after
+ * 0x133b27. Solid 4 above, it is turned downwards, to 2/3 of its speed if that
+ * is over 0x200, and put at the height it had, 2 lower if that is free. With
+ * field_14 0 it walks field_10 pixels, turning back where it would hit
+ * something 3 above, and follows the ground: up while it is in it, else down
+ * up to 3 pixels. Else it flies, and hitting something 4 above turns it back,
+ * at half its speed if that was over 0x100. field_1b02, set to 4 by a turn,
+ * keeps the next one off for 4 ticks. Differs: 1636 bytes for 1632. Ours has i
+ * and a cell's column in each other's stack slots, adds up the cells'
+ * addresses in another order in several SOLID tests, and uses other registers
+ * around the two loops that follow the ground. */
+void sub_133f4e(int x, int y)
+{
+    int n, i = 0;
+
+    if (SOLID(x, y - 4)) {
+        if (dat_33706a.field_1768[i].field_0c < 0) {
+            dat_33706a.field_1768[i].field_0c =
+                -dat_33706a.field_1768[i].field_0c;
+            if (abs(dat_33706a.field_1768[i].field_0c) > 0x200)
+                dat_33706a.field_1768[i].field_0c =
+                    dat_33706a.field_1768[i].field_0c * 2 / 3;
+        }
+        y = dat_33706a.field_1768[i].field_1c / 512;
+        if (!SOLID(x, y + 2))
+            y += 2;
+        dat_33706a.field_1768[i].field_04 = y << 9;
+        dat_33706a.field_1768[i].field_1c = y << 9;
+    }
+    if (dat_33706a.field_1768[i].field_14 == 0) {
+        dat_33706a.field_1768[i].field_24 =
+            (dat_33706a.field_1768[i].field_24 + 4) % 48;
+        dat_33706a.field_1768[i].field_00 +=
+            dat_33706a.field_1768[i].field_10 << 9;
+        if (SOLID(x, y - 3)
+            || SOLID(x + dat_33706a.field_1768[i].field_10, y - 3)) {
+            if (dat_33706a.field_1b02 == 0) {
+                dat_33706a.field_1b02 = 4;
+                dat_33706a.field_1768[i].field_10 =
+                    -dat_33706a.field_1768[i].field_10;
+            }
+            dat_33706a.field_1768[i].field_00 =
+                dat_33706a.field_1768[i].field_18;
+            dat_33706a.field_1768[i].field_04 =
+                dat_33706a.field_1768[i].field_1c;
+            y = dat_33706a.field_1768[i].field_1c / 512;
+        }
+        if (SOLID(x, y)) {
+            while (SOLID(x, y))
+                y--;
+        } else {
+            n = 0;
+            while (!SOLID(x, y) && ++n < 3)
+                y++;
+            y--;
+        }
+        dat_33706a.field_1768[i].field_04 = y << 9;
+    } else {
+        if (dat_33706a.field_1768[i].field_0c < 0)
+            dat_33706a.field_1768[i].field_24 = 16;
+        else
+            dat_33706a.field_1768[i].field_24 = 32;
+        if (SOLID(x, y - 4)
+            || SOLID(x + dat_33706a.field_1768[i].field_10, y - 4)) {
+            if (dat_33706a.field_1b02 == 0) {
+                dat_33706a.field_1b02 = 4;
+                dat_33706a.field_1768[i].field_08 =
+                    -dat_33706a.field_1768[i].field_08;
+                if (abs(dat_33706a.field_1768[i].field_08) > 0x100)
+                    dat_33706a.field_1768[i].field_08 /= 2;
+            }
+            dat_33706a.field_1768[i].field_00 =
+                dat_33706a.field_1768[i].field_18;
+        }
+    }
+    if (dat_33706a.field_1b02 != 0)
+        dat_33706a.field_1b02--;
+}
+
+/* 0x1345ae: the tick of the entry of field_1768, if its x is not 0: it moves,
+ * under gravity from field_1952, and is put to the ground by 0x133b27 and
+ * 0x133f4e; its picture follows its way. With the key at 0x342c11, in its
+ * first 4 ticks, it is put in anew by 0x1339da, and field_1b0a, 4 more each
+ * time, between 100 and 292 sets its frame. It goes off when field_20, one
+ * less each tick, is 0, or on the key once field_20 is 484 or less: a blast
+ * of 150 and twice the current worm's field_70 if its team's field_0f98 has
+ * field_08 set, else of 75 and field_70. It is gone, too, left or right of
+ * the landscape or below line 386, there with a splash. Differs: only in the
+ * distances of its four jumps to 0x12e787, in 0x12e692, its returns (4
+ * bytes). */
+void sub_1345ae(void)
+{
+    int y, x, way, i = 0;
+
+    if (dat_33706a.field_1768[i].field_00 == 0)
+        return;
+    dat_33706a.field_1b12 = 50;
+    way = dat_33706a.field_1768[i].field_10;
+    dat_33706a.field_1768[i].field_20--;
+    if (dat_33706a.field_1b06 != 0)
+        dat_33706a.field_1b06--;
+    dat_33706a.field_1768[i].field_18 = dat_33706a.field_1768[i].field_00;
+    dat_33706a.field_1768[i].field_1c = dat_33706a.field_1768[i].field_04;
+    dat_33706a.field_1768[i].field_00 += dat_33706a.field_1768[i].field_08;
+    dat_33706a.field_1768[i].field_04 += dat_33706a.field_1768[i].field_0c;
+    dat_33706a.field_1768[i].field_0c += dat_33706a.field_1952;
+    x = dat_33706a.field_1768[i].field_00 / 512;
+    y = dat_33706a.field_1768[i].field_04 / 512;
+    sub_133b27(x, y, dat_33706a.field_1768[i].field_10 * 30,
+               dat_33706a.field_1768[i].field_0c);
+    sub_133f4e(x, y);
+    if (dat_342bd8[57] != 0 && dat_33706a.field_1768[i].field_20 > 496) {
+        sub_1339da();
+        dat_33706a.field_1b0a += 4;
+        if (dat_33706a.field_1b0a > 100 && dat_33706a.field_1b0a < 292)
+            dat_33706a.field_1768[i].field_24 =
+                dat_33706a.field_1b0a + 0x71c;
+    }
+    if (way > 0)
+        dat_33706a.field_1768[i].field_28 =
+            dat_201db0[756] + 112
+            + dat_33706a.field_1768[i].field_24 / 16 * 16;
+    else
+        dat_33706a.field_1768[i].field_28 =
+            dat_26edf0[756] + 112
+            + dat_33706a.field_1768[i].field_24 / 16 * 16;
+    if (dat_33706a.field_1768[i].field_20 == 0
+        || (dat_342bd8[57] != 0
+            && dat_33706a.field_1768[i].field_20 <= 484)) {
+        if (dat_33706a.field_0f98[dat_33706a.field_1876 / 4].field_08 != 0)
+            sub_12b335(dat_33706a.field_1768[i].field_00 - 0x1800,
+                       dat_33706a.field_1768[i].field_04 - 0x3000, 150,
+                       WORM.field_70 * 2, 0);
+        else
+            sub_12b335(dat_33706a.field_1768[i].field_00 - 0x1800,
+                       dat_33706a.field_1768[i].field_04 - 0x3000, 75,
+                       WORM.field_70, 0);
+        dat_33706a.field_1768[i].field_00 = 0;
+    }
+    if ((uint32_t)x > 960 || y > 386) {
+        dat_33706a.field_1768[i].field_00 = 0;
+        if (y > 386)
+            sub_129e61(x << 9, 128);
+    }
+}
+
+/* 0x134879: draws the entry of field_1768, if its x is not 0. */
+void sub_134879(void)
+{
+    if (dat_33706a.field_1768[0].field_00 != 0)
+        sub_118076(dat_33706a.field_1768[0].field_28,
+                   dat_33706a.field_1768[0].field_00 / 512 - 8,
+                   dat_33706a.field_1768[0].field_04 / 512 - 5, 16, 6);
+}
+
+/* 0x1348c4: puts the line of 0x1327ba at the current worm, 2 below it, with
+ * field_193e 2: it points down, a little to the side by the way the worm
+ * faces, and is to be as long as the fall, up to 150, less 24, from 2. The
+ * worm loses its picture, field_00 0, and 250 are taken from field_1872, down
+ * to 0. */
+void sub_1348c4(int fall)
+{
+    dat_33706a.field_19aa = WORM.field_18;
+    dat_1726b8 = WORM.field_30 * 3;
+    dat_33706a.field_19ae = WORM.field_1c + 0x400;
+    dat_33706a.field_19a2 = dat_33706a.field_19aa;
+    dat_33706a.field_19a6 = dat_33706a.field_19ae;
+    dat_33706a.field_19ba = dat_33706a.field_19a2;
+    dat_33706a.field_19be = dat_33706a.field_19a6;
+    dat_33706a.field_19b2 = dat_33706a.field_19aa;
+    dat_33706a.field_19b6 = dat_33706a.field_19ae;
+    dat_17221c = 0;
+    if (WORM.field_30 > 0)
+        dat_172210 = 0x40000;
+    else
+        dat_172210 = 0xc0000;
+    if (fall > 150)
+        fall = 150;
+    dat_33706a.field_1936 = 0x400;
+    dat_33706a.field_1942 = (fall - 24) << 9;
+    WORM.field_04 = 64;
+    WORM.field_00 = 0;
+    dat_1726c8 = 0x100;
+    dat_1726bc = 0;
+    dat_1726c0 = 0;
+    dat_33706a.field_188a = 17;
+    dat_33706a.field_1b16 = 1;
+    dat_33706a.field_1a8e = 0;
+    dat_33706a.field_199e = 1;
+    dat_33706a.field_18fa = 1;
+    dat_33706a.field_1872 -= 250;
+    dat_33706a.field_193e = 2;
+    if (dat_33706a.field_1872 < 0)
+        dat_33706a.field_1872 = 0;
+    sub_1197ab();
+}
+
+/* 0x134a2f: unless the current worm has field_3c or field_38 set, counts the
+ * free pixels under it, down to line 366, and with more than 40 calls
+ * 0x1348c4. */
+void sub_134a2f(void)
+{
+    int x, y, fall, i = dat_33706a.field_1876;
+
+    if (dat_33706a.field_04d8[i].field_3c != 0
+        || dat_33706a.field_04d8[i].field_38 != 0)
+        return;
+    x = dat_33706a.field_04d8[i].field_18 / 512;
+    y = dat_33706a.field_04d8[i].field_1c / 512;
+    fall = 0;
+    while (!SOLID(x, y) && y < 366) {
+        y++;
+        fall++;
+    }
+    if (fall > 40)
+        sub_1348c4(fall);
+}
+
+/* 0x134b2e: the arrows while the worm hangs with field_193e 2. As 0x132ba8,
+ * but the push is 0x800 or 16, and the arrows up and down shorten and
+ * lengthen the line by 1 pixel, to within 5 of field_1942. The mask is 0
+ * here, so that only the landscape's picture makes a point solid. */
+void sub_134b2e(void)
+{
+    int way, angle;
+
+    dat_33706a.field_1864 = 0;
+    if (dat_342bd8[77] != 0 || dat_342bd8[75] != 0) {
+        if (dat_17221c > 0)
+            way = 1;
+        else
+            way = -1;
+        if (abs(dat_17221c) < 0x200
+            && SOLID(dat_33706a.field_19a2 / 512,
+                     dat_33706a.field_19a6 / 512))
+            dat_17221c += way << 11;
+        else
+            dat_17221c += way << 4;
+        if (dat_16dd73 == 0) {
+            angle = dat_172210 & 0x1fffff;
+            if (angle > 0x100000 && angle < 0x180000 && dat_17221c > 0)
+                dat_17221c = dat_17221c * 232 / 256;
+            if (angle < 0 || (angle > 0x180000 && dat_17221c < 0))
+                dat_17221c = dat_17221c * 232 / 256;
+        }
+    }
+    if (dat_342bd8[72] != 0
+        && dat_33706a.field_1942 - 0xa00 < dat_33706a.field_1936)
+        dat_33706a.field_1936 -= 0x200;
+    if (dat_342bd8[80] != 0
+        && dat_33706a.field_1942 + 0xa00 > dat_33706a.field_1936)
+        dat_33706a.field_1936 += 0x200;
+}
+
+/* 0x134d25: the end of the hanging with field_193e 2: the current worm gets
+ * 17/16 of the line's last step for its speed, faces the way it goes and has
+ * field_38 set, as 0x132993 does it, and the line is forgotten; then
+ * 0x11a919. */
+void sub_134d25(void)
+{
+    dat_33706a.field_193e = 0;
+    WORM.field_10 = (dat_33706a.field_19a2 - dat_33706a.field_19ba) * 272
+                    / 256;
+    WORM.field_14 = (dat_33706a.field_19a6 - dat_33706a.field_19be) * 272
+                    / 256;
+    if (WORM.field_10 > 0)
+        WORM.field_30 = 1;
+    else
+        WORM.field_30 = -1;
+    WORM.field_38 = 1;
+    WORM.field_9c = 0;
+    WORM.field_a0 = 0;
+    dat_33706a.field_19a2 = 0;
+    dat_33706a.field_19a6 = 0;
+    dat_33706a.field_19aa = 0;
+    dat_33706a.field_19ae = 0;
+    dat_33706a.field_19b2 = 0;
+    dat_33706a.field_19b6 = 0;
+    dat_33706a.field_1b16 = 0;
+    dat_33706a.field_1a8e = 0;
+    dat_33706a.field_188a = 16;
+    dat_33706a.field_1a6a = 1;
+    dat_33706a.field_18fa = 0;
+    dat_33706a.field_199e = 0;
+    sub_11a919();
+}
+
+/* 0x134e5c: gives the current worm the picture for the angle dat_172210, one
+ * of 8 over the first quarter turns, the first one above 0x180000, mirrored
+ * when it faces left; sets dat_16e818 to -12 from the fifth on, else 0. */
+void sub_134e5c(void)
+{
+    int angle, frame;
+
+    angle = dat_172210 & 0x1fffff;
+    frame = angle / 256 / 512;
+    if (angle > 0x180000)
+        frame = 0;
+    if (frame >= 7)
+        frame = 7;
+    if (WORM.field_30 < 0)
+        frame = 7 - frame;
+    WORM.field_04 = 66;
+    frame *= 16;
+    WORM.field_00 = frame + 0x3740;
+    if (frame >= 0x40)
+        dat_16e818 = -12;
+    else
+        dat_16e818 = 0;
+    WORM.field_a0 = 10;
+}
+
+/* The angle of that swaying, 0x200000 to a turn. */
+extern int32_t dat_1726c4;
+
+
+/* 0x134f12: a tick of the hanging, from field_193e 2. The arrows act unless
+ * dat_17223c is set. While the line grows, under gravity from field_1952, to
+ * field_1942, ground at its end stops the worm there. Then, as 0x133007 does
+ * it: the key at 0x342c11 lets go if nothing is solid at (field_19a2,
+ * field_19a6); the worm goes to the line's end at the angle dat_172210, the
+ * length swaying by a quarter of it, less and less; ground that the
+ * landscape's picture shows there turns it back; gravity and the speed move
+ * the angle; and with field_193e 3 0x134e5c gives it its picture. A worm that
+ * has left the landscape gives the line up. Differs: 1405 bytes for 1406.
+ * Ours keeps the two angles and other values in other registers, loads
+ * field_1936 and dat_1726bc differently where the line grows, stores
+ * field_19a6 and reads it back for y, and orders the stores of field_1864 and
+ * field_18fa and some loads near them differently. */
+void sub_134f12(void)
+{
+    int length, angle, side, sway, speed;
+
+    if (dat_33706a.field_193e < 2)
+        return;
+    length = dat_33706a.field_1936;
+    if (dat_17223c == 0)
+        sub_134b2e();
+    dat_33706a.field_1864 = 0;
+    if (dat_1726c0 == 0
+        && dat_33706a.field_1936 < dat_33706a.field_1942) {
+        if (SOLID(dat_33706a.field_19a2 / 512,
+                  dat_33706a.field_19a6 / 512)) {
+            sub_134d25();
+            WORM.field_10 = 0;
+            WORM.field_14 = 0;
+            WORM.field_18 = dat_33706a.field_19ba;
+            WORM.field_1c = dat_33706a.field_19be;
+            return;
+        }
+        dat_33706a.field_1936 += dat_1726bc;
+        dat_1726bc += dat_33706a.field_1952;
+        if (dat_33706a.field_1936 >= dat_33706a.field_1942) {
+            dat_33706a.field_1936 = dat_33706a.field_1942;
+            dat_1726c0 = 1;
+        }
+    }
+    angle = dat_172210 / 512 & 0xfff;
+    side = (angle + 0x400) & 0xfff;
+    dat_33706a.field_199e = 1;
+    if (dat_342bd8[57] != 0
+        && !SOLID(dat_33706a.field_19a2 / 512,
+                  dat_33706a.field_19a6 / 512)) {
+        sub_134d25();
+    } else {
+        sway = dat_33706a.field_1936 / 4;
+        if (sway == 0)
+            sway = 0x200;
+        sway = dat_165caf[dat_1726c4 / 512] * sway / 65536;
+        dat_1726c4 = (dat_1726c4 + 0x7000) & 0x1fffff;
+        sway = (sway << 8) / dat_1726c8;
+        if (dat_1726c8 < 0x800)
+            dat_1726c8 += 2;
+        dat_33706a.field_19ba = dat_33706a.field_19a2;
+        dat_33706a.field_19be = dat_33706a.field_19a6;
+        dat_33706a.field_19a2 = dat_33706a.field_19aa
+            + (dat_165caf[side] << 9) / 65536
+            * ((dat_33706a.field_1936 + sway) / 512);
+        dat_33706a.field_19a6 = (dat_165caf[angle] << 9) / 65536
+            * ((dat_33706a.field_1936 + sway) / 512)
+            + dat_33706a.field_19ae;
+        dat_33706a.field_1864 = 0;
+        if (SOLID(dat_33706a.field_19a2 / 512,
+                  dat_33706a.field_19a6 / 512)) {
+            dat_172210 = dat_35b8f4;
+            if (dat_342bd8[75] != 0 || dat_342bd8[77] != 0)
+                dat_17221c = -dat_17221c;
+            else
+                dat_17221c = -dat_17221c / 2;
+            dat_33706a.field_1936 = length;
+            dat_33706a.field_19a2 = dat_33706a.field_19ba;
+            dat_33706a.field_19a6 = dat_33706a.field_19be;
+            if (dat_342bd8[57] != 0)
+                sub_134d25();
+        }
+        WORM.field_18 = dat_33706a.field_19a2;
+        WORM.field_1c = dat_33706a.field_19a6;
+        WORM.field_20 = dat_33706a.field_19a2;
+        WORM.field_24 = dat_33706a.field_19a6;
+        dat_33706a.field_1864 = 0xffff;
+        dat_33706a.field_18fa = 1;
+        dat_17221c += (dat_165caf[side] << 9) * dat_33706a.field_1952
+                      / 65536 / 128;
+        dat_35b8f4 = dat_172210;
+        length = dat_33706a.field_1936 / 2048;
+        if (length < 4)
+            length = 4;
+        else if (length > 50)
+            length = 50;
+        dat_172210 += dat_17221c * 25 / length;
+        speed = abs(dat_17221c) / 256;
+        if (speed > 8)
+            speed = 8;
+        dat_17221c = dat_17221c * dat_172694[speed] / 65536;
+        if (dat_33706a.field_193e == 3)
+            sub_134e5c();
+    }
+    if (WORM.field_18 < 0 || WORM.field_18 > 0x78000
+        || WORM.field_1c > 0x2fc00)
+        sub_132db2();
 }

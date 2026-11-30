@@ -314,16 +314,17 @@ ahead of them. 0x12acc2 (0x12ae6b-0x12ae7d) jumps to 0x12a32e too.
 0x12c038 jumps to the end of 0x12b335 (0x12b4cc, its pops and `ret 4`) and
 0x12c9dc to the pops of 0x12a1eb, as 0x12ca71 and 0x12d136 do; 0x12d03b jumps
 there and to the call of 0x118076 at 0x12b761, in 0x12b6be. `unit_12a0c2.c`
-holds 0x12a0c2-0x12d870 of it, compiled with `-ox`, under which its matches read as the program; 0x12acc2 matches only with 0x12a1eb in the same
-file. The code map does not list 0x12a44a, which nothing calls by address (no
-call, jump or dword names it); `bytematch.py` has it in `UNLISTED`, without
-which its bytes count as 0x12a406's. Nor does it list 0x12bc9f, for which no
+holds the whole unit from 0x12a0c2 to its end (below), compiled with `-ox`,
+under which its matches read as the program; 0x12acc2 matches only with
+0x12a1eb in the same file. The code map does not list 0x12a44a, which nothing
+calls by address (no call, jump or dword names it); `bytematch.py` has it in
+`UNLISTED`, without which its bytes count as 0x12a406's. Nor does it list 0x12bc9f, for which no
 call, jump or dword was found: its bytes count as 0x12ba66's. The 16 bytes
 ahead of it, at 0x12bc8f, are its jump table (the `jmp` at 0x12be73 indexes it:
 0x12be7a, 0x12bedf, 0x12bf42, 0x12bfb5), which `bytematch.py` needs in
 `UNLISTED_TABLES`, 0x12bc9f going in `UNLISTED`.
 
-`unit_12a0c2.c` holds the unit on to 0x12f20d. 0x12d987 jumps to the end of
+Further on, 0x12d987 jumps to the end of
 0x12d870 (0x12d980); 0x12df80 and 0x12e692 jump to 0x12a32d, in 0x12a1eb's
 epilogue, and 0x12e78f (0x12ec89) and 0x12ec91 (0x12f208) to 0x12b4cc, the end
 of 0x12b335, which pops their one stack argument. 0x12d870-0x12e620 and
@@ -332,66 +333,44 @@ of 0x12b335, which pops their one stack argument. 0x12d870-0x12e620 and
 four match in the one file. `-ot` is not an option of this part either: with it
 0x12db38 no longer matched.
 
-`unit_12a0c2.c` goes on to 0x12fd0c. 0x12f760 jumps to 0x12a32a and 0x12f8e5 to
-0x12a32e, in 0x12a1eb's epilogue; 0x12fa63 jumps there too and 0x12fc28 to
-0x12a32d. `unit_12fd0c.c` (0x12fd0c-0x1303cb) goes on: 0x12fd0c and 0x12fdeb
-jump to the call that ends 0x12fc28 (0x12fd02), 0x12feca to 0x12a1e3, in
-0x12a0c2, and 0x13009b and 0x13020c to 0x12b4cc, the end of 0x12b335. With
-0x12fd0c in the one file, ours keeps the shared epilogue in 0x12fc28 where it
-was in 0x12a1eb, and 22 matches from 0x12a0c2 on are lost to the distances of
-jumps; the original has the jump into the call and the epilogue in 0x12a1eb
-both. So the files are cut ahead of it.
-
-`unit_1303cb.c` (0x1303cb-0x130da9) and `unit_130da9.c` (0x130da9-0x131533) go
-on. 0x1303cb jumps to 0x12a32d and 0x130914 to 0x12a32e, 0x130989 to 0x12a1e3
-and 0x1304ea to 0x12e618, in 0x12df80's epilogue; of `unit_130da9.c`, 0x130da9
-and 0x131253 jump to 0x12a32e, 0x130fef to 0x12e618, 0x13131b to 0x12b4cc and
-0x13148f to 0x12f625, the pops and `ret 0x10` of 0x12f526.
-
-Routines of the later files that jump into earlier ones read DIFF alone. They
-are judged in a scratch copy: the text of each file after its includes appended
-to `unit_12a0c2.c`, in address order, leaving out those that do not match and
-move a shared epilogue. With 0x12fd0c, 0x12fdeb, 0x1304ea, 0x130989, 0x130fef
-and 0x13131b left out, no match of `unit_12a0c2.c` is lost, and 0x13009b,
-0x1303cb, 0x130914, 0x130da9, 0x131253 and 0x13148f match (65 of the copy's 75
-functions). With 0x12fd0c and 0x12fdeb in, each is 1 byte off in a jump, but
-ours moves the epilogue; so with 0x1304ea added (1 byte off) or 0x130fef (2
-bytes off).
-
-`unit_131533.c` (0x131533-0x131c49), `unit_131c49.c` (0x131c49-0x1327ba) and
-`unit_1327ba.c` (0x1327ba-0x133007) go on. Their jumps into earlier files:
-0x13182d to 0x12a32e, 0x131958 to 0x12a32d, 0x131aa2 to 0x12a32a, 0x131b10 to
-0x12a32d, 0x131c49 to 0x12a32a, 0x132537 to 0x12a32d, 0x13262c to 0x12a32e,
+0x12f760 jumps to 0x12a32a and 0x12f8e5 to 0x12a32e, in 0x12a1eb's epilogue;
+0x12fa63 jumps there too and 0x12fc28 to 0x12a32d. 0x12fd0c and 0x12fdeb jump
+to the call that ends 0x12fc28 (0x12fd02), 0x12feca to 0x12a1e3, in 0x12a0c2,
+and 0x13009b and 0x13020c to 0x12b4cc, the end of 0x12b335. 0x1303cb jumps to
+0x12a32d and 0x130914 to 0x12a32e, 0x130989 to 0x12a1e3 and 0x1304ea to
+0x12e618, in 0x12df80's epilogue; 0x130da9 and 0x131253 jump to 0x12a32e,
+0x130fef to 0x12e618, 0x13131b to 0x12b4cc and 0x13148f to 0x12f625, the pops
+and `ret 0x10` of 0x12f526. 0x13182d jumps to 0x12a32e, 0x131958 to
+0x12a32d, 0x131aa2 to 0x12a32a, 0x131b10 to 0x12a32d, 0x131c49 to 0x12a32a, 0x132537 to 0x12a32d, 0x13262c to 0x12a32e,
 0x1326e5 to 0x12a741, 0x1327ba to 0x12a32a, 0x132993 to 0x12a32d, 0x132ba8 to
 0x12a32e and 0x132e09 to 0x12a32d, in 0x12a1eb's epilogue and 0x12a65c's end;
 0x131677 to 0x12f6bc, in the epilogue of 0x12f62b, and 0x131f32 to 0x12d033, in
-0x12ca71's end. 0x131bed ends in a jump to 0x131b8c's end.
-
-In the copy above, with 0x131f32 in it and the other six still left out, no
-match of the files alone is lost, and 0x13182d, 0x131958, 0x131aa2, 0x131b10,
-0x132537, 0x1326e5, 0x1327ba, 0x132993, 0x132ba8 and 0x132e09 match too (81 of
-its 95 functions). 0x131f32 differs there in the distance of its last jump
-only, 2 bytes. 0x131677 differs in its end only: ours has an epilogue of its
-own, 0x12f62b not matching. 0x131c49 and 0x13262c differ in registers. Appended
-files lose their includes, so the copy needs `<math.h>` ahead of `worms.h` for
-`unit_1327ba.c`'s `sqrt` to be the x87's instruction.
+0x12ca71's end. 0x131bed ends in a jump to 0x131b8c's end. 0x1327ba's `sqrt`
+needs `<math.h>` to be the x87's instruction.
 
 The code map does not list 0x13262c, which nothing calls by address (no call,
 jump or dword names it); `bytematch.py` has it in `UNLISTED`, without which its
 bytes count as 0x132537's.
 
-`unit_133007.c` (0x133007-0x133f4e), `unit_133f4e.c` (0x133f4e-0x134f12) and
-`unit_134f12.c` (0x134f12-0x135490) are the unit's end. 0x133007 jumps to
-0x12a1e3, 0x133793 to 0x12a32d, 0x1339da to 0x12a654 (the `add esp, 0x14` of
-0x12a5b3), 0x1345ae to 0x12e787 (in 0x12e692), 0x1348c4 to 0x12a32d, 0x134a2f
-to 0x12a32a, 0x134b2e to 0x12a32e and 0x134f12 to 0x12a32a. With
-`unit_133007.c` and none of the later two, 0x133007, 0x133793 and 0x1339da each
-move the shared epilogue in the copy. With every file of 0x12fd0c-0x135490
-appended, 0x12fd0c, 0x12fdeb, 0x1304ea, 0x130989, 0x130fef and 0x13131b still
-left out, no match of the files alone is lost and 87 of the copy's 108
-functions match, 0x1348c4, 0x134a2f and 0x134b2e among those that match only
-there; 0x1339da and 0x1345ae differ there in the distances of their jumps.
-0x134f12 moves nothing there and does not match.
+0x133007 to 0x134f12 are the unit's end. 0x133007 jumps to 0x12a1e3, 0x133793
+to 0x12a32d, 0x1339da to 0x12a654 (the `add esp, 0x14` of 0x12a5b3), 0x1345ae
+to 0x12e787 (in 0x12e692), 0x1348c4 to 0x12a32d, 0x134a2f to 0x12a32a,
+0x134b2e to 0x12a32e and 0x134f12 to 0x12a32a.
+
+**It was ten files**, cut because with 0x12fd0c and others after
+0x12a0c2-0x12fd0c in one file ours moved the shared epilogue. With every file
+appended, none left out, no match is lost: the joined `unit_12a0c2.c` first had
+22 more than the files apart (68 to 90 of 114), without a change to any
+function. A function left out of a partial copy as a blocker may be harmless
+once the whole unit is there, so measure the whole before working on one.
+
+**Some distances matched by cancelling.** A jump into another routine has the
+original's distance only if the lengths of everything between add up right.
+0x1304ea read `MATCH` in the first joined copy because 0x12f62b (2 bytes
+short), 0x12feca (3 long) and 0x13020c (1 short) cancelled; with 0x13020c and
+0x12f62b matched it is 1 byte off until 0x12feca ends, as the original does, in
+a jump into 0x12a0c2's `add esp, 0xc`. 0x12feca, 0x130989 and 0x133007 all end
+there and cannot match before 0x12a0c2 has its frame of 12 bytes.
 
 ## The unit at 0x135490
 

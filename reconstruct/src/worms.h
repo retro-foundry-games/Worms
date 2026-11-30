@@ -1901,21 +1901,21 @@ extern int32_t dat_35b8fc;
  * from 0, and from 30 on other things; with 0x172504's names. */
 extern int32_t dat_1723e4[24];
 
-/* The routines of unit_131533.c that another file calls. */
+/* The routines of unit_12a0c2.c from 0x13182d that another file calls. */
 void sub_13182d(void);
 void sub_131958(void);
 void sub_131aa2(int n);
 int sub_131b8c(int x, int y);
 int sub_131bed(int x, int y);
 
-/* 0x172218: what the line of unit_1327ba.c calls 0x12b4d2 for when it is let
+/* 0x172218: what the line of 0x1327ba calls 0x12b4d2 for when it is let
  * go of; 0x12a0c2's routines clear it. */
 extern int32_t dat_172218;
 /* 0x1326e5 */
 void sub_1326e5(int x, int y, int to_x, int to_y, int *step_x, int *step_y);
 /* 0x132993: lets go of the line. */
 void sub_132993(void);
-/* The line of unit_1327ba.c and unit_133007.c: its angle, 0x200000 to a turn
+/* The line of 0x1327ba and 0x133007: its angle, 0x200000 to a turn
  * as the sine table's index times 512, and the angle before the last step (a
  * new line's first one too). */
 extern int32_t dat_172210;
