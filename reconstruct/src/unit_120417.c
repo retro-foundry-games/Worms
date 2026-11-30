@@ -42,9 +42,6 @@ extern int32_t dat_343c7c[32];
 
 extern int32_t dat_1745f2;
 
-/* The first team chosen. */
-extern int32_t dat_171dc0;
-
 /* Whether the line at the bottom of the view is shown. */
 extern int32_t dat_35909c;
 
@@ -73,14 +70,12 @@ extern char *dat_171ec4[7];
 extern char *dat_171f30[3];
 /* On the audio screen: two more volumes (inferred), a sound effect and a
  * track, both numbers that the screen steps through. */
-extern int32_t dat_1719d0, dat_171ee0, dat_171ee4;
+extern int32_t dat_171ee0, dat_171ee4;
 /* The first of the three switches of 0x122a31; the others are dat_335510 and
  * dat_171bac. */
 extern int32_t dat_1719dc;
 extern char dat_161678[], dat_16169d[];
 
-extern void sub_13af91(int rate);
-extern void sub_13b6c0(int arg, const char *name);
 
 /* On the list of custom files, the name of the kind that is listed, and 1 for
  * the first kind or 0 for the second. The lines of the screen for loading and
@@ -1792,7 +1787,7 @@ void sub_122701(void)
                             dat_16f704 = dat_16f692 - 1;
                         dat_16f704 %= dat_16f692;
                         sub_13b6c0(0, dat_342dd8[dat_16f704]);
-                        dat_172794 = 0;
+                        dat_172794[0] = 0;
                         dat_33706a.field_1876 = 0;
                         dat_171cbc = 1;
                         break;

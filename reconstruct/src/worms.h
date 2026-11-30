@@ -1307,8 +1307,9 @@ typedef struct {
 STATIC_ASSERT(rec171a50_t_size, sizeof(rec171a50_t) == 14);
 STATIC_ASSERT(rec171a50_t_name, offsetof(rec171a50_t, name) == 4);
 extern rec171a50_t dat_171a50[];
-/* 0x172794 */
-extern int32_t dat_172794;
+/* 0x172794: per side, a hash of the team name whose sound effects are loaded
+ * (0x13b5d4). */
+extern int32_t dat_172794[4];
 /* 0x1167a4: writes a file; exits if it cannot be opened. */
 int sub_1167a4(const char *name, const void *data, int length);
 /* The 0x12d8 bytes from 0x1709e0 are saved to a file, loaded from one and
@@ -2049,8 +2050,195 @@ void sub_139ed2(void);
  * 0x172768: the number of voices. 0x17276c: a bit for each voice that
  * 0x139b44 may start. */
 extern int32_t dat_17270c, dat_172714, dat_172764, dat_172768, dat_17276c;
-/* 0x37bc3c: what 0x139b44 takes from a sample's address to get its address in
- * the card's memory (inferred). */
-extern int32_t dat_37bc3c;
+/* A bank of sound effects: where each of 256 sounds starts and ends, in bytes
+ * from the end of the two tables, where the samples are. */
+typedef struct {
+    int32_t start[256];
+    int32_t end[256];
+} sfxbank_t;
+STATIC_ASSERT(sfxbank_t_size, sizeof(sfxbank_t) == 0x800);
+/* 0x37bc3c: the bank last played from or being built. 0x139b44 takes its
+ * address from a sample's to get the address in the card's memory
+ * (inferred). */
+extern sfxbank_t *dat_37bc3c;
+
+/* The Sound Blaster driver (0x13a185 on). 0x172770: what 0x13a2e1 returns, set
+ * from 0x13a1c7 (inferred: a card answers). 0x172774: the highest DSP version
+ * 0x13a0d5 returns. 0x172778: the output rate (inferred, from DSP command 0x41
+ * in 0x13a500). 0x17277c: what 0x13ac38 divides a voice's rate by. 0x172780:
+ * set while 0x13a900 fills a buffer. */
+extern int32_t dat_172770, dat_172774, dat_172778, dat_172780;
+extern uint32_t dat_17277c;
+/* 0x35ba5c: for each of 256 volumes, the word each sample byte adds to the
+ * mix. */
+extern int16_t dat_35ba5c[256 * 256];
+/* 0x37ba5c: the two output buffers. */
+extern uint8_t *dat_37ba5c[2];
+/* 0x37bbac, 0x37bbb0: the interrupt masks 0x13aa0a found, of port 0x21 and of
+ * the line's own controller. 0x37bbb8: 0xb6db, which 0x13a900 adds to
+ * 0x37bbbc; 0x37bc00: counts its calls. */
+extern int32_t dat_37bbac, dat_37bbb0, dat_37bbb8, dat_37bbbc, dat_37bc00;
+/* 0x37bbc0, 0x37bbc4: the DMA controller's mode and flip-flop ports. 0x37bbc8,
+ * 0x37bbd4: the command and mask ports of the interrupt line's controller.
+ * 0x37bbcc: the line, then its vector. 0x37bbd0, 0x37bbd8: the DMA channel.
+ * 0x37bbdc, 0x37bbec, 0x37bbe0: its page, address and count ports. 0x37bbf4:
+ * the mask port; 0x37bbf0 masks the channel there. 0x37bbf8: its mode. */
+extern int32_t dat_37bbc0, dat_37bbc4, dat_37bbc8, dat_37bbcc, dat_37bbd0;
+extern int32_t dat_37bbd4, dat_37bbd8, dat_37bbdc, dat_37bbe0, dat_37bbec;
+extern int32_t dat_37bbf0, dat_37bbf4, dat_37bbf8;
+/* 0x37bbe4: the buffer to be played next; 0x37bbe8: its samples. */
+extern uint8_t *dat_37bbe4;
+extern int32_t dat_37bbe8;
+/* 0x37bbfc: T of BLASTER. 0x37bc04: the DSP is of version 3 (0x13a207);
+ * 0x37bc20: of version 4; 0x37bc08: of neither; 0x37bc1c: of 2 or later.
+ * 0x37bc24: the version. */
+extern int32_t dat_37bbfc, dat_37bc04, dat_37bc08, dat_37bc1c, dat_37bc20;
+extern int32_t dat_37bc24;
+/* 0x37bc0c, 0x37bc10, 0x37bc14, 0x37bc18: the ports at base + 0xe, + 0xa,
+ * + 0xc, and the base. */
+extern int32_t dat_37bc0c, dat_37bc10, dat_37bc14, dat_37bc18;
+/* 0x37bc40: the interrupt's old handler. 0x37bc4c: which buffer is next. */
+extern void (__interrupt __far *dat_37bc40)(void);
+extern uint8_t dat_37bc4c;
+/* 0x37bb84: where each of the 8 voices has got to; 0 if it is not playing. */
+extern const uint8_t *dat_37bb84[8];
+
+/* 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594, 0x13aa9a are not
+ * reconstructed: they hold port loops in assembly. 0x13c473 and 0x13c586, the
+ * mixers, are assembly that writes into its own code. */
+int sub_13a0d5(void);
+int sub_13a138(void);
+void sub_13a207(void);
+void sub_13a594(void);
+void sub_13c473(int voice, int add, uint8_t *to, uint8_t *end);
+void sub_13c586(int voice, int add, uint8_t *to, uint8_t *end);
+/* 0x13a185, 0x13a1c7, 0x13a2a0, 0x13a2e1, 0x13a591, 0x13a728, 0x13a813,
+ * 0x13a900, 0x13aa0a, 0x13ab64 */
+void sub_13a185(void);
+int sub_13a1c7(void);
+void sub_13a2a0(char key, const char *s, char *to);
+int sub_13a2e1(void);
+int sub_13a591(void);
+void sub_13a728(void);
+void sub_13a813(void);
+void __interrupt __far sub_13a900(void);
+void sub_13aa0a(void);
+void sub_13ab64(void);
+
+/* 0x172710: the KB of memory 0x139fe5 found on the card, 0x200 at most; 0 for
+ * no card (inferred). */
+extern int32_t dat_172710;
+/* 0x139ef4, 0x139fe5 */
+int sub_139ef4(void);
+int sub_139fe5(void);
+
+/* The sound driver's upper part. 0x1726fc: the four banks, one per side with a
+ * Sound Blaster (inferred: each side's own voices). 0x172784: set when there
+ * is a card; 0x172788: 0x300000, or 0x80000 for an UltraSound with less than
+ * 0x400 KB. 0x172790: the voice 0x13b472 used last. 0x1727a4: set once the
+ * banks are loaded. */
+extern sfxbank_t *dat_1726fc[4];
+extern int32_t dat_172784, dat_172788, dat_172790, dat_1727a4;
+/* 0x1719d0: a setting that scales every sound's volume, in tenths.
+ * 0x171dc0: a team, an index of dat_171a50 (0x120417). */
+extern int32_t dat_1719d0, dat_171dc0;
+/* 0x338bd8: a buffer for reading files. */
+extern uint8_t dat_338bd8[0xa000];
+/* 0x37bba4: the rate sounds are played at. 0x37bba8: the DOS memory of the
+ * output buffers, as 0x1397f2 returns it. 0x37bbb4: the DSP's time constant. */
+extern int32_t dat_37bba4, dat_37bbb4;
+extern uint32_t dat_37bba8;
+/* 0x37ba64 to 0x37bb64, per voice: the volume, the fraction of a sample
+ * reached, where the sample loops to (0: it does not), where it ends, the step
+ * of 16 fraction bits, the first side's volume, the pan, the second side's
+ * volume and the rate. */
+extern int32_t dat_37ba64[8];
+extern uint32_t dat_37ba84[8];
+extern const uint8_t *dat_37baa4[8], *dat_37bac4[8];
+extern uint32_t dat_37bae4[8];
+extern int32_t dat_37bb04[8], dat_37bb24[8], dat_37bb44[8], dat_37bb64[8];
+
+/* 0x13adca is not reconstructed (loops in assembly). 0x13aa9a likewise.
+ * 0x13c470 and 0x13c672: the start of the mixers' code, which 0x13b7f1 locks,
+ * and the routine that follows it. */
+void sub_13aa9a(void);
+void sub_13adca(void);
+void sub_13c470(void);
+void sub_13c672(void);
+/* 0x1165c5: the length a file has unpacked. */
+int sub_1165c5(const char *name);
+/* 0x13ac38, 0x13ac88, 0x13aceb, 0x13ad53, 0x13aed0, 0x13af91, 0x13af9f,
+ * 0x13b093, 0x13b0d4, 0x13b13f, 0x13b1b7, 0x13b326, 0x13b51e, 0x13b5d4,
+ * 0x13b6c0, 0x13b7f1, 0x13b94f */
+void sub_13ac38(int voice, int rate);
+void sub_13ac88(int voice, int volume);
+void sub_13aceb(int voice, int pan);
+void sub_13ad53(int voice, const uint8_t *begin, const uint8_t *end, int rate,
+                const uint8_t *loop, int volume, int pan);
+void sub_13aed0(int rate);
+void sub_13af91(int rate);
+void sub_13af9f(void);
+void sub_13b0d4(const void *start, uint32_t bytes);
+int sub_13b13f(const int8_t *from, uint8_t *to, uint32_t bytes, int rate,
+               int new_rate);
+int sub_13b1b7(const char *name, int rate, int new_rate);
+void sub_13b326(void);
+void sub_13b51e(const uint8_t *from, uint8_t *to, int bytes, int rate,
+                int new_rate);
+void sub_13b5d4(void);
+void sub_13b6c0(int slot, const char *name);
+int sub_13b7f1(int rate);
+void sub_13b94f(void);
+
+/* The CD drive's audio, from 0x13b968. A request to the device driver: the
+ * header, then an IOCTL's fields or a seek's. */
+#pragma pack(1)
+typedef struct {
+    uint8_t length, unit, command;
+    uint16_t status;
+    uint8_t reserved[8];
+    uint8_t media;
+    uint32_t address;
+    uint16_t bytes;
+    uint16_t sector;
+    uint32_t volume;
+} cdreq_t;
+typedef struct {
+    uint8_t length, unit, command;
+    uint16_t status;
+    uint8_t reserved[8];
+    uint8_t mode;
+    uint32_t address;
+    uint16_t sectors;
+    uint32_t start;
+} cdseek_t;
+#pragma pack()
+STATIC_ASSERT(cdreq_t_size, sizeof(cdreq_t) == 0x1a);
+STATIC_ASSERT(cdreq_t_address, offsetof(cdreq_t, address) == 0xe);
+STATIC_ASSERT(cdseek_t_size, sizeof(cdseek_t) == 0x18);
+STATIC_ASSERT(cdseek_t_start, offsetof(cdseek_t, start) == 0x14);
+/* 0x37bd30, 0x37bd60, 0x37bd6c, 0x37bd70: the IOCTLs' data; 0x37bd5c,
+ * 0x37bd68, 0x37bd7c: requests. All point into DOS memory (inferred, from
+ * 0x13b968). 0x37bd57: the last request's status. 0x37bd8c: the driver's
+ * unit; 0x37bd90: the drive. */
+extern uint8_t *dat_37bd30, *dat_37bd60, *dat_37bd6c, *dat_37bd70;
+extern cdreq_t *dat_37bd5c, *dat_37bd68;
+extern cdseek_t *dat_37bd7c;
+extern uint16_t dat_37bd57;
+extern uint8_t dat_37bd8c;
+extern int32_t dat_37bd90;
+/* 0x13b968, 0x13ba01, 0x13ba27, 0x13ba82, 0x13ba92, 0x13bb2a, 0x13bbd4,
+ * 0x13bc7d, 0x13bd68, 0x13be2c */
+void sub_13b968(void *request);
+void sub_13ba01(uint32_t address, uint8_t *minute, uint8_t *second,
+                uint8_t *frame);
+int sub_13ba27(uint32_t address);
+uint32_t sub_13ba82(const void *address);
+uint32_t sub_13ba92(void);
+void sub_13bb2a(uint8_t *to);
+void sub_13bbd4(const uint8_t *from);
+void sub_13bc7d(void);
+void sub_13bd68(int track);
+void sub_13be2c(uint32_t sector);
 
 #endif

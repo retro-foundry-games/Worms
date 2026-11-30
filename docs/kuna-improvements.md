@@ -1196,6 +1196,32 @@ disassembly past the `ret` shows it.
   never read, are numbered from there. 0x139abc's EBX parameter, the right
   volume, is an unset `v3`.
 
+## 61. A register zeroed by an `xor` with its equal is not folded
+
+- Seen at 0x13b586: after a loop that ends on `cmp ebx,esi; jne`, Watcom zeroes
+  its next counter with `xor ebx,esi`. kuna prints `for (v7 = (unsigned int)v6
+  ^ (unsigned int)&a0[0x200]; v7 < v3; ...)`, although the loop it printed just
+  above ends on `v6 != &a0[0x200]`.
+- Workaround: read the loop's exit test: the start is 0.
+- Idea: on the exit edge of `while (a != b)`, fold `a ^ b` to 0.
+
+## Recurrences in the sound driver and the CD audio (0x139ef4-0x13be93)
+
+- 0x13a2a0, 0x13b13f, 0x13b51e, 0x13ad53, 0x13ba01 (dropped parameters): EBX
+  prints as an unset local, at 0x13ba01 ECX does, and a stack parameter after
+  it takes the dropped one's number. At 0x13a2e1 the calls of 0x13a2a0 print
+  with one or no argument of three.
+- 0x13aa51 (of 22): `mov word [0x37bc44],dx`, the selector `_dos_getvect`
+  returns, prints as `dat_37bc44 = 0;`: the zero EDX held before the call.
+  0x13a900, an `__interrupt` function, prints as taking and returning a value.
+- 0x13b1d3: `mov edx,0x1619f1` (the mode `"rb"`) is loaded ahead of the call of
+  0x1165c5, which keeps EDX, for the `fopen` after it. kuna prints
+  `sub_1165c5(a0,0x1619f1)` and `sub_14aafa(a0)`.
+- 0x13b6c0, 0x13b326 (varargs): `sprintf`'s two pushed arguments and `printf`'s
+  format and arguments are lost; registers that happen to live print instead.
+- 0x13b006-0x13b0c1, 0x13b7f1: calls print arguments that are only registers a
+  call before them kept (`sub_139fe5(0x202,v4)` for a function of none).
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,

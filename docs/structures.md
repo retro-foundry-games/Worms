@@ -686,3 +686,28 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
   before 0x138d93 sets 0x3354e0; 0x35b94c/0x35b950 the aim, in 1/512 pixel
   while 0x13631d spoils it and in pixels after.
 
+## The sound driver (0x139915-0x13b968)
+
+- **The voices.** 0x37ba64-0x37bba4 are ten arrays of 8 dwords, one entry per
+  voice (0x13af9f clears them with one index; the mixers 0x13c473 and 0x13c586
+  index each by `voice * 4`): volume, fraction of a sample, loop address, end
+  address, step with 16 fraction bits, first side's volume, pan, second side's
+  volume, rate, and where the voice has got to (0: stopped).
+- **0x35ba5c** is 256 tables of 256 words, one per volume (0x13ab64 fills
+  0x20000 bytes; the mixers add `volume << 9` to the base). It ends where
+  0x37ba5c, the two output buffers' addresses, starts.
+- **A sound effect bank** (`sfxbank_t`) is 256 start offsets, 256 end offsets
+  and the samples, offsets counted from the samples (0x13b472, 0x13b326,
+  0x13b1b7). 0x1726fc holds the four banks' addresses; 0x172700 is the second,
+  which with an UltraSound is the one resampled for it (0x13b51e). 0x37bc3c
+  points at the bank in use.
+- 0x172794 is four dwords, a hash per side of the team name whose bank is
+  loaded (0x13b5d4 indexes it by side).
+- 0x37bc4d-0x37bc69, eight dwords off alignment, are used by 0x13a728 (the
+  first four) and 0x13a813 (the others) alone, as their counters (inferred:
+  static variables).
+- **CD requests** (`cdreq_t`, `cdseek_t`): the device driver's request
+  header, 13 bytes with the status word at 3, then the command's fields, packed.
+  The pointers to them and to the IOCTLs' data are at 0x37bd30-0x37bd7c.
+  0x37bc70 is DPMI's 0x32-byte block of real-mode registers, 0x37bca4 a `union
+  REGS` and 0x37bcc0 a `struct SREGS`.

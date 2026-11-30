@@ -24,3 +24,13 @@ strcmp 0x14a340
 strtol 0x14b40b
 # MATH387R.LIB's __CHP, module fchop (bytematch.py drops one underscore).
 _CHP 0x14a3e2
+getenv 0x14a42c
+strupr 0x14b468
+delay 0x14b488
+sprintf 0x14a29d
+malloc 0x14b60f
+free 0x14b6f2
+opendir 0x14b5ac
+readdir 0x14b5b9
+closedir 0x14b5f3
+int386x 0x14b750

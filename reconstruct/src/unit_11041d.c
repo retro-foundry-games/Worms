@@ -89,7 +89,6 @@ extern int32_t dat_3354ec, dat_3354f8;
 
 extern void sub_126d38(void);
 extern void sub_131f07(void);
-extern void sub_13b5d4(void);
 extern void sub_13c3ad(void);
 extern void sub_13c408(void);
 extern int sub_13c459(void);
@@ -213,7 +212,6 @@ extern void sub_131f32(void);
 extern void sub_133007(void);
 extern void sub_1345ae(void);
 extern void sub_134f12(void);
-extern void sub_13b7f1(int arg);
 extern void sub_13c121(void);
 extern void sub_13ea65(void);
 extern void sub_13ed16(void);

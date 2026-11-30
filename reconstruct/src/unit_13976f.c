@@ -7,7 +7,7 @@
  * 0x1397d8 sets a VGA colour. Every function matches
  * with -ox and with -oax alike. The code map lists
  * neither 0x1397d8, 0x13983c, 0x1398d8 nor 0x1398f7, and no caller was found
- * for them; bytematch.py needs the four in UNLISTED. */
+ * for them; bytematch.py has the four in UNLISTED. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <conio.h>
 #include <i86.h>

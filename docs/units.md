@@ -440,9 +440,44 @@ as its data, is not known. All ten functions match with `-ox` and with `-oax`
 alike, `<conio.h>`'s `inp`, `inpw`, `outp` and `outpw` as intrinsics and
 `<i86.h>`'s `int386`. The code map lists neither 0x1397d8, 0x13983c, 0x1398d8
 nor 0x1398f7 (nor 0x139a2a, further on), for which no call, jump or dword was
-found; `bytematch.py` needs them in `UNLISTED`.
+found; `bytematch.py` has them in `UNLISTED`.
 
-`unit_139915.c` (0x139915-0x139ef4) is more of the driver: it calls that file's
-register writes. No jump ties the two, so whether they are one object is not
-shown; both take `-ox`. 0x13b0cd ends in a jump to 0x139ed2, which it can only
-as a call in tail position, so it says nothing of where an object ends.
+`unit_139915.c` (0x139915-0x13b968) calls that file's register writes. No jump
+ties the two, so whether they are one object is not shown; both take `-ox`.
+
+It is the sound driver: more of the UltraSound's to 0x13a0d5, a Sound
+Blaster's from there and the voices, buffers and sound effect banks above both
+from 0x13ac38. What makes it one object: 0x13ab64, 0x13b326 and 0x13b7f1 end
+in jumps into 0x13a2e1's pops (0x13a4f9), 0x13b51e in one into 0x13b13f's end
+(0x13b1b1), and 0x13b093 in `jne 0x139ed2`, a conditional tail call, which
+our code has only with 0x139ed2 in the same file (in three files, 0x13b093,
+0x13b326 and 0x13b7f1 read `DIFF`; in one, `MATCH`). 0x13b0cd is that `jne`.
+It also needs `-bt=dos` for `<direct.h>`'s `struct dirent`, which changes no
+function's bytes. `-oax` loses 0x13a728 and 0x13a813.
+
+**Assembly in it.** 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594,
+0x13aa9a and 0x13adca wait on the DSP with `mov ecx,0xffff; in al,dx; test
+al,0x80; loopne` (or `loope`), which Watcom's C does not emit, the byte to
+write passed through AH. The code around the waits reads as compiled (0x13a138
+sets and clears the reset port as `outp` does, 0x13a594 keeps a local on the
+stack), so these are taken to be C with assembly macros (inferred); they are
+left out, as `#pragma aux` is not allowed.
+0x13a900, the interrupt handler, has the ordinary `__interrupt` frame and no
+loop, but its port writes load the port first and send two bytes with `mov
+al,ah` between: it is kept as C and reads `DIFF`. The mixers 0x13c473 and
+0x13c586 are hand-written: `pushfd; pushad`, and they write their addresses and
+increments into their own instructions. 0x13b7f1 locks 0x13c470 to 0x13c672
+for them.
+
+**No third-party library was recognised**: no copyright or version text was
+found in or referenced by 0x139915-0x13be93, its strings (0x1619ac-0x161a6e)
+are the two environment variables' names and the game's own messages and file
+names, and its calls into the runtime match 10.0a's `CLIB3R.LIB`
+(`symbols.txt`).
+
+## The unit from 0x13b968
+
+`unit_13b968.c` (0x13b968-0x13be93) starts the CD drive's audio, through
+MSCDEX. 0x13c019 ends in a jump to 0x13be86, in 0x13be2c's end, so they are one
+object. No jump was found from here into the sound driver. `-ox`: with `-oax`,
+0x13bc7d and 0x13be2c are lost.

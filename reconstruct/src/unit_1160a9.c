@@ -58,8 +58,6 @@ extern void (__interrupt __far *dat_34360c)(void);
 /* The keyboard interrupt installed, and the one it replaced. */
 extern void (__interrupt __far *dat_343600)(void);
 extern void (__interrupt __far *dat_343612)(void);
-/* Where a packed file is read to before it is unpacked. */
-extern uint8_t dat_338bd8[0xa000];
 /* Colours of four bytes, the first one 0, which replace the picture's first 16
  * and last 80. */
 extern uint32_t dat_1fd130[256];
@@ -74,7 +72,6 @@ extern void __interrupt __far sub_116420(void);
 void __interrupt __far sub_116210(void);
 void sub_116339(void);
 int sub_11614b(const uint8_t *src, uint8_t *dst);
-int sub_1165c5(const char *name);
 void sub_1167f6(int x, int y);
 void sub_116b3b(const uint8_t *data, uint8_t *palette, int size);
 void sub_116bbf(const uint8_t *data, uint8_t *dst);
