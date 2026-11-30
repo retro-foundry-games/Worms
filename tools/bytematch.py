@@ -51,10 +51,12 @@ UNLISTED = (0x110e85, 0x111ea0, 0x113d25, 0x115477, 0x115502, 0x115591, 0x115a95
             0x1222e1, 0x125e33, 0x125e5f, 0x125eb1,
             0x125ff1, 0x126141, 0x12639c,
             0x1275e1, 0x127ddc, 0x127dff, 0x12a44a,
-            0x12bc9f, 0x13262c)
+            0x12bc9f, 0x13262c,
+            0x1356bd, 0x13575a, 0x135887, 0x135974)
 
 # Data in the code object, {address: bytes}: no part of the routine it follows.
-DATA = {0x1203b1: 0x120417 - 0x1203b1}      # initial values of automatic arrays
+DATA = {0x1203b1: 0x120417 - 0x1203b1,      # initial values of automatic arrays
+        0x135490: 0x1354cc - 0x135490}
 
 # What a compiler or linker puts between functions.
 FILLERS = [bytes.fromhex(h) for h in (
