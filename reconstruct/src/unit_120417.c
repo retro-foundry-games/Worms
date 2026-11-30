@@ -906,8 +906,8 @@ void sub_121194(void)
 
 /* 0x12128d: draws the page of the table. A team whose named[0] is 0 is shown
  * as the line at 0x160b55, and one with its bit in dat_3590a4 is highlighted.
- * The original reads the index with a scaled address, saves one register
- * fewer, and ends in a jump to the last call in 0x122aa6. */
+ * The original ends in a jump to the last call in 0x122aa6; ours reaches the
+ * copy that 0x12261c keeps. */
 void sub_12128d(void)
 {
     int i, y, team;
@@ -921,15 +921,18 @@ void sub_12128d(void)
         sub_1208f1(0, dat_1615da);
     sub_1208f1(24, dat_1615f3);
     y = 42;
-    for (i = 0; i < 8; i++) {
+    i = 0;
+    while (i < 8) {
         team = dat_343c3c[dat_3590a8 * 8 + i];
         text = dat_171d7c[team];
         if (dat_1709e0[team].named[0] == 0)
-            text = dat_160b55;
-        sub_120aa3(160, y, text);
+            sub_120aa3(160, y, dat_160b55);
+        else
+            sub_120aa3(160, y, text);
         y += 12;
+        i++;
         if (dat_3590a4 & (1 << team))
-            sub_120c75(i + 1, 1);
+            sub_120c75(i, 1);
     }
     sub_120aa3(280, 150, dat_161611);
     sub_120aa3(200, 150, dat_161616);
@@ -1175,8 +1178,7 @@ int sub_12194a(const char *name, int team, int entry)
 }
 
 /* 0x121a2b: writes the names of team dat_171d21 into the five lines, from
- * their 14th character. Only the final jump's distance differs: it goes to the
- * end of 0x120bd1. */
+ * their 14th character. */
 void sub_121a2b(void)
 {
     int length, j, i;
@@ -1846,9 +1848,7 @@ void sub_122aa6(void)
     sub_120aa3(160, 144, dat_161611);
 }
 
-/* 0x122b0e: opens the screen with the three switches. Only the final jump's
- * distance differs: it reaches the same code as the original's, at 0x12239b,
- * in 0x122366. */
+/* 0x122b0e: opens the screen with the three switches. */
 void sub_122b0e(void)
 {
     dat_171cc4 = 160;
@@ -1928,9 +1928,7 @@ void sub_122c34(void)
     sub_120aa3(265, 36, dat_171f3c);
 }
 
-/* 0x122cf0: opens the list of custom files with the first kind. Only the final
- * jump's distance differs: it reaches the same code as the original's, at
- * 0x1223b8, in 0x122366. */
+/* 0x122cf0: opens the list of custom files with the first kind. */
 void sub_122cf0(void)
 {
     dat_16f704 = 0;
@@ -1948,8 +1946,7 @@ void sub_122cf0(void)
 
 /* 0x122d5e: one tick of that list with a button held: lines 1 and 2 scroll it,
  * once in 6 ticks; line 4 changes the kind of file, once in 26; line 3 leaves
- * the screen. Only the jumps differ: they reach the same code as the
- * original's. */
+ * the screen. */
 void sub_122d5e(void)
 {
     int elapsed;
@@ -1996,9 +1993,7 @@ void sub_122d5e(void)
     }
 }
 
-/* 0x122ebd: draws the screen for loading and saving: 5 lines. Only the final
- * jump's distance differs: it reaches the same code as the original's, at
- * 0x122109, in 0x1220a0. */
+/* 0x122ebd: draws the screen for loading and saving: 5 lines. */
 void sub_122ebd(void)
 {
     int i, y;
@@ -2011,9 +2006,7 @@ void sub_122ebd(void)
     sub_120aa3(160, 144, dat_161611);
 }
 
-/* 0x122f06: opens the screen for loading and saving. Only the final jump's
- * distance differs: it reaches the same code as the original's, at 0x12239b,
- * in 0x122366. */
+/* 0x122f06: opens the screen for loading and saving. */
 void sub_122f06(void)
 {
     dat_171cc4 = 160;
@@ -2094,9 +2087,7 @@ void sub_12307c(void)
 }
 
 /* 0x123099: one tick of the screen with a button held: lines 1 to 3 choose
- * what is to be done; lines 5 and 6 leave the screen. Only the jumps differ:
- * they reach the same code as the original's (0x1224f0, in 0x1223c2, among
- * it). */
+ * what is to be done; lines 5 and 6 leave the screen. */
 void sub_123099(void)
 {
     int i;
@@ -2144,9 +2135,7 @@ void sub_123146(void)
     sub_120aa3(176, 90, dat_1615bf);
 }
 
-/* 0x1231b4: opens the screen that asks. Only the final jump's distance
- * differs: it reaches the same code as the original's, at 0x1223b8, in
- * 0x122366. */
+/* 0x1231b4: opens the screen that asks. */
 void sub_1231b4(void)
 {
     sub_123146();
@@ -2208,9 +2197,7 @@ void sub_123212(void)
 
 /* 0x12334b: ranks the 80 worms of dat_1709e0, those with field_96 at 0 last,
  * and writes the first eight into the lines: the worm's name, the team's and
- * the points, with a '-' before them if the score is negative. Only the final
- * jump's distance differs: it goes to the epilogue in 0x121a9b, which does not
- * match. */
+ * the points, with a '-' before them if the score is negative. */
 void sub_12334b(void)
 {
     int team, i, j, worm, n;
@@ -2279,8 +2266,7 @@ void sub_12334b(void)
     }
 }
 
-/* 0x12356b: draws the ranking. Only the final jump's distance differs: it
- * reaches the same code as the original's, at 0x122109, in 0x1220a0. */
+/* 0x12356b: draws the ranking. */
 void sub_12356b(void)
 {
     int y, i;
@@ -2294,9 +2280,7 @@ void sub_12356b(void)
     sub_120aa3(160, 144, dat_161611);
 }
 
-/* 0x1235c8: ranks the worms and opens the screen. Only the final jump's
- * distance differs: it reaches the same code as the original's, at 0x12239b,
- * in 0x122366. */
+/* 0x1235c8: ranks the worms and opens the screen. */
 void sub_1235c8(void)
 {
     dat_171cc4 = 160;
@@ -2341,8 +2325,7 @@ void sub_12364a(void)
 }
 
 /* 0x1236c3: one tick of that screen: line 1 clears the counts, line 2 does
- * not, and both leave. Only the jumps differ: they reach the same code as the
- * original's, and the last goes to 0x122010, in 0x121fb1. */
+ * not, and both leave. */
 void sub_1236c3(void)
 {
     if (dat_3354e0 != 0) {
@@ -2496,8 +2479,7 @@ void sub_1238e2(void)
     sub_120aa3(105, 157, dat_161651);
 }
 
-/* 0x123974: opens the first page. Only the final jump's distance differs: it
- * reaches the same code as the original's, at 0x12239b, in 0x122366. */
+/* 0x123974: opens the first page. */
 void sub_123974(void)
 {
     dat_171cc4 = 105;
@@ -2712,8 +2694,7 @@ void sub_123d95(void)
     sub_120aa3(105, 157, dat_161651);
 }
 
-/* 0x123deb: opens the second page. Only the final jump's distance differs: it
- * reaches the same code as the original's, at 0x12239b, in 0x122366. */
+/* 0x123deb: opens the second page. */
 void sub_123deb(void)
 {
     dat_171cc4 = 105;
@@ -2862,8 +2843,7 @@ void sub_124127(void)
     sub_120aa3(160, 147, dat_161611);
 }
 
-/* 0x124187: opens the third page. Only the final jump's distance differs: it
- * reaches the same code as the original's, at 0x12239b, in 0x122366. */
+/* 0x124187: opens the third page. */
 void sub_124187(void)
 {
     dat_171cc4 = 160;
@@ -2877,9 +2857,7 @@ void sub_124187(void)
 }
 
 /* 0x1241d5: one tick of the third page, as 0x1239dd of the first: line 1 steps
- * through 0 to 3, line 3 through 0 to 4, the others flip. Only the jumps
- * differ: they reach the same code as the original's (0x1224f0, in 0x1223c2,
- * among it). */
+ * through 0 to 3, line 3 through 0 to 4, the others flip. */
 void sub_1241d5(void)
 {
     int step, elapsed, i;
@@ -2950,9 +2928,7 @@ void sub_124300(void)
     sub_120aa3(265, 153, dat_1617ec);
 }
 
-/* 0x1243ec: opens the screen of the mission. Only the final jump's distance
- * differs: it reaches the same code as the original's, at 0x12239b, in
- * 0x122366. */
+/* 0x1243ec: opens the screen of the mission. */
 void sub_1243ec(void)
 {
     dat_171cc4 = 265;
@@ -3080,8 +3056,7 @@ void sub_1246b4(void)
     sub_120aa3(160, 153, dat_161611);
 }
 
-/* 0x124711: opens the rankings. Only the final jump's distance differs: it
- * reaches the same code as the original's, at 0x12239b, in 0x122366. */
+/* 0x124711: opens the rankings. */
 void sub_124711(void)
 {
     sub_140223();
@@ -3111,9 +3086,7 @@ void sub_124750(void)
     }
 }
 
-/* 0x1247b3: draws the ten lines under "CHALLENGE MODE". Only the final jump's
- * distance differs: it reaches the same code as the original's, at 0x122113,
- * in 0x1220a0. */
+/* 0x1247b3: draws the ten lines under "CHALLENGE MODE". */
 void sub_1247b3(void)
 {
     int i, y;
@@ -3158,9 +3131,7 @@ void sub_124896(void)
     }
 }
 
-/* 0x1248fe: draws the screen of the worm options. Only the final jump's
- * distance differs: it reaches the same code as the original's, at 0x122109,
- * in 0x1220a0. */
+/* 0x1248fe: draws the screen of the worm options. */
 void sub_1248fe(void)
 {
     int i, y;
@@ -3173,8 +3144,7 @@ void sub_1248fe(void)
     sub_120aa3(160, 144, dat_161611);
 }
 
-/* 0x12494c: opens it. Only the final jump's distance differs: it reaches the
- * same code as the original's, at 0x12239b, in 0x122366. */
+/* 0x12494c: opens it. */
 void sub_12494c(void)
 {
     dat_171cc4 = 160;
@@ -3187,9 +3157,7 @@ void sub_12494c(void)
     dat_171cfc = dat_33706a.field_1b1a;
 }
 
-/* 0x124986: one tick of it: each of its six lines goes to a screen. Only the
- * jumps differ: they reach the same code as the original's (0x1224df, in
- * 0x1223c2, among it). */
+/* 0x124986: one tick of it: each of its six lines goes to a screen. */
 void sub_124986(void)
 {
     if (dat_3354e0 != 0) {
@@ -3428,8 +3396,7 @@ void sub_12500c(void)
     dat_16dd53 = dat_17211b;
 }
 
-/* 0x12503f: opens the quit options. Only the final jump's distance differs:
- * it reaches the same code as the original's, at 0x1223b8, in 0x122366. */
+/* 0x12503f: opens the quit options. */
 void sub_12503f(void)
 {
     dat_16f390 = 1;
@@ -3673,8 +3640,7 @@ void sub_1256e5(int mask)
     sub_13d13e();
 }
 
-/* 0x12577d: opens that screen. Only the final jump's distance differs: it
- * reaches the same code as the original's, at 0x12239b, in 0x122366. */
+/* 0x12577d: opens that screen. */
 void sub_12577d(int mask)
 {
     dat_171cc4 = 160;

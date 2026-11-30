@@ -690,10 +690,12 @@ two objects starts is open (above).
 A copy of `unit_120417.c` with a function appended whose automatic `char[102]`
 has placeholder initial values gets the object's 102 bytes of initial values
 at the start of its code without their content, and every function up to
-0x12128d then lies at its original address. No status or byte count changes,
-as the judge masks the jump distances that the 2 bytes of alignment move. A
-judge option to append such a function (of a given size) and leave it out of
-the comparison would let the file carry the object's real start.
+0x12128d then lies at its original address. `bytematch.py` does so for this
+unit (`LEADS`; docs/bytematching.md: it checks that the placeholder changes nothing but
+offsets) reads 23 more `MATCH` in `unit_120417.c` (157 to 180 of 196): the
+functions from 0x122b0e to 0x12577d whose jumps cross the table at 0x1224fd,
+which with the 102 bytes and 0x12128d at its length lies at the original's
+offset modulo 4 (0x121a9b's -16 being a multiple of 4).
 
 ## Routines with no C
 
