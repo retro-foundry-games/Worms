@@ -647,3 +647,26 @@ pitches are inferred).
   only with `field_193e` 3, which none of these routines sets).
 - 0x1726d0: a worm's number or -1; 0x1356bd-0x135887 take its team, `/ 4`.
 
+## The computer player (0x135974-0x13865e)
+
+What it does is inferred: it works the game by setting the keys
+(`dat_342bd8`): arrows, space (0x39), F1-F7 and F9 for the weapon's row, 1-5
+for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
+
+- 0x1726d8 is 0, 1 or 2: it indexes 0x136c28's two three-entry arrays (copied
+  from 0x135490 and 0x13549c, `skill3_t`), spoils aims (0x13631d, 0x1364ac) and
+  scales the reaches of 0x137600 (a skill, inferred).
+- `field_1208[team * 22 + n]` by weapon number: n 0 for weapon 0, 2 for 4, 3
+  for 0x24, 4 for 6, 5 for 0x27, 6 for 0x19, 7 for 0x22, 8 for 0xb, 9 for 0x33
+  (n 19 must be 0 for 0x33): which entry each weapon is checked against.
+- `dat_35b900[16]` (0x35b900-0x35b940): 0x135e51's packed value of each worm.
+- 0x35b954-0x35b984 are the two walkers' dwords, 0x35b988-0x35ba00 three kept
+  shots (weapons 0, 4 or 0x24, 6 or 0x27), their fields interleaved, so they
+  are separate dwords and not three records, and 0x35ba04-0x35ba58 the shot
+  being looked for. All are read and written as dwords.
+- 0x1726e0/0x1726e4 are the state of 0x135992's random numbers.
+- 0x135d42 adds to a count it never sets: its caller 0x137efb has its score in
+  EBX, so that is what the count starts as.
+- 0x1365b1 reads its local `energy` and 0x136c28 its `time` and `end_time` on
+  paths that do not set them.
+

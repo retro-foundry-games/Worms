@@ -1536,6 +1536,14 @@ int sub_1261ba(void);
 
 /* 0x135992: a number from low to high (inferred: a random one). */
 int sub_135992(int low, int high);
+/* 0x135974, 0x1359c6, 0x135aa3, 0x135ce5, 0x135d42, 0x135d8e, 0x135e51 */
+void sub_135974(unsigned seed);
+int sub_1359c6(int angle, int facing, int power, int hold);
+int sub_135aa3(int weapon, int fuse, int bounce);
+int sub_135ce5(int x, int y);
+int sub_135d42(int x, int y);
+int sub_135d8e(int worm, int range);
+int sub_135e51(int worm, int range);
 /* 0x16dce3 */
 extern int32_t dat_16dce3;
 /* 0x16dd07: whether the mission was won (inferred). */
@@ -1865,5 +1873,107 @@ extern int32_t dat_1726bc, dat_1726c0, dat_1726c8;
 void sub_132ba8(void);
 void sub_132db2(void);
 int sub_132e09(void);
+
+/* 0x1726e0, 0x1726e4: the last number of 0x135992 and what it adds. */
+extern int32_t dat_1726e0, dat_1726e4;
+/* 0x1726e8: counts 0x135aa3's calls. */
+extern int32_t dat_1726e8;
+/* 0x35ba0c: below 50, 0x135aa3 does nothing. */
+extern int32_t dat_35ba0c;
+/* 0x35ba18: counts down the calls 0x1359c6 waits after turning. */
+extern int32_t dat_35ba18;
+/* 0x35ba58: a weapon (inferred: the one the computer's worm is to use). */
+extern int32_t dat_35ba58;
+
+/* 0x1360c6, 0x13615e, 0x1361b5, 0x136269, 0x1362ab, 0x13631d, 0x1364ac,
+ * 0x1365b1 */
+int sub_1360c6(int x, int y, int range);
+int sub_13615e(int x, int y, int range);
+int sub_1361b5(int x, int y, int range);
+void sub_136269(void);
+int sub_1362ab(int *x, int *y, int *dx, int *dy);
+void sub_13631d(int *x, int *y);
+void sub_1364ac(void);
+int sub_1365b1(int weapon);
+/* 0x1726d8: 0, 1 or 2: how far 0x13631d and 0x1364ac spoil an aim (inferred:
+ * a computer player's skill). */
+extern int32_t dat_1726d8;
+/* 0x35b900: 0x135e51's value of each worm, which 0x136269 fills in. */
+extern int32_t dat_35b900[16];
+/* 0x35ba1c to 0x35ba54: the shot 0x1365b1 found: the time it was thrown for
+ * (0 for none), its squared miss in pixels, its target's value in dat_35b900,
+ * where it is thrown from in 1/512 pixel, its side (1 or -1), what each tick
+ * adds to its velocity, its fuse or flight in ticks, its velocity, and the
+ * target worm. 0x35ba50 is set to 1 with it. Meanings inferred. */
+extern int32_t dat_35ba1c, dat_35ba20, dat_35ba24, dat_35ba28, dat_35ba2c;
+extern int32_t dat_35ba30, dat_35ba34, dat_35ba38, dat_35ba3c, dat_35ba44;
+extern int32_t dat_35ba48, dat_35ba50, dat_35ba54;
+
+/* 0x136c28, 0x1370f4, 0x137155, 0x1371bc, 0x137248, 0x13738c, 0x137437,
+ * 0x137585, 0x137600, 0x13770f */
+int sub_136c28(void);
+int sub_1370f4(void);
+void sub_137155(void);
+void sub_1371bc(void);
+int sub_137248(int forced);
+void sub_13738c(void);
+int sub_137437(void);
+int sub_137585(void);
+int sub_137600(void);
+int sub_13770f(void);
+/* 0x135490, 0x13549c: initial values of 0x136c28's automatic arrays, by
+ * dat_1726d8: the most field_64 of a target, and the squared miss, in pixels,
+ * it must stay under. */
+typedef struct {
+    int32_t value[3];
+} skill3_t;
+extern const skill3_t dat_135490, dat_13549c;
+/* 0x1726ec: calls of 0x1370f4 to let pass before it aims. */
+extern int32_t dat_1726ec;
+/* 0x35ba04: whether the target of 0x136c28's shot has half the energy limit or
+ * more; 0x35ba08: 0x137248's argument, which lifts the limits. */
+extern int32_t dat_35ba04, dat_35ba08;
+/* 0x35ba40, 0x35ba4c: the power and the aim 0x13738c works out from the
+ * velocity in dat_35ba44 and dat_35ba48. */
+extern int32_t dat_35ba40, dat_35ba4c;
+/* 0x35b97c: field_64 of the worm 0x1378bf finds with 0x1357f1, -1 for none,
+ * which 0x137600 and 0x13770f hold against a limit for each weapon. */
+extern int32_t dat_35b97c;
+/* 0x35b988 to 0x35ba00: what 0x1365b1 or 0x136c28 left in dat_35ba1c and the
+ * rest, kept for weapon 0 (0x137155), 4 or 0x24 (0x1371bc) and 6 or 0x27
+ * (0x137248): the time, the velocity, what a tick adds to it, dat_35ba50, the
+ * target's value, the fuse, the squared miss and the side. 0x35b9c0 and
+ * 0x35b994 say whether it is 0x24 and 0x27. */
+extern int32_t dat_35b9f8, dat_35b9e0, dat_35b9dc, dat_35b9e8, dat_35b9e4;
+extern int32_t dat_35b9d8, dat_35b9f0, dat_35b9f4, dat_35b9ec;
+extern int32_t dat_35ba00, dat_35b998, dat_35b99c, dat_35b98c, dat_35b990;
+extern int32_t dat_35b9c4, dat_35b9ac, dat_35b9c8, dat_35b9cc, dat_35b9fc;
+extern int32_t dat_35b9c0;
+extern int32_t dat_35b9b4, dat_35b9d4, dat_35b9d0, dat_35b9bc, dat_35b9b8;
+extern int32_t dat_35b9a0, dat_35b988, dat_35b9a4, dat_35b9b0, dat_35b9a8;
+extern int32_t dat_35b994;
+/* 0x169caf: the angle, 0x400 for a quarter turn, by 2048 times the part of
+ * the length that goes down, from -2048 to 2048. */
+extern int32_t dat_169caf[4097];
+
+/* 0x1378bf, 0x137c20, 0x137d29, 0x1383c2, 0x1383eb */
+int sub_1378bf(int dir);
+int sub_137c20(int target, int dir);
+void sub_137d29(int dir);
+void sub_1383c2(void);
+int sub_1383eb(void);
+/* 0x1726f0, 0x1726f4: where 0x137d29 last walked from when not drawing, in
+ * 1/512 pixel; 0x1726f8: set while it draws its walk. */
+extern int32_t dat_1726f0, dat_1726f4, dat_1726f8;
+/* 0x35b954 to 0x35b96c, of 0x137d29's and 0x1383eb's walk: its side (1 or
+ * -1), the y and x of the best place found, that place's score, the worm's
+ * last x, and two counts down from 8. */
+extern int32_t dat_35b954, dat_35b958, dat_35b95c, dat_35b960, dat_35b964;
+extern int32_t dat_35b968, dat_35b96c;
+/* 0x35b970, 0x35b974, 0x35b980: 0x137c20's two counts and last x; 0x35b978,
+ * 0x35b984: the x where 0x1378bf's walk ends and the one it aims at. */
+extern int32_t dat_35b970, dat_35b974, dat_35b978, dat_35b980, dat_35b984;
+/* 0x35ba10, 0x35ba14: the y and x that 0x1116ed gives these routines. */
+extern int32_t dat_35ba10, dat_35ba14;
 
 #endif

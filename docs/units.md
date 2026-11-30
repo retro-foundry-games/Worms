@@ -389,20 +389,23 @@ after was found to reach back over it. 0x1354cc jumps forward to 0x138449
 (its epilogue), as 0x1365b1, 0x136c28 and 0x1378bf do and 0x137d29 does, so the
 new unit runs to there at least.
 
-`unit_1354cc.c` holds 0x1354cc-0x135974. 0x135572 ends in a jump into the
+`unit_1354cc.c` holds 0x1354cc-0x136c28. 0x135572 ends in a jump into the
 epilogue of 0x1356bd, 0x1355d6 into the end of 0x135572, 0x135635 to the end of
-0x1357f1, 0x13575a into 0x1356bd's and 0x135887 into 0x1357f1's. It is
-compiled with `-ox`: nine of its ten functions match, all but 0x1354cc, and
-under `-oax` 0x1357f1 and 0x135887 differ in 4 bytes each. `bytematch.py` has the 60
-bytes in `DATA`, without which 0x134f12's length reads 1466 for 1406, and
-0x1356bd, 0x13575a, 0x135887 and 0x135974 in `UNLISTED`: no call, jump or dword
-in the code object names any of the first three, and nothing found names
-0x135974.
+0x1357f1, 0x13575a into 0x1356bd's and 0x135887 into 0x1357f1's; 0x135d8e and
+0x135e51 jump into 0x1356bd's too, 0x1360c6 to 0x13587d and 0x13587f, in
+0x135887's, and 0x13631d to 0x135754, in 0x1356bd's. It is compiled with `-ox`:
+under `-oax` 0x1357f1 and 0x135887 differ in 4 bytes each, and more of the later
+ones differ. It was two files, cut at 0x1360c6; joining them gained 0x1360c6
+and 0x13631d and lost nothing.
 
-Joining the files of 0x128258-0x12871f, 0x12871f-0x1290fc, 0x1290fc-0x1295a1
-and 0x1295a1-0x129a13 loses no match and gains ten: 0x128a7b, 0x129062,
-0x1290fc, 0x1292a8, 0x129419, 0x129471, 0x1294e1, 0x1295a1 and 0x1299c9, and
-0x1296fe, which matched before, stays; 0x129753 went from 26 bytes differing to
-5 (it matches since, with a statement moved), and 0x12871f from 716 to 714. Without 0x1295a1-0x129a13 the first three
-files lost 0x128496 and 0x128517 when joined, the shared epilogue landing in
-0x1290fc: where the copy is kept depends on the whole file (above).
+`unit_136c28.c` (0x136c28-0x1378bf) and `unit_1378bf.c` (0x1378bf-0x13865e) go
+on. 0x1354cc, 0x1365b1, 0x136c28, 0x1378bf and 0x137d29 jump to 0x138449, the
+pops of 0x1383eb's epilogue, so the unit runs to 0x13865e at least. No jump
+tying 0x13865e and after to it was looked for. With the two later files'
+text after their includes appended to `unit_1354cc.c`, no match of the files
+alone is lost and none is gained, so they stay apart.
+
+`bytematch.py` has the 60 bytes in `DATA`, without which 0x134f12's length
+reads 1466 for 1406, and 0x1356bd, 0x13575a, 0x135887, 0x135974, 0x13615e and
+0x1383c2 in `UNLISTED`: no call, jump or dword was found that names any of the
+six.

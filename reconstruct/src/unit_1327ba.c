@@ -12,10 +12,6 @@
 
 #include "worms.h"
 
-/* The angle, 0x400 for a quarter turn, by 2048 times the part of the length
- * that goes down, from -2048 to 2048. */
-extern int32_t dat_169caf[4097];
-
 /* 0x1327ba: makes the line from (field_19a2, field_19a6) to what field_19aa
  * and field_19ae give: field_193a goes to 2. A line under 4 pixels long is let
  * go at once, from the worm's own place. Then, if dat_172210 is 0x17fe00, 32 is

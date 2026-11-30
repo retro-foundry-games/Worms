@@ -1120,6 +1120,35 @@ disassembly past the `ret` shows it.
 - 0x1348c4, 0x134f12 (of 48): `sub_1197ab(v2,0x11)` for a routine that takes
   nothing, `sub_134d25(1,v6 * 0x200,v1)` likewise.
 
+## Recurrences after 0x135974
+
+- 0x1359c6, 0x135aa3 (of the dropped parameters, 48 and before): the third
+  argument, in EBX, is lost. 0x1359c6 prints as three parameters, the third
+  being the fourth (ECX, tested first), with an unset `v1` clamped and compared
+  where the third is; 0x135aa3 as two, with an unset `v2` compared with
+  `dat_338a04`. 0x1362ab takes four (EAX, EDX, EBX, ECX): printed as three,
+  the third the ECX one, and an unset `v3` for the EBX one.
+- 0x13631d: `sub_135992(0,1,v3)` and `sub_135992(0,v6,v3)` for a routine of two
+  arguments, v3 being what the caller keeps in EBX; 0x1364ac the same with
+  `dat_35ba58`. 0x1364ac is also printed as returning an `int`, built from a
+  parameter it does not read; it saves EDX and not EAX, and no caller reads a
+  result.
+- 0x1362ab: one variable serves as the loop's condition and as the two
+  differences, so the loop prints as `for (v1 = 0; v1 <= 3; v1 = v2 * v2 + v1 *
+  v1)`. It is `while (d < 4)` with two other values in the body.
+
+## 58. An unset local prints like a lost parameter
+
+- Seen at 0x135d42: `int v2; // ebx`, added to in the loop and returned, never
+  set. Here it is right: the prologue pushes EBX, which Watcom does not do for a
+  register that brought an argument, and the one caller (0x137efb) keeps a score
+  of its own in EBX across the call. The cases above print the same way and are
+  arguments.
+- Workaround: read the pushes: an unset register that the prologue pushes is
+  the function's own local, one it does not push is an argument.
+- Idea: use the callee-saved set of the convention to tell the two apart: make
+  the unpushed register a parameter, and mark the pushed one as read unset.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,
