@@ -568,18 +568,23 @@ write passes through AH. 0x13aa9a and 0x13adca also have `pushfd; cli` and
 `popfd` around their bodies. The code around the waits reads as compiled (0x13a138
 sets and clears the reset port as `outp` does, 0x13a594 keeps a local on the
 stack), so these are C with assembly macros (inferred), and they are kept as
-C with `asm.h`'s `asm_dsp_write`, `asm_dsp_wait`, `asm_pushf_cli` and
-`asm_popf` (docs/bytematching.md, Rules). 0x13a138 matches. The others differ
-in the order of a load: where a DSP write's byte comes from a register or
-memory, the original sets AH before it loads the port, ours after (0x13a0d5,
-0x13a500, 0x13a594), and 0x13aa9a and 0x13adca load each `out`'s port before
-its value, as 0x13a900 does, where `outp` loads the value first. A macro
-that loads the port from its global inside gives 0x13a500 whole, so the
-original's macros may have named the ports themselves, which `asm.h` may not.
-0x13a207 stores a 0 through ESI, ours through ECX, two bytes shorter.
+C with `asm.h`'s `asm_dsp_write`, `asm_dsp_wait`, `asm_out`, `asm_pushf_cli`
+and `asm_popf` (docs/bytematching.md, Rules). The DSP's wait and write load
+their ports, dat_37bc14 and dat_37bc0c, inside: the original sets AH, or keeps
+the byte read, before it loads the port, which 10.0a does not with the port
+as a parameter. `asm_out` loads its port ahead of the value, where `outp`
+loads the value first. 0x13a0d5, 0x13a138, 0x13a500 and 0x13aa9a match.
+0x13a594 differs in one byte, the count's low byte moved to BL where ours
+moves the whole count to EBX. 0x13a207 stores a 0 through ESI, ours through
+ECX, two bytes shorter. 0x13adca loads each `out`'s port before its value, as
+0x13a900 does, sends two bytes through one load (`mov al, ah`) and reads
+dat_37bc0c without clearing EAX; with macros for those it differs only in
+working out the shifted count (docs/bytematching.md), so it is kept with
+`outp` and reads `DIFF`.
 0x13a900, the interrupt handler, has the ordinary `__interrupt` frame and no
 loop, but its port writes load the port first and send two bytes with `mov
-al,ah` between: it is kept as C and reads `DIFF`. The mixers 0x13c473 and
+al,ah` between, and it increments dat_37bc00 and adds to dat_37bbbc in memory,
+as `volatile` gives, which is not shown: it is kept as C and reads `DIFF`. The mixers 0x13c473 and
 0x13c586 are hand-written: `pushfd; pushad`, and they write their addresses and
 increments into their own instructions. 0x13b7f1 locks 0x13c470 to 0x13c672
 for them.
@@ -755,8 +760,8 @@ byte (0x1161e6; 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594, 0x13aa9a,
 0x13adca; 0x13c8d3, 0x13c926, 0x13caee, 0x13cc00) are C with `asm.h`'s
 macros (above, and docs/bytematching.md, Rules): `pushfd` and `popfd` have
 no C form, no header of 10.0a names them, and `<i86.h>`'s `_disable` and
-`_enable` do not restore the flags. 0x1161e6, 0x13a138, 0x13c8d3, 0x13c926 and
-0x13caee match with them. The keyboard interrupt 0x116420 also has `pushfd;
+`_enable` do not restore the flags. 0x1161e6, 0x13a0d5, 0x13a138, 0x13a500,
+0x13aa9a, 0x13c8d3, 0x13c926 and 0x13caee match with them. The keyboard interrupt 0x116420 also has `pushfd;
 cli` and `popfd`, but as a hardware interrupt's handler it is entered with
 interrupts off, so the pair changes nothing: it is C with `_disable` alone and
 reads `DIFF`. Its port numbers are also constants in the instructions, as

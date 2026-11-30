@@ -43,14 +43,23 @@ instruction, by its value); `UNVERIFIED` means one could not be checked.
   neither from C nor from an intrinsic of 10.0a's headers (`<conio.h>`,
   `<i86.h>`, `<dos.h>` and the rest, checked first), a `#pragma aux` macro may
   give it. All of them are in `reconstruct/src/asm.h`, each documented with
-  what it does and why C cannot. Each is the smallest hardware step: saving
-  the flags and disabling interrupts, restoring the flags, one DSP
-  wait-and-access, a rotate of a byte where C and 10.0a are shown not to give
-  it. None carries ordinary computation, a call or a game variable C could
-  name; operands pass through `parm`, `value` and `modify`, so the compiler
-  allocates the registers; one macro serves every function with the
-  sequence; no byte strings or `db`. A `MATCH` that uses one is counted apart
-  from those of plain C.
+  what it does and why C, the intrinsics and the other macros cannot, with
+  the test that shows it. Each is the smallest hardware step: saving the
+  flags and disabling interrupts, restoring the flags, one DSP wait or
+  wait-and-write, one port write, a rotate of a byte where C and 10.0a are
+  shown not to give it. A port macro may name a variable that holds an I/O
+  port number, and do nothing with it but load the port; it names no other
+  game variable and carries no computation, call or branch beyond the DSP's
+  wait loop. Operands pass through `parm`, `value` and `modify`, so the
+  compiler allocates the registers, and `modify` lists everything a macro
+  clobbers. One macro serves every function with the sequence, as few and as
+  general as the bytes allow: 10.0a takes each string of a pragma as one
+  instruction and has no `_asm`, so a port cannot be a macro's argument, and a
+  macro that names one is that port's, shown in the original. No byte
+  strings, no `db`, no macro covering a function's body or placing bytes
+  only. The order of the statements and of the values' computation stays in
+  C; a macro is added only where a difference is shown to remain without it.
+  A `MATCH` that uses one is counted apart from those of plain C.
 - **Behaviour first.** A form that is nearer in bytes and does something else
   is wrong.
 - **Nothing of the game's content in source**: no string tables, palettes,
@@ -370,7 +379,7 @@ A unit that needs a DOS-only type from `<dos.h>` adds `-bt=dos`: without it
 | A switch's table of words after a function, which has no fixup, runs on into our function in a file that holds both. The judge ends a function at its span where the original's `DATA` follows and ours has the same bytes after its padding | 0x138d93, ahead of 0x138ecc (`unit_1354cc.c`) |
 | A function that overwrites ECX without saving it takes it as a fourth parameter, read or not; its caller shows what is passed. And `from[i]`, not `*from++`, gives a pointer stepped at the loop's end, after the counter's own register | 0x139997 (open: with both, only the computing of the two halves of the address before the first call differs) |
 | The scheduler moves a local's register arithmetic across calls: `bit = 1 << (irq & 7);` ahead of `_dos_getvect` and `_dos_setvect`, used after them, gives the original's `mov esi, 1` and load of ECX before the first call, `and`/`shl` between and `xor si, 0xff` after. The constant store ahead of it then goes through ECX; it is stored directly, and the function matches, with that global and its neighbour `volatile`, for which no second side was found, so neither form is kept | open: 0x13aa0a (`unit_13a185.c`, `-ox`). `-4r`, `-oilr`, `-oi`, the statement orders and other types of the local did not give it |
-| An interrupt handler whose `out`s load the port before the value, send two bytes through one load (`mov al, ah`) and read a port without clearing EAX does not use `<conio.h>`'s intrinsics (inferred: assembly macros) | 0x13a900 stays `DIFF` |
+| An interrupt handler whose `out`s load the port before the value, send two bytes through one load (`mov al, ah`) and read a port without clearing EAX does not use `<conio.h>`'s intrinsics (inferred: assembly macros). Besides, it loads dat_37bc00 and increments it in memory and adds dat_37bbb8 to dat_37bbbc in memory, which `volatile` on dat_37bc00 and dat_37bbbc gives; only 0x13a900 and 0x13aa0a, ahead of installing it, name them, so `volatile` is not shown | 0x13a900 stays `DIFF` |
 | `setl bl; and ecx,0xff; ...; setne bl; test ecx,ebx` for a loop's two tests is a source `&` of two comparisons; `&&` branches | 0x13a1c7 and 0x13a2a0 match with `&` |
 | The same call in both arms of an `if`, with one argument 1 or 0, is not the call with `flag ? 1 : 0` | 0x13a728, 0x13a813 match with two calls; the ternary gives `setne` |
 | A conditional jump to another function (`jne`) as a function's last act is a tail call that needs the callee in the same file | 0x13b093 matches only with 0x139ed2 in its file: `unit_13976f.c` |
@@ -487,7 +496,12 @@ A unit that needs a DOS-only type from `<dos.h>` adds `-bt=dos`: without it
 | `asm.h`'s `asm_pushf_cli` (`pushfd` `cli`) and `asm_popf` (`popfd`), declared with no `modify`, keep the code they bracket between them: with `modify exact []` the port loads ahead of the first `out` are scheduled above the `pushfd` | 0x1161e6, 0x13c8d3, 0x13c926 and 0x13caee match |
 | C gives no byte rotate: `(v << 1 \| v >> 7)` on a `uint8_t` compiles to `lea`, `sar` and `or`, and `<stdlib.h>`'s `_rotl` to `rol eax, cl`. `asm_rolb` (`rol al,1`, `parm [al] value [al]`) assigned to an `unsigned` gives the original's `mov al, dl; xor edx, edx; rol al, 1; mov dl, al`, with the xor of the next byte as its own statement (`sum ^= ...`), not in one expression | 0x13caee matches |
 | 0x13cc00 in C, 362 bytes as the original and its exit the same, in place of the placeholder: all 13 functions that jump into its end still match, their 25 jumps reaching the same function at the same offset; nothing else in the unit changes. The placeholder is no longer needed | `unit_13c675.c` with a judge without `PLACEHOLDERS` |
-| `asm_dsp_write` (`parm [edx] [ah]`): where the byte comes from a register or memory, 10.0a loads the port first and then AH; the original sets AH first. Declaring the parameters the other way round, other `modify` lists or the value's type do not change it; a macro that loads the port from the global itself gives 0x13a500 whole, which `asm.h` may not do. Likewise `outp(port, value)` loads the value first where 0x13aa9a, 0x13adca and 0x13a900 load the port first | 0x13a0d5, 0x13a500, 0x13a594, 0x13aa9a, 0x13adca read `DIFF` |
+| `asm_dsp_write` with the port as a parameter (`parm [edx] [ah]`, or `[ah] [edx]` with the value first): where the byte comes from a register or memory, 10.0a loads the port first and then AH, under either order, other `modify` lists and the value's type; the original sets AH first. With the macro loading dat_37bc14 itself (`mov edx,dat_37bc14`, `parm [ah] modify [eax ecx edx]`) AH comes first. Likewise `asm_dsp_wait` with the port in EDX loads dat_37bc0c ahead of 0x13a0d5's `mov ebx, eax` (the first byte read); loading it inside puts it after | 0x13a0d5 and 0x13a500 match, 0x13a138 still does |
+| `outp(port, value)` loads a value read from memory ahead of the port; 0x13aa9a, 0x13adca and 0x13a900 load the port first. A macro `out dx,al` with `parm [eax] [edx]` and the port as the second parameter (`asm_out(value, port)`) loads it first: 10.0a loads a call's register parameters from the last; with the port first it loads the value first, as `outp` does. 0x13aa9a's other two `out`s load the mask first: `outp` | 0x13aa9a matches |
+| Measured, not kept: with `asm_out`, `out dx,al; mov al,ah; out dx,al` (`parm [eax] [edx] modify [eax]`) for the address's and count's two bytes and `in al,dx` (`parm [edx] modify [eax]`) for the read, 0x13adca differs only where it works out `(dat_37bbe8 << (dat_37bc20 \| dat_37bc04)) - 1`: the original loads dat_37bbe8 into EAX first and ors the count in ECX (`mov ecx, [dat_37bc20]; or ecx, [dat_37bc04]; shl eax, cl`), ours ors it in EAX and moves it to CL (263 bytes for 262). 26 spellings (locals for the count and the shift, casts, `uint8_t`, `int16_t` and `unsigned` counts, a 16-bit value parameter, 10.5 and 10.6, `-oax`, `-os`, `-3r`, `-4r`) did not give it; no other routine of the binary has the shape. The two macros, used only there, are not in `asm.h` | 0x13adca, 0x13a900 read `DIFF` |
+| 0x13a594 differs in one byte: the original moves the count's low byte to BL (`mov bl, al`), ours the whole count (`mov ebx, eax`). `uint8_t` or `unsigned char` for `low` in all 24 declaration orders, with `low` and `high` set in either order, `low = (uint8_t)count` (2 bytes more), `count & 0xff` (6 more), no `low` or `high` locals, or the rate read in place, did not give it | 0x13a594 reads `DIFF` |
+| 0x13a207 stores the 0 of dat_37bc08 through ESI, which it saves; ours through ECX. Seven spellings of the `if` (negated, `?:`, `\|`, `!= 0`, two `if`s) and four `modify` lists of `asm_dsp_write` did not change it | 0x13a207 reads `DIFF` |
+| 0x13cc00 differs in one byte: the original compares the first byte's nibble with the checksum's (`cmp edx, eax`), ours the other way round. Writing `(first & 0xf) == (check & 0xf)` swaps which register holds each nibble (200 bytes off); six declaration orders, `int`, `unsigned` and `uint8_t` for `first` and `check`, the `^` operands swapped and the two tests as nested `if`s did not give it | 0x13cc00 (`unit_13c675.c`) reads `DIFF` |
 | Declaration order picks registers: in 0x13a594 `int rate, count, low, high;` puts the count in EBX (416 bytes), `int rate, count, high, low;` in EAX (404, the original's length) | 0x13a594 |
 | Compiling one `DIFF` function apart (only declared in its file), each in turn: in `unit_129dd7.c` 0x12a0c2 gains 0x1345ae and loses nothing (done, docs/units.md); in `unit_120417.c` 0x12261c gains 0x122aa6, 0x1238e2, 0x124127 and 0x124300 but loses the 23 whose jumps cross it, and every other loses matches or changes nothing; in the other files none gains. With 0x12a0c2 apart, no second function of `unit_129dd7.c` gains more | every unit, scratch copies |
 | Open: 0x13d8f9. All 720 orders of its six stores into the packet, and the 64 choices of storing through `packet` or `dat_37faa8[buffer]`, leave the two constant stores and `mov ebx, 0x32` scheduled between the byte operations on DX, where the original has them after its store; `-ox`, `-oaxt`, `-4r`, `-3r` and `-oaxl+` do not either | 0x13d8f9 (`unit_13c675.c`) |

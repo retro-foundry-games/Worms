@@ -1,12 +1,17 @@
 /* Assembly macros: the hardware steps that neither Watcom C/C++32 10.0a's C
  * nor an intrinsic of its headers gives (docs/bytematching.md, Rules). Each is
- * one step and carries no computation, call or game variable; what it reads
- * or writes passes through parm, value and modify, so the compiler allocates
- * the registers. */
+ * one step and carries no computation, call or branch but the DSP's wait. The
+ * only game variables one names are the DSP's two status ports, which it
+ * loads; anything else it reads or writes passes through parm, value and
+ * modify, so the compiler allocates the registers. A port's name cannot be an
+ * argument: 10.0a takes each string of a pragma as one instruction and has no
+ * _asm, so a macro that names a port is that port's. */
 #ifndef ASM_H
 #define ASM_H
 
 #include <stdint.h>
+
+#include "worms.h"
 
 /* pushfd; cli: saves the flags on the stack and disables interrupts, for a
  * section that must leave the interrupt flag as its caller had it.
@@ -21,28 +26,40 @@ void asm_pushf_cli(void);
 void asm_popf(void);
 #pragma aux asm_popf = "popfd";
 
-/* The DSP's wait and write: up to 0xffff reads of port until bit 7 is clear,
- * then value written to it. C's loop compiles to a count and a branch, never
- * to loopne, and no header has the wait. */
-void asm_dsp_write(int port, uint8_t value);
+/* The DSP's wait and write: up to 0xffff reads of its write port dat_37bc14
+ * until bit 7 is clear, then value written to it. C's loop compiles to a
+ * count and a branch, never to loopne, and no header has the wait. The port
+ * is loaded inside: passed in EDX, under either order of the parameters,
+ * 10.0a loads it ahead of a value read from memory or a register into AH. */
+void asm_dsp_write(uint8_t value);
 #pragma aux asm_dsp_write = \
+    "mov edx,dat_37bc14" \
     "mov ecx,0ffffh" \
     "again: in al,dx" \
     "test al,80h" \
     "loopne again" \
     "mov al,ah" \
     "out dx,al" \
-    parm [edx] [ah] modify [eax ecx];
+    parm [ah] modify [eax ecx edx];
 
-/* The DSP's wait for a byte to read: up to 0xffff reads of port until bit 7
- * is set (loope). The read itself is inp's. */
-void asm_dsp_wait(int port);
+/* The DSP's wait for a byte to read: up to 0xffff reads of its read status
+ * port dat_37bc0c until bit 7 is set (loope). The read itself is inp's. The
+ * port is loaded inside: passed in EDX, 10.0a loads it ahead of a copy of the
+ * byte read before. */
+void asm_dsp_wait(void);
 #pragma aux asm_dsp_wait = \
+    "mov edx,dat_37bc0c" \
     "mov ecx,0ffffh" \
     "again: in al,dx" \
     "test al,80h" \
     "loope again" \
-    parm [edx] modify [eax ecx];
+    modify [eax ecx edx];
+
+/* out dx, al with the port loaded ahead of the value: `<conio.h>`'s outp
+ * loads a value from memory first. 10.0a loads a call's register parameters
+ * from the last, so the port is the second parameter. */
+void asm_out(int value, int port);
+#pragma aux asm_out = "out dx,al" parm [eax] [edx];
 
 /* rol al, 1: rotates a byte left by one, bit 7 into bit 0. 10.0a compiles
  * C's (v << 1 | v >> 7) on a uint8_t to shifts and an or, and `<stdlib.h>`'s

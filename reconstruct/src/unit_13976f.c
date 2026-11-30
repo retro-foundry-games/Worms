@@ -435,17 +435,15 @@ extern int32_t dat_37bc4d, dat_37bc51, dat_37bc55, dat_37bc59;
 extern int32_t dat_37bc5d, dat_37bc61, dat_37bc65, dat_37bc69;
 
 /* 0x13a0d5: the DSP's version (command 0xe1), major in the high byte, held to
- * dat_172774 at most. Differs in the order of two instructions after the
- * first read: the original keeps the byte before it loads the next wait's
- * port, ours after. */
+ * dat_172774 at most. */
 int sub_13a0d5(void)
 {
     int version;
 
-    asm_dsp_write(dat_37bc14, 0xe1);
-    asm_dsp_wait(dat_37bc0c);
+    asm_dsp_write(0xe1);
+    asm_dsp_wait();
     version = inp(dat_37bc10);
-    asm_dsp_wait(dat_37bc0c);
+    asm_dsp_wait();
     version <<= 8;
     version |= inp(dat_37bc10);
     if (version > dat_172774) {
@@ -462,7 +460,7 @@ int sub_13a138(void)
     delay(1);
     outp(dat_37bc18 + 6, 0);
     delay(1);
-    asm_dsp_wait(dat_37bc0c);
+    asm_dsp_wait();
     return inp(dat_37bc18 + 0xa);
 }
 
@@ -509,7 +507,7 @@ void sub_13a207(void)
         dat_37bc08 = 1;
     }
     sub_13a185();
-    asm_dsp_write(dat_37bc14, 0xd1);
+    asm_dsp_write(0xd1);
 }
 
 /* 0x13a2a0: finds the first key in s and copies what follows it, up to a space
@@ -587,18 +585,16 @@ int sub_13a2e1(void)
 
 /* 0x13a500: sets the output rate, for version 4 as the rate itself (command
  * 0x41, high byte first), else as the time constant (0x40), then the DMA
- * channel's mode and the page of the buffer to be played next. Differs where
- * a DSP write's byte comes from memory or a register: the original sets AH
- * before it loads the port, ours after. */
+ * channel's mode and the page of the buffer to be played next. */
 void sub_13a500(void)
 {
     if (dat_37bc20) {
-        asm_dsp_write(dat_37bc14, 0x41);
-        asm_dsp_write(dat_37bc14, dat_172778 >> 8);
-        asm_dsp_write(dat_37bc14, dat_172778);
+        asm_dsp_write(0x41);
+        asm_dsp_write(dat_172778 >> 8);
+        asm_dsp_write(dat_172778);
     } else {
-        asm_dsp_write(dat_37bc14, 0x40);
-        asm_dsp_write(dat_37bc14, dat_37bbb4);
+        asm_dsp_write(0x40);
+        asm_dsp_write(dat_37bbb4);
     }
     outp(dat_37bbc0, dat_37bbf8);
     outp(dat_37bbdc, (int)dat_37bbe4 >> 16);
@@ -614,10 +610,9 @@ int sub_13a591(void)
  * for version 3 or 4: for 4, 8-bit auto-initialised output in stereo (0xc6,
  * mode 0x20); for 2 or later the block's size (0x48) and auto-initialised
  * output (0x1c), at high speed (0x90) from 23000 on; before 2, single-cycle
- * output (0x14), at high speed (0x48, 0x91) from 23000 on. Differs: the
- * original moves the count's low byte to BL, ours the whole count to EBX, and
- * where a DSP write's byte comes from a register the original sets AH before
- * it loads the port, ours after. */
+ * output (0x14), at high speed (0x48, 0x91) from 23000 on. Differs in one
+ * byte: the original moves the count's low byte to BL (mov bl, al), ours the
+ * whole count to EBX. */
 void sub_13a594(void)
 {
     int rate, count, high, low;
@@ -632,32 +627,32 @@ void sub_13a594(void)
     low = count;
     high = count >> 8;
     if (dat_37bc20) {
-        asm_dsp_write(dat_37bc14, 0xc6);
-        asm_dsp_write(dat_37bc14, 0x20);
-        asm_dsp_write(dat_37bc14, low);
-        asm_dsp_write(dat_37bc14, high);
+        asm_dsp_write(0xc6);
+        asm_dsp_write(0x20);
+        asm_dsp_write(low);
+        asm_dsp_write(high);
     } else if (dat_37bc1c) {
         if (rate < 0x59d8) {
-            asm_dsp_write(dat_37bc14, 0x48);
-            asm_dsp_write(dat_37bc14, low);
-            asm_dsp_write(dat_37bc14, high);
-            asm_dsp_write(dat_37bc14, 0x1c);
+            asm_dsp_write(0x48);
+            asm_dsp_write(low);
+            asm_dsp_write(high);
+            asm_dsp_write(0x1c);
         } else {
-            asm_dsp_write(dat_37bc14, 0x48);
-            asm_dsp_write(dat_37bc14, low);
-            asm_dsp_write(dat_37bc14, high);
-            asm_dsp_write(dat_37bc14, 0x90);
+            asm_dsp_write(0x48);
+            asm_dsp_write(low);
+            asm_dsp_write(high);
+            asm_dsp_write(0x90);
         }
     } else {
         if (rate < 0x59d8) {
-            asm_dsp_write(dat_37bc14, 0x14);
-            asm_dsp_write(dat_37bc14, low);
-            asm_dsp_write(dat_37bc14, high);
+            asm_dsp_write(0x14);
+            asm_dsp_write(low);
+            asm_dsp_write(high);
         } else {
-            asm_dsp_write(dat_37bc14, 0x48);
-            asm_dsp_write(dat_37bc14, low);
-            asm_dsp_write(dat_37bc14, high);
-            asm_dsp_write(dat_37bc14, 0x91);
+            asm_dsp_write(0x48);
+            asm_dsp_write(low);
+            asm_dsp_write(high);
+            asm_dsp_write(0x91);
         }
     }
 }
@@ -719,8 +714,9 @@ void sub_13a813(void)
  * of the driver's, as the DSP's waits are). It loads the port before the
  * value, sends the low and then the high byte of the address and of the count
  * through one load of each (mov al, ah), and reads dat_37bc0c without clearing
- * eax. Ours loads the value first and works out the address and the count
- * again for the high bytes. After the ports, the original turns dat_37bc4c
+ * eax; it loads dat_37bbe8 ahead of the shift count and works the count out in
+ * ECX. Ours loads the value first, works out the address and the count again
+ * for the high bytes and ors the shift count in EAX. After the ports, the original turns dat_37bc4c
  * through AH where ours xors it in memory, and it loads dat_37bc00, increments
  * it in memory and adds to dat_37bbbc in memory, where ours goes through
  * registers; registers differ to the end. */
@@ -779,19 +775,18 @@ void sub_13aa0a(void)
 
 /* 0x13aa9a: with interrupts disabled, halts the DSP's DMA (0xd0) and masks
  * the channel, four times, resets the DSP, puts back the interrupt masks
- * 0x13aa0a found and the interrupt's old handler. Differs: the original loads
- * each mask port before the mask, ours after. */
+ * 0x13aa0a found and the interrupt's old handler. */
 void sub_13aa9a(void)
 {
     asm_pushf_cli();
-    asm_dsp_write(dat_37bc14, 0xd0);
-    outp(dat_37bbf4, dat_37bbf0);
-    asm_dsp_write(dat_37bc14, 0xd0);
-    outp(dat_37bbf4, dat_37bbf0);
-    asm_dsp_write(dat_37bc14, 0xd0);
-    outp(dat_37bbf4, dat_37bbf0);
-    asm_dsp_write(dat_37bc14, 0xd0);
-    outp(dat_37bbf4, dat_37bbf0);
+    asm_dsp_write(0xd0);
+    asm_out(dat_37bbf0, dat_37bbf4);
+    asm_dsp_write(0xd0);
+    asm_out(dat_37bbf0, dat_37bbf4);
+    asm_dsp_write(0xd0);
+    asm_out(dat_37bbf0, dat_37bbf4);
+    asm_dsp_write(0xd0);
+    asm_out(dat_37bbf0, dat_37bbf4);
     sub_13a1c7();
     outp(dat_37bbd4, dat_37bbb0);
     if (dat_37bbcc >= 0x70) {
@@ -914,7 +909,10 @@ void sub_13ad53(int voice, const uint8_t *begin, const uint8_t *end, int rate,
  * programs the channel for the buffer as 0x13a900 does, acknowledges the DSP
  * and starts its block. Differs as 0x13a900 does: the original loads each
  * port before its value, sends the address's and count's two bytes through
- * one load (mov al, ah) and reads dat_37bc0c without clearing EAX. */
+ * one load (mov al, ah) and reads dat_37bc0c without clearing EAX; and it
+ * loads dat_37bbe8 ahead of the shift count and works the count out in ECX
+ * (mov ecx, [dat_37bc20]; or ecx, [dat_37bc04]), where ours ors it in EAX and
+ * moves it to CL. */
 void sub_13adca(void)
 {
     asm_pushf_cli();
@@ -923,13 +921,13 @@ void sub_13adca(void)
     } else if (dat_37bc08) {
         sub_13a813();
     }
-    asm_dsp_write(dat_37bc14, 0xd0);
+    asm_dsp_write(0xd0);
     outp(dat_37bbf4, dat_37bbf0);
-    asm_dsp_write(dat_37bc14, 0xd0);
+    asm_dsp_write(0xd0);
     outp(dat_37bbf4, dat_37bbf0);
-    asm_dsp_write(dat_37bc14, 0xd0);
+    asm_dsp_write(0xd0);
     outp(dat_37bbf4, dat_37bbf0);
-    asm_dsp_write(dat_37bc14, 0xd0);
+    asm_dsp_write(0xd0);
     outp(dat_37bbf4, dat_37bbf0);
     sub_13a500();
     outp(dat_37bbc4, 0);
