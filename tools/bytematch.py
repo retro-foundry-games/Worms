@@ -294,8 +294,28 @@ def constant_width(image, addr, length, at, target):
     return None
 
 
+def after_filler(data):
+    """The bytes with one piece of filler taken off their front, if there is one."""
+    for f in FILLERS[:-1]:
+        if data.startswith(f):
+            return data[len(f):]
+    return data
+
+
+def data_follows(data, addr, span, image):
+    """Whether what follows `span` bytes of ours is the original's DATA there,
+    each after its own padding: ours then is no part of the function."""
+    if addr + span not in DATA or len(data) <= span:
+        return False
+    ours = after_filler(data[span:])
+    theirs = after_filler(bytes(image[addr + span:addr + span + DATA[addr + span]]))
+    return bool(ours) and theirs.startswith(ours)
+
+
 def compare(module, seg_index, start, end, addr, span, image, table, tables, shared):
     seg = module.segments[seg_index]
+    if span is not None and data_follows(bytes(module.segments[seg_index].data[start:end]), addr, span, image):
+        end = start + span
     ours = trim(bytes(seg.data[start:end]), span)
     if span is not None and addr + span in tables:
         cut = table_padding(bytes(seg.data[start:end]), addr, span, image)
