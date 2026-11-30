@@ -993,6 +993,50 @@ disassembly past the `ret` shows it.
 - 0x12e78f (of 48): `sub_13b472(sub_128021(0,2,0xff,v13) + 6,v10)` is two
   arguments of the inner call and four of the outer.
 
+## 52. A global read in a loop's body is printed in its condition
+
+- Seen at 0x12f760 and 0x12fa63: `mov eax,[0x3389bc]` stands inside the body
+  (0x12f7ce, 0x12fb0d), after two tests that skip it. It prints as
+  `for (v4 = a0 * 0x18; v2 = dat_3389bc, v4 < (a0 + 0x10) * 0x18; ...)`, `v2`
+  being one variable for that global, for a pixel's y and for a loop value.
+- Cost: reads as a load every iteration, ahead of the test.
+- Workaround: take the access from the listing.
+- Idea: keep a load where its instruction is.
+
+## 53. An argument pushed for a call becomes a local's first value
+
+- Seen at 0x13020c: `xor edx,edx; mov [esp+4],edx` sets the free set's number
+  to 0. It prints `v7 = 9;` ahead of the call of 0x12f526, one of whose stack
+  arguments is `push 9`, and `v7` goes on as the set's number.
+- Cost: wrong behaviour (set 9 of 8 when none is free).
+- Workaround: take initial values of frame slots from the listing.
+- Idea: do not let a push for a callee that pops share a slot with the frame's
+  locals (see 35).
+
+## Recurrences in what pushes things and the blasts' tick
+
+- 0x12f20d, 0x12f32a, 0x12f422 (of 27): the size in EBX is an unassigned local
+  and two parameters of three are declared; 0x12f526's x in EBX and 0x12f62b's
+  and 0x12f9ca's set in EBX likewise.
+- 0x12f6c3, 0x12f9ca (of 16): `sub_128021(0xfffffc00,0x400,v2)` for two
+  arguments.
+- 0x12feca (of 48): `sub_13b472(0x11,sub_1183b9(0x3c000,7,0xff,dat_3388e0))`
+  is one argument of the inner call, whose other three printed are the outer's
+  (and 7, a leftover of the call before).
+
+## Recurrences in the entries' ticks (0x1303cb-0x131533)
+
+- 0x1304ea (of 35): after the hit of 0x12a406, the pushed 0 of 0x12c038, which
+  pops it, renames the slots: the position is put back from `v11` and `v17`
+  (`... & 0x1ff | v11 << 9`), where the instructions read the two dwords whose
+  addresses were passed as x and y (`v13`, `v14`; `[esp+0x14]`, `[esp+0x10]`).
+  `v11` is the unused fourth output's name, so the code reads as another
+  program. 0x130fef, the same shape, keeps its names.
+- 0x1304ea, 0x130fef (of 48): `sub_13b472(0x28,sub_1183b9(v10,v9,0xff,
+  dat_3388e0))` is one argument of the inner call and four of the outer.
+- 0x13131b (of 14, 27): the picture's offset in EBX is an unassigned `v4`, and
+  the fifth argument, on the stack, is not among the four parameters.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,

@@ -48,7 +48,8 @@ the next one's lowest displacement is.
 | 0x04d8 | 0x337542 | 172 x 16 | confirmed | confirmed: 0x12ca67 (`cmp ecx, 0x10`), 0x1158bd (0xac0) |
 | 0x0f98 | 0x338002 | 12 x 4 | confirmed | confirmed: 0x110456 |
 | 0x0fc8 | 0x338032 | 36 x 9 | confirmed | inferred: 0x113934 clears 8 from the first (0x113a2c) |
-| 0x110c | 0x338176 | 36 x 7 | confirmed | confirmed as a base of its own: 0x12c9dc adds its argument times 36 to 0x338176, 0x12ba66 a variable that is 0. Where it ends is inferred. 0x113934 clears the first, and 5 from the third (0x113a5a), so it may be more than one object |
+| 0x110c | 0x338176 | 36 x 2 | confirmed | confirmed as a base of its own: 0x12c9dc adds its argument times 36 to 0x338176, 0x12ba66 a variable that is 0. Only entry 0 is seen in use; the count is inferred from where 0x1154 starts |
+| 0x1154 | 0x3381be | 36 x 5 | confirmed | confirmed: 0x12f422, 0x131b10 and 0x113934's clearing (0x113a5a) all index from 0x3381be, 0x12f515 ends at 5 |
 | 0x1208 | 0x338272 | int32 [88], 22 per team | confirmed: 88 and 4 | confirmed: 0x1137fb fills four rows, 21 from `dat_1719e4` and the 22nd from `dat_171ba8` |
 | 0x1368 | 0x3383d2 | 32 x 32 | confirmed | confirmed: searches at 0x130eeb, 0x130f56 (0x400) |
 | 0x1768 | 0x3387d2 | 44 x 1 | confirmed: indexed by 44 | inferred: only one fits. The loops at 0x1158c5 use index 0 only |
@@ -535,7 +536,8 @@ pitches are inferred).
   count that 0x12df80 steps down and kind 34 ends at 0.
 - 0x1d0f50, 1024 records of 18 bytes (`particle_t`): x, y and the two parts of
   the speed as dwords, then two bytes, each stored alone: a colour, from one of
-  the four dwords of the set's `dat_1fd0b0` entry, and a count that 0x12fa63
+  the set's four dwords of `dat_1fd0b0` (`int32_t[8 * 4]`,
+  read at `set * 4 + n`), and a count that 0x12fa63
   increments with `inc byte` and zero-extends. 0x113934 clears all x. 0x12def3
   fills the first 42; 0x12e692 and 0x13020c work in sets of 128, one for each
   of the eight dwords of `dat_1fd090`.
@@ -546,3 +548,45 @@ pitches are inferred).
   `dat_17222c` is at most `field_64`. In 0x12ec91 the test for a worm just
   beyond the radius stands inside the one for a worm within it (the `jge` at
   0x12ed80 goes past both), so it never records a near miss; 0x12e78f does.
+
+## What blasts leave (0x12f20d-0x1303cb)
+
+- 0x35a9b0, 128 records of 24 bytes (`rec35a9b0_t`), in eight sets of 16 with a
+  dword each in `dat_35b5b0`, which ends the array: x and y in 1/512 pixel (0
+  as x: not in use), two parts of the speed, an age that 0x12f760 raises by 4
+  and ends at 128, and `dat_172258`, turned over for each record made, which
+  nothing seen reads. 0x12feca stores what 0x12f760 returns into
+  `dat_1fd090[i]`, the particles' flags, not into `dat_35b5b0[i]`.
+- `field_1794[n]` (0x3387fe), as 0x12feca steps it: `field_00`/`field_04` the
+  position in 1/512 pixel, `field_08` an age (2: pushes and blast; 5: the mark,
+  particles and pieces; 10: ends), `field_0c` the size in pixels, `field_10` the
+  damage and `field_14` 0x12e78f's `lower`. Set n of the particles and pieces
+  goes with entry n.
+- `field_1154` (0x3381be): 0x12f422 takes an entry away with a blast when it is
+  caught in one; `field_14` indexes the table of weapons' numbers at 0x1723e4,
+  and `field_18` other than 0 sends its number to 0x131b10.
+- The shapes 0x12f526 clears out of the landscape are parts of sheets 545 and
+  573 of `dat_201db0`; the pieces' pictures are in sheet 753 of it and of
+  `dat_26edf0`.
+- 0x12f62b indexes `dat_1fd0b0` by its set to store, and not to compare with the
+  colour it found last.
+- `field_0000[n]`, as 0x130989 and 0x130da9 use it: `field_00`/`field_04` the
+  position in 1/512 pixel, `field_08`/`field_0c` the speed, `field_10` a
+  weapon's number (54 and 67 are told apart), `field_14` a fuse that only 67
+  gets, `field_18` the picture's number in sixteenths of a turn.
+- `field_0118[n]`, as 0x1304ea uses it: `field_00`/`field_04` position,
+  `field_08`/`field_0c` the position before the step, `field_10`/`field_14`
+  speed, `field_18` the picture, `field_1c` 0, -1 or, as 0x130479 sets it,
+  0x600 (only 0 may be delayed, -1 never goes off by touch), `field_20` the
+  countdown of that delay, `field_24` a count stepped down to 0.
+- `field_1368[n]` (0x130edd, 0x130fef, 0x131253): position, the one before,
+  speed and picture as above; `field_1c` 0 for the entry drawn 2 by 2 from sheet
+  359, 1 for the one drawn as the flag of the worm's team, whose `field_18` is
+  16 times `dat_171a50[].flag`. The flags' pictures are at 0x1ffd30, below
+  `dat_201db0`. 0x130edd's searches may read entry 32, which is `field_1768`.
+- 0x16e854: records of 16 bytes, a column, a line (sheet) of `dat_201db0`, a
+  width and a height: the pictures of a blast's flash (0x1303cb), indexed by
+  the age, 10 further on below size 45.
+- 0x13131b tests a picture of sheet 736 against the landscape and the whole of
+  the cell map; 0x13148f cuts a part to 960 by 400 for 0x12808b.
+

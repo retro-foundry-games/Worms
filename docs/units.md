@@ -312,8 +312,33 @@ of 0x12b335, which pops their one stack argument. 0x12d870-0x12e620 and
 0x12e620-0x12f20d were files of their own while matched; apart, 0x12df80,
 0x12e692, 0x12e78f and 0x12ec91 each ended in an epilogue of its own, and all
 four match in the one file. `-ot` is not an option of this part either: with it
-0x12db38 no longer matched. The particles' routines from 0x12f9ca (0x13020c
-jumps to 0x12b4cc too) belong to the same unit.
+0x12db38 no longer matched.
+
+`unit_12a0c2.c` goes on to 0x12fd0c. 0x12f760 jumps to 0x12a32a and 0x12f8e5 to
+0x12a32e, in 0x12a1eb's epilogue; 0x12fa63 jumps there too and 0x12fc28 to
+0x12a32d. `unit_12fd0c.c` (0x12fd0c-0x1303cb) goes on: 0x12fd0c and 0x12fdeb
+jump to the call that ends 0x12fc28 (0x12fd02), 0x12feca to 0x12a1e3, in
+0x12a0c2, and 0x13009b and 0x13020c to 0x12b4cc, the end of 0x12b335. With
+0x12fd0c in the one file, ours keeps the shared epilogue in 0x12fc28 where it
+was in 0x12a1eb, and 22 matches from 0x12a0c2 on are lost to the distances of
+jumps; the original has the jump into the call and the epilogue in 0x12a1eb
+both. So the files are cut ahead of it.
+
+`unit_1303cb.c` (0x1303cb-0x130da9) and `unit_130da9.c` (0x130da9-0x131533) go
+on. 0x1303cb jumps to 0x12a32d and 0x130914 to 0x12a32e, 0x130989 to 0x12a1e3
+and 0x1304ea to 0x12e618, in 0x12df80's epilogue; of `unit_130da9.c`, 0x130da9
+and 0x131253 jump to 0x12a32e, 0x130fef to 0x12e618, 0x13131b to 0x12b4cc and
+0x13148f to 0x12f625, the pops and `ret 0x10` of 0x12f526.
+
+Routines of the later files that jump into earlier ones read DIFF alone. They
+are judged in a scratch copy: the text of each file after its includes appended
+to `unit_12a0c2.c`, in address order, leaving out those that do not match and
+move a shared epilogue. With 0x12fd0c, 0x12fdeb, 0x1304ea, 0x130989, 0x130fef
+and 0x13131b left out, no match of `unit_12a0c2.c` is lost, and 0x13009b,
+0x1303cb, 0x130914, 0x130da9, 0x131253 and 0x13148f match (65 of the copy's 75
+functions). With 0x12fd0c and 0x12fdeb in, each is 1 byte off in a jump, but
+ours moves the epilogue; so with 0x1304ea added (1 byte off) or 0x130fef (2
+bytes off).
 
 Joining the files of 0x128258-0x12871f, 0x12871f-0x1290fc, 0x1290fc-0x1295a1
 and 0x1295a1-0x129a13 loses no match and gains ten: 0x128a7b, 0x129062,

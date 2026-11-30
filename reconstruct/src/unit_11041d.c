@@ -37,12 +37,6 @@ typedef struct {
 STATIC_ASSERT(bar_t_size, sizeof(bar_t) == 0x0c);
 
 
-typedef struct {
-    int32_t field_00;
-    uint8_t pad_04[0x14];
-} rec35a9b0_t;
-STATIC_ASSERT(rec35a9b0_t_size, sizeof(rec35a9b0_t) == 0x18);
-
 /* The words a landscape can be asked for by, and two further codes are among
  * the text below. */
 /* File names, in the data object. */
@@ -150,8 +144,6 @@ extern uint8_t dat_25c1f8[];
 extern int32_t dat_3354b0;
 extern int32_t dat_3354b4;
 extern int32_t dat_3354d4;
-extern rec35a9b0_t dat_35a9b0[128];
-extern int32_t dat_35b5b0[8];
 extern int32_t dat_35b8fc;
 extern int sub_14a340(const char *a, const char *b);
 
@@ -170,10 +162,6 @@ extern void sub_1202d9(void);
 extern void sub_12d03b(void);
 extern void sub_12e620(void);
 extern void sub_12f8e5(void);
-extern void sub_1303cb(void);
-extern void sub_130914(void);
-extern void sub_130da9(void);
-extern void sub_131253(void);
 extern void sub_131958(void);
 extern void sub_132537(void);
 extern void sub_134879(void);
@@ -222,10 +210,6 @@ extern void sub_11bfa1(void);
 extern void sub_11cfe9(void);
 extern void sub_11fd16(void);
 extern void sub_12df80(void);
-extern void sub_12feca(void);
-extern void sub_1304ea(void);
-extern void sub_130989(void);
-extern void sub_130fef(void);
 extern void sub_13182d(void);
 extern void sub_131f32(void);
 extern void sub_133007(void);
@@ -1974,14 +1958,14 @@ void sub_113934(void)
     dat_33706a.field_110c[0].field_00 = 0;
     for (i = 0; i < 32; i++)
         dat_33706a.field_1368[i].field_00 = 0;
-    for (i = 2; i < 7; i++)
-        dat_33706a.field_110c[i].field_00 = 0;
+    for (i = 0; i < 5; i++)
+        dat_33706a.field_1154[i].field_00 = 0;
     for (i = 0; i < 8; i++)
         dat_1fd090[i] = 0;
     for (i = 0; i < 8; i++)
         dat_35b5b0[i] = 0;
     for (i = 0; i < 128; i++)
-        dat_35a9b0[i].field_00 = 0;
+        dat_35a9b0[i].x = 0;
     dat_33706a.field_1768[0].field_00 = 0;
     for (i = 0; i < 24; i++) {
         dat_33706a.field_0118[i].field_00 = 0;
@@ -1993,10 +1977,10 @@ void sub_113934(void)
     for (i = 0; i < 1024; i++)
         dat_1d0f50[i].x = 0;
     for (i = 0; i < 8; i++) {
-        dat_1fd0b0[i].colour[0] = 0x41;
-        dat_1fd0b0[i].colour[1] = 0x42;
-        dat_1fd0b0[i].colour[2] = 0x43;
-        dat_1fd0b0[i].colour[3] = 0x44;
+        dat_1fd0b0[i * 4] = 0x41;
+        dat_1fd0b0[i * 4 + 1] = 0x42;
+        dat_1fd0b0[i * 4 + 2] = 0x43;
+        dat_1fd0b0[i * 4 + 3] = 0x44;
     }
 }
 

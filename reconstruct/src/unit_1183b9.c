@@ -7,7 +7,6 @@
 
 #include "worms.h"
 
-extern int32_t dat_17220c;
 /* "REINFORCEMENT ARRIVED!" and the line a turn starts with. */
 extern char dat_1641f0[];
 /* A table of int32_t read at dat_33706a.field_198a. It is not aligned. */
@@ -20,7 +19,6 @@ extern int32_t dat_16e08c[];
 /* The two texts for a weapon's bounce, 12 bytes each of which are copied. */
 extern char dat_164bf1[], dat_164bfe[];
 
-extern void sub_130479(int arg, int y);
 extern void sub_1339da(void);
 extern void sub_13295e(void);
 extern void sub_131c49(int arg);
@@ -41,7 +39,6 @@ extern int32_t dat_16f6d4;
 extern void sub_134a2f(void);
 /* One step of a flight from (old_x, old_y) towards (*x, *y), inferred: both
  * move *x and *y and return whether something was hit. */
-extern void sub_130edd(int x, int y, int worm);
 
 /* 0x1183b9: 0x118357 for a position x in 1/512 pixel. The original computes the
  * view's column first. */

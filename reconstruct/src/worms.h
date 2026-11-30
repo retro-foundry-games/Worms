@@ -100,8 +100,10 @@ typedef struct {
 } rec0c_t;
 STATIC_ASSERT(rec0c_t_size, sizeof(rec0c_t) == 0x0c);
 
-/* 36 bytes; 9 at 0x338032 and 7 at 0x338176, which 0x12c9dc indexes on its
- * own. The second count is inferred from where the next array starts. */
+/* 36 bytes; 9 at 0x338032, 2 at 0x338176 (only the first is seen in use) and
+ * 5 at 0x3381be, which 0x12f422, 0x131b10 and 0x113985's clearing index from
+ * 0x3381be. The counts of the first two are inferred from where the next
+ * array starts. */
 typedef struct {
     int32_t field_00;
     int32_t field_04;
@@ -163,7 +165,8 @@ typedef struct {
     worm_t field_04d8[16];              /* 0x337542 */
     rec0c_t field_0f98[4];              /* 0x338002 */
     rec24_t field_0fc8[9];              /* 0x338032 */
-    rec24_t field_110c[7];              /* 0x338176 */
+    rec24_t field_110c[2];              /* 0x338176 */
+    rec24_t field_1154[5];              /* 0x3381be */
     int32_t field_1208[4 * 22];          /* 0x338272: [team * 22 + weapon], meaning inferred */
     rec20_t field_1368[32];             /* 0x3383d2 */
     rec2c_t field_1768[1];              /* 0x3387d2 */
@@ -359,6 +362,7 @@ STATIC_ASSERT(state_04d8, offsetof(state_t, field_04d8) == 0x04d8);
 STATIC_ASSERT(state_0f98, offsetof(state_t, field_0f98) == 0x0f98);
 STATIC_ASSERT(state_0fc8, offsetof(state_t, field_0fc8) == 0x0fc8);
 STATIC_ASSERT(state_110c, offsetof(state_t, field_110c) == 0x110c);
+STATIC_ASSERT(state_1154, offsetof(state_t, field_1154) == 0x1154);
 STATIC_ASSERT(state_1208, offsetof(state_t, field_1208) == 0x1208);
 STATIC_ASSERT(state_1368, offsetof(state_t, field_1368) == 0x1368);
 STATIC_ASSERT(state_1768, offsetof(state_t, field_1768) == 0x1768);
@@ -382,11 +386,15 @@ typedef struct {
 } particle_t;
 STATIC_ASSERT(particle_t_size, sizeof(particle_t) == 0x12);
 
-/* 16 bytes; 8 at 0x1fd0b0: the four colours a set's particles are given. */
+/* 24 bytes; 128 at 0x35a9b0, which 0x12f6c3 takes in eight sets of 16: the
+ * pieces thrown out where a shot hits (use inferred). */
 typedef struct {
-    int32_t colour[4];
-} particle_colours_t;
-STATIC_ASSERT(particle_colours_t_size, sizeof(particle_colours_t) == 0x10);
+    int32_t x, y;                       /* in 1/512 pixel; 0 as x: not in use */
+    int32_t speed_x, speed_y;
+    int32_t age;                        /* inferred: 0x12f760 ends one at 128 */
+    int32_t field_14;                   /* dat_172258 when it was made */
+} rec35a9b0_t;
+STATIC_ASSERT(rec35a9b0_t_size, sizeof(rec35a9b0_t) == 0x18);
 
 #pragma pack()
 /* The live game state, and the copy kept for the replay (use inferred). */
@@ -968,8 +976,9 @@ extern int32_t dat_172254;
 extern particle_t dat_1d0f50[1024];
 /* 0x1fd090: which sets of particles are in use. */
 extern int32_t dat_1fd090[8];
-/* 0x1fd0b0 */
-extern particle_colours_t dat_1fd0b0[8];
+/* 0x1fd0b0: the four colours each of the 8 sets' particles are given, read
+ * at set * 4 + n. */
+extern int32_t dat_1fd0b0[8 * 4];
 
 /* The routines of unit_12d870.c; 0x12d870 is above. */
 int sub_12d987(int x, int y, int width, int height);
@@ -986,6 +995,68 @@ extern int32_t dat_172224;
 void sub_11a93d(void);
 /* 0x12f20d: leaves what it found in field_1996. */
 void sub_12f20d(int x, int y, int size);
+/* 0x12f32a, 0x12f422: push what is within a square of size pixels. */
+void sub_12f32a(int x, int y, int size);
+void sub_12f422(int x, int y, int size);
+/* 0x12f62b: takes up to four colours for a set from the landscape below
+ * (x, y). */
+void sub_12f62b(int x, int y, int set, int height);
+/* 0x12f6c3, 0x12f760, 0x12f8e5: make a set's pieces, move the 16 from first
+ * on and draw all of them. */
+void sub_12f6c3(int x, int y, int set, int count);
+int sub_12f760(int first);
+void sub_12f8e5(void);
+/* 0x131b10 */
+void sub_131b10(int n);
+extern rec35a9b0_t dat_35a9b0[128];
+/* 0x35b5b0: which of the eight sets of dat_35a9b0 are in use. */
+extern int32_t dat_35b5b0[8];
+/* 0x171b88: with it 0, 0x12f6c3, 0x12f760 and 0x12f8e5 do nothing; an option
+ * page turns it over. */
+extern int32_t dat_171b88;
+/* 0x17220c */
+extern int32_t dat_17220c;
+/* 0x12f9ca: makes the first count particles of a set at (x, y). */
+void sub_12f9ca(int x, int y, int set, int count);
+/* 0x12fa63: moves the 128 particles from first on; returns field_1b12. */
+int sub_12fa63(int first);
+/* 0x12fc28, 0x12fd0c, 0x12fdeb: what the entry n of field_1794 leaves, by its
+ * size. */
+void sub_12fc28(int n);
+void sub_12fd0c(int n);
+void sub_12fdeb(int n);
+/* 0x12feca: the tick of the blasts and what they throw out. */
+void sub_12feca(void);
+/* 0x1303cb: draws the flashes of the entries of field_1794. */
+void sub_1303cb(void);
+/* 0x130479: puts an entry of field_0118 at (x, y), in 1/512 pixel. */
+void sub_130479(int x, int y);
+/* 0x1304ea, 0x130914: the tick of field_0118 and its drawing. */
+void sub_1304ea(void);
+void sub_130914(void);
+/* 0x130989: the tick of field_0000. */
+void sub_130989(void);
+/* 0x130da9: draws field_0000. */
+void sub_130da9(void);
+/* 0x130edd: puts the two entries of field_1368 that a worm at (x, y) leaves,
+ * inferred. */
+void sub_130edd(int x, int y, int worm);
+/* 0x130fef, 0x131253: the tick of field_1368 and its drawing. */
+void sub_130fef(void);
+void sub_131253(void);
+/* 0x13131b: how a picture, width by height from the byte picture of sheet 736
+ * on, would lie at (x, y) of the landscape: whether it touches something
+ * solid. */
+int sub_13131b(int width, int height, int picture, int x, int y);
+/* 0x13148f: 0x12808b, for a part at (x, y) cut to 960 by 400. */
+void sub_13148f(const uint8_t *src, int sx, int sy, int width, int height,
+                uint8_t *dst, int x, int y);
+/* 0x171b84: an option an option page turns over; with it set, 0x13131b
+ * counts a place over 200 pixels from the current worm as touching. */
+extern int32_t dat_171b84;
+/* 0x171b9c: an option, 0 to 4; with it set, 0x1304ea gives what a worm
+ * touches a delay. */
+extern int32_t dat_171b9c;
 /* 0x13009b and 0x13020c: a shot's end; solid is whether the landscape is, at
  * the pixel hit. */
 void sub_13009b(int x, int y, int speed_x, int speed_y, int solid);

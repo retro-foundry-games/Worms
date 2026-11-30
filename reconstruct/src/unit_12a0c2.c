@@ -1,8 +1,9 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x12a0c2-0x12f20d: part of a
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x12a0c2-0x12fd0c: part of a
  * long translation unit, which starts at 0x12a0c2 or earlier and goes on past
  * the end of this file (docs/units.md). In it: the worms' pictures in the cell
  * map, the game's keys, the instant replay (inferred), the view, the shots,
- * the particles and what a blast does to the worms. */
+ * the particles, what a blast does to the worms and the pieces thrown out where
+ * a shot hits. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
 #include <stdlib.h>
@@ -1725,7 +1726,7 @@ void sub_12def3(int x, int y, int direction)
         dat_1d0f50[i].y = y;
         dat_1d0f50[i].speed_x = sub_128021(-0x200, 0x600) * direction;
         dat_1d0f50[i].speed_y = sub_128021(-0x400, 0x400);
-        dat_1d0f50[i].colour = dat_1fd0b0[0].colour[sub_128021(0, 3)];
+        dat_1d0f50[i].colour = dat_1fd0b0[sub_128021(0, 3)];
         dat_1d0f50[i].age = 0;
     }
 }
@@ -2237,4 +2238,307 @@ void sub_12ec91(int x, int y, int radius, int damage, int lower)
             dat_16f6f4 = near_worm;
         }
     }
+}
+
+/* A table of weapons' numbers (use inferred). */
+extern int32_t dat_1723e4[];
+/* Turned over for each piece made. */
+extern int32_t dat_172258;
+
+/* 0x12f20d: throws the entries of field_0118 whose position is within size
+ * pixels of the middle of the size by size square at (x, y) away from it, the
+ * nearer the harder, and sets field_1996 if there was one. Differs: ours
+ * adds up the squared distance in EAX, the original in EDI, which changes the
+ * registers of the lines to the division. */
+void sub_12f20d(int x, int y, int size)
+{
+    int i, dx, dy, distance, push, larger;
+
+    dat_33706a.field_1996 = 0;
+    x += size / 2 * 512;
+    y += size / 2 * 512;
+    for (i = 0; i < 24; i++) {
+        if (dat_33706a.field_0118[i].field_00 != 0) {
+            dx = (dat_33706a.field_0118[i].field_00 - x) / 512;
+            dy = (dat_33706a.field_0118[i].field_04 - y) / 512;
+            distance = dx * dx + dy * dy;
+            if (distance < size * size) {
+                push = (size * size - distance) * 50 / (size * size);
+                larger = sub_12dc03(dx, dy);
+                if (larger == 0) {
+                    dy = -512;
+                    larger = 512;
+                }
+                dat_33706a.field_0118[i].field_10 =
+                    dx * push * 512 / (larger * 16);
+                dat_33706a.field_0118[i].field_14 =
+                    dy * push * 512 / (larger * 16);
+                dat_33706a.field_0118[i].field_04 -= 512;
+                dat_33706a.field_1996 = 1;
+            }
+        }
+    }
+}
+
+/* 0x12f32a: the same for the entries of field_0000, with a speed from each of
+ * the two distances on its own. */
+void sub_12f32a(int x, int y, int size)
+{
+    int i, dx, dy, push;
+
+    x += size / 2 * 512;
+    y += size / 2 * 512;
+    for (i = 0; i < 10; i++) {
+        if (dat_33706a.field_0000[i].field_00 != 0) {
+            dx = (dat_33706a.field_0000[i].field_00 - x) / 512;
+            dy = (dat_33706a.field_0000[i].field_04 - y) / 512;
+            if (dx * dx + dy * dy < size * size) {
+                if (dx >= 0)
+                    push = (size - abs(dx)) | 1;
+                else
+                    push = -((size - abs(dx)) | 1);
+                dat_33706a.field_0000[i].field_08 = push * 512 >> 5;
+                dat_33706a.field_0000[i].field_0c =
+                    -((size - abs(dy)) * 512 >> 6);
+                dat_33706a.field_0000[i].field_04 -= 512;
+            }
+        }
+    }
+}
+
+/* 0x12f422: takes away the entries of field_1154 that are within
+ * size * 12 / 10 pixels, each with the blast of 0x12b335; one with a picture
+ * goes to 0x131b10 first, which gets its number from 0. Unless the table of
+ * weapons gives 30 or 31 for it, dat_17220c is set to 50. */
+void sub_12f422(int x, int y, int size)
+{
+    int i, dx, dy;
+
+    size = size * 12 / 10;
+    x += size / 2 * 512;
+    y += size / 2 * 512;
+    for (i = 0; i < 5; i++) {
+        if (dat_33706a.field_1154[i].field_00 != 0) {
+            dx = (dat_33706a.field_1154[i].field_00 - x) / 512;
+            dy = (dat_33706a.field_1154[i].field_04 - y) / 512;
+            if (dx * dx + dy * dy < size * size) {
+                if (dat_33706a.field_1154[i].field_18 != 0)
+                    sub_131b10(i);
+                sub_12b335(dat_33706a.field_1154[i].field_00 - 0x3000,
+                           dat_33706a.field_1154[i].field_04 - 0x3000,
+                           45, 50, 0);
+                dat_33706a.field_1154[i].field_00 = 0;
+                if (dat_1723e4[dat_33706a.field_1154[i].field_14] != 30
+                    && dat_1723e4[dat_33706a.field_1154[i].field_14] != 31)
+                    dat_17220c = 50;
+            }
+        }
+    }
+}
+
+/* 0x12f526: writes 128 to every byte of dst under a byte of src that is not
+ * 128, a width by height part at (x, y), cut to 960 by 400; with dat_16dd6f
+ * set, 0x12a65c first keeps what is drawn over. A cut at the left moves src on,
+ * one at the top does not happen: only the bottom is cut. */
+void sub_12f526(const uint8_t *src, uint8_t *dst, int x, int y, int width,
+                int height, int src_pitch, int dst_pitch)
+{
+    int row, i;
+
+    if (x > 960 || x + width < 0 || y + height < 0 || y > 400)
+        return;
+    if (x + width > 960)
+        width = 960 - x;
+    if (x < 0) {
+        src -= x;
+        width += x;
+        x = 0;
+    }
+    if (y + height > 400)
+        height = 400 - y;
+    dst = dst + y * dst_pitch + x;
+    if (width > 0) {
+        if (dat_16dd6f != 0)
+            sub_12a65c(src, dst, width, height, src_pitch, dst_pitch);
+        for (row = 0; row < height; row++) {
+            for (i = 0; i < width; i++) {
+                if (src[i] != 128)
+                    dst[i] = 128;
+            }
+            src += src_pitch;
+            dst += dst_pitch;
+        }
+    }
+}
+
+/* 0x12f62b: gives a set of particles the colours 65 to 68, then replaces them,
+ * one after another, with those found in every second line from (x, y) down,
+ * height lines, passing over 128 and the one found last. The colour found last
+ * is read from set 0, whatever the set. Differs: ours keeps the number of the
+ * one found last in EBP, the original in a second dword of its frame, and
+ * other registers hold the four colours, the count and the pointers. */
+void sub_12f62b(int x, int y, int set, int height)
+{
+    const uint8_t *pixel;
+    int line, count, last, colour;
+
+    dat_1fd0b0[set * 4] = 65;
+    dat_1fd0b0[set * 4 + 1] = 66;
+    dat_1fd0b0[set * 4 + 2] = 67;
+    dat_1fd0b0[set * 4 + 3] = 68;
+    pixel = &dat_2addb0[y * 960 + x];
+    count = 0;
+    last = 0;
+    for (line = 0; line < height && count < 4; line += 2) {
+        colour = *pixel;
+        if (colour != 128 && colour != dat_1fd0b0[last]) {
+            dat_1fd0b0[set * 4 + count] = colour;
+            last = count;
+            count++;
+        }
+        pixel += 2 * 960;
+    }
+}
+
+/* 0x12f6c3: with dat_171b88 set, takes a set of dat_35a9b0 into use and makes
+ * the first count of its 16 at (x, y), each with a random speed upwards. */
+void sub_12f6c3(int x, int y, int set, int count)
+{
+    int i, end;
+
+    if (dat_171b88 != 0) {
+        dat_35b5b0[set] = 1;
+        end = set * 16 + count;
+        for (i = set * 16; i < end; i++) {
+            dat_35a9b0[i].x = x;
+            dat_35a9b0[i].y = y;
+            dat_35a9b0[i].speed_x = sub_128021(-0x400, 0x400);
+            dat_35a9b0[i].speed_y = sub_128021(-0x600, -0x200);
+            dat_35a9b0[i].field_14 = dat_172258;
+            dat_172258 ^= 1;
+            dat_35a9b0[i].age = 0;
+        }
+    }
+}
+
+/* 0x12f760: with dat_171b88 set, moves the 16 pieces from first on, field_1952
+ * pulling them down; one that hits something solid goes back at a third of its
+ * speed, and each ends after 32 steps. While one is in use field_1b12 is put
+ * back to 50. Returns field_1b12. */
+int sub_12f760(int first)
+{
+    int i, wait;
+
+    if (dat_171b88 == 0)
+        return dat_33706a.field_1b12;
+    wait = dat_33706a.field_1b12;
+    for (i = first; i < first + 16; i++) {
+        if (dat_35a9b0[i].x != 0) {
+            dat_35a9b0[i].x += dat_35a9b0[i].speed_x;
+            dat_35a9b0[i].y += dat_35a9b0[i].speed_y;
+            dat_35a9b0[i].speed_y += dat_33706a.field_1952;
+            wait = 50;
+            if (SOLID(dat_35a9b0[i].x / 512, dat_35a9b0[i].y / 512)) {
+                dat_35a9b0[i].speed_x = -(dat_35a9b0[i].speed_x / 3);
+                dat_35a9b0[i].speed_y = -(dat_35a9b0[i].speed_y / 3);
+            }
+            dat_35a9b0[i].age += 4;
+            if (dat_35a9b0[i].age >= 128)
+                dat_35a9b0[i].x = 0;
+        }
+    }
+    dat_33706a.field_1b12 = wait;
+    return dat_33706a.field_1b12;
+}
+
+/* 0x12f8e5: with dat_171b88 set, draws every piece in use, 8 by 8, by its age
+ * from sheet 753, the mirrored one if it does not move right. */
+void sub_12f8e5(void)
+{
+    int i;
+
+    if (dat_171b88 != 0) {
+        for (i = 0; i < 128; i++) {
+            if (dat_35a9b0[i].x != 0) {
+                if (dat_35a9b0[i].speed_x > 0)
+                    sub_118076(dat_201db0[753] + 160
+                                   + dat_35a9b0[i].age / 16 * 8,
+                               dat_35a9b0[i].x / 512 - 4,
+                               dat_35a9b0[i].y / 512 - 4, 8, 8);
+                else
+                    sub_118076(dat_26edf0[753] + 160
+                                   + dat_35a9b0[i].age / 16 * 8,
+                               dat_35a9b0[i].x / 512 - 4,
+                               dat_35a9b0[i].y / 512 - 4, 8, 8);
+            }
+        }
+    }
+}
+
+/* 0x12f9ca: takes a set of particles into use and makes its first count at (x,
+ * y), each with a random speed upwards and one of the set's colours. */
+void sub_12f9ca(int x, int y, int set, int count)
+{
+    int i;
+
+    dat_1fd090[set] = 1;
+    for (i = 0; i < count; i++) {
+        dat_1d0f50[set * 128 + i].x = x;
+        dat_1d0f50[set * 128 + i].y = y;
+        dat_1d0f50[set * 128 + i].speed_x = sub_128021(-0x400, 0x400);
+        dat_1d0f50[set * 128 + i].speed_y = sub_128021(-0x600, -0x200);
+        dat_1d0f50[set * 128 + i].colour =
+            dat_1fd0b0[set * 4 + sub_128021(0, 3)];
+        dat_1d0f50[set * 128 + i].age = 0;
+    }
+}
+
+/* 0x12fa63: moves the 128 particles from first on, as 0x12f760 does its
+ * pieces: one that leaves the 960 by 400 ends, one that hits something solid
+ * goes back at a third of its speed and ends the sixth time. While one is
+ * moved field_1b12 is put to 50. Returns field_1b12. */
+int sub_12fa63(int first)
+{
+    int i, wait, x, y;
+
+    wait = dat_33706a.field_1b12;
+    for (i = first; i < first + 128; i++) {
+        if (dat_1d0f50[i].x != 0) {
+            x = dat_1d0f50[i].x / 512;
+            y = dat_1d0f50[i].y / 512;
+            if (x > 0 && x < 960 && y > 0 && y < 400) {
+                dat_1d0f50[i].x += dat_1d0f50[i].speed_x;
+                dat_1d0f50[i].y += dat_1d0f50[i].speed_y;
+                dat_1d0f50[i].speed_y += dat_33706a.field_1952;
+                wait = 50;
+                if (SOLID(dat_1d0f50[i].x / 512, dat_1d0f50[i].y / 512)) {
+                    dat_1d0f50[i].speed_y = -(dat_1d0f50[i].speed_y / 3);
+                    dat_1d0f50[i].speed_x = -(dat_1d0f50[i].speed_x / 3);
+                    dat_1d0f50[i].age++;
+                    if (dat_1d0f50[i].age > 5)
+                        dat_1d0f50[i].x = 0;
+                }
+            } else {
+                dat_1d0f50[i].x = 0;
+            }
+        }
+    }
+    dat_33706a.field_1b12 = wait;
+    return dat_33706a.field_1b12;
+}
+
+/* 0x12fc28: for the entry n of field_1794, size 50 or more: makes its set of
+ * particles and 16 pieces, in the colours found below it, and clears a shape
+ * 61 by 61 out of the landscape. */
+void sub_12fc28(int n)
+{
+    sub_12f62b(dat_33706a.field_1794[n].field_00 / 512 + 32,
+               dat_33706a.field_1794[n].field_04 / 512, n, 61);
+    sub_12f9ca(dat_33706a.field_1794[n].field_00 + 0x4000,
+               dat_33706a.field_1794[n].field_04 + 0x4000, n, 64);
+    sub_12f6c3(dat_33706a.field_1794[n].field_00 + 0x4000,
+               dat_33706a.field_1794[n].field_04 + 0x4000, n, 16);
+    sub_12f526(dat_201db0[573] + 256, dat_2addb0,
+               dat_33706a.field_1794[n].field_00 / 512 - 4,
+               dat_33706a.field_1794[n].field_04 / 512 - 4, 61, 61, 320, 960);
 }
