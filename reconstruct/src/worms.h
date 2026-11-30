@@ -100,7 +100,8 @@ typedef struct {
 } rec0c_t;
 STATIC_ASSERT(rec0c_t_size, sizeof(rec0c_t) == 0x0c);
 
-/* 36 bytes; 16 at 0x338032. Count inferred from where the next array starts. */
+/* 36 bytes; 9 at 0x338032 and 7 at 0x338176, which 0x12c9dc indexes on its
+ * own. The second count is inferred from where the next array starts. */
 typedef struct {
     int32_t field_00;
     int32_t field_04;
@@ -108,7 +109,7 @@ typedef struct {
     int32_t field_0c;
     int32_t field_10;
     int32_t field_14;
-    int32_t field_18;
+    uint8_t *field_18;     /* a picture */
     int32_t field_1c;
     int32_t field_20;
 } rec24_t;
@@ -161,7 +162,8 @@ typedef struct {
     rec28_t field_0118[24];             /* 0x337182 */
     worm_t field_04d8[16];              /* 0x337542 */
     rec0c_t field_0f98[4];              /* 0x338002 */
-    rec24_t field_0fc8[16];             /* 0x338032 */
+    rec24_t field_0fc8[9];              /* 0x338032 */
+    rec24_t field_110c[7];              /* 0x338176 */
     int32_t field_1208[4 * 22];          /* 0x338272: [team * 22 + weapon], meaning inferred */
     rec20_t field_1368[32];             /* 0x3383d2 */
     rec2c_t field_1768[1];              /* 0x3387d2 */
@@ -207,7 +209,7 @@ typedef struct {
     int32_t field_18ea;                 /* 0x338954 */
     int32_t field_18ee;                 /* 0x338958 */
     int32_t field_18f2;                 /* 0x33895c */
-    int32_t field_18f6;                 /* 0x338960 */
+    uint8_t *field_18f6;                /* 0x338960: a picture */
     int32_t field_18fa;                 /* 0x338964 */
     int32_t field_18fe;                 /* 0x338968 */
     int32_t field_1902;                 /* 0x33896c */
@@ -356,6 +358,7 @@ STATIC_ASSERT(state_0118, offsetof(state_t, field_0118) == 0x0118);
 STATIC_ASSERT(state_04d8, offsetof(state_t, field_04d8) == 0x04d8);
 STATIC_ASSERT(state_0f98, offsetof(state_t, field_0f98) == 0x0f98);
 STATIC_ASSERT(state_0fc8, offsetof(state_t, field_0fc8) == 0x0fc8);
+STATIC_ASSERT(state_110c, offsetof(state_t, field_110c) == 0x110c);
 STATIC_ASSERT(state_1208, offsetof(state_t, field_1208) == 0x1208);
 STATIC_ASSERT(state_1368, offsetof(state_t, field_1368) == 0x1368);
 STATIC_ASSERT(state_1768, offsetof(state_t, field_1768) == 0x1768);
@@ -930,7 +933,7 @@ void sub_11e6d6(int worm);
 /* 0x11f494 */
 void sub_11f494(int worm, int damage);
 /* 0x12ba66 */
-void sub_12ba66(int arg);
+void sub_12ba66(int weapon);
 /* 0x12d136 */
 void sub_12d136(int arg);
 /* 0x12d870: whether some worm is in a box, inferred; it leaves which in
@@ -1600,5 +1603,41 @@ uint32_t sub_12a92b(void);
 void sub_12aa78(void);
 void sub_12ab9d(void);
 void sub_12acc2(void);
+
+/* The routines of unit_12a0c2.c from 0x12b02a. */
+int sub_12b02a(int *x, int *y, int old_x, int old_y, int *out1, int *out0);
+void sub_12b4d2(void);
+void sub_12b4f5(int x, int y);
+void sub_12b558(int x, int y);
+void sub_12b5c2(int x, int y);
+void sub_12b62c(void);
+void sub_12b6be(void);
+void sub_12b76b(void);
+void sub_12b991(void);
+void sub_12b9c7(void);
+/* 0x1658af: a sine table of 256 entries, 65536 to one (inferred). It is not
+ * aligned. */
+extern int32_t dat_1658af[256];
+/* 0x171a40: the first page of the game options has it as a setting
+ * (unit_120417.c). */
+extern int32_t dat_171a40;
+/* 0x172228 */
+extern int32_t dat_172228;
+
+/* The routines of unit_12a0c2.c from 0x12ba01. */
+void sub_12ba01(void);
+void sub_12bc9f(int x, int y, int *out_x, int *out_y);
+void sub_12c038(int x, int y, int *speed_x, int *speed_y, int slow);
+void sub_12c8b6(int x, int y);
+void sub_12c8fa(int x, int y);
+void sub_12c93e(int x, int y);
+void sub_12c977(int x, int y);
+void sub_12c9dc(int n);
+
+/* The routines of unit_12a0c2.c from 0x12ca71. */
+void sub_12ca71(void);
+void sub_12d03b(void);
+void sub_12d608(void);
+void sub_12d7b6(void);
 
 #endif

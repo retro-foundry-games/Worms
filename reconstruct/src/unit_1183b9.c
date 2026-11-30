@@ -7,7 +7,7 @@
 
 #include "worms.h"
 
-extern int32_t dat_17220c, dat_172228;
+extern int32_t dat_17220c;
 /* "REINFORCEMENT ARRIVED!" and the line a turn starts with. */
 extern char dat_1641f0[];
 /* A table of int32_t read at dat_33706a.field_198a. It is not aligned. */
@@ -29,7 +29,6 @@ extern int sub_13962e(void);
 void sub_11a5a8(void);
 void sub_11a768(void);
 void sub_11a88a(void);
-extern void sub_12b62c(void);
 void sub_11e77f(int worm);
 void sub_11eae5(int x, int y);
 void sub_11eb40(int worm, int n);
@@ -43,8 +42,6 @@ extern int32_t dat_16f6d4;
 extern void sub_134a2f(void);
 /* One step of a flight from (old_x, old_y) towards (*x, *y), inferred: both
  * move *x and *y and return whether something was hit. */
-extern int sub_12b02a(int *x, int *y, int old_x, int old_y, int *out1,
-                      int *out0);
 extern void sub_130edd(int x, int y, int worm);
 
 /* 0x1183b9: 0x118357 for a position x in 1/512 pixel. The original computes the
@@ -781,7 +778,7 @@ void sub_11994a(void)
         }
         break;
     case 4:
-        if (dat_33706a.field_0fc8[9].field_00 == 0) {
+        if (dat_33706a.field_110c[0].field_00 == 0) {
             WORM.field_04 = 5;
             WORM.field_00 = 0;
             sub_1197ab();
@@ -789,7 +786,7 @@ void sub_11994a(void)
         }
         break;
     case 36:
-        if (dat_33706a.field_0fc8[9].field_00 == 0) {
+        if (dat_33706a.field_110c[0].field_00 == 0) {
             WORM.field_04 = 37;
             WORM.field_00 = 0;
             sub_1197ab();
@@ -856,7 +853,7 @@ void sub_11994a(void)
         }
         break;
     case 11:
-        if (dat_33706a.field_0fc8[9].field_00 == 0) {
+        if (dat_33706a.field_110c[0].field_00 == 0) {
             sub_12ba66(11);
             dat_33706a.field_188a = 16;
             dat_33706a.field_1a9e = 1;
@@ -3337,7 +3334,7 @@ void sub_11f4d7(int x, int y)
         dat_33706a.field_1864 = 0xffff;
         dat_33706a.field_04d8[dat_33706a.field_18be].field_30 =
             WORM.field_30;
-        dat_33706a.field_18f6 = 0x204e20;
+        dat_33706a.field_18f6 = dat_201db0[38] + 240;
         dat_33706a.field_18ea = WORM.field_18;
         if (WORM.field_30 <= 0)
             dat_33706a.field_18ea -= 0x1c00;

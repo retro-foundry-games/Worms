@@ -43,11 +43,12 @@ the next one's lowest displacement is.
 
 | offset | address | element x count | stride | count |
 | --- | --- | --- | --- | --- |
-| 0x0000 | 0x33706a | 28 x 10 | confirmed | confirmed: 0x130992-0x130d98 ends at 0x118. 0x12b568 fills only 5 |
+| 0x0000 | 0x33706a | 28 x 10 | confirmed | confirmed: 0x130992-0x130d98 ends at 0x118. 0x12b4f5, 0x12b558 and 0x12b5c2 fill 5, 0x12b62c 8 |
 | 0x0118 | 0x337182 | 40 x 24 | confirmed | confirmed: 0x13097c (0x3c0), 0x13049a (0x18) |
 | 0x04d8 | 0x337542 | 172 x 16 | confirmed | confirmed: 0x12ca67 (`cmp ecx, 0x10`), 0x1158bd (0xac0) |
 | 0x0f98 | 0x338002 | 12 x 4 | confirmed | confirmed: 0x110456 |
-| 0x0fc8 | 0x338032 | 36 x 16 | confirmed | inferred: 16 fit before 0x338272. 0x113934 clears 8 from the first (0x113a2c), element 9 alone, and 5 from element 11 (0x113a5a), so it may be several objects |
+| 0x0fc8 | 0x338032 | 36 x 9 | confirmed | inferred: 0x113934 clears 8 from the first (0x113a2c) |
+| 0x110c | 0x338176 | 36 x 7 | confirmed | confirmed as a base of its own: 0x12c9dc adds its argument times 36 to 0x338176, 0x12ba66 a variable that is 0. Where it ends is inferred. 0x113934 clears the first, and 5 from the third (0x113a5a), so it may be more than one object |
 | 0x1208 | 0x338272 | int32 [88], 22 per team | confirmed: 88 and 4 | confirmed: 0x1137fb fills four rows, 21 from `dat_1719e4` and the 22nd from `dat_171ba8` |
 | 0x1368 | 0x3383d2 | 32 x 32 | confirmed | confirmed: searches at 0x130eeb, 0x130f56 (0x400) |
 | 0x1768 | 0x3387d2 | 44 x 1 | confirmed: indexed by 44 | inferred: only one fits. The loops at 0x1158c5 use index 0 only |
@@ -427,6 +428,9 @@ pitches are inferred).
   1 and 2 of 41-byte lines from `dat_1642f9`, so they are likely entries of one
   `char [][41]` table, still declared apart in `worms.h`. Retyping them needs
   `unit_11041d.c`, which uses them, matched again.
+- Open: `unit_11041d.c` declares `dat_22c7f0` apart, though it lies in
+  `dat_201db0` (`[545] + 256`); `unit_129a13.c` declares `dat_201db0` and
+  `dat_26edf0` again as flat arrays, which `worms.h` has as `[784][320]`.
 
 ## The clipped copies (0x12808b-0x128258)
 
@@ -492,3 +496,33 @@ pitches are inferred).
   keys' bits are 0x12a7e6's, for the table at 0x342bd8.
 - A picture whose address lies from 0x26edf0 up to 0x2ac1f0 is read by
   0x129ee3 from 0x201db0 at the same offset, each line from its right end.
+- 0x33706a (`field_0000`): 0x12b4f5, 0x12b558, 0x12b5c2 and 0x12b62c write
+  `field_00`/`field_04` as a point in 1/512 pixel and `field_08`/`field_0c` as
+  its speeds (inferred); the first three leave 0, 54 or 67 in `field_10`,
+  numbers 0x12b76b compares with a worm's `field_48`; all clear `field_14` and
+  `field_18`.
+- 0x3387fe (`field_1794`): 0x12b335 takes the first entry with `field_00` 0 and
+  stores x (-1 for 0), y, 0 and its other three arguments. With all eight taken
+  it still reads index 8, in the 4 bytes after the array, before it tests the
+  index.
+- 0x171a40: with it set, 0x12b335 makes its third argument half as much again,
+  at most 90.
+- 0x201db0 + 310 * 320 + 256 and + 264, and + 545 * 320 + 256 and + 559 * 320 +
+  256: pictures of 6x6 (0x12b76b, 0x12b991) and 16x14 (0x12b6be).
+- `field_110c` (0x338176): 0x12ba66 fills entry 0 with a shot: x and y in
+  1/512 pixel, speeds at 0x10 and 0x14, a picture at 0x18 (`uint8_t *`; in the
+  mirrored sheets for weapon 11 going left), a count at 0x1c (field_189a, or
+  250) and the weapon at 0x20.
+- 0x338960 (`field_18f6`) is a picture's address: 0x11f4d7 stores
+  0x204e20 (0x201db0 + 38 * 320 + 240), 0x12ba01 adds 16 for each 16 of
+  `field_18f2`.
+- 0x35b8dc and 0x35b8f8: `int32_t`, where 0x12c9dc leaves a worm's number and
+  an entry's x.
+- `field_0fc8[0]` as 0x12d136 starts it: x and y, speeds at 0x10 and 0x14, a
+  picture at 0x18, the weapon at 0x1c and 32 or 20 at 0x20: 0x1c and 0x20 hold
+  each other's kind of value in `field_110c[0]`. 0x12d608 starts bullets the
+  same way in entries 0 to 7, with the worm's `field_48` at 0x1c and 0 at 0x20.
+- `field_110c[0]` as 0x12ca71 moves it: `field_08` and `field_0c` keep x and y
+  of before the move.
+- 0x172218: `int32_t`, cleared by 0x12d136 for weapon 56.
+

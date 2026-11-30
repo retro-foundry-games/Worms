@@ -10,8 +10,6 @@
 #define WATER_FRAME (18 * 132)
 #define WATER_BANK (8 * WATER_FRAME)
 
-/* A sine table of 256 entries, 65536 to one (inferred). It is not aligned. */
-extern int32_t dat_1658af[256];
 
 /* Assembly routines outside this unit that compose three layers into dst, front
  * first, a colour with its top bit set showing the layer behind (inferred from

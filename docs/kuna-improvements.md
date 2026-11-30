@@ -872,6 +872,94 @@ disassembly past the `ret` shows it.
   one- and no-argument routines more, and the function two parameters for
   none; `sub_118357` gets two and three for one.
 
+## 47. A local kept in a register is printed as stores to a global
+
+- Seen at 0x12b76b (of 4): the worm's facing is loaded into ESI, set to -1 if
+  0 (0x12b85d-0x12b872) and only multiplies the second sine; the one store to
+  0x3388f8 is of that product (`imul eax,esi; mov [0x3388f8],eax`, after both
+  arms). Kuna prints `dat_3388f8 = WORM[+0x30]; if (!dat_3388f8) dat_3388f8 =
+  -1;` ahead of the arms and `dat_3388f8 *= ...` after them: two stores to a
+  global that the program never makes.
+- Cost: C written from the output stores to the global early, and on the path
+  that is a different program for anything that reads it between.
+- Workaround: count the stores to a global in the disassembly against the
+  assignments in the output.
+- Idea: do not coalesce a register-held value with the global it is later
+  stored to when other writes to that value precede the store.
+
+## 48. A call's result and its caller's other arguments nest the wrong way
+
+- Seen at 0x12b335 (of 4 and 16): `mov ebx,0x40; mov edx,[0x3389d0]; mov
+  ecx,[0x3388e0]; ...; call 0x1183b9; mov edx,eax; mov eax,0x37; call
+  0x13b472` is `sub_13b472(55, sub_1183b9(x), 64, worm)`. It prints as
+  `sub_13b472(0x37,sub_1183b9(a0,dat_3389d0,0x40,dat_3388e0))`: the outer
+  call's third and fourth arguments, loaded ahead of the inner call, go to the
+  inner one, with a stale EDX.
+- Workaround: take each call's arguments from the registers the callee reads.
+- Idea: when a register loaded before call A survives it (the callee saves it)
+  and is not read by A, give it to the next call.
+
+## Recurrences in the walk along a line and the falling things
+
+- 0x12b02a (of 27): old_x, in EBX, which the function does not save, is an
+  unset `v7`; five parameters of six print.
+- 0x12b335 (of 27): the same for strength, EBX: an unset `v3`.
+- 0x12b4f5, 0x12b558 (of 16): `sub_128021(low, high)` gets the loop's byte
+  offset in EBX as a third argument.
+- 0x12b62c, 0x12b6be (of 31): `x / 4` prints as `(int)((v + (v >> 0x1f) * -4)
+  - (unsigned int)((v >> 0x1f) << 1 < 0)) >> 2`.
+
+## 49. A loop's second test is printed inside the `||` of its first
+
+- Seen at 0x12bc9f, the loops of cases 2 and 3 (0x12bedf, 0x12bf42): each
+  goes on while the point is solid (`or eax,edx; je` out) and then while the
+  line is in range (`test esi,esi; jle` out, or `cmp esi,0x190; jge` out): two
+  tests, the second applying to both operands of the `or`. They print as
+  `(pixel != 0x80 || cell & mask && (v8 <= 399))`, with no parentheses round
+  the `||`, so as C the range test binds to the cell's operand alone. Cases 1
+  and 4 print it outside, correctly.
+- Cost: C taken from the output runs off the landscape wherever the pixel is
+  not empty.
+- Workaround: take the tests from the branches.
+- Idea: parenthesise an `||` that is an operand of `&&` after merging the
+  short-circuit conditions.
+
+## Recurrences in the shot and the bounce
+
+- 0x12c038 (of 27): the pointer to the speed across, in EBX, is an unset `v6`;
+  four parameters of five print. 0x12bc9f (of 27): out_x, in EBX, is an unset
+  `v6`, with three parameters of four.
+- 0x12c038 (of 39): `vy = -vy * 30 / 100; if (slow) vy /= 3;` prints with a
+  `long long` temporary and `(long long)(...) / 3` over a 32-bit concatenation,
+  where each is one 32-bit `idiv` after `sar edx,0x1f`.
+- 0x12ba66 (of 48): `sub_1183b9(v1, 0xfa, 0xff, worm)` takes the arguments of
+  the 0x13b472 that follows.
+- 0x12bc9f: its jump table, which no listing names, came out as a `switch` with
+  the right four cases.
+
+## 50. A pointer type spreads over a record's fields and its small numbers
+
+- Seen at 0x12ca71: a register that holds `lea` of a local (`push eax` for the
+  outputs of 0x12a406, `lea ecx,[esp+8]` for 0x12c038) also carries speeds and
+  weapon numbers elsewhere. The speed down (0x33818a), the entry's weapon
+  (0x338196) and a countdown print as `int **`: `if (dat_338196 != (int
+  **)0x36)`, `dat_338a84 = (int **)0xfffffffc`.
+- Cost: every use needs reading back as an integer.
+- Workaround: take widths and signedness from the accesses.
+- Idea: do not carry a pointer type through a register's separate lives.
+
+## Recurrences in the shot's tick and the bullets
+
+- 0x12ca71 (of 48): `v4 = sub_1183b9(dat_35b8f8,2,0xff,dat_35b8dc);
+  sub_13b472(0x10,v4);` is one nested call with four arguments for the outer.
+- 0x12ca71 (of 16): `sub_128021(0,2,0)`.
+- 0x12d136 (of 16, 44 and 48): `sub_1395ad(0,dat_3388fc)` for a callee that
+  reads EAX only; the call of 0x13b472 that cases 1 and 56 share prints once
+  with variables, and case 56's volume and worm are given to 0x1183b9.
+- 0x12ca71, 0x12d03b, 0x12d136: a record at index 0 whose later accesses go
+  through a register offset (`xor esi,esi; ... [esi+0x338176]`) prints as
+  plain globals, which hides that the source indexes an array there.
+
 ## Seen to be right where the first reading doubted it
 
 - At 0x1291d2-0x1291e8 kuna prints a loop condition `x <= 7 && 0x14f <= x`,
@@ -880,6 +968,9 @@ disassembly past the `ret` shows it.
 - At 0x112a53 (`mov [0x3389e8],edx; jmp 0x11a21b`) kuna passes EAX through to
   the tail-called function; 0x11a21b does read EAX (`add eax,ebx` at 0x11a244)
   although its first instructions do not.
+
+- At 0x12b488-0x12b49a kuna's `a1 <= 0 || 0x78001 <= a0` is right: `jle` goes
+  to the body, past the `setg al; and eax,0xff; je` of the second test.
 
 ## In use here
 

@@ -122,7 +122,6 @@ extern char dat_16173e[], dat_16174d[], dat_16175c[];
 
 /* The first page of the game options: its settings (meanings inferred from
  * their values; worms.h has some), and its eleven lines. */
-extern int32_t dat_171a40;
 extern char *dat_171fa3[11];
 extern char dat_161798[], dat_16177b[];
 

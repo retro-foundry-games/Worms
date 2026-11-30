@@ -183,10 +183,6 @@ void sub_112d8f(void);
 extern int32_t dat_16f61c;
 
 extern void sub_1202d9(void);
-extern void sub_12b6be(void);
-extern void sub_12b76b(void);
-extern void sub_12b991(void);
-extern void sub_12ba01(void);
 extern void sub_12d03b(void);
 extern void sub_12e620(void);
 extern void sub_12f8e5(void);
@@ -241,8 +237,6 @@ extern void sub_1103a0(void);
 extern void sub_11bfa1(void);
 extern void sub_11cfe9(void);
 extern void sub_11fd16(void);
-extern void sub_12b9c7(void);
-extern void sub_12ca71(void);
 extern void sub_12df80(void);
 extern void sub_12feca(void);
 extern void sub_1304ea(void);
@@ -1993,11 +1987,11 @@ void sub_113934(void)
         dat_33706a.field_0000[i].field_00 = 0;
     for (i = 0; i < 8; i++)
         dat_33706a.field_0fc8[i].field_00 = 0;
-    dat_33706a.field_0fc8[9].field_00 = 0;
+    dat_33706a.field_110c[0].field_00 = 0;
     for (i = 0; i < 32; i++)
         dat_33706a.field_1368[i].field_00 = 0;
-    for (i = 11; i < 16; i++)
-        dat_33706a.field_0fc8[i].field_00 = 0;
+    for (i = 2; i < 7; i++)
+        dat_33706a.field_110c[i].field_00 = 0;
     for (i = 0; i < 8; i++)
         dat_1fd090[i] = 0;
     for (i = 0; i < 8; i++)

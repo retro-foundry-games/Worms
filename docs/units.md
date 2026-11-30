@@ -290,11 +290,20 @@ next tied range starts, belong to this unit or to that one.
 0x12a0c2 (0x12a1e6) jumps to the pops of 0x12a1eb's epilogue (0x12a32d), as
 0x12a5b3 (0x12a657) does, and 0x12a44a (0x12a45b, 0x12a589) to the `add esp, 4`
 ahead of them. 0x12acc2 (0x12ae6b-0x12ae7d) jumps to 0x12a32e too.
-`unit_12a0c2.c` holds 0x12a0c2-0x12b02a of it, compiled with `-ox`, under which
-its matches read as the program; 0x12acc2 matches only with 0x12a1eb in the same
+0x12b02a ends in a jump to the pops of 0x12a65c (0x12a741, with its `ret 8`),
+0x12b62c, 0x12b6be (0x12b766 too) and 0x12b76b jump to the pops of 0x12a1eb
+(0x12a32d, 0x12a32e), and so do routines on to 0x12fc28 at least.
+0x12c038 jumps to the end of 0x12b335 (0x12b4cc, its pops and `ret 4`) and
+0x12c9dc to the pops of 0x12a1eb, as 0x12ca71 and 0x12d136 do; 0x12d03b jumps
+there and to the call of 0x118076 at 0x12b761, in 0x12b6be. `unit_12a0c2.c`
+holds 0x12a0c2-0x12d870 of it, compiled with `-ox`, under which its matches read as the program; 0x12acc2 matches only with 0x12a1eb in the same
 file. The code map does not list 0x12a44a, which nothing calls by address (no
 call, jump or dword names it); `bytematch.py` has it in `UNLISTED`, without
-which its bytes count as 0x12a406's.
+which its bytes count as 0x12a406's. Nor does it list 0x12bc9f, for which no
+call, jump or dword was found: its bytes count as 0x12ba66's. The 16 bytes
+ahead of it, at 0x12bc8f, are its jump table (the `jmp` at 0x12be73 indexes it:
+0x12be7a, 0x12bedf, 0x12bf42, 0x12bfb5), which `bytematch.py` needs in
+`UNLISTED_TABLES`, 0x12bc9f going in `UNLISTED`.
 
 Joining the files of 0x128258-0x12871f, 0x12871f-0x1290fc, 0x1290fc-0x1295a1
 and 0x1295a1-0x129a13 loses no match and gains ten: 0x128a7b, 0x129062,
