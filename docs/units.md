@@ -595,7 +595,7 @@ matches, 0x13d566 and 0x13e283 among them.
 
 `unit_13c675.c` holds it, 0x13c675-0x13fd79. Joined from two files
 (0x13c675-0x13ded3 and 0x13ded3-0x13fd79), it gains no `MATCH` and loses none,
-but the jumps of 0x13da2b into 0x13e372's end agree, and 0x13e7b1 differs only in the distance of its own two, by the 5
+but the jumps of 0x13da2b into 0x13e372's end agree (it matches since 0x13daf9 has its length), and 0x13e7b1 differs only in the distance of its own two, by the 5
 bytes that ours of 0x13e555 is too long. What jumps into 0x13cc00's end cannot
 match; of those, 0x13c9fb, 0x13d68f, 0x13dc93, 0x13ded3, 0x13df69, 0x13e555,
 0x13eeca and 0x13f8b9 differ only there.

@@ -847,9 +847,7 @@ int sub_13d9f9(void)
 }
 
 /* 0x13da2b: takes the packets received, keeping each machine's newest frame
- * whose keys are not 0xd72b524d. Differs only in its end: the original jumps
- * into 0x13e372's epilogue, and only that jump's distance differs, 0x13e372
- * not matching. */
+ * whose keys are not 0xd72b524d. */
 void sub_13da2b(void)
 {
     unsigned int i, j;
@@ -877,13 +875,12 @@ void sub_13da2b(void)
 /* 0x13daf9: takes the packets received while machines are looked for: of
  * those whose keys are 0xd72b524d, a new sender is added to the table, and a
  * known one's frame, but not machine 0's, is replaced if its field_8 is less
- * than the one kept. Returns how many machines there are. Differs in the
- * loop that copies the address, which the original ends by comparing
- * pointers. */
+ * than the one kept. Returns how many machines there are. */
 int sub_13daf9(void)
 {
     unsigned int i, j;
-    int found, k;
+    int found;
+    long k;
 
     for (i = 1; i < 32; i++) {
         if (!dat_37faa8[i]->in_use) {
@@ -904,7 +901,8 @@ int sub_13daf9(void)
                 }
                 if (!found) {
                     if (dat_37fccc < 16) {
-                        for (k = 0; k < 10; k++) {
+                        k = 0;
+                        for (; k < 10; k++) {
                             dat_37fbf8[dat_37fccc][k] =
                                 dat_37faa8[i]->source[k];
                         }
