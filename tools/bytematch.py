@@ -55,13 +55,16 @@ UNLISTED = (0x110e85, 0x111ea0, 0x113d25, 0x115477, 0x115502, 0x115591, 0x115a95
             0x1356bd, 0x13575a, 0x135887, 0x135974,
             0x13615e, 0x1383c2,
             0x13896e, 0x1397d8, 0x13983c, 0x1398d8, 0x1398f7, 0x139a2a,
-            0x13a591, 0x13a900, 0x13b13f, 0x13b1b7, 0x13b326, 0x13b94f)
+            0x13a591, 0x13a900, 0x13b13f, 0x13b1b7, 0x13b326, 0x13b94f,
+            0x13c237, 0x13c23d, 0x13c28d, 0x13c370,
+            0x13c770, 0x13d062, 0x13d526)
 
 # Data in the code object, {address: bytes}: no part of the routine it follows.
 DATA = {0x1203b1: 0x120417 - 0x1203b1,      # initial values of automatic arrays
         0x135490: 0x1354cc - 0x135490,
         0x138e11: 0x138e50 - 0x138e11,      # padding and a switch's table of words
-        0x13974d: 0x13976f - 0x13974d}      # a string in the code object
+        0x13974d: 0x13976f - 0x13974d,      # a string in the code object
+        0x13c46d: 0x13c473 - 0x13c46d}      # zeros and a hand-written lock marker
 
 # What a compiler or linker puts between functions.
 FILLERS = [bytes.fromhex(h) for h in (
