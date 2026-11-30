@@ -10,6 +10,8 @@ reconstruct/symbols.txt. Data is named the same way, dat_<address>.
 
     MATCH       the bytes are equal, the length is the original's, and every
                 linker field names what the original's names
+                (the compiler's own constant, read by an x87 instruction, is
+                checked by value)
     UNVERIFIED  as MATCH, but some linker field could not be checked
     LENGTH      equal as far as ours goes, and ours is not the original's length
     DIFF        bytes or references differ
@@ -261,6 +263,25 @@ def table_padding(data, addr, span, image):
     return None
 
 
+def constant_width(image, addr, length, at, target):
+    """The width of the operand through which the original's x87 instruction
+    holding the field at `at` reads `target`, or None for any other use."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    from capstone.x86 import X86_OP_MEM
+    dis = Cs(CS_ARCH_X86, CS_MODE_32)
+    dis.detail = True
+    for i in dis.disasm(image[addr:addr + length], addr):
+        if i.address + i.size <= addr + at:
+            continue
+        if not i.mnemonic.startswith("f"):
+            return None
+        for op in i.operands:
+            if op.type == X86_OP_MEM and op.mem.disp & 0xffffffff == target:
+                return op.size
+        return None
+    return None
+
+
 def compare(module, seg_index, start, end, addr, span, image, table, tables, shared):
     seg = module.segments[seg_index]
     ours = trim(bytes(seg.data[start:end]), span)
@@ -297,6 +318,13 @@ def compare(module, seg_index, start, end, addr, span, image, table, tables, sha
         elif method == 0 and f.target[1] == seg_index and start <= field < start + len(ours):
             if addr + field - start != points_at:      # a table or label of this function
                 bad.append(f"+{at:#x}: local target {addr + field - start:#x}, original {points_at:#x}")
+        elif method == 0 and not f.self_rel and name in ("seg:CONST", "seg:CONST2") \
+                and (width := constant_width(image, addr, len(ours), at, points_at)):
+            # The compiler's own constant has no address of ours: its value is checked.
+            mine = bytes(module.segments[f.target[1]].data[field:field + width])
+            original = bytes(image[points_at:points_at + width])
+            if len(mine) != width or mine != original:
+                bad.append(f"+{at:#x}: constant {mine.hex()}, original {original.hex()} at {points_at:#x}")
         else:
             unchecked.append(f"+{at:#x}: {name}+{field:#x} (original: {points_at:#x})")
     differing = [i for i in range(len(ours))
