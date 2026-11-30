@@ -723,9 +723,10 @@ void sub_1197ab(void)
 
 /* 0x1197ed: whether anything of the landscape, the cell map aside (its mask is
  * cleared first), lies on the two diagonals of a 9x9 square at the current
- * worm, shifted by twice its field_30. It ends in a jump to the epilogue in
- * 0x118413. The original walks the square with less spilled strength
- * reduction. */
+ * worm, shifted by twice its field_30. Differs: the original multiplies the
+ * row every round and tests the loop on the row, as the coordinates of a
+ * counter (`x + i`, `x + 9 - i`, `y + i`) give, but those test it on the
+ * second column. */
 int sub_1197ed(void)
 {
     int found;
@@ -1746,19 +1747,19 @@ void sub_11b8a1(void)
 }
 
 /* 0x11ba43: whether the landscape is solid anywhere on a diagonal of 8 pixels
- * about the point at a quarter of field_18e2 and field_18e6. The original ends
- * in a jump to the epilogue in 0x118413 and multiplies the row each time, where
- * ours strength-reduces it. */
+ * about the point at a quarter of field_18e2 and field_18e6. */
 int sub_11ba43(void)
 {
-    int x, y, end, found;
+    int x, y, i, px, py, found;
 
+    found = 0;
     x = dat_33706a.field_18e2 / 4 - 2;
     y = dat_33706a.field_18e6 / 4 - 2;
-    found = 0;
-    for (end = y + 8; y < end && !found; y++, x++) {
-        if (y >= 0)
-            found = SOLID(x, y);
+    for (i = 0; i < 8 && !found; i++) {
+        py = y + i;
+        px = x + i;
+        if (py >= 0)
+            found = SOLID(px, py);
     }
     return found;
 }

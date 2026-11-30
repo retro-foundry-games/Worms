@@ -81,13 +81,7 @@ extern message_t dat_174f48[4];
 extern uint8_t dat_174f90[];
 extern uint8_t dat_1c8350[];
 extern uint8_t dat_1cdd50[];
-extern uint8_t dat_1cdda0[];
-extern uint8_t dat_1cddf0[];
-extern uint8_t dat_1cde40[];
 extern uint8_t dat_1fd530[];
-extern uint8_t dat_23f24b[], dat_240170[], dat_240290[], dat_241130[], dat_2411cb[];
-extern uint8_t dat_241910[], dat_2419ab[], dat_2420f0[], dat_242210[], dat_2428d0[];
-extern uint8_t dat_2429f0[];
 extern uint8_t dat_2684f0[];
 extern int32_t dat_3354ec, dat_3354f8;
 
@@ -1017,9 +1011,9 @@ void sub_11158f(void)
 void sub_11162c(int y)
 {
     sub_118117(dat_1cdd50, dat_25b2f0, 18, y - 6, dat_16e07c[0], 6, 320, 320);
-    sub_118117(dat_1cdda0, dat_25b2f0, 304 - dat_16e07c[1], y - 6, dat_16e07c[1], 6, 320, 320);
-    sub_118117(dat_1cddf0, dat_25b2f0, 18, y + 15, dat_16e07c[2], 6, 320, 320);
-    sub_118117(dat_1cde40, dat_25b2f0, 304 - dat_16e07c[3], y + 15, dat_16e07c[3], 6, 320, 320);
+    sub_118117(dat_1cdd50 + 80, dat_25b2f0, 304 - dat_16e07c[1], y - 6, dat_16e07c[1], 6, 320, 320);
+    sub_118117(dat_1cdd50 + 160, dat_25b2f0, 18, y + 15, dat_16e07c[2], 6, 320, 320);
+    sub_118117(dat_1cdd50 + 240, dat_25b2f0, 304 - dat_16e07c[3], y + 15, dat_16e07c[3], 6, 320, 320);
 }
 
 /* 0x1116ed: four steps of dx along the ground from (x, y). */
@@ -1235,47 +1229,49 @@ void sub_111ea0(const uint8_t *src, uint8_t *dst, int width, int height, int pit
     }
 }
 
-/* 0x111fc8: draws the bars marked in dat_16f378. Shared-value scheduling and
- * register allocation differ. */
+/* 0x111fc8: draws the bars marked in dat_16f378 from the sheet at dat_23f1b0
+ * (288 bytes a row): the full part of each bar, then the empty part. */
 void sub_111fc8(void)
 {
+    int i;
     uint8_t *dst;
     int width;
     int pitch;
-    int i;
 
-    for (i = 0; i < 6; i++) {
+    i = 0;
+    while (i < 6) {
         if ((1 << i) & dat_16f378) {
             dst = dat_174f00[i].dst;
             width = dat_174f00[i].width;
             pitch = dat_174f00[i].pitch;
             switch (i) {
             case 0:
-                sub_111ea0(dat_240170, dst, width, 14, pitch);
+                sub_111ea0(dat_23f1b0 + 14 * 288, dst, width, 14, pitch);
                 sub_111ea0(dat_23f1b0 + width, dst + width, 133 - width, 14, pitch);
                 break;
             case 1:
-                sub_111ea0(dat_240290 - width, dst + 288 - width, width, 14, pitch);
-                sub_111ea0(dat_23f24b, dst + 155, 133 - width, 14, pitch);
+                sub_111ea0(dat_23f1b0 + 155 + (133 - width) + 14 * 288, dst + 288 - width, width, 14, pitch);
+                sub_111ea0(dat_23f1b0 + 155, dst + 155, 133 - width, 14, pitch);
                 break;
             case 2:
-                sub_111ea0(dat_2420f0, dst, width, 7, pitch);
-                sub_111ea0(dat_241130 + width, dst + width, 133 - width, 7, pitch);
+                sub_111ea0(dat_23f1b0 + 42 * 288, dst, width, 7, pitch);
+                sub_111ea0(dat_23f1b0 + width + 28 * 288, dst + width, 133 - width, 7, pitch);
                 break;
             case 3:
-                sub_111ea0(dat_2428d0, dst + pitch * 7, width, 7, pitch);
-                sub_111ea0(dat_241910 + width, dst + pitch * 7 + width, 133 - width, 7, pitch);
+                sub_111ea0(dat_23f1b0 + 49 * 288, dst + pitch * 7, width, 7, pitch);
+                sub_111ea0(dat_23f1b0 + width + 35 * 288, dst + pitch * 7 + width, 133 - width, 7, pitch);
                 break;
             case 4:
-                sub_111ea0(dat_242210 - width, dst + 288 - width, width, 7, pitch);
-                sub_111ea0(dat_2411cb, dst + 155, 133 - width, 7, pitch);
+                sub_111ea0(dat_23f1b0 + 155 + (133 - width) + 42 * 288, dst + 288 - width, width, 7, pitch);
+                sub_111ea0(dat_23f1b0 + 155 + 28 * 288, dst + 155, 133 - width, 7, pitch);
                 break;
             case 5:
-                sub_111ea0(dat_2429f0 - width, dst + 155 + pitch * 7 + 133 - width, width, 7, pitch);
-                sub_111ea0(dat_2419ab, dst + 155 + pitch * 7, 133 - width, 7, pitch);
+                sub_111ea0(dat_23f1b0 + 155 + (133 - width) + 49 * 288, dst + 155 + pitch * 7 + 133 - width, width, 7, pitch);
+                sub_111ea0(dat_23f1b0 + 155 + 35 * 288, dst + 155 + pitch * 7, 133 - width, 7, pitch);
                 break;
             }
         }
+        i++;
     }
     dat_16f378 = 0;
 }
@@ -2340,25 +2336,26 @@ void sub_113f98(void)
     }
 }
 
-/* 0x114080: centres one of 45 texts in a 40-character line and queues it.
- * The plain fill becomes __STOSB; postincrement loops fix that and the loop
- * layouts, but swap the name/count registers, so the plain form stays. */
+/* 0x114080: centres one of 45 texts in a 40-character line and queues it. */
 void sub_114080(void)
 {
-    const char *name;
-    const char *end;
+    const char *text;
+    const char *p;
     int n;
     int pos;
 
-    name = dat_16e124[sub_128021(0, 45)];
-    for (n = 0; n < 40; n++)
-        dat_164ec4[n] = ' ';
-    for (n = 0, end = name; *end != 0; end++)
+    text = dat_16e124[sub_128021(0, 45)];
+    for (n = 0; n < 40; )
+        dat_164ec4[n++] = ' ';
+    p = text;
+    n = 0;
+    while (*p != 0) {
+        p++;
         n++;
+    }
     pos = (40 - n) / 2;
-    end = name + n;
-    while (name != end)
-        dat_164ec4[pos++] = *name++;
+    for (p = text, text += n; p != text; )
+        dat_164ec4[pos++] = *p++;
     sub_11a30c(dat_164ec4, 0, 200);
 }
 
