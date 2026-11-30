@@ -88,7 +88,7 @@ reconstructed:
 | `unit_1160a9.c` | 0x1160a9-0x116d51 | jumps back into 0x1160a9, 0x11614b, 0x116210 and 0x116820, the last from 0x116bbf; 0x116c8f jumps into 0x116c1f |
 | `unit_116d51.c` | 0x116d51-0x1183b9 | 0x117cb7 and 0x1180c2 jump into 0x117e20 |
 | `unit_120417.c` | 0x120417-0x127dac | the unit at 0x1203b1 (below) |
-| `unit_128258.c` | 0x128258-0x129a13 | jumps into 0x128496, 0x12862b, 0x1290fc and 0x1296fe, the last from 0x1299c9 (below) |
+| `unit_128183.c` | 0x128183-0x129dd7 | jumps into 0x128496, 0x12862b, 0x1290fc and 0x1296fe, the last from 0x1299c9; the padding ahead of 0x129a13's jump table (below) |
 | `unit_1183b9.c` | 0x1183b9-0x1203b1 | jumps to 0x118495-0x118499 in 0x118413, the last from 0x11e6d6; also to the call at 0x119781 in 0x11969a, to the epilogue at 0x11917c in 0x118e53, to the one in 0x11b566, and among the routines that choose a weapon; later ones from 0x11e77f to 0x11cfe9, from 0x11eb40, 0x11ef72 and 0x11f2dd to the epilogue in 0x11b566, and from 0x11f2dd on to 0x118498, the last from 0x1202d9 |
 
 The table of bounds above ends that range at 0x120435. That tie came from
@@ -273,10 +273,17 @@ another function's start (which only the compiler of one object could make);
 their calls into the unit before (0x127ebd's of 0x126a11, 0x126bac, 0x127a63 and
 0x127ce5) read the same either way; the original pads nothing between these
 functions; and no data of automatic arrays, which would mark an object's start,
-lies among them. `unit_127dac.c` (0x127dac-0x128021) and `unit_128021.c`
-(0x128021-0x128258) therefore stay separate files, compiled with `-ox` as the
-files before them; every function of both matches so. The code map lists
-neither 0x127ddc nor 0x127dff (`UNLISTED`).
+lies among them. But **an object starts after 0x127ce5 and by 0x128055**:
+0x128055 leaves its loop by `je` and `jae` to pops of its own (`5e5a595bc3`)
+that nothing falls into, and the same five bytes end 0x12051a, 0x1207aa,
+0x121ca1, 0x1220a0 and others of the object from 0x1203b1. Within one object
+the compiler retargets such jumps to an earlier function's equal exit
+(docs/bytematching.md): joined after `unit_120417.c` ours does so and 0x128055
+no longer matches. Which of 0x127dac to 0x128055 starts it is not shown.
+`unit_127dac.c` (0x127dac-0x128021) and `unit_128021.c` (0x128021-0x128183)
+therefore stay separate files, compiled with `-ox` as the files before them;
+every function of both matches so. The code map lists neither 0x127ddc nor
+0x127dff (`UNLISTED`).
 
 ## From 0x128258
 
@@ -287,8 +294,8 @@ from 0x128517 (0x128593), 0x12871f (0x128a76), 0x128a7b (0x128cb9), 0x129062
 0x129471 (0x1294dc) and 0x1294e1 (0x12956f) jump into the epilogue of 0x12862b,
 0x1292a8 (0x1293fc) into the end of 0x1290fc, and 0x1299c9 (0x1299d5) into the
 store and return of 0x1296fe (0x12974d). So 0x128496-0x1299c9 at least is one
-unit. `unit_128258.c` holds 0x128258-0x129a13, compiled with `-ox`, under which
-the forms that match read as the program.
+unit. It is compiled with `-ox`, under which the forms that match read as the
+program.
 
 **The unit reaches further both ways**, by the alignment of 0x129a13's jump
 table (above: from the start of the object's code). The table is at 0x1299db,
@@ -298,11 +305,27 @@ aligned and nothing else is padded between functions here. So 0x129a13 is in the
 unit of 0x1299c9. The object's code then starts at an address that is 3 modulo
 4: 0x128258 (0) and 0x128496 (2) are not, and the nearest routines that are, are
 0x128183 and 0x128003. So the unit begins at 0x128183 or before, and 0x128183
-and 0x128258 are in it. `unit_128021.c` (0x128021-0x128258), `unit_128258.c`
-and `unit_129a13.c` (0x129a13-0x12a0c2) stay three files: every function of the
-first matches as it is, and no jump found ties the third's routines to the
-others. Nothing says whether 0x129a13's followers up to 0x12a0c2, where the
-next tied range starts, belong to this unit or to that one.
+and 0x128258 are in it. `unit_128183.c` holds 0x128183-0x129dd7; whether
+0x12808b, or 0x128003 and 0x127dff with what lies between, are in it too is not
+shown: joined to it they change no status, and no exit of theirs equals an
+earlier one of the object.
+
+**The unit ends after 0x129a13 and by 0x129ee3.** 0x129ee3 ends in `add esp,
+0x24`, three pops and `ret` after a loop's `jl`, as 0x128258 does, and keeps its
+own copy; 0x12a1eb keeps its own of 0x128496's `add esp, 4`, six pops and
+`ret`, into which 0x128517 and others jump. Within one object a fall-through
+exit of more than 5 bytes equal to another becomes a jump into it, and ours
+does exactly that in a join: with 0x128258-0x129a13 and 0x129ee3 in one file
+0x129ee3 jumps into 0x128258's copy, and with the unit of 0x12a0c2 in it too
+0x12a1eb jumps into 0x128496's and 35 more of that unit's matches are lost. So
+0x129ee3 lies in another object, which by the alignment of 0x12bc8f (below)
+starts at 3 modulo 4: at 0x129dd7, 0x129e1b, 0x129eb7 or 0x129ee3. Cut at any
+of the four, no status or byte count changes. `unit_129dd7.c` holds the four
+routines that may be in either (0x129dd7-0x129ee3); none of them has an exit
+that tells, and they use no constant of either object's `CONST`. Those of the
+two objects are 0x161978-0x161993 (0x1295a1's and 0x129753's texts) and from
+0x161994 (0x12dc2b's six dwords), each starting at a dword as Watcom's `CONST`
+does; no routine from 0x127dac to 0x128258 has any.
 
 ## From 0x12a0c2
 
@@ -314,8 +337,8 @@ ahead of them. 0x12acc2 (0x12ae6b-0x12ae7d) jumps to 0x12a32e too.
 (0x12a32d, 0x12a32e), and so do routines on to 0x12fc28 at least.
 0x12c038 jumps to the end of 0x12b335 (0x12b4cc, its pops and `ret 4`) and
 0x12c9dc to the pops of 0x12a1eb, as 0x12ca71 and 0x12d136 do; 0x12d03b jumps
-there and to the call of 0x118076 at 0x12b761, in 0x12b6be. `unit_12a0c2.c`
-holds the whole unit from 0x12a0c2 to its end (below), compiled with `-ox`,
+there and to the call of 0x118076 at 0x12b761, in 0x12b6be. `unit_129ee3.c`
+holds the whole unit from 0x129ee3 (above) to its end (below), compiled with `-ox`,
 under which its matches read as the program; 0x12acc2 matches only with
 0x12a1eb in the same file. The code map does not list 0x12a44a, which nothing
 calls by address (no call, jump or dword names it); `bytematch.py` has it in
@@ -360,7 +383,7 @@ to 0x12e787 (in 0x12e692), 0x1348c4 to 0x12a32d, 0x134a2f to 0x12a32a,
 
 **It was ten files**, cut because with 0x12fd0c and others after
 0x12a0c2-0x12fd0c in one file ours moved the shared epilogue. With every file
-appended, none left out, no match is lost: the joined `unit_12a0c2.c` first had
+appended, none left out, no match is lost: the joined file first had
 22 more than the files apart (68 to 90 of 114), without a change to any
 function. A function left out of a partial copy as a blocker may be harmless
 once the whole unit is there, so measure the whole before working on one.
@@ -560,8 +583,10 @@ None gained a match, so the files stay apart:
 | `unit_1160a9.c`, `unit_116d51.c` | `-oax -bt=dos` or `-ox -bt=dos` | no status changes |
 | `unit_116d51.c`, `unit_1183b9.c` (and `unit_1160a9.c`) | `-oax` or `-ox` | 9 or more lost, 0x117e20, 0x1180c2, 0x11b566 and 0x11cfe9 among them |
 | `unit_120417.c`, `unit_127dac.c` | `-ox` | no status changes; with `unit_128021.c` too, 0x128055 lost |
-| `unit_128258.c`, `unit_129a13.c` (with `unit_128021.c`, `unit_127dac.c` or `unit_12a0c2.c`) | `-ox` | 0x129ee3 lost, 2 bytes short; with `unit_12a0c2.c` 35 of its matches lost |
-| `unit_129a13.c`, `unit_12a0c2.c` | `-ox` | no status changes; the padding ahead of 0x12bc8f becomes the original's (above) |
+| 0x128258-0x129ee3 with 0x129ee3 (and with 0x127dac-0x128258, or the unit of 0x12a0c2) | `-ox` | 0x129ee3 lost, 2 bytes short, into 0x128258's copy; with the unit of 0x12a0c2, 0x12a1eb's copy goes to 0x128496 and 35 of that unit's matches are lost: two objects (above) |
+| 0x129a13-0x12a0c2 with the unit of 0x12a0c2 | `-ox` | no status changes; the padding ahead of 0x12bc8f becomes the original's (above) |
+| `unit_127dac.c`, `unit_128021.c` and 0x128258-0x129dd7, cut to start at 0x127dac, 0x127dff, 0x128003, 0x12808b or 0x128183 | `-ox` | no status changes |
+| 0x129a13 with the files before it, and 0x129dd7-0x12a0c2 with the unit after, cut at 0x129dd7, 0x129e1b, 0x129eb7 or 0x129ee3 | `-ox` | no status changes |
 | `unit_1354cc.c`, `unit_138ecc.c` | `-ox` | 0x138d93 lost to the judge (below); 0x138ecc then differs only in one jump table entry, into 0x1383eb's epilogue, 1 byte off |
 | `unit_13c675.c`, `unit_13ded3.c`, `unit_13fd79.c` | `-ox` | 0x13fda5 and 0x14013c lost; `unit_13ded3.c` and `unit_13fd79.c` alone lose 0x14013c |
 | `unit_13c675.c`, `unit_13ded3.c` | `-ox` | no status changes; 0x13da2b then differs only in the distance of its jump into 0x13e372, which does not match |
@@ -599,16 +624,14 @@ other routine or data is missing from the middle of a file.
 Jump tables are aligned to 4 from the start of the object: those of
 `unit_11041d.c` are at 0 modulo 4 as 0x110010 is, those of `unit_120417.c` at
 1 as 0x1203b1 is, 0x138e50 at 0 as 0x135490 is, 0x13cd6d at 1 as 0x13c675 is.
-0x12bc8f is at 3, so `unit_12a0c2.c`'s object does not start at 0x12a0c2.
-Joined after `unit_129a13.c`, whose object starts at 0x1299db (3 modulo 4),
-the padding ahead of 0x12bc8f is the original's and no status changes; but the
-1-byte filler at 0x1299da ahead of 0x1299db's table puts that table inside an
-object that starts at 3 modulo 4 before it, at 0x12808b or 0x128183 (or
-0x127dff, 0x128003), which `unit_128021.c` and `unit_128258.c` hold. Joining
-`unit_128258.c`, `unit_129a13.c` and `unit_12a0c2.c` loses 36 matches: in the
-join 0x129ee3's shared epilogue is 0x128258's equal one, where the original
-keeps its own, and with 0x128258 reduced to a declaration 35 are still lost.
-Where these objects start and end is open; the files stay as they are.
+0x12bc8f is at 3, so that object does not start at 0x12a0c2; `unit_129ee3.c`
+starts at 0x129ee3 (3 modulo 4) and its padding ahead of 0x12bc8f is the
+original's. The 1-byte filler at 0x1299da ahead of 0x129a13's table at 0x1299db
+puts that table in an object that starts at 3 modulo 4 before 0x128496:
+`unit_128183.c` starts at 0x128183, and with its functions of the original's
+lengths the filler is the original's (ours is 6 bytes longer ahead of it,
+0x128258 and 0x12871f not matching, and pads with 3). Where exactly each of the
+two objects starts is open (above).
 
 A copy of `unit_120417.c` with a function appended whose automatic `char[102]`
 has placeholder initial values gets the object's 102 bytes of initial values
@@ -649,9 +672,16 @@ points and rankings: eight functions, all `MATCH`. 0x13fd91 ends in a jump
 into 0x13fd79's `rep movsd` and pops, so the two are one object. No other jump
 was found between this code and anything else, in either direction.
 
-**Whether it is the network object's is not shown.** The network game's last
-functions, 0x13fcba and 0x13fd6a, end in their own `ret`, and 0x13fd79 follows
-at once with nothing to do with the network. Three zeros follow 0x1402c8, up to
+**Its later part is not the network object's.** 0x13fda5 ends in `add esp,
+4` and five pops, whose last 6 bytes (`pop ebp` to `ret`) end 0x13de64 too, and
+0x14013c in six pops and `ret`, the last 7 bytes of 0x13cc00's exit, into which
+the network object's functions jump; both keep their own copies, which one
+object does not (docs/bytematching.md), and joined after `unit_13ded3.c` ours
+makes 0x14013c jump into the earlier copy. So an object starts after 0x13f8b9
+and by 0x13fda5. Whether 0x13fcba, 0x13fd6a and 0x13fd79 with 0x13fd91 are on
+the network object's side is not shown: the network game's last functions,
+0x13fcba and 0x13fd6a, end in their own `ret`, and 0x13fd79 follows at once
+with nothing to do with the network. Three zeros follow 0x1402c8, up to
 0x1402cc. Its flags do not tell either: `-ox`, as the network object's, and
 `-oax` both match all eight. `-oneatx` loses six.
 

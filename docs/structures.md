@@ -431,8 +431,7 @@ pitches are inferred).
   `char [][41]` table, still declared apart in `worms.h`. Retyping them needs
   `unit_11041d.c`, which uses them, matched again.
 - Open: `unit_11041d.c` declares `dat_22c7f0` apart, though it lies in
-  `dat_201db0` (`[545] + 256`); `unit_129a13.c` declares `dat_201db0` and
-  `dat_26edf0` again as flat arrays, which `worms.h` has as `[784][320]`.
+  `dat_201db0` (`[545] + 256`).
 
 ## The clipped copies (0x12808b-0x128258)
 
@@ -683,7 +682,7 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
 - 0x1354a8, 0x1354b4 and 0x1354c0 are three-entry arrays by 0x1726d8, as
   0x135490 and 0x13549c are.
 - 0x35b940-0x35b950: 0x35b940 the ticks of the computer's shot of weapon 0,
-  which 0x13956d (called from `unit_12a0c2.c`) counts down
+  which 0x13956d (called from `unit_129ee3.c`) counts down
   at skill 0, to make the shot hit where it then is; 0x35b948 a count of 50
   before 0x138d93 sets 0x3354e0; 0x35b94c/0x35b950 the aim, in 1/512 pixel
   while 0x13631d spoils it and in pixels after.

@@ -1,7 +1,7 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x12a0c2-0x135490: a long
- * translation unit, which starts at 0x12a0c2 or earlier and ends here
- * (docs/units.md). In it, in address order: the worms' pictures in the cell
- * map, the game's keys, the instant replay (inferred), the view, the shots,
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x129ee3-0x135490: a long
+ * translation unit, which starts at 0x129ee3 or earlier, at 3 modulo 4, and
+ * ends here (docs/units.md). In it, in address order: the worms' pictures in
+ * the cell map, the game's keys, the instant replay (inferred), the view, the shots,
  * the particles, what a blast does to the worms and the pieces thrown out where
  * a shot hits; what a blast leaves behind, the blasts' tick and a shot's end;
  * the blasts' flashes and the ticks of field_0118 and field_0000; the drawing
@@ -37,6 +37,64 @@ typedef struct {
 } drawn_over_t;
 STATIC_ASSERT(saved_t_size, sizeof(drawn_over_t) == 0x18);
 extern drawn_over_t dat_3591b0[256];
+
+/* 0x129ee3: notes the 16x16 picture of a 320-wide sheet and its place in entry
+ * `bit`, and sets that bit in the cells of the map under its pixels that are
+ * not 128, clipped to the landscape's top, bottom and sides. A picture whose
+ * address lies from 0x26edf0 up to 0x2ac1f0 is taken from the sheet at
+ * 0x201db0 instead, at the same offset from there, each line backwards. */
+void sub_129ee3(int bit, const uint8_t *picture, int x, int y)
+{
+    int i, j, width, height;
+    uint16_t mask;
+    const uint8_t *row;
+
+    dat_1fce90[bit].used = 1;
+    dat_1fce90[bit].picture = picture;
+    dat_1fce90[bit].x = x;
+    dat_1fce90[bit].y = y;
+    mask = 1 << bit;
+    height = 16;
+    if (y < 0) {
+        height += y;
+        picture -= y * 320;
+        y = 0;
+    }
+    if (y + height > 400)
+        height -= y + height - 400;
+    width = 16;
+    if (x + 16 > 960)
+        width = 16 - (x - 944);
+    if (picture >= dat_26edf0[0] && picture < dat_2ac1f0) {
+        if (x < 0) {
+            width += x;
+            picture += x;
+            x = 0;
+        }
+        row = dat_201db0[0] + (picture - dat_26edf0[0]);
+        for (j = y; j < y + height; j++) {
+            for (i = x; i < x + width; i++) {
+                if (row[15 - (i - x)] != 128)
+                    ((uint16_t *)dat_196350)[j / 2 * 480 + i / 2] |= mask;
+            }
+            row += 320;
+        }
+    } else {
+        if (x < 0) {
+            width += x;
+            picture -= x;
+            x = 0;
+        }
+        row = picture;
+        for (j = y; j < y + height; j++) {
+            for (i = x; i < x + width; i++) {
+                if (row[i - x] != 128)
+                    ((uint16_t *)dat_196350)[j / 2 * 480 + i / 2] |= mask;
+            }
+            row += 320;
+        }
+    }
+}
 
 /* 0x12a0c2: takes entry `bit`'s picture out of the cell map, if it is in it:
  * clears the bit in every cell under the 16x16 square at its place, clipped to

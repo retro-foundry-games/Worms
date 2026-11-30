@@ -1,14 +1,10 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x128021-0x128258: the random
- * numbers, a number from a name, and two copies of a picture with clipping.
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x128021-0x128183: the random
+ * numbers, a number from a name and a picture drawn behind what is there.
  * Which translation units these are part of is not known (docs/units.md). */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
 
 #include "worms.h"
-
-void sub_128183(const uint8_t *src, int sx, int sy, int width, int height,
-                uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
-                int bottom);
 
 /* 0x128021: the next random number from low to high: steps the 16 bits of
  * field_1866 and scales them to the range. */
@@ -65,31 +61,6 @@ void sub_12808b(const uint8_t *src, int sx, int sy, int width, int height,
             } else {
                 if ((src + width - 1)[-i] != 128 && dst[i] == 128)
                     dst[i] = (src + width - 1)[-i];
-            }
-        }
-        src += src_pitch;
-        dst += dst_pitch;
-    }
-}
-
-/* 0x128183: copies the part of a picture at (sx, sy) to (x, y), leaving out
- * the lines from `bottom` down and line 0 and above, and the columns outside 1
- * to dst_pitch - 1. With dat_16dd6f set, calls 0x12a65c first. */
-void sub_128183(const uint8_t *src, int sx, int sy, int width, int height,
-                uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
-                int bottom)
-{
-    int row, i;
-
-    src = src + sy * src_pitch + sx;
-    dst = dst + y * dst_pitch + x;
-    if (dat_16dd6f != 0)
-        sub_12a65c(src, dst, width, height, src_pitch, dst_pitch);
-    for (row = 0; row < height; row++) {
-        if (y + row > 0 && y + row < bottom) {
-            for (i = 0; i < width; i++) {
-                if (x + i > 0 && x + i < dst_pitch)
-                    dst[i] = src[i];
             }
         }
         src += src_pitch;

@@ -1,18 +1,46 @@
-/* WRMS.EXE (Worms, Team17, 1995), code object, 0x128258-0x129a13: the
- * landscape's picture made and loaded. Pictures placed on its surface, the
- * marking of its solid runs, textures, its clearing and single pixels; a line
- * of surface drawn at random, a bridge, places for things to stand on it and
- * tests of a place; the worms and the objects of 0x337182 put on it; the
- * pictures drawn by hand that belong to a landscape file, and the loading of
- * such a file with its line of settings. Shared epilogues make 0x128496 to the
- * end one translation unit; nothing found ties 0x128258 to them
- * (docs/units.md). */
+/* WRMS.EXE (Worms, Team17, 1995), code object, 0x128183-0x129dd7: a copy of
+ * a picture with clipping, and the landscape's picture made and loaded.
+ * Pictures placed on its surface, the marking of its solid runs, textures, its
+ * clearing and single pixels; a line of surface drawn at random, a bridge,
+ * places for things to stand on it and tests of a place; the worms and the
+ * objects of 0x337182 put on it; the pictures drawn by hand that belong to a
+ * landscape file, and the loading of such a file with its line of settings;
+ * and a landscape made from a number. One translation unit, which starts at
+ * 0x128183 or earlier: shared epilogues tie 0x128496 to 0x1299c9, and the
+ * padding ahead of 0x129a13's jump table puts the object's start at 3 modulo 4
+ * before 0x128496 (docs/units.md). */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "worms.h"
+
+/* 0x128183: copies the part of a picture at (sx, sy) to (x, y), leaving out
+ * the lines from `bottom` down and line 0 and above, and the columns outside 1
+ * to dst_pitch - 1. With dat_16dd6f set, calls 0x12a65c first. */
+void sub_128183(const uint8_t *src, int sx, int sy, int width, int height,
+                uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
+                int bottom)
+{
+    int row, i;
+
+    src = src + sy * src_pitch + sx;
+    dst = dst + y * dst_pitch + x;
+    if (dat_16dd6f != 0)
+        sub_12a65c(src, dst, width, height, src_pitch, dst_pitch);
+    for (row = 0; row < height; row++) {
+        if (y + row > 0 && y + row < bottom) {
+            for (i = 0; i < width; i++) {
+                if (x + i > 0 && x + i < dst_pitch)
+                    dst[i] = src[i];
+            }
+        }
+        src += src_pitch;
+        dst += dst_pitch;
+    }
+}
+
 
 /* A picture's rectangle in the 320-wide sheet at 0x1ea290. */
 typedef struct {
@@ -788,4 +816,119 @@ void sub_129753(void)
 void sub_1299c9(void)
 {
     dat_33706a.field_195a = dat_1721f8[dat_171b78];
+}
+
+/* 0x129a13: makes the landscape of the number `seed`, which chooses its theme
+ * too, of 10 or, without dat_171ba4, of 14; with dat_16f3a8 not below 0, only
+ * that theme will do, and dat_16f3a4 is set for another. Then, if the options
+ * ask for it and a landscape has been loaded from a file (dat_16dce3, meaning
+ * inferred), that one is kept: only its lines are noted again, and part of a
+ * line of text is copied into two others. Else the surface, a texture, the
+ * pictures of the theme and a bridge are drawn. In both cases the worms and
+ * the objects are then put on it. The test of dat_16f3a8's sign is made twice,
+ * as in the original. */
+void sub_129a13(uint32_t seed)
+{
+    int i; /* the theme as it was, then the copy's index */
+
+    sub_128003(seed);
+    sub_128021(0, 1);
+    sub_128021(0, 3);
+    sub_128021(0, 3);
+    i = dat_3354d0;
+    if (dat_171ba4 != 0)
+        dat_3354d0 = sub_128021(0, 9);
+    else
+        dat_3354d0 = sub_128021(0, 13);
+    if (dat_16f3a8 < 0 || (dat_16f3a8 >= 0 && dat_16f3a8 == dat_3354d0)) {
+        if (dat_171ba0 == 0 || dat_16dce3 == 0 || dat_16dce7 != 0) {
+            dat_16dce7 = 0;
+            dat_16dce3 = 0;
+            sub_110b94();
+            sub_1286a7();
+            sub_12871f();
+            sub_128496();
+            sub_128517(dat_1ea290);
+            sub_128598(dat_1ea290 + 128 * 320, 129);
+            sub_12862b(dat_1ea290 + 128 * 320 + 32, 130);
+            dat_33706a.field_1952 = 61;
+            switch (dat_3354d0) {
+            case 2:
+                sub_128258(48, 2, 7, 0);
+                sub_128258(128, 4, 3, 8);
+                dat_33706a.field_1952 = 40;
+                break;
+            case 0:
+                sub_128258(64, 3, 5, 12);
+                sub_128258(12, 4, 5, 18);
+                break;
+            case 1:
+                sub_128258(96, 4, 5, 24);
+                sub_128258(12, 5, 5, 30);
+                break;
+            case 3:
+                sub_128258(96, 4, 5, 36);
+                sub_128258(12, 5, 5, 42);
+                break;
+            case 4:
+                sub_128258(64, 3, 8, 48);
+                sub_128258(12, 4, 5, 57);
+                break;
+            case 5:
+                sub_128258(64, 3, 6, 63);
+                sub_128258(12, 4, 1, 70);
+                break;
+            case 6:
+                sub_128258(64, 3, 6, 72);
+                sub_128258(12, 4, 1, 79);
+                break;
+            case 7:
+                sub_128258(64, 3, 8, 81);
+                sub_128258(12, 4, 2, 90);
+                break;
+            case 8:
+                sub_128258(64, 3, 8, 93);
+                sub_128258(12, 4, 2, 102);
+                break;
+            case 9:
+                sub_128258(64, 3, 5, 105);
+                sub_128258(12, 4, 1, 111);
+                dat_33706a.field_1952 = 40;
+                break;
+            case 10:
+                sub_128258(64, 3, 6, 113);
+                sub_128258(48, 4, 3, 120);
+                break;
+            case 11:
+                sub_128258(64, 3, 6, 124);
+                sub_128258(12, 4, 3, 131);
+                break;
+            case 12:
+                sub_128258(64, 3, 6, 135);
+                sub_128258(48, 4, 3, 142);
+                break;
+            case 13:
+                sub_128258(64, 3, 6, 146);
+                sub_128258(12, 4, 3, 153);
+                break;
+            }
+            sub_128a7b();
+            sub_129401();
+        } else {
+            dat_16dce3 = 2;
+            sub_129419();
+            dat_3354d0 = i;
+            sub_110b94();
+            for (i = 0; i < 14; i++)
+                dat_16433c[i] = dat_164313[i] = dat_164365[i];
+        }
+        dat_16f3a4 = 0;
+        sub_1290fc();
+        sub_1292a8();
+        sub_1299c9();
+        if (dat_16f3a4 != 0 && dat_171ba0 != 0)
+            dat_16dce3 = 0;
+    } else {
+        dat_16f3a4 = 1;
+    }
 }
