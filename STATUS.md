@@ -4,11 +4,11 @@
 
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
-| Game functions in total (runtime library excluded) | **804** | 237,275 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **274** | 34,648 | 34.1% | 14.6% |
+| Game functions in total (runtime library excluded) | **807** | 237,275 | 100.0% | 100.0% |
+| Byte-matched (identical to the original) | **301** | 44,123 | 37.3% | 18.6% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **157** | 57,142 | 19.5% | 24.1% |
-| Not reconstructed yet | **373** | 145,485 | 46.4% | 61.3% |
+| Reconstructed, not matched | **154** | 52,511 | 19.1% | 22.1% |
+| Not reconstructed yet | **352** | 140,641 | 43.6% | 59.3% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
 - No reconstructed C is part of either machine: the game runs on its original code. No reconstructed function has been run against the original.
@@ -78,15 +78,18 @@ landscape preview, play.
 ## Byte matching
 
 The counts are in the table at the top. The reconstruction so far is the run
-`0x11041d`-`0x126f6c`, but for 0x1161e6 and the keyboard interrupt 0x116420 (`pushf`, `cli`); `docs/units.md` has what is known of its translation
+`0x11041d`-`0x128258`, but for 0x1161e6 and the keyboard interrupt 0x116420 (`pushf`, `cli`); `docs/units.md` has what is known of its translation
 unit. What does not match was reconstructed from the
 disassembly, so its behaviour is a reading. 0x112a53 matched with a wrong
 prototype.
 
 - **Types** (`reconstruct/src/worms.h`, `docs/structures.md`): the 0x1b4e-byte
   game state at `0x33706a` is one packed struct. Most meanings are inferred.
-- **Compiler:** the matches come from Watcom 10.0a with `-zq -oax -s -5r`.
-  `-4r` is not told apart, and no other version is ruled out for the game's code.
+- **Compiler:** the matches come from Watcom 10.0a with `-zq -s -5r` and `-ox`
+  or `-oax`, by the unit's flag line (`-oax` is the tool's default). Measured on
+  the 431 functions of 472fb2a, changing one thing over every unit: `-3r` keeps
+  68 of 274 matches, `-4r` loses 5 and gains none, and 10.5 and 10.6 each gain
+  5 and lose 15. The sources were tuned on 10.0a with `-5r`.
 - **The runtime library** in `WRMS.EXE` is nearest to Watcom 10.0a. With library
   fixup fields masked (their targets are not checked), 10.0a's register
   convention libraries explain 98.1 % of `0x14a28a`-`0x153907`; 10.5 explains
