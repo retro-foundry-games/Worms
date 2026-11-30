@@ -1488,11 +1488,7 @@ int sub_1383eb(void)
  * from half the fall's ticks times 0x100 to the right of the aim, or from the
  * left if the point 0x6000 left of that start is not below 0x3c000.
  * (dat_35b94c, dat_35b950) become, in pixels, the point 0x6000 from the start
- * towards the aim and the aim's y. Returns 1. Differs in registers and in the
- * order of some loads and stores: the original reads field_18 again after
- * testing it, where ours keeps it in a register, holds x << 9 and not y << 9 on
- * the stack while it loads the range, and after the call of 0x1354cc compares
- * and stores the new dat_35b94c from other registers; it ends in a jump to the
+ * towards the aim and the aim's y. Returns 1. It ends in a jump to the
  * epilogue at 0x138449. */
 int sub_13865e(void)
 {
@@ -1503,7 +1499,8 @@ int sub_13865e(void)
     if (dat_171b6c * dat_16dcd3 > dat_33706a.field_1b42
         || dat_33706a.field_1208[dat_1726d0 / 4 * 22 + 10] == 0)
         return 0;
-    for (i = 0; i < 16; i++) {
+    i = 0;
+    for (; i < 16; i++) {
         if (dat_33706a.field_04d8[i].field_18 != 0
             && i / 4 != dat_1726d0 / 4) {
             x = dat_33706a.field_04d8[i].field_18 / 512;
@@ -1527,18 +1524,21 @@ int sub_13865e(void)
         dat_35b948 = 50;
         dat_35ba48 = 1;
         dat_35ba2c = -0x5000;
-        dat_35ba1c = (sub_1354cc(dat_35ba38 * 2 * (dat_35b950 + 0x5000) + 1)
+        dat_35ba1c = (sub_1354cc((dat_35b950 + 0x5000) * (dat_35ba38 * 2) + 1)
                       - dat_35ba48) / dat_35ba38;
         dat_35ba3c = dat_35ba1c;
         half = (dat_35ba1c << 9) / 2;
         dat_35ba34 = 0;
-        if (dat_35b94c + half - 0x6000 < 0x3c000) {
-            dat_35b94c = dat_35b94c + half - 0x6000;
-            dat_35ba28 = dat_35b94c + 0x6000;
+        x = dat_35b94c + half - 0x6000;
+        if (x < 0x3c000) {
+            dat_35b94c = x;
+            dat_35ba28 = x + 0x6000;
             dat_35ba44 = -0x100;
         } else {
-            dat_35ba28 = dat_35b94c - half;
-            dat_35b94c = dat_35ba28 + 0x6000;
+            value = dat_35b94c;
+            value -= half;
+            dat_35b94c = value + 0x6000;
+            dat_35ba28 = value;
             dat_35ba44 = 0x100;
         }
         dat_35b94c /= 512;
