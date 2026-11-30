@@ -2354,9 +2354,9 @@ void sub_114080(void)
     sub_11a30c(dat_164ec4, 0, 200);
 }
 
-/* 0x1140ee: the screen between two rounds. Register allocation and stores
- * differ; caching dat_16dcc3 removes loads but not the mismatch. The
- * copy of the shared epilogue reached differs too. */
+/* 0x1140ee: the screen between two rounds. Differs only in the distance of
+ * its jumps to 0x11138d's pops, which move with the size of 0x11147f and
+ * 0x11158f. */
 void sub_1140ee(int seed)
 {
     int i;
@@ -2380,8 +2380,8 @@ void sub_1140ee(int seed)
         return;
     if (dat_16f384 == 0 && dat_342bd8[57] != 0 && dat_33706a.field_18a2 == 0 && dat_17278c == 0) {
         sub_11632f();
-        dat_16dce3 = dat_16dcc3;
         dat_16dd3f = 1;
+        dat_16dce3 = 0;
         dat_33706a.field_18a2 = 1;
         for (i = 26; i < 40; i++)
             dat_1642f9[i] = ' ';
