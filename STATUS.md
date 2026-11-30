@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **604** | 107,330 | 72.2% | 45.3% |
+| Byte-matched (identical to the original) | **609** | 108,097 | 72.8% | 45.6% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **206** | 86,173 | 24.6% | 36.3% |
+| Reconstructed, not matched | **201** | 85,406 | 24.0% | 36.0% |
 | Not reconstructed yet | **26** | 43,593 | 3.1% | 18.4% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -92,9 +92,9 @@ wrong prototype.
   the 431 functions of 472fb2a, changing one thing over every unit: `-3r` keeps
   68 of 274 matches, `-4r` loses 5 and gains none, and 10.5 and 10.6 each gain
   5 and lose 15. The sources were tuned on 10.0a with `-5r`.
-  The CD audio code from `0x13b968` may be C++ (inferred): a scratch copy of its
-  file built by `WPP386` matched 27 of 29 against 23 as C. It is kept and
-  counted as C.
+  One unit is C++ (inferred), the CD audio from `0x13b968`
+  (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
+  C. No other unit gained a match as C++.
 - **The runtime library** in `WRMS.EXE` is nearest to Watcom 10.0a. With library
   fixup fields masked (their targets are not checked), 10.0a's register
   convention libraries explain 98.1 % of `0x14a28a`-`0x153907`; 10.5 explains
