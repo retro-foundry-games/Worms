@@ -4,11 +4,11 @@
 
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
-| Game functions in total (runtime library excluded) | **816** | 237,199 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **466** | 88,500 | 57.1% | 37.3% |
+| Game functions in total (runtime library excluded) | **822** | 237,102 | 100.0% | 100.0% |
+| Byte-matched (identical to the original) | **497** | 93,378 | 60.5% | 39.4% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **174** | 74,568 | 21.3% | 31.4% |
-| Not reconstructed yet | **176** | 74,131 | 21.6% | 31.3% |
+| Reconstructed, not matched | **177** | 75,763 | 21.5% | 32.0% |
+| Not reconstructed yet | **148** | 67,961 | 18.0% | 28.7% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
 - No reconstructed C is part of either machine: the game runs on its original code. No reconstructed function has been run against the original.
@@ -78,7 +78,7 @@ landscape preview, play.
 ## Byte matching
 
 The counts are in the table at the top. The reconstruction so far is the run
-`0x11041d`-`0x13865e`, but for 0x1161e6 and the keyboard interrupt 0x116420 (`pushf`, `cli`); `docs/units.md` has what is known of its translation
+`0x11041d`-`0x139ef4`, but for 0x1161e6 and the keyboard interrupt 0x116420 (`pushf`, `cli`); `docs/units.md` has what is known of its translation
 unit. What does not match was reconstructed from the
 disassembly, so its behaviour is a reading. 0x112a53 matched with a wrong
 prototype.
