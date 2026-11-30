@@ -29,6 +29,9 @@ grade is for the boundary ahead of the file.
 | `unit_13c675.c` | 0x13c675-0x13fd79 | `-ox` | proven different, after 0x13bc7d | 0x13bc7d and 0x13cc00 keep exits with 6 bytes in common; a `CONST` byte of padding at 0x161a87; 0x13cd6d's table at 1 modulo 4, as 0x13c675 |
 | `unit_13fd79.c` | 0x13fd79-0x1402c9 | `-ox` | proven different, after 0x13f8b9 and by 0x13fda5; put at 0x13fd79 | 0x13de64 and 0x13fda5 keep exits with 6 bytes in common, 0x13cc00 and 0x14013c 7 (joined, 0x14013c is lost); a `CONST` byte of padding at 0x161fff. Weak for 0x13fd79: 0x13fcba and 0x13fd6a use the network object's data |
 
+`unit_114847.c` is no object of its own: it holds 0x114847 of `unit_11041d.c`'s,
+compiled apart until it matches (*Which copy of the shared tail is kept*).
+
 Inside the files, the old cuts at 0x139915 and 0x13ded3 are one object each
 (0x13974d's initial values; jumps into 0x13cc00's and 0x13e372's ends), and
 nothing else found suggests a cut: no file holds two kept exits that one object
@@ -301,17 +304,20 @@ does not match.
 
 The original has the epilogue `pop ebp; pop edi; pop esi; pop edx; pop ecx;
 pop ebx; ret` of the unit in 0x11138d, and functions before and after jump to
-it. Ours keeps one copy too, but where depends on what else the file holds:
-with 0x11041d-0x113216, or with any prefix of the merged file ending at or
-before 0x114817, the jumps reach the copy in 0x11158f; with all of
-0x11041d-0x114de0 they reach one in 0x114737. With the file to 0x1160a9 they
-reach copies in 0x114737 or 0x114847. So 0x112904 and 0x113b8e, which
-differ only in those jumps, cannot match while the copy is elsewhere. With the
-whole file, 0x114847 decides it: ours saves ESI and EBP besides, merges its
-final sound call and exits into 0x114737's, and the copy goes with that longer
-tail. With 0x114847 or 0x114737 reduced to a declaration the copy is in
-0x11138d and twelve more functions match (docs/bytematching.md), and with
-0x114847 so reduced 0x113934 too.
+it. Ours keeps one copy too, but where depends on what else the file holds, and
+0x114847 decides it: ours saves ESI and EBP besides, merges its final sound
+call and exits into 0x114737's, and the copy goes with that longer tail.
+
+**So 0x114847 is compiled apart, in `unit_114847.c`, and `unit_11041d.c` only
+declares it** (the project's choice). The copy is then in 0x11138d, as in the
+original, and 14 functions of the file match: 0x11118a, 0x11138d, 0x112282,
+0x112904, 0x112e3c, 0x113216, 0x113635, 0x113896, 0x113934, 0x113b8e,
+0x113daa, 0x114ae1, 0x115502 and 0x115b99. Their jumps into other functions
+reach the same function at the same offset as the original's. These matches
+depend on a function of their object being left out of it: they show their own
+code, not that the whole file compiles to the original's bytes. 0x114847 itself
+does not match. Once it does in its place, it goes back there and all 14 must
+still match.
 
 In `unit_1183b9.c` the copy to keep, in 0x118413, moved to 0x11a21b once
 0x11bafe or 0x11bd19 followed. The original's two functions do not save EDI

@@ -885,8 +885,7 @@ void sub_11115c(void)
     sub_118117(dat_201db0[561] + 288, dat_25b2f0, 44, 161, 20, 7, 320, 320);
 }
 
-/* 0x11118a: only the jumps to the shared epilogue at 0x111478 differ: ours
- * reach another copy of it. */
+/* 0x11118a. */
 void sub_11118a(void)
 {
     int value;
@@ -941,9 +940,7 @@ void sub_11129c(int n, int value)
     dat_33706a.field_04d8[n].field_5c = digits;
 }
 
-/* 0x11138d: the same for record n's field_64, 20 pixels further left. Kept,
- * not matched: only the jumps to the shared epilogue differ (ours keeps
- * another copy of it); MATCH in a copy of this file cut before 0x113f98. */
+/* 0x11138d: the same for record n's field_64, 20 pixels further left. */
 void sub_11138d(int n)
 {
     int divisor;
@@ -1317,9 +1314,7 @@ void sub_1121b2(int32_t *shown, int32_t *total, int slot, uint8_t *dst, int pitc
     }
 }
 
-/* 0x112282: totals field_64 (energy, inferred) over each team's four worms.
- * Kept, not matched: only the jumps to the shared epilogue differ (ours keeps
- * another copy of it); MATCH in a copy of this file cut before 0x113f98. */
+/* 0x112282: totals field_64 (energy, inferred) over each team's four worms. */
 void sub_112282(void)
 {
     int i;
@@ -1533,8 +1528,7 @@ void sub_1128c0(const uint8_t *src, uint8_t *dst)
     }
 }
 
-/* 0x112904: the body agrees. The original jumps to the shared epilogue in
- * 0x11138d; this build keeps that tail in 0x114737 and jumps there. */
+/* 0x112904. */
 void sub_112904(void)
 {
     if (dat_335510 == 0) {
@@ -1699,9 +1693,7 @@ void sub_112d8f(void)
     }
 }
 
-/* 0x112e3c: sets a round up. Kept, not matched: only the jumps to the shared
- * epilogue differ (ours keeps another copy of it); MATCH in a copy of this
- * file cut before 0x113f98. */
+/* 0x112e3c: sets a round up. */
 void sub_112e3c(int seed)
 {
     int i;
@@ -1839,9 +1831,7 @@ void sub_1131b2(char *name)
         dat_16dd7b = 1;
 }
 
-/* 0x113216: one key of the landscape code being typed. Kept, not matched:
- * only the jumps to the shared epilogue differ (ours keeps another copy of
- * it); MATCH in a copy of this file cut before 0x113f98. */
+/* 0x113216: one key of the landscape code being typed. */
 void sub_113216(void)
 {
     int c;
@@ -1956,9 +1946,7 @@ void sub_113216(void)
     dat_3354e4 = 1;
 }
 
-/* 0x113635: sets the 16 worms up. Kept, not matched: only its last jump
- * differs, into the shared epilogue that the original keeps in 0x11138d; it
- * reads MATCH in a copy of this file with 0x114847 reduced to a declaration. */
+/* 0x113635: sets the 16 worms up. */
 void sub_113635(void)
 {
     int i;
@@ -2064,9 +2052,7 @@ void sub_11383f(void)
     dat_33706a.field_1208[87] = n;
 }
 
-/* 0x113896: adds the stock counts that are not -1. Kept, not matched: only
- * the jumps to the shared epilogue differ (ours keeps another copy of it);
- * MATCH in a copy of this file cut before 0x113f98. */
+/* 0x113896: adds the stock counts that are not -1. */
 void sub_113896(void)
 {
     int i;
@@ -2092,9 +2078,7 @@ void sub_113896(void)
     }
 }
 
-/* 0x113934: clears what a round leaves behind. Kept, not matched: only its
- * last jump differs, into the copy of the shared epilogue that ours keeps
- * elsewhere (0x114847). */
+/* 0x113934: clears what a round leaves behind. */
 void sub_113934(void)
 {
     int i;
@@ -2186,8 +2170,7 @@ void sub_113b27(void)
     }
 }
 
-/* 0x113b8e: the body agrees; its exits reach another copy of the shared
- * epilogue (see 0x112904). */
+/* 0x113b8e. */
 void sub_113b8e(void)
 {
     if (dat_342bd8[56] != 0)
@@ -2264,9 +2247,7 @@ void sub_113d7b(void)
     sub_110010(0, dat_1719cc * 255 / 10);
 }
 
-/* 0x113daa: times the weapon message and handles the pause key. Kept, not
- * matched: only the jumps to the shared epilogue differ (ours keeps another
- * copy of it); MATCH in a copy of this file cut before 0x113f98. */
+/* 0x113daa: times the weapon message and handles the pause key. */
 void sub_113daa(void)
 {
     int i;
@@ -2648,49 +2629,10 @@ void sub_114817(void)
     dat_16dd4b = 176;
 }
 
-/* 0x114847: takes the entry under the cursor, if it may be taken. Ours saves
- * ESI and EBP besides and has `icon` and `weapon` in other registers; its final
- * sound call and exits tail-merge into 0x114737, where the original keeps its
- * own. That puts the unit's shared epilogue in 0x114737, not 0x11138d. */
-void sub_114847(void)
-{
-    int icon;
-    int weapon;
-
-    icon = dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].icon;
-    weapon = dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon;
-    if (icon < 0 && weapon != -1)
-        return;
-    if (icon < 0)
-        return;
-    if (weapon != -1 && dat_33706a.field_1208[dat_33706a.field_187a * 22 + weapon] == 0)
-        return;
-    if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon == 10
-        && dat_171b6c * dat_16dcd3 > dat_33706a.field_1b42)
-        return;
-    if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon == 11
-        && dat_171b68 * dat_16dcd3 > dat_33706a.field_1b42)
-        return;
-    if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon == 1
-        && dat_171b70 * dat_16dcd3 > dat_33706a.field_1b42)
-        return;
-    dat_16dda7 = 0;
-    dat_16dd47 = 2;
-    dat_16dd43 = 0;
-    dat_33706a.field_1a8e = 50;
-    dat_16dd53 = 0;
-    dat_33706a.field_188a = 16;
-    dat_3354e8 = 1;
-    dat_3354e0 = 1;
-    dat_342bd8[57] = 0;
-    if (dat_16dcc3 != 0) {
-        sub_11a51b();
-    } else if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].icon >= 0) {
-        dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].select();
-        dat_33706a.field_199e = 0;
-    }
-    sub_13b472(30, sub_118357(dat_33706a.field_1876), 255, dat_33706a.field_1876);
-}
+/* 0x114847 belongs here. Its C is in unit_114847.c and only its declaration
+ * (worms.h) is compiled in this file: built here, ours merges its exit into
+ * 0x114737's and the shared epilogue leaves 0x11138d, where the original keeps
+ * it. */
 
 /* 0x114a32: draws the page's 12 icons, the one under the cursor blinking.
  * Loop addressing and register allocation differ, as does the copy of the
@@ -2715,9 +2657,7 @@ void sub_114a32(void)
     dat_16f614 = 0;
 }
 
-/* 0x114ae1: slides the panel. Kept, not matched: only the jumps to the shared
- * epilogue differ (ours keeps another copy of it, which lies in a function
- * that does not match). */
+/* 0x114ae1: slides the panel. */
 void sub_114ae1(void)
 {
     int ticks;
@@ -2997,9 +2937,7 @@ void sub_115477(int wait, const uint8_t *src)
     }
 }
 
-/* 0x115502: shows the loading screen. Only the final jump differs: the
- * original's goes to the shared epilogue at 0x111479, ours to another copy of
- * it. */
+/* 0x115502: shows the loading screen. */
 void sub_115502(void)
 {
     int i;
@@ -3212,9 +3150,7 @@ void sub_115b73(void)
     sub_113137();
 }
 
-/* 0x115b99: one tick of the game. The body agrees. Only the displacements of
- * the call of 0x116086 and of the final jump differ: both span other
- * functions, and ours jumps to another copy of the epilogue (docs/units.md). */
+/* 0x115b99: one tick of the game. */
 void sub_115b99(void)
 {
     sub_113daa();
