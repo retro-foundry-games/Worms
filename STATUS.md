@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **783** | 166,871 | 93.7% | 70.4% |
+| Byte-matched (identical to the original) | **784** | 169,128 | 93.8% | 71.3% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **39** | 28,798 | 4.7% | 12.1% |
+| Reconstructed, not matched | **38** | 26,541 | 4.5% | 11.2% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -95,13 +95,13 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **15 matches rely on a jump's offset instead of its distance:** the jump
+- **14 matches rely on a jump's offset instead of its distance:** the jump
   lands at the original's offset in the original's function, but code in
   between still has another length, so the distance differs. Each counts only
   while the function it lands in matches (`docs/bytematching.md`):
-  `0x11267e`, `0x114f76`, `0x11b1ae`, `0x122701`, `0x1239dd`, `0x125370`,
-  `0x125f35`, `0x125ff1`, `0x12d03b`, `0x12feca`, `0x130989`, `0x131f32`,
-  `0x1339da`, `0x1345ae` and `0x138bee`.
+  `0x11267e`, `0x114f76`, `0x122701`, `0x1239dd`, `0x125370`, `0x125f35`,
+  `0x125ff1`, `0x12d03b`, `0x12feca`, `0x130989`, `0x131f32`, `0x1339da`,
+  `0x1345ae` and `0x138bee`.
 - **4 matches use a form the project allows for it** (`docs/bytematching.md`,
   Rules); neither form shows how the original was written. A comparison
   written negated: `0x126256`, `0x12b335` and `0x13ea65`. `switch` cases each
