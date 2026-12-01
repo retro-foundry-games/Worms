@@ -491,16 +491,23 @@ int sub_13a1c7(void)
 
 /* 0x13a207: resets the DSP, takes its version and from it which of the
  * versions it is (2 or later, 3, 4, neither 3 nor 4), sets the mixer's bit
- * for version 3 and turns the speaker on (command 0xd1). Differs: the
- * original stores the 0 of dat_37bc08 through ESI, which it saves, ours
- * through ECX. */
+ * for version 3 and turns the speaker on (command 0xd1). */
 void sub_13a207(void)
 {
     dat_172770 = sub_13a1c7();
     dat_37bc24 = sub_13a0d5();
-    dat_37bc1c = dat_37bc24 >= 0x200;
-    dat_37bc04 = dat_37bc24 >> 8 == 3;
-    dat_37bc20 = dat_37bc24 >> 8 == 4;
+    if (dat_37bc24 >= 0x200)
+        dat_37bc1c = 1;
+    else
+        dat_37bc1c = 0;
+    if (dat_37bc24 >> 8 == 3)
+        dat_37bc04 = 1;
+    else
+        dat_37bc04 = 0;
+    if (dat_37bc24 >> 8 == 4)
+        dat_37bc20 = 1;
+    else
+        dat_37bc20 = 0;
     if (dat_37bc04 || dat_37bc20) {
         dat_37bc08 = 0;
     } else {
