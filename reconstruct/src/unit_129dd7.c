@@ -4198,13 +4198,10 @@ void sub_133007(void)
 /* 0x133793: draws the line, from (field_19aa, field_19ae) to just short of
  * (field_19a2, field_19a6), into the screen's 168 rows through the view
  * (field_1b22, field_1b26, field_1b1e), in colours 9 and 10 by turns. It does
- * so with field_193a set or field_193e at least 2, unless field_19a2 is 0.
- * Differs: 593 bytes for 583. Ours keeps the ends and dx and dy in other
- * registers and stack slots, and rotates both loops, with the test at the
- * bottom where the original has it at the top. */
+ * so with field_193a set or field_193e at least 2, unless field_19a2 is 0. */
 void sub_133793(void)
 {
-    int x0, y0, x1, y1, dx, dy, x, y, step, slope;
+    int dx, dy, step, x0, y0, x1, y1, x, y;
 
     if ((dat_33706a.field_193a == 0 && dat_33706a.field_193e < 2)
         || dat_33706a.field_19a2 == 0)
@@ -4213,8 +4210,10 @@ void sub_133793(void)
     x1 = dat_33706a.field_19aa / 512 - dat_33706a.field_1b22;
     y0 = dat_33706a.field_19a6 / 512 - dat_33706a.field_1b26;
     y1 = dat_33706a.field_19ae / 512 - dat_33706a.field_1b26;
-    dx = dat_33706a.field_19a2 - dat_33706a.field_19aa;
-    dy = dat_33706a.field_19a6 - dat_33706a.field_19ae;
+    dx = dat_33706a.field_19a2;
+    dx -= dat_33706a.field_19aa;
+    dy = dat_33706a.field_19a6;
+    dy -= dat_33706a.field_19ae;
     if (dat_33706a.field_193e >= 2) {
         x1 -= dat_1726b8;
         dx += dat_1726b8 << 9;
@@ -4223,27 +4222,37 @@ void sub_133793(void)
     x0 = (x0 << 16) / dat_33706a.field_1b1e;
     y1 = (y1 << 16) / dat_33706a.field_1b1e;
     y0 = (y0 << 16) / dat_33706a.field_1b1e;
-    if (abs(dy) < abs(dx)) {
+    if (abs(dx) > abs(dy)) {
         step = x1 < x0 ? 1 : -1;
         if (dx == 0)
             dx = 1;
-        slope = (dy << 9) / abs(dx);
-        y = (y1 << 9) + 0x100;
-        for (x = x1; x != x0; x += step) {
-            if ((uint32_t)x < 320 && (uint32_t)y < 0x15000)
-                dat_25b2f0[y / 512 * 320 + x] = (x & 1) + 9;
-            y += slope;
+        dy <<= 9;
+        dy /= abs(dx);
+        y1 <<= 9;
+        y1 += 0x100;
+        x = x1;
+        while (x != x0) {
+            if ((uint32_t)x < 320 && (uint32_t)y1 < 0x15000)
+                dat_25b2f0[y1 / 512 * 320 + x] = (x & 1) + 9;
+            x += step;
+            y1 += dy;
         }
     } else {
-        step = y1 < y0 ? 1 : -1;
+        if (y1 < y0)
+            step = 1;
+        else
+            step = -1;
         if (dy == 0)
             dy = 1;
-        slope = (dx << 9) / abs(dy);
+        dx <<= 9;
+        dx /= abs(dy);
         x = (x1 << 9) + 0x100;
-        for (y = y1; y != y0; y += step) {
+        y = y1;
+        while (y != y0) {
             if ((uint32_t)x < 0x28000 && (uint32_t)y < 168)
                 dat_25b2f0[y * 320 + x / 512] = (y & 1) + 9;
-            x += slope;
+            x += dx;
+            y += step;
         }
     }
 }
