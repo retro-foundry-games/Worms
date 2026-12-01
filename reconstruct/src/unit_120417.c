@@ -4072,12 +4072,7 @@ void sub_1261f9(void)
 
 /* 0x126256: one tick of typing: takes a key. A character from ' ' to 'Z' is
  * added; 8 takes the last one away, with a shift key held all of them; 10 goes
- * on to the next line. Then draws the line with the cursor, if it changed. The
- * body differs in register allocation: the original also saves ECX and uses it
- * for the count of ticks it steps down, and loads the cursor into EDX before
- * testing it for 8, where ours tests it in memory. The original's jumps go to
- * the epilogue at 0x12118d, in 0x121069, ours, which does not save ECX, to
- * another epilogue. Ours is 330 bytes of 326. */
+ * on to the next line. Then draws the line with the cursor, if it changed. */
 void sub_126256(void)
 {
     uint8_t c;
@@ -4085,7 +4080,7 @@ void sub_126256(void)
 
     if (dat_171d29 == 0)
         return;
-    if (dat_1721b0 != 0) {
+    if (!(dat_1721b0 == 0)) {
         dat_1721b0--;
         return;
     }

@@ -2711,12 +2711,10 @@ void sub_11dbf1(int n, int dx, int dy)
 }
 
 /* 0x11dddb: what the current worm's weapon does when its animation reaches
- * entry n (inferred): most weapons are let go here. The original holds the
- * constants in other registers and so merges the cases' ends differently; ours
- * is 60 bytes longer. */
+ * entry n (inferred): most weapons are let go here. */
 void sub_11dddb(int n)
 {
-    int worm, offset, other;
+    int worm, offset;
 
     worm = dat_33706a.field_1876;
     switch ((unsigned)n) {
@@ -2764,7 +2762,17 @@ void sub_11dddb(int n)
     case 7:
     case 8:
     case 9:
+        sub_12d136(1);
+        dat_33706a.field_188a = 16;
+        dat_33706a.field_1b12 = 50;
+        dat_33706a.field_18ce--;
+        break;
     case 39:
+        sub_12d136(1);
+        dat_33706a.field_188a = 16;
+        dat_33706a.field_1b12 = 50;
+        dat_33706a.field_18ce--;
+        break;
     case 47:
         sub_12d136(1);
         dat_33706a.field_188a = 16;
@@ -2782,8 +2790,8 @@ void sub_11dddb(int n)
         dat_33706a.field_04d8[worm].field_24 =
             dat_33706a.field_04d8[worm].field_1c;
         sub_119612();
-        dat_33706a.field_1b12 = 50;
         dat_33706a.field_191e = 75;
+        dat_33706a.field_1b12 = 50;
         break;
     case 26:
         dat_33706a.field_188a = 16;
@@ -2835,10 +2843,9 @@ void sub_11dddb(int n)
         dat_33706a.field_188a = 16;
         dat_33706a.field_18ce = 0;
         dat_33706a.field_1b12 = 50;
+        offset = -0xc00;
         if (dat_33706a.field_04d8[worm].field_30 > 0)
             offset = 0xa00;
-        else
-            offset = -0xc00;
         if (sub_12d870(dat_33706a.field_04d8[worm].field_18 + offset,
                        dat_33706a.field_04d8[worm].field_1c - 0x800, 0x1000,
                        0x2400)
@@ -2850,8 +2857,8 @@ void sub_11dddb(int n)
             dat_33706a.field_04d8[dat_33706a.field_18be].field_10 =
                 dat_33706a.field_04d8[worm].field_30 << 9;
             dat_33706a.field_04d8[dat_33706a.field_18be].field_14 = 0;
-            other = sub_118357(dat_33706a.field_1876);
-            sub_13b472(sub_128021(0, 2) + 3, other, 64,
+            sub_13b472(sub_128021(0, 2) + 3,
+                       sub_118357(dat_33706a.field_1876), 64,
                        dat_33706a.field_1876);
         }
         break;

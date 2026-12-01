@@ -1712,12 +1712,7 @@ void sub_13e7b1(void)
 
 /* 0x13ea65: starts the network game, over the serial port if NETINFO has a
  * setting of it, else over IPX. 0x1727f8 is left set while it is open. With
- * machines found, the file of settings becomes the net configuration file.
- * Differs: the original sets 0x1727f8 from ECX, ours from ESI, which it then
- * passes as sub_13cd7d's 1; the arguments of that call are loaded in other
- * registers; and where the serial port or IPX fails the original clears
- * through EAX and both paths share the store of 0x1727f8, ours does not. 693
- * bytes against 689. */
+ * machines found, the file of settings becomes the net configuration file. */
 void sub_13ea65(void)
 {
     dpmiregs_t real;
@@ -1731,8 +1726,8 @@ void sub_13ea65(void)
         printf(dat_161e7c);
         return;
     }
-    dat_37fcf4 = 0;
     dat_1727f8 = 1;
+    dat_37fcf4 = 0;
     if (dat_1727fc) {
         if (sub_13cd7d(dat_1727e0, 8, 1, 0x4e4f4e45, dat_1727d8, 0x1c2000,
                        dat_1727dc, dat_1727e4)) {
@@ -1752,7 +1747,7 @@ void sub_13ea65(void)
         memset(&real, 0, sizeof real);
         real.eax = 0x7a00;
         sub_13d5b0(0x2f, &real);
-        if ((real.eax & 0xff) != 0xff) {
+        if (!((real.eax & 0xff) == 0xff)) {
             printf(dat_161ee8);
             dat_1727f8 = 0;
             return;

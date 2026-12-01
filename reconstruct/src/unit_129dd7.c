@@ -788,8 +788,7 @@ int sub_12b02a(int *x, int *y, int old_x, int old_y, int *out1, int *out0)
  * With dat_171a40 set the strength is half as much again, at most 90. Outside
  * the lines -32 to 381, only a point at y 0 or less, or one right of pixel
  * 960, does anything. With the eight entries taken, the original reads the 4
- * bytes after them (gap_1854). Differs: the original makes the second of the
- * two tests on x and y a value (setg) before testing it. */
+ * bytes after them (gap_1854). */
 void sub_12b335(int x, int y, int strength, int arg3, int arg4)
 {
     int i;
@@ -829,7 +828,7 @@ void sub_12b335(int x, int y, int strength, int arg3, int arg4)
             else
                 dat_33706a.field_1966 += 0x400;
         }
-    } else if (y <= 0 || x > 0x78000) {
+    } else if (y <= 0 || !(x <= 0x78000)) {
         dat_33706a.field_1966 += 0x200;
         sub_13b472(55, sub_1183b9(x), 64, dat_33706a.field_1876);
     }
