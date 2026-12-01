@@ -79,22 +79,24 @@ void sub_13c675(void)
 }
 
 /* 0x13c6e0: gives the UART what it can take of the ring to send, and enables
- * the transmitter's interrupt if something is left. Differs: the original
- * decrements 0x37fcec through EBP, among the instructions that load the port
- * for the loop's next pass, and jumps back past them; ours decrements it in
- * memory and jumps back to the loop's start. */
+ * the transmitter's interrupt if something is left. */
 void sub_13c6e0(void)
 {
+    int port;
+
+    port = dat_37fcf0 + 5;
     for (;;) {
-        if (inp(dat_37fcf0 + 5) & 0x20) {
+        if (inp(port) & 0x20) {
             dat_37fcec = dat_37fce8;
         }
-        if (!dat_37fcec || dat_1727bc == dat_1727b8) {
+        if (dat_37fcec && dat_1727bc != dat_1727b8) {
+            outp(dat_37fcf0, dat_37f1a8[dat_1727bc++]);
+            dat_1727bc &= 0x3ff;
+            dat_37fcec--;
+            port = dat_37fcf0 + 5;
+        } else {
             break;
         }
-        outp(dat_37fcf0, dat_37f1a8[dat_1727bc++]);
-        dat_1727bc &= 0x3ff;
-        dat_37fcec--;
     }
     if (dat_1727bc != dat_1727b8) {
         outp(dat_37fcf0 + 1, inp(dat_37fcf0 + 1) | 2);

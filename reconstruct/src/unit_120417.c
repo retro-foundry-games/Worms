@@ -1189,23 +1189,24 @@ void sub_121a2b(void)
 /* 0x121a9b: takes the five names of team dat_171d21 back from the lines of the
  * screen. Each name's flag says whether it is not blank, and a blank name's
  * counts are cleared. The team's own flag is then cleared if four or more of
- * the five are blank, and else set if the team's name is not. The original
- * keeps other values on the stack and in the registers, and ends in a jump to
- * the epilogue in 0x121069. */
+ * the five are blank, and else set if the team's name is not. */
 void sub_121a9b(void)
 {
     int length, j, i, blank;
 
     blank = 0;
-    for (i = 0; i < 5; i++) {
+    i = 0;
+    for (; i < 5; i++) {
         if (i != 0)
             length = 16;
         else
             length = 8;
         for (j = 0; j < length; j++)
             dat_1709e0[dat_171d21].name[i][j] = dat_171dc4[i][j + 13];
-        dat_1709e0[dat_171d21].named[i] =
-            !sub_121926(dat_1709e0[dat_171d21].name[i], length);
+        if (sub_121926(dat_1709e0[dat_171d21].name[i], length) == 0)
+            dat_1709e0[dat_171d21].named[i] = 1;
+        else
+            dat_1709e0[dat_171d21].named[i] = 0;
         if (dat_1709e0[dat_171d21].named[i] == 0) {
             dat_1709e0[dat_171d21].field_96[i] = 0;
             dat_1709e0[dat_171d21].field_5a[i] = 0;

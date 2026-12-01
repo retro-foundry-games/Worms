@@ -2356,9 +2356,7 @@ void sub_114080(void)
     sub_11a30c(dat_164ec4, 0, 200);
 }
 
-/* 0x1140ee: the screen between two rounds. Differs only in the distance of
- * its jumps to 0x11138d's pops, which moves with the sizes of the unmatched
- * functions between them. */
+/* 0x1140ee: the screen between two rounds. */
 void sub_1140ee(int seed)
 {
     int i;
@@ -2402,7 +2400,7 @@ void sub_1140ee(int seed)
         && dat_33706a.field_18a2 == 0) {
         dat_16f3b0 = 10;
         if (dat_3354dc != 0 && dat_171ba0 != 0 && dat_16dce3 == 2)
-            dat_16dce3 = dat_33706a.field_18a2;
+            dat_16dce3 = 0;
         for (i = 0; i < 14; i++)
             dat_16434b[26 + i] = dat_1642f9[26 + i];
         dat_16dd33 = 0;

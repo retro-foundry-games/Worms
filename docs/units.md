@@ -640,7 +640,7 @@ its first byte's test compared the other way round. That test reads
 `(first & 0xf) == (check & 0xf) ^ (check >> 4 & 0xf)` as C's precedence
 gives it, the comparison xored with the high nibble, where the sender
 (0x13caee) puts the two nibbles xored. 0x13c675, 0x13c6e0 and the
-handler 0x13c770 are compiled C: 0x13c675 and the handler match.
+handler 0x13c770 are compiled C, and match.
 
 The code map lists neither 0x13c770 (the handler, whose address 0x13c7c4
 takes), 0x13d062 nor 0x13d526 (no call, jump or dword was found for the last
