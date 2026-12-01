@@ -93,6 +93,16 @@ function is `MATCH`: the result names it in `relies_on`.
   0x133b27, with its row index cast to `uint32_t` (the row is above 0 there,
   so the value is the same). Both the second spelling and the cast are there
   for the bytes. The match is counted apart. It extends to no other test.
+- **`SHAPE`, the relaxed rule, by the user's request.** A function that is not
+  `MATCH`, whose linker fields all name what the original's name, and whose
+  instructions agree one for one with the original's: the same length, the same
+  mnemonics in order, the same widths, immediates, memory operand forms and
+  jump structure, differing only in registers and in the displacements of
+  frame slots (ESP or EBP bases). It is never counted as `MATCH`, STATUS.md
+  gives it a row of its own, and the matchers still aim for `MATCH`. It shows
+  nothing about behaviour; its result says whether one register renaming
+  explains it (`registers_consistent`). Planted errors (a constant, a wrong
+  variable, a shift count, an operator) in such a function leave it `DIFF`.
 - **Behaviour first.** A form that is nearer in bytes and does something else
   is wrong.
 - **Nothing of the game's content in source**: no string tables, palettes,

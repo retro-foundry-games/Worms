@@ -7,7 +7,8 @@
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
 | Byte-matched (identical to the original) | **795** | 172,467 | 95.1% | 72.7% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **27** | 23,202 | 3.2% | 9.8% |
+| Same shape and size, registers or frame slots differ | **1** | 365 | 0.1% | 0.2% |
+| Reconstructed, not matched | **26** | 22,837 | 3.1% | 9.6% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -95,6 +96,11 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
+- **1 function is `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
+  Rules): `0x13cc00`. Every instruction agrees with the original's but for registers: its
+  one `cmp` has its operands the other way round, and no single register renaming explains
+  it. It is not counted as a match. The 26 functions still `DIFF` fail it because their
+  instruction order or count differs, or their lengths do, not only their registers.
 - **12 matches rely on a jump's offset instead of its distance:** the jump
   lands at the original's offset in the original's function, but code in
   between still has another length, so the distance differs. Each counts only

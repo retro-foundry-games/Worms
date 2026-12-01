@@ -14,6 +14,11 @@ reconstruct/symbols.txt. Data is named the same way, dat_<address>.
                 (the compiler's own constant, read by an x87 instruction, is
                 checked by value)
     UNVERIFIED  as MATCH, but some linker field could not be checked
+    SHAPE       not MATCH, and every linker field names what the original's
+                names, but only registers (and frame slots) differ: the same
+                length, the same instructions in the same order with the same
+                immediates, memory operands, widths and jump structure. The
+                project's relaxed rule; never counted as MATCH
     LENGTH      equal as far as ours goes, and ours is not the original's length
     DIFF        bytes or references differ
     ERROR       did not compile, no address for the name, or a banned construct
@@ -412,6 +417,86 @@ def data_follows(data, addr, span, image):
     return bool(ours) and theirs.startswith(ours)
 
 
+def paired_fields(ours, theirs):
+    """For two codes with the same mnemonics in order: where each field of an
+    instruction of ours (displacement or immediate) is in the original's
+    instruction. None if they do not pair."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    md.detail = True
+    a, b = list(md.disasm(ours, 0)), list(md.disasm(theirs, 0))
+    if len(a) != len(b) or sum(i.size for i in a) != len(ours) or sum(i.size for i in b) != len(theirs) \
+            or any(u.mnemonic != v.mnemonic for u, v in zip(a, b)):
+        return None
+    where = {}
+    for u, v in zip(a, b):
+        for kind in ("disp", "imm"):
+            ou, ov = getattr(u, f"{kind}_offset"), getattr(v, f"{kind}_offset")
+            if getattr(u, f"{kind}_size") == 4 and getattr(v, f"{kind}_size") == 4:
+                where[u.address + ou] = v.address + ov
+        if u.group(1) or u.group(7):      # jumps and calls: a rel32 is the last four bytes
+            if u.size >= 5 and v.size >= 5:
+                where.setdefault(u.address + u.size - 4, v.address + v.size - 4)
+    return where
+
+
+def shape_equal(ours, theirs, masked):
+    """None if the two codes have the same shape, else why not. Registers are
+    ignored, and so are the displacements of frame slots (ESP or EBP bases);
+    everything else is compared: mnemonics, widths, immediates, memory
+    operands, jump structure. An instruction that carries a linker field is
+    compared apart from that field, which the caller has already checked. The
+    second value tells whether one register renaming explains the codes."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_OP_IMM, CS_OP_MEM, CS_OP_REG, CS_GRP_JUMP, CS_GRP_CALL
+    from capstone import x86_const as x
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    md.detail = True
+    a, b = list(md.disasm(ours, 0)), list(md.disasm(theirs, 0))
+    if sum(i.size for i in a) != len(ours) or sum(i.size for i in b) != len(theirs):
+        return "does not decode to the end", False
+    if len(a) != len(b):
+        return f"{len(a)} instructions against {len(b)}", False
+    index_a = {i.address: n for n, i in enumerate(a)}
+    index_b = {i.address: n for n, i in enumerate(b)}
+    frame = (x.X86_REG_ESP, x.X86_REG_EBP)
+    forward, back, consistent = {}, {}, True
+    for n, (u, v) in enumerate(zip(a, b)):
+        at = f"instruction {n} at +{u.address:#x}"
+        if u.mnemonic != v.mnemonic or len(u.operands) != len(v.operands):
+            return f"{at}: {u.mnemonic} {u.op_str} against {v.mnemonic} {v.op_str}", False
+        linked = any(m in masked for m in range(u.address, u.address + u.size))
+        branch = u.group(CS_GRP_JUMP) or u.group(CS_GRP_CALL)
+        for p, q in zip(u.operands, v.operands):
+            if p.type != q.type or p.size != q.size:
+                return f"{at}: operand kinds or widths differ", False
+            if p.type == CS_OP_REG:
+                if forward.setdefault(p.reg, q.reg) != q.reg or back.setdefault(q.reg, p.reg) != p.reg:
+                    consistent = False
+            elif p.type == CS_OP_IMM:
+                if branch:
+                    if linked:
+                        continue
+                    ta, tb = p.imm, q.imm
+                    if ta in index_a or tb in index_b:
+                        if index_a.get(ta) != index_b.get(tb) or (ta in index_a) != (tb in index_b):
+                            return f"{at}: jumps to a different instruction", False
+                    elif ta != tb:
+                        return f"{at}: jumps to {ta:#x}, original {tb:#x}", False
+                elif not linked and p.imm != q.imm:
+                    return f"{at}: immediate {p.imm:#x}, original {q.imm:#x}", False
+            elif p.type == CS_OP_MEM:
+                m, o = p.mem, q.mem
+                if m.segment != o.segment or (m.base == 0) != (o.base == 0) or (m.index == 0) != (o.index == 0) \
+                        or (m.index and m.scale != o.scale):
+                    return f"{at}: memory operand differs in form", False
+                if not linked and m.disp != o.disp and not (m.base in frame and o.base in frame):
+                    return f"{at}: displacement {m.disp:#x}, original {o.disp:#x}", False
+                for r, t in ((m.base, o.base), (m.index, o.index)):
+                    if r and (forward.setdefault(r, t) != t or back.setdefault(t, r) != r):
+                        consistent = False
+    return None, consistent
+
+
 def compare(module, seg_index, start, end, addr, span, image, table, tables, shared):
     seg = module.segments[seg_index]
     if span is not None and data_follows(bytes(module.segments[seg_index].data[start:end]), addr, span, image):
@@ -422,47 +507,69 @@ def compare(module, seg_index, start, end, addr, span, image, table, tables, sha
         if cut is not None:
             ours = cut
     theirs = image[addr:addr + len(ours)]
-    masked, bad, unchecked = set(shared), [], []
+    masked = set(shared)
+    fixups = []
     for f in module.fixups:
         if f.seg != seg_index or not start <= f.off < start + len(ours):
             continue
-        at, size = f.off - start, f.size()
-        masked.update(range(at, at + size))
-        name = module.target_name(f)
-        if size != 4:
-            unchecked.append(f"+{at:#x}: {f.kind()} field to {name}")
-            continue
-        field = struct.unpack_from("<i", seg.data, f.off)[0] + f.disp
-        orig = struct.unpack_from("<I", image, addr + at)[0]
-        points_at = (addr + at + 4 + orig) & 0xffffffff if f.self_rel else orig
-        method = f.target[0] & 3
-        if method == 2:
-            base = address_of(name, table)
-            if base is None:
-                unchecked.append(f"+{at:#x}: no address for {name} (original: {points_at:#x})")
-            elif (base + field) & 0xffffffff != points_at:
-                bad.append(f"+{at:#x}: {name}{field:+#x} is {base + field:#x}, original {points_at:#x}")
-        elif method == 0 and f.target[1] == seg_index and not f.self_rel and not start <= field < end \
-                and points_at in tables:
-            why = same_table(module, seg_index, field, start, end, addr, points_at, image, tables)
-            if why:
-                bad.append(f"+{at:#x}: jump table at {points_at:#x}: {why}")
-        elif method == 0 and f.target[1] == seg_index and start <= field < start + len(ours):
-            if addr + field - start != points_at:      # a table or label of this function
-                bad.append(f"+{at:#x}: local target {addr + field - start:#x}, original {points_at:#x}")
-        elif method == 0 and not f.self_rel and name in ("seg:CONST", "seg:CONST2") \
-                and (width := constant_width(image, addr, len(ours), at, points_at)):
-            # The compiler's own constant has no address of ours: its value is checked.
-            mine = bytes(module.segments[f.target[1]].data[field:field + width])
-            original = bytes(image[points_at:points_at + width])
-            if len(mine) != width or mine != original:
-                bad.append(f"+{at:#x}: constant {mine.hex()}, original {original.hex()} at {points_at:#x}")
-        else:
-            unchecked.append(f"+{at:#x}: {name}+{field:#x} (original: {points_at:#x})")
+        fixups.append((f, f.off - start))
+        masked.update(range(f.off - start, f.off - start + f.size()))
+
+    def verify(oats):
+        """Each linker field against the original's at the place oats gives
+        for it (the same offset unless the instructions were paired)."""
+        bad, unchecked = [], []
+        for f, at in fixups:
+            oat, size = oats.get(at, at), f.size()
+            name = module.target_name(f)
+            if size != 4:
+                unchecked.append(f"+{at:#x}: {f.kind()} field to {name}")
+                continue
+            field = struct.unpack_from("<i", seg.data, f.off)[0] + f.disp
+            orig = struct.unpack_from("<I", image, addr + oat)[0]
+            points_at = (addr + oat + 4 + orig) & 0xffffffff if f.self_rel else orig
+            method = f.target[0] & 3
+            if method == 2:
+                base = address_of(name, table)
+                if base is None:
+                    unchecked.append(f"+{at:#x}: no address for {name} (original: {points_at:#x})")
+                elif (base + field) & 0xffffffff != points_at:
+                    bad.append(f"+{at:#x}: {name}{field:+#x} is {base + field:#x}, original {points_at:#x}")
+            elif method == 0 and f.target[1] == seg_index and not f.self_rel and not start <= field < end \
+                    and points_at in tables:
+                why = same_table(module, seg_index, field, start, end, addr, points_at, image, tables)
+                if why:
+                    bad.append(f"+{at:#x}: jump table at {points_at:#x}: {why}")
+            elif method == 0 and f.target[1] == seg_index and start <= field < start + len(ours):
+                if addr + field - start != points_at:      # a table or label of this function
+                    bad.append(f"+{at:#x}: local target {addr + field - start:#x}, original {points_at:#x}")
+            elif method == 0 and not f.self_rel and name in ("seg:CONST", "seg:CONST2") \
+                    and (width := constant_width(image, addr, len(ours), oat, points_at)):
+                # The compiler's own constant has no address of ours: its value is checked.
+                mine = bytes(module.segments[f.target[1]].data[field:field + width])
+                original = bytes(image[points_at:points_at + width])
+                if len(mine) != width or mine != original:
+                    bad.append(f"+{at:#x}: constant {mine.hex()}, original {original.hex()} at {points_at:#x}")
+            else:
+                unchecked.append(f"+{at:#x}: {name}+{field:#x} (original: {points_at:#x})")
+        return bad, unchecked
+
+    bad, unchecked = verify({})
     differing = [i for i in range(len(ours))
                  if i not in masked and (i >= len(theirs) or ours[i] != theirs[i])]
+    shaped = None
     if differing or bad:
         status = "DIFF"
+        if span is not None and len(theirs) == len(ours) \
+                and (len(ours) == span or (len(ours) < span and only_filler(image[addr + len(ours):addr + span]))):
+            pairs = paired_fields(ours, theirs)
+            if pairs is not None:
+                bad2, unchecked2 = verify(pairs)
+                if not bad2:
+                    shaped = shape_equal(ours, theirs, masked)
+                    if shaped[0] is None:
+                        status, unchecked = "SHAPE", unchecked2
+                        bad = []
     elif span is None:
         status = "UNVERIFIED"
         unchecked.append("the code map has no routine at this address: length not checked")
@@ -470,8 +577,11 @@ def compare(module, seg_index, start, end, addr, span, image, table, tables, sha
         status = "LENGTH"
     else:
         status = "UNVERIFIED" if unchecked else "MATCH"
-    return {"status": status, "size": len(ours), "original_size": span, "differing": len(differing),
-            "bad_refs": bad, "unchecked": unchecked, "code": ours}
+    result = {"status": status, "size": len(ours), "original_size": span, "differing": len(differing),
+              "bad_refs": bad, "unchecked": unchecked, "code": ours}
+    if status == "SHAPE":
+        result["registers_consistent"] = shaped[1]
+    return result
 
 
 def code_segments(modules):

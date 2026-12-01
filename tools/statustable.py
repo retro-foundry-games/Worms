@@ -34,7 +34,8 @@ def table(units):
             sys.exit(f"{r['name']}: not a game function of the code map, or reconstructed twice")
         status[r["address"]] = r["status"]
     groups = {key: [a for a, s in status.items() if s in wanted] for key, wanted in
-              (("match", {"MATCH"}), ("unverified", {"UNVERIFIED"}), ("differ", {"DIFF", "LENGTH"}))}
+              (("match", {"MATCH"}), ("unverified", {"UNVERIFIED"}), ("shape", {"SHAPE"}),
+               ("differ", {"DIFF", "LENGTH"}))}
     groups["none"] = [a for a in game if a not in status]
     total_bytes = sum(game.values())
 
@@ -51,6 +52,7 @@ def table(units):
         row("Game functions in total (runtime library excluded)", list(game)),
         row("Byte-matched (identical to the original)", groups["match"]),
         row("Bytes agree, some references unchecked", groups["unverified"]),
+        row("Same shape and size, registers or frame slots differ", groups["shape"]),
         row("Reconstructed, not matched", groups["differ"]),
         row("Not reconstructed yet", groups["none"]),
         "",
