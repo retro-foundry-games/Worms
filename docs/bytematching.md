@@ -75,6 +75,18 @@ function is `MATCH`: the result names it in `relies_on`.
   only. The order of the statements and of the values' computation stays in
   C; a macro is added only where a difference is shown to remain without it.
   A `MATCH` that uses one is counted apart from those of plain C.
+  **Widened by the user's decision of 2026-12-02** ("all of these are candidates
+  for inline assembly macros"), for the functions that still do not match: a
+  macro may also give a short instruction sequence, of one statement's worth
+  and a few instructions at most, that C and the intrinsics are shown not to
+  give, even when it computes (an `lea`, a load of a constant, one combine of
+  two values). It names no game variable (an I/O port number's load apart), is
+  given its operands by `parm`, `value` and `modify` so that the allocator
+  still places them, covers no function body, loop, call or branch, and a
+  function that is mostly macros does not qualify; the statements and the
+  order of the values stay C. Each is documented in `asm.h` with the test that
+  shows the C form does not give it. A `SHAPE` or `MATCH` that uses one is
+  counted apart.
 - **Three forms the project allows,** each only where the whole function
   reaches `MATCH` with it, and each counted apart. A comparison written
   negated, `!(a == b)` or `!(a <= b)`, meaning what the plain one means; not
