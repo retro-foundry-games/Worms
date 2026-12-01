@@ -95,19 +95,6 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **15 matches depend on a function left out of its file.** Its C does not
-  match, so it is compiled apart and only declared where it belongs:
-  `0x114847` (`unit_114847.c`) gives 14 in `unit_11041d.c`, as in its place it
-  moves the shared epilogue; `0x12a0c2` (`unit_12a0c2.c`) gives `0x1345ae`.
-  These show their own code, not that the whole file compiles to the
-  original's bytes (`docs/units.md`).
-- **15 matches rely on a jump's offset instead of its distance:** the jump
-  lands at the original's offset in the original's function, but code in
-  between still has another length, so the distance differs. Each counts only
-  while the function it lands in matches (`docs/bytematching.md`):
-  `0x11267e`, `0x114f76`, `0x11b1ae`, `0x11e77f`, `0x120f49`, `0x122701`, `0x1239dd`,
-  `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`, `0x1304ea`, `0x130fef`,
-  `0x131f32` and `0x1339da`.
 - **12 routines are C with assembly macros** (inferred): the timer, seven of
   the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
   `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
