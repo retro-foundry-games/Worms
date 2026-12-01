@@ -3059,13 +3059,10 @@ void sub_11561e(void)
     }
 
 /* 0x1157b1: once the mouse has been still for a while, points the view at the
- * middle of what is moving. The four bounds take other registers, ours reduces
- * the one-element loop to a constant offset where the original multiplies the
- * index at each access, and its exits through 0x111478 reach another copy of
- * the epilogue. */
+ * middle of what is moving. */
 void sub_1157b1(void)
 {
-    int left, right, top, bottom;
+    int top, left, bottom, right;
     int i;
     int moving;
 
@@ -3090,14 +3087,16 @@ void sub_1157b1(void)
         if (dat_33706a.field_04d8[i].field_18 != 0 && moving)
             BOUND(dat_33706a.field_04d8[i].field_18, dat_33706a.field_04d8[i].field_1c)
     }
-    for (i = 0; i < 1; i++) {
-        if (dat_33706a.field_1768[i].field_00 != 0)
-            BOUND(dat_33706a.field_1768[i].field_00, dat_33706a.field_1768[i].field_04)
-    }
+    i = 0;
+    if (dat_33706a.field_1768[i].field_00 != 0)
+        BOUND(dat_33706a.field_1768[i].field_00, dat_33706a.field_1768[i].field_04)
     for (i = 0; i < 24; i++) {
         if (dat_33706a.field_0118[i].field_00 != 0) {
-            moving = (abs(dat_33706a.field_0118[i].field_10) & ~0x1ff) != 0
-                || (abs(dat_33706a.field_0118[i].field_14) & ~0x1ff) != 0;
+            if ((abs(dat_33706a.field_0118[i].field_10) & ~0x1ff) != 0
+                || (abs(dat_33706a.field_0118[i].field_14) & ~0x1ff) != 0)
+                moving = 1;
+            else
+                moving = 0;
             if (moving || dat_33706a.field_0118[i].field_24 > 0) {
                 if (dat_33706a.field_0118[i].field_24 == 0)
                     dat_33706a.field_0118[i].field_24 = 7;
