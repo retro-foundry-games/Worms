@@ -752,23 +752,20 @@ void __interrupt __far sub_13a900(void)
 }
 
 /* 0x13aa0a: takes the interrupt dat_37bbcc for 0x13a900, keeping the old
- * handler, and unmasks its line, and line 2 if the vector is 0x70 or more.
- * Differs from the start: the original works the line's bit out around the two
- * calls, in ESI, which it saves; ours does after reading the port, in EDX. A
- * local for 1 << (dat_37bbcc & 7) set ahead of the calls gives that, but then
- * 0xb6db is stored through ECX, a byte longer than the original's store of the
- * constant. That matches with dat_37bbb8 and dat_37bbbc volatile, which is not
- * shown: only 0x13a900, and this ahead of installing it, were found to name
- * them. */
+ * handler, and unmasks its line, and line 2 if the vector is 0x70 or more. */
 void sub_13aa0a(void)
 {
+    int mask;
+
     dat_37bc00 = 0;
     dat_37bbbc = 0;
     dat_37bbb8 = 0xb6db;
+    /* Worked out ahead of the two calls, which the match needs. */
+    mask = (1 << (dat_37bbcc & 7)) ^ 0xff;
     dat_37bc40 = _dos_getvect(dat_37bbcc);
     _dos_setvect(dat_37bbcc, sub_13a900);
     dat_37bbb0 = inp(dat_37bbd4);
-    outp(dat_37bbd4, dat_37bbb0 & ((1 << (dat_37bbcc & 7)) ^ 0xff));
+    outp(dat_37bbd4, dat_37bbb0 & mask);
     if (dat_37bbcc >= 0x70) {
         dat_37bbac = inp(0x21);
         outp(0x21, dat_37bbac & 0xfb);

@@ -43,8 +43,10 @@ function is `MATCH`: the result names it in `relies_on`.
   memory and reloads), as the second buffer's positions beside them are by
   the rule. **One more, by the user's approval:** the pointer `packet` in
   0x13d8f9 is `volatile netbuffer_t *`, for a buffer the driver reads but,
-  for these fields, does not write; the match is counted apart. They extend to
-  no other variable. No subscript runs past its
+  for these fields, does not write; the match is counted apart. **And by the
+  user's approval,** `dat_37bbb8` and `dat_37bbbc` are `volatile`, for the
+  match of 0x13aa0a: 0x13a900 and 0x13aa0a share them, but the accesses found
+  do not show it as this rule asks. They extend to no other variable. No subscript runs past its
   declared bounds: if one would match, the declared type is suspect, so
   change it and rematch every unit. A function that does not match stays as
   readable, correct C, with the closest form kept and a comment saying what
@@ -87,6 +89,10 @@ function is `MATCH`: the result names it in `relies_on`.
   the loop written `i = 0; while (i < 7) { ...; i++; }` and `y` set in a
   statement of its own, 0x12261c matches too. Those are counted apart. It
   extends to no other code.
+- **One test written out,** by the user's approval: the fourth `SOLID` test of
+  0x133b27, with its row index cast to `uint32_t` (the row is above 0 there,
+  so the value is the same). Both the second spelling and the cast are there
+  for the bytes. The match is counted apart. It extends to no other test.
 - **Behaviour first.** A form that is nearer in bytes and does something else
   is wrong.
 - **Nothing of the game's content in source**: no string tables, palettes,

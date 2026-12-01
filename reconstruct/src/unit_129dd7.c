@@ -4301,11 +4301,7 @@ void sub_1339da(void)
  * a sound if field_1b06 is 0, which is then set to 50: if x, y + 1 is solid, x,
  * y - 15 is not, and x + dx or x + dx / 2, 4 above, is; or if x, y + 8 is not
  * solid and field_14 is 0. Else, with land above 0 and x, y + 1 solid, it
- * stands there, at y. Differs: 1069 bytes for 1063. Ours has a frame of 16
- * bytes for 12, with its slots 4 further up, so that the accesses at [ESP] in
- * the original are longer in ours; the fourth SOLID test computes the cell's
- * column ahead of its row, where the original computes the row first, and the
- * third test's registers and the extra slot follow from that. */
+ * stands there, at y. */
 void sub_133b27(int x, int y, int dx, int land)
 {
     int i = 0;
@@ -4313,7 +4309,13 @@ void sub_133b27(int x, int y, int dx, int land)
     dat_33706a.field_1864 = (1 << dat_33706a.field_1876) ^ 0xffff;
     if (y > 0) {
         if ((SOLID(x, y + 1) && !SOLID(x, y - 15)
-             && (SOLID(x + dx, y - 4) || SOLID(x + dx / 2, y - 4)))
+             && (SOLID(x + dx, y - 4)
+                 /* SOLID(x + dx / 2, y - 4), written out with its row cast
+                  * by the user's approval: the match needs both. */
+                 || ((y - 4) > 0 && (uint32_t)(x + dx / 2) < 960
+                     && ((dat_2addb0[(y - 4) * 960 + (x + dx / 2)] != 128)
+                         | (dat_196350[(uint32_t)((y - 4) / 2)][(x + dx / 2) / 2]
+                            & dat_33706a.field_1864)))))
             || (!SOLID(x, y + 8) && dat_33706a.field_1768[i].field_14 == 0)) {
             dat_33706a.field_1768[i].field_08 = 0x251;
             dat_33706a.field_1768[i].field_0c = -0x500;
