@@ -983,26 +983,24 @@ void sub_11994a(void)
 
 /* 0x11a21b: writes the team's stock of the chosen weapon into its line: "(0)",
  * nothing for no end of it, "(-)" while its reinforcement is still to come, or
- * the number, "+" above 9. It ends in a jump to the epilogue in 0x118413. The
- * original adds the weapon to the team's row before scaling and allocates
- * differently. */
+ * the number, "+" above 9. It ends in a jump to the epilogue in 0x118413. */
 void sub_11a21b(char *text)
 {
-    int count;
+    int count, row;
 
+    row = dat_33706a.field_187a * 22;
     text += dat_16e08c[dat_33706a.field_197e];
-    count = dat_33706a.field_1208[dat_33706a.field_187a * 22 + dat_33706a.field_197e];
-    if (count == 0) {
-        text[0] = '(';
-        text[1] = '0';
-        text[2] = ')';
-    } else if (count == -1) {
-        text[0] = ' ';
-        text[1] = ' ';
-        text[2] = ' ';
+    if (dat_33706a.field_1208[row + dat_33706a.field_197e] == 0) {
+        *text++ = '(';
+        *text++ = '0';
+        *text = ')';
+    } else if (dat_33706a.field_1208[row + dat_33706a.field_197e] == -1) {
+        *text++ = ' ';
+        *text++ = ' ';
+        *text = ' ';
     } else {
         *text++ = '(';
-        count = dat_33706a.field_1208[dat_33706a.field_187a * 22 + dat_33706a.field_197e];
+        count = dat_33706a.field_1208[row + dat_33706a.field_197e];
         if ((dat_33706a.field_197e == 10
              && dat_171b6c * dat_16dcd3 > dat_33706a.field_1b42)
             || (dat_33706a.field_197e == 11
