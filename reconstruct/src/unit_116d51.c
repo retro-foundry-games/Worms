@@ -310,11 +310,10 @@ void sub_117a77(const uint8_t *src, uint8_t *dst, int x, int y, int width,
 }
 
 /* 0x117cb7: bounds the zoom to 1/65536 to 2 and puts the view's corner around
- * its target, inside the 960x400 landscape. The original saves ESI and EDI too,
- * allocates differently and ends in a jump to the epilogue in 0x117e20. */
+ * its target, inside the 960x400 landscape. */
 void sub_117cb7(void)
 {
-    int x, y;
+    int x, y, mid_x, mid_y, right, bottom;
 
     if (dat_33706a.field_1b1e < 1)
         dat_33706a.field_1b1e = 1;
@@ -322,15 +321,19 @@ void sub_117cb7(void)
         dat_33706a.field_1b1e = 0x20000;
     x = dat_33706a.field_1b32 / 4 + dat_33706a.field_196e / 512;
     y = dat_33706a.field_1b36 / 4 + dat_33706a.field_196a / 512;
-    x += 160 - (dat_33706a.field_1b1e * 160 >> 16);
-    y += 84 - (dat_33706a.field_1b1e * 84 >> 16);
+    mid_x = x + 160;
+    mid_y = y + 84;
+    x = mid_x - (dat_33706a.field_1b1e * 160 >> 16);
+    y = mid_y - (dat_33706a.field_1b1e * 84 >> 16);
     if (x < 0)
         x = 0;
     if (y < 0)
         y = 0;
-    if (x + (dat_33706a.field_1b1e * 320 >> 16) > 959)
+    right = x + (dat_33706a.field_1b1e * 320 >> 16);
+    bottom = y + (dat_33706a.field_1b1e * 168 >> 16);
+    if (right > 959)
         x = 958 - (dat_33706a.field_1b1e * 320 >> 16);
-    if (y + (dat_33706a.field_1b1e * 168 >> 16) > 399)
+    if (bottom > 399)
         y = 398 - (dat_33706a.field_1b1e * 168 >> 16);
     dat_33706a.field_1b22 = x;
     dat_33706a.field_1b26 = y;
