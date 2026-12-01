@@ -386,7 +386,9 @@ void sub_110456(void)
     }
 }
 
-/* 0x110477: store order and values agree, but the constant registers differ. */
+/* 0x110477: stores the same values at the same addresses as the original.
+ * Differs: the order of some stores and the registers that hold the constants;
+ * 1322 bytes for 1319. */
 void sub_110477(void)
 {
     sub_110456();
@@ -1071,8 +1073,9 @@ void sub_111989(char *text, uint8_t *unused, int n, int time)
     dat_16f364.field_04++;
 }
 
-/* 0x1119dd: shows the oldest queued message. Queue and rendering locals use
- * different registers and stack slots. */
+/* 0x1119dd: shows the oldest queued message. Differs: queue and rendering
+ * locals use other registers and stack slots; ours has a frame of 16 bytes for
+ * 20 and is 577 bytes for 639. */
 void sub_1119dd(void)
 {
     char *text;
@@ -2583,9 +2586,9 @@ void sub_1146e1(void)
     dat_16dd73 = 0;
 }
 
-/* 0x114737: opens the weapon panel, or closes it. Store scheduling and register
- * allocation differ, and this build keeps the unit's shared epilogue here
- * where the original jumps to 0x111478. */
+/* 0x114737: opens the weapon panel, or closes it. Differs: store scheduling and
+ * register allocation. It ends in a jump into an earlier routine, to 0x111478
+ * in the original, at another distance in ours. */
 void sub_114737(void)
 {
     if (dat_16dd43 == 0) {
@@ -2624,8 +2627,10 @@ void sub_114817(void)
     dat_16dd4b = 176;
 }
 
-/* 0x114847: takes the entry under the cursor, if it may be taken. Ours saves
- * ESI and EBP besides and has `icon` and `weapon` in other registers. */
+/* 0x114847: takes the entry under the cursor, if it may be taken. Differs: ours
+ * saves ESI and EBP besides, has `icon` and `weapon` in other registers, and
+ * ends in a jump back into 0x114737's end where the original has an epilogue of
+ * its own. */
 void sub_114847(void)
 {
     int icon;

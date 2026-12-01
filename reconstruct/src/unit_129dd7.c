@@ -727,9 +727,9 @@ void sub_12ae82(int x, int y, int dx, int dy)
  * that is solid. Returns 0 at once if the destination is above line 8 or below
  * line 400, or is the start. Differs: the original keeps the destination in
  * EBP and EAX where ours goes through the stack, puts dx and dy in each
- * other's slots, builds the step in its slot, not in EAX, and rotates the
- * loops, with the test at the bottom. It ends in a jump to the pops of
- * 0x12a65c. */
+ * other's slots, builds the step in its slot, not in EAX, and tests its loops
+ * at the top, where ours rotates them, with the test at the bottom. It ends in
+ * a jump to the pops of 0x12a65c. */
 int sub_12b02a(int *x, int *y, int old_x, int old_y, int *out1, int *out0)
 {
     int to_x, to_y, dx, dy, step, fixed;

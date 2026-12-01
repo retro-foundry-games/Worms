@@ -1712,8 +1712,9 @@ int sub_138d93(void)
  * it) or 0x1389af with divisor 2 (110) may be used; else 0x137437 picks one
  * for 100, or 800 and then 500, at which it stays, choose weapon 0x3d and
  * press space. Differs only in the jump table's first entry, which goes to
- * 0x138449 in 0x1383eb and in ours reaches a place 1 byte further. The judge
- * stops there and leaves the reference to the table of words unchecked;
+ * 0x138449 in 0x1383eb and in ours, with unmatched routines between of other
+ * lengths, does not reach it. The judge stops there and leaves the reference to
+ * the table of words unchecked;
  * compared apart, the 30 words and the other 30 entries are the original's. */
 void sub_138ecc(void)
 {

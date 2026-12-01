@@ -718,10 +718,10 @@ void sub_13a813(void)
  * through one load of each (mov al, ah), and reads dat_37bc0c without clearing
  * eax; it loads dat_37bbe8 ahead of the shift count and works the count out in
  * ECX. Ours loads the value first, works out the address and the count again
- * for the high bytes and ors the shift count in EAX. After the ports, the original turns dat_37bc4c
- * through AH where ours xors it in memory, and it loads dat_37bc00, increments
- * it in memory and adds to dat_37bbbc in memory, where ours goes through
- * registers; registers differ to the end. */
+ * for the high bytes and ors the shift count in EAX. After the ports, the
+ * original turns dat_37bc4c through AH where ours xors it in memory, and it
+ * loads dat_37bc00 and increments it in memory, where ours increments it in a
+ * register and stores it; registers differ to the end. */
 void __interrupt __far sub_13a900(void)
 {
     outp(dat_37bbf4, dat_37bbf0);
