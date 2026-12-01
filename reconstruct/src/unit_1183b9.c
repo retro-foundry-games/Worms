@@ -113,8 +113,7 @@ void sub_11849f(int worm)
     sub_11a30c(dat_16419e, worm, 50);
 }
 
-/* 0x11862a: aims the view at the current worm. Register allocation and the end
- * differ. */
+/* 0x11862a: aims the view at the current worm. */
 void sub_11862a(void)
 {
     dat_33706a.field_1b2a =
@@ -128,21 +127,21 @@ void sub_11862a(void)
     if (dat_33706a.field_1b2a > 0xa00)
         dat_33706a.field_1b2a = 0xa00;
     dat_33706a.field_04d8[dat_33706a.field_1876].field_34 = 0;
-    dat_33706a.field_1882 = 1;
-    dat_33706a.field_187e = 1;
     dat_33706a.field_1886 =
         dat_33706a.field_04d8[dat_33706a.field_1876].field_1c - 0x4000;
+    dat_33706a.field_1882 = 1;
+    dat_33706a.field_187e = 1;
     if (dat_33706a.field_198a != 0)
         dat_33706a.field_1872 = dat_33706a.field_18d2;
 }
 
 /* 0x11870d: sets the state up for a turn (inferred), keeping the weapon
- * chosen. The original saves EBP too and holds its constants in other
- * registers. */
+ * chosen. */
 void sub_11870d(void)
 {
     int weapon;
 
+    weapon = dat_33706a.field_197e;
     dat_33706a.field_1b46 = 0;
     dat_33706a.field_1b4a = 0;
     dat_172208 = 0;
@@ -150,7 +149,6 @@ void sub_11870d(void)
     dat_172228 = 0;
     dat_33706a.field_1b3e = 0;
     dat_16f6d0 = 0;
-    weapon = dat_33706a.field_197e;
     sub_114817();
     sub_112a5e();
     dat_33706a.field_197e = weapon;
@@ -195,12 +193,12 @@ void sub_11870d(void)
     dat_33706a.field_1976 = 4;
     dat_33706a.field_18de = 0;
     dat_33706a.field_1b3a = 0;
+    dat_33706a.field_18ce = 1;
+    dat_33706a.field_185c = 1;
     dat_33706a.field_199e = 0;
     dat_33706a.field_1a9e = 0;
     dat_33706a.field_1a02 = 0;
     dat_33706a.field_188a = 16;
-    dat_33706a.field_18ce = 1;
-    dat_33706a.field_185c = 1;
     sub_11825b();
     dat_33706a.field_1a86 = 0;
     sub_129dd7();
