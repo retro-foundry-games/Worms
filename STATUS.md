@@ -95,6 +95,13 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
+- **16 matches rely on a jump's offset instead of its distance:** the jump
+  lands at the original's offset in the original's function, but code in
+  between still has another length, so the distance differs. Each counts only
+  while the function it lands in matches (`docs/bytematching.md`):
+  `0x11267e`, `0x114f76`, `0x11b1ae`, `0x11e77f`, `0x120f49`, `0x122701`,
+  `0x1239dd`, `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`, `0x1304ea`,
+  `0x130fef`, `0x131f32`, `0x1339da` and `0x1345ae`.
 - **12 routines are C with assembly macros** (inferred): the timer, seven of
   the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
   `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
@@ -112,9 +119,8 @@ wrong prototype.
 - **One file is compiled with a stand-in for data we may not include:** the
   object of `unit_120417.c` starts with 102 bytes of the game's own values.
   `bytematch.py` puts as many placeholder bytes there, checking that they move
-  only offsets. 23 of the file's matches depend on this (inferred sound: they
-  appear for any placeholder that gives the same alignment, and for no other of
-  the lengths tried).
+  only offsets. Without them `0x12334b` is lost, and 22 more of the file's
+  matches would count only by their jumps' offsets.
 - **The runtime library** in `WRMS.EXE` is nearest to Watcom 10.0a. With library
   fixup fields masked (their targets are not checked), 10.0a's register
   convention libraries explain 98.1 % of `0x14a28a`-`0x153907`; 10.5 explains
