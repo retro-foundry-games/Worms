@@ -598,6 +598,9 @@ def compare(module, seg_index, start, end, addr, span, image, table, tables, sha
     if status == "SHAPE":
         result["registers_consistent"] = shaped[1]
         result["dropped"] = shaped[3]
+    elif shaped is not None and shaped[0] is not None:
+        result["shape_why"] = shaped[0]
+        result["dropped"] = shaped[3]
     return result
 
 
@@ -967,6 +970,11 @@ def main():
             print(f"{r['status']:10} {where:9} {r['name']:24} {detail}")
             for line in r.get("bad_refs", []) + r.get("unchecked", []):
                 print(f"             {line}")
+            if r["status"] == "SHAPE":
+                print(f"             shape: instructions left out (ours, original) {r['dropped']}; "
+                      f"one register renaming explains it: {r['registers_consistent']}")
+            elif r.get("shape_why"):
+                print(f"             not SHAPE: {r['shape_why']} (instructions left out: ours, original {r['dropped']})")
             if args.diff and r["status"] in ("DIFF", "LENGTH"):
                 a = listing(image[r["address"]:r["address"] + (r["original_size"] or r["size"])], r["address"])
                 b = listing(r["code"], r["address"])
