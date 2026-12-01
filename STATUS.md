@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **784** | 169,128 | 93.8% | 71.3% |
+| Byte-matched (identical to the original) | **785** | 169,694 | 93.9% | 71.6% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **38** | 26,541 | 4.5% | 11.2% |
+| Reconstructed, not matched | **37** | 25,975 | 4.4% | 11.0% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -102,10 +102,11 @@ wrong prototype.
   `0x11267e`, `0x114f76`, `0x122701`, `0x1239dd`, `0x125370`, `0x125f35`,
   `0x125ff1`, `0x12d03b`, `0x12feca`, `0x130989`, `0x131f32`, `0x1339da`,
   `0x1345ae` and `0x138bee`.
-- **4 matches use a form the project allows for it** (`docs/bytematching.md`,
-  Rules); neither form shows how the original was written. A comparison
+- **5 matches use a form the project allows for it** (`docs/bytematching.md`,
+  Rules); no such form shows how the original was written. A comparison
   written negated: `0x126256`, `0x12b335` and `0x13ea65`. `switch` cases each
-  with a body of its own though the bodies are the same: `0x11dddb`.
+  with a body of its own though the bodies are the same: `0x11dddb`. A store
+  repeated at once: `0x115e1e`.
 - **12 routines are C with assembly macros** (inferred): the timer, seven of
   the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
   `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
