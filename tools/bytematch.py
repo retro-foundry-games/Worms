@@ -210,11 +210,13 @@ def epilogue(code, at):
     return None
 
 
-def shared_jumps(module, seg_index, publics, start, end, addr, span, image, table, sizes):
+def shared_jumps(module, seg_index, publics, start, end, addr, span, image, table, sizes, relied):
     """Offsets, in the function, of the distances of its jumps and calls into
     another function that reach what the original's reach. The distance is right
     only when every function in between has the original's length. A call must
-    reach a function's start."""
+    reach a function's start. A jump that reaches neither a start nor an
+    identical exit, but the original's offset in the original's function, adds
+    that function to `relied`: it counts only while that function matches."""
     from capstone import Cs, CS_ARCH_X86, CS_MODE_32
     seg = module.segments[seg_index]
     relocated = {f.off for f in module.fixups if f.seg == seg_index}
@@ -243,6 +245,12 @@ def shared_jumps(module, seg_index, publics, start, end, addr, span, image, tabl
         else:
             a, b = epilogue(seg.data, target), epilogue(image, theirs)
             same = a is not None and a == b and not any(target + k in relocated for k in range(len(a)))
+            base = address_of(owner[1], table)
+            here = at + i.size - (1 if i.size == 2 else 4)
+            if not same and target - owner[0] == theirs - base \
+                    and bytes(seg.data[start + here:start + at + i.size]) != bytes(image[addr + here:addr + at + i.size]):
+                same = True
+                relied.add(base)
         if same:
             distance = 1 if i.size == 2 else 4         # what follows the opcode
             found.update(range(at + i.size - distance, at + i.size))
@@ -759,7 +767,7 @@ def check_unit(path, only, image, table, sizes):
             cuts = table_starts(module, si, publics)
             for k, (start, public) in enumerate(publics):
                 name = undecorate(public)
-                if only and name not in only or lead is not None and name == LEAD_NAME or name in placed:
+                if lead is not None and name == LEAD_NAME or name in placed:
                     continue
                 end = publics[k + 1][0] if k + 1 < len(publics) else seg.size
                 end = min([c for c in cuts if start < c < end] + [end])
@@ -767,15 +775,35 @@ def check_unit(path, only, image, table, sizes):
                 if addr is None or not worms.CODE_BASE <= addr < worms.CODE_END:
                     r = {"status": "ERROR", "why": f"no code address for {public}"}
                 else:
-                    shared = shared_jumps(module, si, publics, start, end, addr, sizes.get(addr), image, table, sizes)
+                    relied = set()
+                    shared = shared_jumps(module, si, publics, start, end, addr, sizes.get(addr), image, table, sizes,
+                                          relied)
                     r = compare(module, si, start, end, addr, sizes.get(addr), image, table, tables, shared)
                     if r["status"] in ("MATCH", "UNVERIFIED"):
                         wrong = wrong_reach(module, si, publics, start, start + r["size"], addr, image, table, sizes, shared)
                         if wrong:
                             r["status"], r["bad_refs"] = "DIFF", r["bad_refs"] + wrong
                     r["address"] = addr
+                    if relied:
+                        r["relies_on"] = sorted(relied)
                 results.append({"unit": str(path), "name": name, **r})
-    return results
+    require_targets(results)
+    return [r for r in results if not only or r["name"] in only]
+
+
+def require_targets(results):
+    """A jump accepted by its offset alone counts only while the function it
+    reaches is MATCH: demotes until no MATCH relies on another status."""
+    changed = True
+    while changed:
+        changed = False
+        matched = {r.get("address") for r in results if r["status"] == "MATCH"}
+        for r in results:
+            missing = [a for a in r.get("relies_on", []) if a not in matched]
+            if missing and r["status"] in ("MATCH", "UNVERIFIED"):
+                r["status"] = "DIFF"
+                r["bad_refs"] = r["bad_refs"] + [f"jump distance into {a:#x}, which does not match" for a in missing]
+                changed = True
 
 
 def all_units():
