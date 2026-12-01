@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **773** | 162,129 | 92.5% | 68.4% |
+| Byte-matched (identical to the original) | **774** | 162,869 | 92.6% | 68.7% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **49** | 33,540 | 5.9% | 14.1% |
+| Reconstructed, not matched | **48** | 32,800 | 5.7% | 13.8% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -16,7 +16,7 @@
 
 <!-- end of the generated table -->
 
-*Last updated 2026-11-30.*
+*Last updated 2026-12-01.*
 
 Reconstruction of **Worms** (Team17, 1995) from `game/BIN/WRMS.EXE`, as a
 hybrid native runner.
