@@ -596,17 +596,21 @@ void sub_110477(void)
     dat_33706a.field_1b42 = 0;
 }
 
-/* 0x11099e: the arithmetic agrees, but our compiler reuses EDX where the
- * original uses ECX and ESI for the second and third input bytes. */
+/* 0x11099e: clears the first byte of each of 176 four-byte entries and scales
+ * the other three by 3/4. */
 void sub_11099e(void)
 {
     int i;
+    int r, g, b;
 
     for (i = 0; i < 0x2c0; i += 4) {
+        r = dat_3350b0[i + 1];
+        g = dat_3350b0[i + 2];
+        b = dat_3350b0[i + 3];
         dat_3350b0[i] = 0;
-        dat_3350b0[i + 1] = dat_3350b0[i + 1] * 192 / 256;
-        dat_3350b0[i + 2] = dat_3350b0[i + 2] * 192 / 256;
-        dat_3350b0[i + 3] = dat_3350b0[i + 3] * 192 / 256;
+        dat_3350b0[i + 1] = r * 192 / 256;
+        dat_3350b0[i + 2] = g * 192 / 256;
+        dat_3350b0[i + 3] = b * 192 / 256;
     }
 }
 

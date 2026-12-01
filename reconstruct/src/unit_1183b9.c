@@ -3236,12 +3236,10 @@ int sub_11ef72(int worm, int n)
  * table at 0x16e1dc numbered by its weapon, at field_50 times its speed. At
  * its first frame the worm's position is taken over, and there or when the
  * worm has turned 0x12a346 is asked about it. Returns the frame. n is not
- * read: the caller passes 0, having chosen this over 0x11ef72 for it. The
- * original keeps worm * 0xac in ESI at first and holds other values in other
- * registers throughout. */
+ * read: the caller passes 0, having chosen this over 0x11ef72 for it. */
 int sub_11f2dd(int worm, int n)
 {
-    int weapon, frame, x, out0, out1;
+    int weapon, frame, x, y, out0, out1, direction;
 
     weapon = dat_33706a.field_04d8[worm].field_48;
     dat_33706a.field_04d8[worm].field_00 +=
@@ -3265,9 +3263,10 @@ int sub_11f2dd(int worm, int n)
         || dat_33706a.field_04d8[worm].field_30
             != dat_33706a.field_04d8[worm].field_34) {
         x = dat_33706a.field_04d8[worm].field_18 / 512;
+        y = dat_33706a.field_04d8[worm].field_1c / 512;
+        direction = dat_33706a.field_04d8[worm].field_30;
         dat_33706a.field_04d8[worm].field_2c =
-            sub_12a346(worm, x, dat_33706a.field_04d8[worm].field_1c / 512,
-                       &out0, &out1, dat_33706a.field_04d8[worm].field_30);
+            sub_12a346(worm, x, y, &out0, &out1, direction);
     }
     frame = dat_33706a.field_04d8[worm].field_00 / 16;
     dat_33706a.field_04d8[worm].field_9c = dat_16e1dc[weapon].field_0c;
