@@ -555,9 +555,8 @@ and `asm_popf` (docs/bytematching.md, Rules). The DSP's wait and write load
 their ports, dat_37bc14 and dat_37bc0c, inside: the original sets AH, or keeps
 the byte read, before it loads the port, which 10.0a does not with the port
 as a parameter. `asm_out` loads its port ahead of the value, where `outp`
-loads the value first. 0x13a0d5, 0x13a138, 0x13a500 and 0x13aa9a match.
-0x13a594 differs in one byte, the count's low byte moved to BL where ours
-moves the whole count to EBX. 0x13a207 stores a 0 through ESI, ours through
+loads the value first. 0x13a0d5, 0x13a138, 0x13a500, 0x13a594 and 0x13aa9a
+match. 0x13a207 stores a 0 through ESI, ours through
 ECX, two bytes shorter. 0x13adca loads each `out`'s port before its value, as
 0x13a900 does, sends two bytes through one load (`mov al, ah`) and reads
 dat_37bc0c without clearing EAX; with macros for those it differs only in

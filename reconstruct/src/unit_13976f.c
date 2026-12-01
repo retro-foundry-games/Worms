@@ -190,16 +190,12 @@ int sub_13995a(int address)
 }
 
 /* 0x139997: copies bytes to the card's memory from address on, writing the
- * high part of the address only when the low 16 bits wrap. Differs in
- * registers: the original keeps from in EBP, steps a copy of it in EBX at the
- * end of the loop and counts in ESI, where ours keeps it in ESI and counts in
- * EBX, so the registers saved differ too. The fourth parameter is not read:
- * 0x13b7db passes dat_17270c in ECX, which the original changes without
- * saving. With from[i] for *from++, ours differs only before the first call,
- * in the registers and order that compute high. */
+ * high part of the address only when the low 16 bits wrap. The fourth
+ * parameter is not read: 0x13b7db passes dat_17270c in ECX, which the
+ * original changes without saving. */
 void sub_139997(const uint8_t *from, int bytes, int address, int unused)
 {
-    int i, low, high;
+    int i, low, high, value;
 
     high = (address >> 16) & 0xff;
     low = address & 0xffff;
@@ -208,7 +204,8 @@ void sub_139997(const uint8_t *from, int bytes, int address, int unused)
     outp(dat_37bc34, 0x43);
     for (i = 0; i < bytes; i++) {
         outpw(dat_37bc28, low);
-        outp(dat_37bc30, *from++);
+        value = from[i];
+        outp(dat_37bc30, value);
         low++;
         if (low > 0xffff) {
             outp(dat_37bc34, 0x44);
@@ -617,12 +614,11 @@ int sub_13a591(void)
  * for version 3 or 4: for 4, 8-bit auto-initialised output in stereo (0xc6,
  * mode 0x20); for 2 or later the block's size (0x48) and auto-initialised
  * output (0x1c), at high speed (0x90) from 23000 on; before 2, single-cycle
- * output (0x14), at high speed (0x48, 0x91) from 23000 on. Differs in one
- * byte: the original moves the count's low byte to BL (mov bl, al), ours the
- * whole count to EBX. */
+ * output (0x14), at high speed (0x48, 0x91) from 23000 on. */
 void sub_13a594(void)
 {
-    int rate, count, high, low;
+    int rate, count, high;
+    uint8_t low;
 
     rate = dat_172778;
     if (dat_37bc04 || dat_37bc20) {
@@ -630,8 +626,7 @@ void sub_13a594(void)
     } else {
         count = dat_37bbe8;
     }
-    count--;
-    low = count;
+    low = --count;
     high = count >> 8;
     if (dat_37bc20) {
         asm_dsp_write(0xc6);
