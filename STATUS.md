@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **791** | 170,976 | 94.6% | 72.1% |
+| Byte-matched (identical to the original) | **792** | 171,060 | 94.7% | 72.1% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **31** | 24,693 | 3.7% | 10.4% |
+| Reconstructed, not matched | **30** | 24,609 | 3.6% | 10.4% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -106,9 +106,9 @@ wrong prototype.
   written negated: `0x126256`, `0x12b335` and `0x13ea65`. `switch` cases each
   with a body of its own though the bodies are the same: `0x11dddb`. A store
   repeated at once: `0x115e1e`.
-- **5 matches need a conditional that does nothing** in another function,
-  `(i == 6 ? 6 : i)` in `0x12261c`, which does not match itself:
-  `0x12128d`, `0x122aa6`, `0x1238e2`, `0x124127` and `0x124300`.
+- **6 matches need a conditional that does nothing,** `(i == 6 ? 6 : i)` in
+  `0x12261c`: `0x12261c` itself, and `0x12128d`, `0x122aa6`, `0x1238e2`,
+  `0x124127` and `0x124300`, which share its end.
 - **12 routines are C with assembly macros** (inferred): the timer, seven of
   the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
   `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
