@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **759** | 155,961 | 90.8% | 65.8% |
+| Byte-matched (identical to the original) | **764** | 158,336 | 91.4% | 66.8% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **63** | 39,708 | 7.5% | 16.7% |
+| Reconstructed, not matched | **58** | 37,333 | 6.9% | 15.7% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -100,8 +100,8 @@ wrong prototype.
   between still has another length, so the distance differs. Each counts only
   while the function it lands in matches (`docs/bytematching.md`):
   `0x11267e`, `0x114f76`, `0x11b1ae`, `0x11e77f`, `0x120f49`, `0x122701`,
-  `0x1239dd`, `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`, `0x1304ea`,
-  `0x130fef`, `0x131f32`, `0x1339da`, `0x1345ae` and `0x138bee`.
+  `0x1239dd`, `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`, `0x12feca`,
+  `0x130989`, `0x131f32`, `0x1339da`, `0x1345ae` and `0x138bee`.
 - **12 routines are C with assembly macros** (inferred): the timer, seven of
   the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
   `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
