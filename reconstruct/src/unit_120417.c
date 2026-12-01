@@ -899,8 +899,7 @@ void sub_121194(void)
 
 /* 0x12128d: draws the page of the table. A team whose named[0] is 0 is shown
  * as the line at 0x160b55, and one with its bit in dat_3590a4 is highlighted.
- * The original ends in a jump to the last call in 0x122aa6; ours reaches the
- * copy that 0x12261c keeps. */
+ * It ends in a jump to the last call in 0x122aa6. */
 void sub_12128d(void)
 {
     int i, y, team;
@@ -1646,19 +1645,22 @@ void sub_122519(int line)
 }
 
 /* 0x12261c: draws the audio options: 7 lines. It ends in a jump to the last
- * call of 0x1220a0. Differs: the original loads the line's text after it has
- * computed y. */
+ * call of 0x1220a0. */
 void sub_12261c(void)
 {
-    int i;
+    int i, y;
 
     sub_127cb1();
     sub_1208f1(12, dat_161678);
     dat_3590ac = 0;
-    for (i = 0; i < 7; i++) {
+    i = 0;
+    while (i < 7) {
         sub_122519(i);
-        /* The conditional does nothing; other functions' matches need it. */
-        sub_120aa3(160, (i == 6 ? 6 : i) * 12 + 48, dat_171ec4[i]);
+        /* The conditional does nothing; this function's match and those of
+         * the functions sharing its end need it. */
+        y = (i == 6 ? 6 : i) * 12 + 48;
+        sub_120aa3(160, y, dat_171ec4[i]);
+        i++;
     }
     sub_120aa3(160, 144, dat_161611);
 }
@@ -1823,9 +1825,8 @@ void sub_122a31(int line)
     }
 }
 
-/* 0x122aa6: draws the screen with the three switches. Only the end differs:
- * the original makes its last call and jumps to the epilogue in 0x121069; ours
- * jumps to that call in 0x12261c. */
+/* 0x122aa6: draws the screen with the three switches. After its last call it
+ * jumps to the epilogue in 0x121069. */
 void sub_122aa6(void)
 {
     int y, i;
@@ -2445,9 +2446,8 @@ void sub_123755(int line)
     }
 }
 
-/* 0x1238e2: draws the first page of the game options. Only the end differs:
- * the original jumps to 0x122b04, in 0x122aa6; ours to the same last call,
- * which it keeps in 0x12261c. */
+/* 0x1238e2: draws the first page of the game options. It ends in a jump to
+ * 0x122b04, in 0x122aa6. */
 void sub_1238e2(void)
 {
     int i, y;
@@ -2818,9 +2818,8 @@ void sub_124011(int line)
     }
 }
 
-/* 0x124127: draws the third page of the game options. Only the end differs:
- * the original jumps to 0x122aff, in 0x122aa6; ours to the same code, which it
- * keeps in 0x12261c. */
+/* 0x124127: draws the third page of the game options. It ends in a jump to
+ * 0x122aff, in 0x122aa6. */
 void sub_124127(void)
 {
     int i, y;
@@ -2899,9 +2898,8 @@ void sub_1241d5(void)
     }
 }
 
-/* 0x124300: draws the chosen mission's text and its password. Only the end
- * differs: the original jumps to 0x122b04, in 0x122aa6; ours to the same last
- * call, which it keeps in 0x12261c. */
+/* 0x124300: draws the chosen mission's text and its password. It ends in a
+ * jump to 0x122b04, in 0x122aa6. */
 void sub_124300(void)
 {
     int i, y;
