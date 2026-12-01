@@ -18,6 +18,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#include "asm.h"
 #include "worms.h"
 
 /* 0x1354cc: the whole square root of n, of -n below 0: bit by bit from bit 14
@@ -1547,14 +1548,18 @@ int sub_13865e(void)
 }
 
 /* 0x1388df: whether any of the 8 pixels on the diagonal from (x - 2, y - 2)
- * down and to the right is solid. Differs in that ours keeps y * 960 in a
- * register that it steps, where the original multiplies each time. */
+ * down and to the right is solid. The two starts are leas (asm.h). */
 int sub_1388df(int x, int y)
 {
-    int px, py, hit = 0;
+    int px, py, i, hit = 0;
 
-    for (px = x - 2, py = y - 2; py < y + 6 && !hit; px++, py++)
+    x = asm_lea_sub2(x);
+    y = asm_lea_sub2_edi(y);
+    for (i = 0; i < 8 && !hit; i++) {
+        py = y + i;
+        px = x + i;
         hit = SOLID(px, py);
+    }
     return hit;
 }
 

@@ -73,4 +73,17 @@ void asm_out_20(uint8_t value);
 uint8_t asm_rolb(uint8_t value);
 #pragma aux asm_rolb = "rol al,1" parm [al] value [al];
 
+/* lea ecx, [ebx - 2]: a value less 2 into a second register, the source
+ * kept. 10.0a compiles C's `v - 2` to a copy and `sub reg, 2`, in the
+ * variable's register or a new one; `lea` is its output only for a sum of two
+ * registers or a scaled one. Exact modify: lea alters no other register, and
+ * with the default list 10.0a moves a variable out of EAX. */
+int asm_lea_sub2(int value);
+#pragma aux asm_lea_sub2 = "lea ecx,[ebx-2]" parm [ebx] value [ecx] modify exact [ecx];
+
+/* lea edi, [edx - 2]: the same for a value in EDX into EDI. C gives this lea
+ * for the first of two such starts, not with the other one a macro's. */
+int asm_lea_sub2_edi(int value);
+#pragma aux asm_lea_sub2_edi = "lea edi,[edx-2]" parm [edx] value [edi] modify exact [edi];
+
 #endif
