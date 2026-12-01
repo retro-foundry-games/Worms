@@ -955,50 +955,50 @@ void sub_11138d(int n)
     dat_33706a.field_04d8[n].field_58 = digits;
 }
 
-/* 0x11147f: ours calls __STOSB for the fill where the original has a byte
- * loop, and the loops around it take other registers. */
+/* 0x11147f: measures the sixteen worm names and draws them on the name sheet. */
 void sub_11147f(void)
 {
-    const uint8_t *font;
-    uint8_t *dst;
     int n;
     int i;
-    int j;
+    int ch;
 
-    for (n = 0; n < 16; n++) {
+    n = 0;
+    while (n < 16) {
         for (i = 15; dat_16df3a[n][i] == ' '; i--)
             ;
         dat_33706a.field_04d8[n].field_54 = i + 1;
+        n++;
     }
-    for (i = 0; i < 7200; i++)
-        dat_1c8350[i] = 0x80;
-    for (n = 0; n < 16; n++) {
-        font = dat_2ac1f0 + n / 4 * 1776;
-        dst = dat_1c8350 + n / 3 * 3840 + n % 3 * 100;
-        for (j = 0; j < 16; j++)
-            sub_111245(dat_16df3a[n][j], dst + j * 5, font);
+    for (i = 0; i < 7200; )
+        dat_1c8350[i++] = 0x80;
+    n = 0;
+    while (n < 16) {
+        for (i = 0; i < 16; i++) {
+            ch = dat_16df3a[n][i];
+            sub_111245(ch, dat_1c8350 + n / 3 * 3840 + n % 3 * 100 + i * 5,
+                dat_2ac1f0 + n / 4 * 1776);
+        }
         if (dat_33706a.field_04d8[n].field_18 != 0)
             sub_11138d(n);
+        n++;
     }
 }
 
-/* 0x11158f: the original has a byte-fill loop where this build calls
- * __STOSB, and its loop registers differ. */
+/* 0x11158f: draws the four team names. */
 void sub_11158f(void)
 {
-    const uint8_t *font;
-    uint8_t *dst;
-    int i;
     int team;
-    int j;
+    int i;
+    int ch;
 
-    for (i = 0; i < 1920; i++)
-        dat_1cdd50[i] = 0x80;
+    i = 0;
+    while (i < 1920)
+        dat_1cdd50[i++] = 0x80;
     for (team = 0; team < 4; team++) {
-        font = dat_2ac1f0 + team * 1776;
-        dst = dat_1cdd50 + team * 80;
-        for (j = 0; j < 16; j++)
-            sub_111245(dat_16e03b[team][j], dst + j * 5, font);
+        for (i = 0; i < 16; i++) {
+            ch = dat_16e03b[team][i];
+            sub_111245(ch, dat_1cdd50 + team * 80 + i * 5, dat_2ac1f0 + team * 1776);
+        }
     }
 }
 
@@ -2355,8 +2355,8 @@ void sub_114080(void)
 }
 
 /* 0x1140ee: the screen between two rounds. Differs only in the distance of
- * its jumps to 0x11138d's pops, which move with the size of 0x11147f and
- * 0x11158f. */
+ * its jumps to 0x11138d's pops, which moves with the sizes of the unmatched
+ * functions between them. */
 void sub_1140ee(int seed)
 {
     int i;
