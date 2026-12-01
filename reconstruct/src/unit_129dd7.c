@@ -4304,8 +4304,9 @@ void sub_1339da(void)
  * solid and field_14 is 0. Else, with land above 0 and x, y + 1 solid, it
  * stands there, at y. Differs: 1069 bytes for 1063. Ours has a frame of 16
  * bytes for 12, with its slots 4 further up, so that the accesses at [ESP] in
- * the original are longer in ours; in the third and fourth SOLID tests it also
- * adds up the cell's and the pixel's address in another order. */
+ * the original are longer in ours; the fourth SOLID test computes the cell's
+ * column ahead of its row, where the original computes the row first, and the
+ * third test's registers and the extra slot follow from that. */
 void sub_133b27(int x, int y, int dx, int land)
 {
     int i = 0;
