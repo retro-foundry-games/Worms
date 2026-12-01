@@ -450,12 +450,12 @@ original's distance only if the lengths of everything between add up right.
 short), 0x12feca (3 long) and 0x13020c (1 short) cancelled; with 0x13020c and
 0x12f62b matched it is 1 byte off until 0x12feca ends, as the original does, in
 a jump into 0x12a0c2's `add esp, 0xc`. 0x12feca, 0x130989 and 0x133007 all end
-there and cannot match before 0x12a0c2 has its frame of 12 bytes.
+there; with 0x12a0c2's frame of 12 bytes 0x12feca and 0x130989 match.
 
 0x12a0c2 was compiled apart for a time, with which 0x1345ae's jumps into
 0x12e692's exit landed at the original's offset. It stands in its place again
 with no match lost: 0x1345ae counts by its jumps' offsets (`relies_on`,
-`docs/bytematching.md`). 0x12a0c2 does not match.
+`docs/bytematching.md`). 0x12a0c2 matches.
 
 ## The unit at 0x135490
 

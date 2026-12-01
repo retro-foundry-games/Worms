@@ -155,12 +155,12 @@ void sub_129ee3(int bit, const uint8_t *picture, int x, int y)
 
 /* 0x12a0c2: takes entry `bit`'s picture out of the cell map, if it is in it:
  * clears the bit in every cell under the 16x16 square at its place, clipped to
- * the landscape. Differs: the original keeps x on the stack and the height in
- * EAX, ours the height on the stack, and the cell loops' registers follow. */
+ * the landscape. */
 void sub_12a0c2(int bit)
 {
-    int i, j, x, y, width, height;
+    int i, j, x, y, right, bottom, width, height;
     uint16_t mask;
+    uint16_t *row;
 
     if (dat_1fce90[bit].used != 0) {
         x = dat_1fce90[bit].x;
@@ -181,9 +181,15 @@ void sub_12a0c2(int bit)
             width += x;
             x = 0;
         }
-        for (j = y / 2; j < (y + height - 1) / 2 + 1; j++) {
-            for (i = x / 2; i < (x + width - 1) / 2 + 1; i++)
-                dat_196350[j][i] &= mask;
+        bottom = (y + height - 1) / 2 + 1;
+        y /= 2;
+        right = (x + width - 1) / 2 + 1;
+        x /= 2;
+        row = dat_196350[y];
+        for (j = y; j < bottom; j++) {
+            for (i = x; i < right; i++)
+                row[i] &= mask;
+            row += 480;
         }
     }
 }
@@ -2691,9 +2697,7 @@ void sub_12fdeb(int n)
  * flags in dat_35b5b0 stay set. Then steps the entries of field_1794 in use,
  * with field_08 their age and field_0c their size: at 2 an entry pushes what
  * is near it and blasts the worms, at 5 it leaves its mark by its size, and
- * at 10 it ends. Differs: only the end. The original jumps to the add esp,
- * 0xc that ends 0x12a0c2; ours of that has a frame of 0x10, so this keeps its
- * own. */
+ * at 10 it ends. */
 void sub_12feca(void)
 {
     int i;
@@ -3013,9 +3017,7 @@ void sub_130914(void)
  * step, and at any step while it moves down faster than 100 or across faster
  * than 0x400. Any other goes off on touching: 54 with a radius of 55; else with
  * 45 and twice the current worm's field_70, if its team's field_0f98 has
- * field_04 set and dat_172228 is 0; else with 24. Differs only in its last
- * jump: the original's reaches 0x12a0c2's `add esp, 0xc`, which ours keeps in
- * 0x12feca while 0x12a0c2's frame is 16 bytes. */
+ * field_04 set and dat_172228 is 0; else with 24. */
 void sub_130989(void)
 {
     int i, x, strength, y;
@@ -3244,11 +3246,7 @@ void sub_131253(void)
  * width by height picture from the byte picture of sheet 736 on, put at
  * (x, y): 1 if a pixel of it that is not 128 lies, below line 0 and within the
  * 960 columns, on a landscape pixel that is not 128 or on a cell with any bit,
- * else 0. Differs: ours zero-extends the cell before loading it, where the
- * original masks it with 0xffff after, so ours is 7 bytes shorter; the two
- * squares are added the other way round, and the two offsets stepped at the
- * end of a row, the picture's and the landscape's, lie in each other's frame
- * slots. */
+ * else 0. */
 int sub_13131b(int width, int height, int picture, int x, int y)
 {
     int row, column, count;
@@ -3259,23 +3257,23 @@ int sub_13131b(int width, int height, int picture, int x, int y)
 
         dx = WORM.field_18 / 512 - x;
         dy = WORM.field_1c / 512 - y;
-        if (dx * dx + dy * dy > 200 * 200)
+        dx *= dx;
+        dx += dy * dy;
+        if (dx > 200 * 200)
             return 1;
     }
     dat_33706a.field_1864 = 0xffff;
     for (row = 0; row < height; row++) {
         for (column = 0; column < width; column++) {
             if (dat_201db0[736][picture + column] != 128
-                && y > 0 && (uint32_t)(x + column) < 960
-                && ((dat_2addb0[y * 960 + (x + column)] != 128)
-                    | dat_196350[y / 2][(x + column) / 2])) {
+                && SOLID(x + column, y)) {
                 count++;
                 column = width;
                 row = height;
             }
         }
-        y++;
         picture += 320;
+        y++;
     }
     return count;
 }
@@ -3852,17 +3850,19 @@ void sub_132537(void)
 /* 0x13262c: whether any of five points of the landscape on a diagonal is
  * solid, from 2 left of and 5 above (field_18e2, field_18e6) over 4 down to
  * the right. No call of it and no pointer to it was found, and the code map
- * does not list it. Differs: ours has x, y and the y to stop at in other
- * registers, and sets found to 0 sooner. */
+ * does not list it. */
 int sub_13262c(void)
 {
-    int i, x, y, found;
+    int i, x, y, found, px, py;
 
     found = 0;
     x = dat_33706a.field_18e2 / 4 - 2;
     y = dat_33706a.field_18e6 / 4 - 5;
-    for (i = 0; i < 5 && !found; i++)
-        found = SOLID(x + i, y + i);
+    for (i = 0; i < 5 && !found; i++) {
+        py = y + i;
+        px = x + i;
+        found = SOLID(px, py);
+    }
     return found;
 }
 
@@ -4087,8 +4087,8 @@ int sub_132e09(void)
  * Differs: 1927 bytes for 1932. Ours keeps the two angles, the point (x, y)
  * and values of the second half in other registers, loads the mask and the
  * cell in another order in some of the SOLID tests, orders some loads and
- * stores differently around the reads of dat_165caf, and ends in an epilogue
- * of its own where the original jumps to 0x12a1e3. */
+ * stores differently around the reads of dat_165caf. Its exits jump to
+ * 0x12a0c2's `add esp, 0xc`, as the original's, at another distance. */
 void sub_133007(void)
 {
     int length, angle, side, x, y, new_angle, old_angle, speed, frame;
@@ -4199,7 +4199,7 @@ void sub_133007(void)
  * (field_19a2, field_19a6), into the screen's 168 rows through the view
  * (field_1b22, field_1b26, field_1b1e), in colours 9 and 10 by turns. It does
  * so with field_193a set or field_193e at least 2, unless field_19a2 is 0.
- * Differs: 590 bytes for 583. Ours keeps the ends and dx and dy in other
+ * Differs: 593 bytes for 583. Ours keeps the ends and dx and dy in other
  * registers and stack slots, and rotates both loops, with the test at the
  * bottom where the original has it at the top. */
 void sub_133793(void)
