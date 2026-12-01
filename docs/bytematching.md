@@ -78,6 +78,11 @@ function is `MATCH`: the result names it in `relies_on`.
   repeated at once, the same value to the same object, which is neither
   `volatile` nor a device's; no other dead statement. None of them shows that
   the original was written so.
+- **One conditional that does nothing,** by the user's approval:
+  `(i == 6 ? 6 : i)` in 0x12261c. 0x12261c does not match with it either; it
+  gives that function's end the original's length and shape, and other
+  functions that share it match. Those are counted apart. It extends to no
+  other code.
 - **Behaviour first.** A form that is nearer in bytes and does something else
   is wrong.
 - **Nothing of the game's content in source**: no string tables, palettes,

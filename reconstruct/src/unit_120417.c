@@ -1645,11 +1645,9 @@ void sub_122519(int line)
     }
 }
 
-/* 0x12261c: draws the audio options: 7 lines. The original computes each
- * line's y from i behind a `cmp ecx, 6` whose result nothing uses, perhaps two
- * arms that came out alike; ours steps y instead. The original ends in a jump
- * to the last call of 0x1220a0; ours keeps its own last call, which 0x122aa6
- * and others use, and jumps to the epilogue. */
+/* 0x12261c: draws the audio options: 7 lines. It ends in a jump to the last
+ * call of 0x1220a0. Differs: the original loads the line's text after it has
+ * computed y. */
 void sub_12261c(void)
 {
     int i;
@@ -1659,7 +1657,8 @@ void sub_12261c(void)
     dat_3590ac = 0;
     for (i = 0; i < 7; i++) {
         sub_122519(i);
-        sub_120aa3(160, i * 12 + 48, dat_171ec4[i]);
+        /* The conditional does nothing; other functions' matches need it. */
+        sub_120aa3(160, (i == 6 ? 6 : i) * 12 + 48, dat_171ec4[i]);
     }
     sub_120aa3(160, 144, dat_161611);
 }
