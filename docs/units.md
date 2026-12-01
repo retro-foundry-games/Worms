@@ -29,10 +29,6 @@ grade is for the boundary ahead of the file.
 | `unit_13c675.c` | 0x13c675-0x13fd79 | `-ox` | proven different, after 0x13bc7d | 0x13bc7d and 0x13cc00 keep exits with 6 bytes in common; a `CONST` byte of padding at 0x161a87; 0x13cd6d's table at 1 modulo 4, as 0x13c675 |
 | `unit_13fd79.c` | 0x13fd79-0x1402c9 | `-ox` | proven different, after 0x13f8b9 and by 0x13fda5; put at 0x13fd79 | 0x13de64 and 0x13fda5 keep exits with 6 bytes in common, 0x13cc00 and 0x14013c 7 (joined, 0x14013c is lost); a `CONST` byte of padding at 0x161fff. Weak for 0x13fd79: 0x13fcba and 0x13fd6a use the network object's data |
 
-`unit_114847.c` is no object of its own: it holds 0x114847 of `unit_11041d.c`'s,
-compiled apart until it matches (*Which copy of the shared tail is kept*).
-`unit_12a0c2.c` likewise holds 0x12a0c2 of `unit_129dd7.c`'s (*From 0x12a0c2*).
-
 Inside the files, the old cuts at 0x139915 and 0x13ded3 are one object each
 (0x13974d's initial values; jumps into 0x13cc00's and 0x13e372's ends), and
 nothing else found suggests a cut: no file holds two kept exits that one object
@@ -305,20 +301,13 @@ does not match.
 
 The original has the epilogue `pop ebp; pop edi; pop esi; pop edx; pop ecx;
 pop ebx; ret` of the unit in 0x11138d, and functions before and after jump to
-it. Ours keeps one copy too, but where depends on what else the file holds, and
-0x114847 decides it: ours saves ESI and EBP besides, merges its final sound
+it. Ours keeps one copy too, but where depends on what else the file holds. For
+a time 0x114847 decided it: ours saves ESI and EBP besides, merges its final sound
 call and exits into 0x114737's, and the copy goes with that longer tail.
 
-**So 0x114847 is compiled apart, in `unit_114847.c`, and `unit_11041d.c` only
-declares it** (the project's choice). The copy is then in 0x11138d, as in the
-original, and 14 functions of the file match: 0x11118a, 0x11138d, 0x112282,
-0x112904, 0x112e3c, 0x113216, 0x113635, 0x113896, 0x113934, 0x113b8e,
-0x113daa, 0x114ae1, 0x115502 and 0x115b99. Their jumps into other functions
-reach the same function at the same offset as the original's. These matches
-depend on a function of their object being left out of it: they show their own
-code, not that the whole file compiles to the original's bytes. 0x114847 itself
-does not match. Once it does in its place, it goes back there and all 14 must
-still match.
+0x114847 was compiled apart for a time, which put the copy back in 0x11138d
+and let 14 functions of the file match. Since later matches it stands in its
+place again with no match lost. It does not match.
 
 In `unit_1183b9.c` the copy to keep, in 0x118413, moved to 0x11a21b once
 0x11bafe or 0x11bd19 followed. The original's two functions do not save EDI
@@ -463,20 +452,10 @@ short), 0x12feca (3 long) and 0x13020c (1 short) cancelled; with 0x13020c and
 a jump into 0x12a0c2's `add esp, 0xc`. 0x12feca, 0x130989 and 0x133007 all end
 there and cannot match before 0x12a0c2 has its frame of 12 bytes.
 
-**0x12a0c2 is compiled apart**, in `unit_12a0c2.c`, and `unit_129dd7.c` only
-declares it. 0x1345ae's jumps into 0x12e692's exit (0x12e787) then reach
-it at the original's offset, and 0x1345ae matches; with 0x12a0c2 in the file
-they reach 3 bytes further on, and 0x1345ae differs only there. Its jumps into
-other functions reach the same function at the same offset as the original's.
-This match depends on 0x12a0c2 being left out of its object; nothing else of
-the file changes. 0x12a0c2 does not match (apart from the file it keeps its own
-exit, where the original jumps into 0x12a1eb's); once it matches in its place
-it goes back there and 0x1345ae must still match. No other single function of
-the round's `DIFF` ones, compiled apart, gains a match in its file without
-losing others: in `unit_120417.c` leaving out 0x12261c gains 0x122aa6,
-0x1238e2, 0x124127 and 0x124300 but loses 23 whose jumps cross it; in
-`unit_11041d.c`, `unit_1183b9.c`, `unit_129dd7.c`, `unit_1354cc.c` and
-`unit_13c675.c` some lose matches; the rest change nothing.
+0x12a0c2 was compiled apart for a time, with which 0x1345ae's jumps into
+0x12e692's exit landed at the original's offset. It stands in its place again
+with no match lost: 0x1345ae counts by its jumps' offsets (`relies_on`,
+`docs/bytematching.md`). 0x12a0c2 does not match.
 
 ## The unit at 0x135490
 
