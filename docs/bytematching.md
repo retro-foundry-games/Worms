@@ -41,7 +41,10 @@ function is `MATCH`: the result names it in `relies_on`.
   uses, are `volatile` on the evidence of the original's own accesses (a
   load into EAX that nothing uses ahead of an `inc` in memory, updates in
   memory and reloads), as the second buffer's positions beside them are by
-  the rule. It extends to no other variable. No subscript runs past its
+  the rule. **One more, by the user's approval:** the pointer `packet` in
+  0x13d8f9 is `volatile netbuffer_t *`, for a buffer the driver reads but,
+  for these fields, does not write; the match is counted apart. They extend to
+  no other variable. No subscript runs past its
   declared bounds: if one would match, the declared type is suspect, so
   change it and rematch every unit. A function that does not match stays as
   readable, correct C, with the closest form kept and a comment saying what

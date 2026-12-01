@@ -935,13 +935,12 @@ void sub_13d74d(int machine, netframe_t frame)
     }
 }
 
-/* 0x13d8f9: gives buffer to the driver to receive a packet into. Differs in
- * order: ours stores fragment_size and fragments ahead of
- * fragment_offset. */
+/* 0x13d8f9: gives buffer to the driver to receive a packet into. */
 void sub_13d8f9(int buffer)
 {
     dpmiregs_t real;
-    netbuffer_t *packet;
+    /* volatile keeps the stores in order; the driver only reads these. */
+    volatile netbuffer_t *packet;
 
     memset(dat_37faa8[buffer], 0, sizeof(netbuffer_t));
     packet = dat_37faa8[buffer];
