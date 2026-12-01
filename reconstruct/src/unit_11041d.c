@@ -1002,13 +1002,15 @@ void sub_11158f(void)
     }
 }
 
-/* 0x11162c: y/width temporaries use different registers. */
+/* 0x11162c: the four team names on the strip under the picture. */
 void sub_11162c(int y)
 {
-    sub_118117(dat_1cdd50, dat_25b2f0, 18, y - 6, dat_16e07c[0], 6, 320, 320);
-    sub_118117(dat_1cdd50 + 80, dat_25b2f0, 304 - dat_16e07c[1], y - 6, dat_16e07c[1], 6, 320, 320);
-    sub_118117(dat_1cdd50 + 160, dat_25b2f0, 18, y + 15, dat_16e07c[2], 6, 320, 320);
-    sub_118117(dat_1cdd50 + 240, dat_25b2f0, 304 - dat_16e07c[3], y + 15, dat_16e07c[3], 6, 320, 320);
+    y -= 6;
+    sub_118117(dat_1cdd50, dat_25b2f0, 18, y, dat_16e07c[0], 6, 320, 320);
+    sub_118117(dat_1cdd50 + 80, dat_25b2f0, 304 - dat_16e07c[1], y, dat_16e07c[1], 6, 320, 320);
+    y += 21;
+    sub_118117(dat_1cdd50 + 160, dat_25b2f0, 18, y, dat_16e07c[2], 6, 320, 320);
+    sub_118117(dat_1cdd50 + 240, dat_25b2f0, 304 - dat_16e07c[3], y, dat_16e07c[3], 6, 320, 320);
 }
 
 /* 0x1116ed: four steps of dx along the ground from (x, y). */
@@ -1420,17 +1422,17 @@ void sub_1125a1(const uint8_t *src, uint8_t *dst)
     }
 }
 
-/* 0x11267e: mirrors 784 rows of twenty 16-pixel cells, cell by cell. Row and
- * cell temporaries and bounds differ. */
+/* 0x11267e: mirrors 784 rows of twenty 16-pixel cells, cell by cell. */
 void sub_11267e(void)
 {
     int x, y;
     int i;
 
-    for (y = 0; y < 784; y++) {
+    y = 0;
+    for (; y < 784; y++) {
         for (i = 0; i < 20; i++) {
             for (x = 0; x < 16; x++)
-                dat_26edf0[y][i * 16 + x] = dat_201db0[y][i * 16 + 15 - x];
+                dat_26edf0[y][i * 16 + x] = dat_201db0[y][15 - x + i * 16];
         }
     }
 }
@@ -2774,9 +2776,8 @@ void sub_114de0(void)
 }
 
 /* 0x114f76: draws field_08 of each team's dat_16dcff as a picture, at the two
- * sides of the screen: larger ones with two teams, 9x9 with more. Only the end
- * differs: the original jumps to the call and epilogue in 0x11162c; ours makes
- * the call itself and jumps to a copy of the epilogue. */
+ * sides of the screen: larger ones with two teams, 9x9 with more. Differs in
+ * the distance of its jumps to 0x11162c's last call. */
 void sub_114f76(int y)
 {
     if (dat_16dcd3 == 2) {
@@ -3090,18 +3091,16 @@ void sub_115a95(void)
         dat_174b00[i] = i * i;
 }
 
-/* 0x115ab4: the square root of the magnitude, by search up to 0x10000. The
- * search takes other registers, and the original ends in the shared epilogue at
- * 0x111475. */
+/* 0x115ab4: the square root of the magnitude, by search up to 0x10000. */
 int sub_115ab4(int value)
 {
     int result;
     int n, step;
     int i;
 
-    value = abs(value);
     n = 0x80;
     step = 0x80;
+    value = abs(value);
     if (value > 0x10000) {
         result = sqrt(value);
     } else {
