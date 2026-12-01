@@ -44,7 +44,6 @@ STATIC_ASSERT(queued_t_size, sizeof(queued_t) == 0x14);
 /* 0x1cfb50: dat_3354d8 of them wait. */
 extern queued_t dat_1cfb50[];
 
-extern int32_t dat_172234;
 
 
 void sub_1181f6(const uint8_t *src, uint8_t *dst, int width, int height,

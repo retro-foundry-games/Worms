@@ -1542,8 +1542,8 @@ void sub_11aa26(void)
 
 /* 0x11b1ae: while the worm's field_3c is 66: lifts it by 8 pixels if it is
  * blocked both 4 and 8 pixels up (inferred), and sets it off to the side its
- * field_30 says, upwards, with a sound. Only the distance of the final jump,
- * to the call and what follows it in 0x11969a, differs. */
+ * field_30 says, upwards, with a sound. It ends in the call and what follows
+ * it in 0x11969a. */
 void sub_11b1ae(int worm)
 {
     dat_33706a.field_18c2 = 1;
@@ -2198,11 +2198,10 @@ void sub_11ca06(int worm)
  * it grunts when it starts up against a ceiling, bounces off a wall, and with
  * `landed` set comes down, leaving its body drawn into the landscape if it was
  * thrown and is slow. It then stops or slows the slides. The abs() around a
- * comparison is the original's. The landscape tests differ in their order of
- * code, registers and stack slots; ours is 28 bytes longer. */
+ * comparison is the original's. */
 void sub_11ca4c(int worm, int landed, int x, int y)
 {
-    int bounced, column;
+    int column, bounced;
 
     sub_11c78b(worm);
     bounced = 0;
@@ -2220,9 +2219,9 @@ void sub_11ca4c(int worm, int landed, int x, int y)
             && dat_33706a.field_04d8[worm].field_10 > 0)) {
         bounced = 1;
         dat_33706a.field_04d8[worm].field_10 =
-            dat_33706a.field_04d8[worm].field_10 * -60 / 100;
+            -dat_33706a.field_04d8[worm].field_10 * 60 / 100;
         dat_33706a.field_04d8[worm].field_18 =
-            (dat_33706a.field_04d8[worm].field_18 & 0x1ff) | (x << 9);
+            (x << 9) | (dat_33706a.field_04d8[worm].field_18 & 0x1ff);
         if (dat_33706a.field_04d8[worm].field_38 != 0) {
             dat_33706a.field_04d8[worm].field_30 =
                 -dat_33706a.field_04d8[worm].field_30;
@@ -2261,7 +2260,7 @@ void sub_11ca4c(int worm, int landed, int x, int y)
             sub_11c95e(worm);
         dat_33706a.field_04d8[worm].field_14 = 0;
         dat_33706a.field_04d8[worm].field_1c =
-            (dat_33706a.field_04d8[worm].field_1c & 0x1ff) | (y << 9);
+            (y << 9) | (dat_33706a.field_04d8[worm].field_1c & 0x1ff);
     }
     if (dat_33706a.field_04d8[worm].field_3c != 0) {
         if (dat_33706a.field_04d8[worm].field_10 == 0
@@ -2959,13 +2958,11 @@ void sub_11e6d6(int worm)
 /* 0x11e77f: one tick of a worm that flies sideways across the landscape
  * (inferred): whoever is just ahead is thrown and hurt, once; after it has hit
  * the landscape it blows up; and at the landscape's sides it is taken out. It
- * draws the picture 0x11dbf1 chose along the way. Two stack slots are swapped,
- * other values are in some registers and a few operations are in another
- * order; ours is 1 byte longer. */
+ * draws the picture 0x11dbf1 chose along the way. */
 void sub_11e77f(int worm)
 {
     const uint8_t *picture;
-    int x, y, offset;
+    int hit_x, offset, hit_y, x, y;
 
     offset = 0;
     dat_33706a.field_1864 = 0;
@@ -2976,9 +2973,9 @@ void sub_11e77f(int worm)
         x -= 12;
     else
         offset = 8;
-    if (sub_12d870((x + 5 + dat_33706a.field_04d8[worm].field_30
-                              * (dat_16f6e4 + 8)) << 9,
-                   (y + 2 + dat_16f6e8) << 9, 0x1400, 0x1400) != 0
+    hit_x = (x + 5 + dat_33706a.field_04d8[worm].field_30 * (dat_16f6e4 + 8)) << 9;
+    hit_y = (y + 2 + dat_16f6e8) << 9;
+    if (sub_12d870(hit_x, hit_y, 0x1400, 0x1400) != 0
         && dat_33706a.field_04d8[dat_33706a.field_18be].field_38 == 0) {
         dat_33706a.field_04d8[dat_33706a.field_18be].field_38 = 1;
         dat_33706a.field_04d8[dat_33706a.field_18be].field_10 =

@@ -71,9 +71,6 @@ extern char *dat_171f30[3];
 /* On the audio screen: two more volumes (inferred), a sound effect and a
  * track, both numbers that the screen steps through. */
 extern int32_t dat_171ee0, dat_171ee4;
-/* The first of the three switches of 0x122a31; the others are dat_335510 and
- * dat_171bac. */
-extern int32_t dat_1719dc;
 extern char dat_161678[], dat_16169d[];
 
 
@@ -727,9 +724,7 @@ int sub_120d4b(void)
     return count >= 2;
 }
 
-/* 0x120d73: draws a screen and starts music track 16. The original loads the
- * first line's address after zeroing the second of the two keys; ours before
- * zeroing the first. */
+/* 0x120d73: draws a screen and starts music track 16. */
 void sub_120d73(void)
 {
     if (dat_16f6fc != 0) {
@@ -784,9 +779,8 @@ void sub_120d73(void)
     sub_13d13e();
 }
 
-/* 0x120f49: draws a screen with two choices. Only the final jump's distance
- * differs: it reaches the same code as the original's, at 0x1223b8, in
- * 0x122366. */
+/* 0x120f49: draws a screen with two choices. It ends in 0x122366's code at
+ * 0x1223b8. */
 void sub_120f49(void)
 {
     sub_127cb1();
@@ -1687,8 +1681,7 @@ void sub_122670(void)
 
 /* 0x122701: one tick of the audio options with a button held: either button
  * steps the value of the line pointed at, once in 36 ticks, and lets it be
- * heard; line 8 leaves the screen. Only a jump's distance differs: it reaches
- * the same code as the original's. */
+ * heard; line 8 leaves the screen. */
 void sub_122701(void)
 {
     int elapsed, i, step, sound;
@@ -2494,8 +2487,8 @@ void sub_123974(void)
 /* 0x1239dd: one tick of the first page. With a button held, every 36 ticks,
  * the line pointed at steps its setting, up with the button of dat_3354e0 and
  * down with the other; line 9 goes to screen 8. Lines 12 and 13 leave for the
- * screens 4 and 41. Only the jumps differ: they reach the same code as the
- * original's (0x1224f0, in 0x1223c2, and 0x122a20, in 0x122701, among it). */
+ * screens 4 and 41. Its jumps reach 0x1224f0, in 0x1223c2, and 0x122a20, in
+ * 0x122701, among others. */
 void sub_1239dd(void)
 {
     int step, elapsed, i;
@@ -3513,9 +3506,8 @@ int sub_1252b5(int mask, int y)
 
 /* 0x125370: draws the result of a round, or in the challenge mode of a
  * mission. With "AFTER TIME OUT" the mission's number is the one from 0, one
- * less than without. Only the final jump's distance differs: the last arm
- * goes, as the original's does, to 0x125f27, the last call and epilogue of
- * 0x125edd. */
+ * less than without. The last arm ends in 0x125f27, the last call and
+ * epilogue of 0x125edd. */
 void sub_125370(int mask)
 {
     sub_127cb1();
@@ -3921,9 +3913,8 @@ void sub_125edd(void)
     sub_120aa3(160, 150, dat_161651);
 }
 
-/* 0x125f35: opens the screen of the credits. Only the final jump's distance
- * differs: it reaches the same code as the original's, at 0x12239b, in
- * 0x122366. */
+/* 0x125f35: opens the screen of the credits. It ends in 0x122366's code at
+ * 0x12239b. */
 void sub_125f35(void)
 {
     dat_171cc4 = 160;
@@ -3961,8 +3952,8 @@ void sub_125fa7(void)
     sub_120aa3(160, 150, dat_161611);
 }
 
-/* 0x125ff1: opens the screen of the custom levels' artists. Only the final
- * jump's distance differs (it goes to 0x12239b, in 0x122366). */
+/* 0x125ff1: opens the screen of the custom levels' artists. It ends in
+ * 0x122366's code at 0x12239b. */
 void sub_125ff1(void)
 {
     dat_171cc4 = 160;

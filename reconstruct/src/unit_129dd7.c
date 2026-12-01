@@ -1380,8 +1380,7 @@ void sub_12ca71(void)
 /* 0x12d03b: draws the shot, entry 0 of field_110c: for weapon 11 one of the
  * pictures from field_18 on, 16 apart, chosen by the count at field_1c,
  * 16 by 13; for others the 6 by 6 picture, moved by field_1a12 and
- * field_1a16. Differs only in the distances of its two jumps to the call in
- * 0x12b6be, which depend on the lengths of the functions between. */
+ * field_1a16. Both ends are the call in 0x12b6be. */
 void sub_12d03b(void)
 {
     int i, frame, x;
@@ -2861,9 +2860,7 @@ void sub_130479(int x, int y)
  * with dat_171b9c set and field_1c 0, after a delay in field_20 of 50 for
  * each step of dat_171b9c (at 4, a random one from 2 to 150), with a sound
  * every 16; either way the worm of field_18be is first put back by its speed.
- * Differs: only in the distance of the last jump, into the end of 0x12df80 (1
- * byte), by the 3 bytes that ours of 0x12feca is too long.
- * */
+ * It ends in the end of 0x12df80. */
 void sub_1304ea(void)
 {
     int i, x, y, old_x, old_y, hit_x, hit_y, speed_x, speed_y, turn;
@@ -3127,10 +3124,8 @@ void sub_130edd(int x, int y, int worm)
  * the cell map stops nothing, and 0xffff after. Each entry in use falls and
  * bounces (0x12b02a, 0x12c038), with a sound for a fast bounce, and ends off
  * the bottom or the sides. One with field_1c 0 turns its picture with its
- * speed across, showing the first below 64; any other loses that speed.
- * Differs: only in the distance of the last jump, into the end of 0x12df80 (1
- * byte), which depends on the lengths of the routines between that do not
- * match. */
+ * speed across, showing the first below 64; any other loses that speed. It
+ * ends in the end of 0x12df80. */
 void sub_130fef(void)
 {
     int i, x, y, old_x, old_y, hit_x, hit_y, speed_x, speed_y, turn;
@@ -3621,9 +3616,7 @@ void sub_131f07(void)
  * field_0f98, 34 then giving a weapon 19 as well; any other is one more of
  * that weapon for the team. The first time for the current worm's team,
  * weapons 18 to 20 call 0x1144c0, 0x11451c or 0x114578, 18 then setting the
- * count to -1. dat_172254 is set meanwhile. Differs: only in the distance of
- * its last jump (2 bytes), into 0x12ca71's code, which depends on the lengths
- * of the routines between that do not match. */
+ * count to -1. dat_172254 is set meanwhile. It ends in 0x12ca71's code. */
 void sub_131f32(void)
 {
     int x, y, old_x, old_y, hit_x, hit_y, i;
@@ -4229,9 +4222,7 @@ void sub_133793(void)
  * the current worm the way it faces, 6 above it, or, if the way there is
  * blocked, one pixel the other way; if that is blocked too, nothing is done.
  * Its way is the one taken, and its picture is of dat_201db0 going right,
- * else of dat_26edf0. Differs: only in the distances of its three jumps to
- * the add esp, 0x14 of 0x12a5b3 (3 bytes), which depend on the lengths of the
- * routines between that do not match. */
+ * else of dat_26edf0. Its three ends are the add esp, 0x14 of 0x12a5b3. */
 void sub_1339da(void)
 {
     int x, y, old_x, old_y, way, hit_x, hit_y, i = 0;

@@ -110,9 +110,7 @@ extern char dat_164123[];
 extern char dat_164b9f[];
 extern char dat_164bc8[];
 extern char dat_164ec4[];
-extern int32_t dat_16dd4f;
 extern int32_t dat_16dd5f;
-extern int32_t dat_16dd63;
 extern char *dat_16e124[];
 extern int32_t dat_16f384;
 extern int32_t dat_16f388;
@@ -212,8 +210,6 @@ extern int32_t dat_16ddb7;
 extern char *dat_16defe[12];
 /* The tick counter, put aside while a film plays. */
 extern int32_t dat_16df36;
-/* 0x1103a0 plays no film while this is 0. */
-extern int32_t dat_1719dc;
 
 void sub_11017c(const char *name, int fade);
 
@@ -2780,8 +2776,8 @@ void sub_114de0(void)
 }
 
 /* 0x114f76: draws field_08 of each team's dat_16dcff as a picture, at the two
- * sides of the screen: larger ones with two teams, 9x9 with more. Differs in
- * the distance of its jumps to 0x11162c's last call. */
+ * sides of the screen: larger ones with two teams, 9x9 with more. It ends in
+ * 0x11162c's last call. */
 void sub_114f76(int y)
 {
     if (dat_16dcd3 == 2) {
@@ -3334,7 +3330,7 @@ void sub_116054(void)
     int i;
 
     for (i = 0; i < 256; i += 4)
-        *(uint32_t *)&dat_342bd8[i] = *(uint32_t *)&dat_342cd8[i];
+        *(uint32_t *)&dat_342bd8[i] = *(volatile uint32_t *)&dat_342cd8[i];
     if (dat_342bd8[15] != 0)
         dat_342bd8[50] = dat_342bd8[56] = 1;
 }

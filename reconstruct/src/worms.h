@@ -526,6 +526,13 @@ extern int32_t dat_16dcdb;
 extern int32_t dat_16dd43;
 /* 0x16dd47: the panel's slide speed, inferred */
 extern int32_t dat_16dd47;
+/* 0x16dd4f */
+extern int32_t dat_16dd4f;
+/* 0x16dd63 */
+extern int32_t dat_16dd63;
+/* 0x1719dc: 0x1103a0 plays no film while this is 0. The first of the three
+ * switches of 0x122a31; the others are dat_335510 and dat_171bac. */
+extern int32_t dat_1719dc;
 /* 0x16f6fc */
 extern int32_t dat_16f6fc;
 /* 0x3354b8 */
@@ -620,7 +627,6 @@ extern uint16_t dat_196350[][480];
 
 /* 0x16f6d0 */
 extern int32_t dat_16f6d0;
-/* 0x342c11: the key of scan code 0x39, inside the keys at 0x342bd8 */
 
 /* Functions more than one unit uses. */
 
@@ -902,8 +908,6 @@ void sub_14a306(int status);
 /* Declarations more than one translation unit uses. */
 /* 0x16414c: "TIME'S UP!" */
 extern char dat_16414c[];
-/* 0x1726d4 */
-extern int32_t dat_1726d4;
 /* 0x164175 */
 extern char dat_164175[];
 /* 0x16f692 */
@@ -916,8 +920,9 @@ extern int32_t dat_3354e8;
 extern int32_t dat_335500;
 /* 0x342bd8: the keys by scan code. */
 extern uint8_t dat_342bd8[256];
-/* 0x342cd8 */
-extern uint8_t dat_342cd8[256];
+/* 0x342cd8: the keys held, by scan code; the keyboard interrupt 0x116420
+   writes them. */
+extern volatile uint8_t dat_342cd8[256];
 /* 0x342dd8: the landscape pictures' names, without their extensions. */
 extern char dat_342dd8[256][8];
 /* 0x3435e4: the tick counter the timer interrupt advances. */

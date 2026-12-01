@@ -7,8 +7,6 @@
 
 #include "worms.h"
 
-extern int32_t dat_16dd4f, dat_16dd63;
-
 /* 0x114847: takes the entry under the cursor, if it may be taken. Ours saves
  * ESI and EBP besides and has `icon` and `weapon` in other registers. */
 void sub_114847(void)
