@@ -1443,15 +1443,16 @@ void sub_11267e(void)
     }
 }
 
-/* 0x1126f3: slides the 288x14 panel in or out at the top of the screen. Top,
- * source and destination allocation and tail-copy scheduling differ. */
+/* 0x1126f3: slides the 288x14 panel in or out at the top of the screen. */
 void sub_1126f3(void)
 {
-    const uint8_t *src;
     uint8_t *dst;
+    const uint8_t *src;
     int ticks;
     int top;
     int x, row;
+    uint16_t *d16;
+    const uint16_t *s16;
 
     ticks = dat_33706a.field_1b1a - dat_16dcb7;
     if (ticks < 0 || ticks > 50)
@@ -1466,28 +1467,31 @@ void sub_1126f3(void)
         if (dat_16dcb3 < 0)
             dat_16dcb3 = 0;
     }
-    top = 16 - (dat_16dcb3 + dat_33706a.field_1b26 / 5);
+    top = dat_33706a.field_1b26 / 5 + dat_16dcb3;
+    top = 16 - top;
     sub_1276dd(top + 2);
     sub_114f76(top);
     sub_11162c(top);
     src = dat_175390;
     if (top < 0) {
-        row = -top;
-        src += row * 288;
+        top = -top;
+        src += top * 288;
         dst = dat_25b2f0 + 16;
     } else {
         dst = dat_25b2f0 + top * 320 + 16;
-        row = 0;
+        top = 0;
     }
-    for (; row < 14; row++) {
+    for (row = top; row < 14; row++) {
         for (x = 0; x < 132; x += 4) {
             *(uint32_t *)(dst + x) = *(const uint32_t *)(src + x);
             *(uint32_t *)(dst + x + 154) = *(const uint32_t *)(src + x + 154);
         }
-        *(uint16_t *)(dst + 132) = *(const uint16_t *)(src + 132);
-        *(uint16_t *)(dst + 286) = *(const uint16_t *)(src + 286);
-        src += 288;
+        d16 = (uint16_t *)(dst + 132);
+        s16 = (const uint16_t *)(src + 132);
+        d16[0] = s16[0];
+        d16[77] = s16[77];
         dst += 320;
+        src += 288;
     }
 }
 
