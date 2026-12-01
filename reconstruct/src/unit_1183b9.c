@@ -749,12 +749,10 @@ int sub_1197ed(void)
 /* 0x11994a: fires: what the current worm's field_48 says, using up the weapon.
  * Weapons that need one of the records at 0x338032 or 0x338176 free do nothing
  * while it is taken. It ends in a jump to the epilogue in 0x118413. The cases'
- * order is that of the original's code, which is 3 bytes longer: it reuses the
- * worm's index in other places, allocates and orders stores differently, and
- * adds the weapon to the team's row before scaling. */
+ * order is that of the original's code. */
 void sub_11994a(void)
 {
-    int worm, none;
+    int worm, none, anim;
 
     dat_16f6d0 = 1;
     switch (WORM.field_48) {
@@ -824,8 +822,9 @@ void sub_11994a(void)
     case 39:
         if (dat_33706a.field_0fc8[0].field_00 == 0) {
             dat_33706a.field_188a = 16;
-            WORM.field_04 = WORM.field_08;
-            WORM.field_00 = dat_16e1dc[WORM.field_04].field_00 * 16 + 16;
+            anim = WORM.field_08;
+            WORM.field_04 = anim;
+            WORM.field_00 = dat_16e1dc[anim].field_00 * 16 + 16;
             dat_33706a.field_1926 = 84;
             dat_33706a.field_189e = 500;
             sub_1197ab();
@@ -835,8 +834,9 @@ void sub_11994a(void)
     case 47:
         if (dat_33706a.field_0fc8[0].field_00 == 0) {
             dat_33706a.field_188a = 16;
-            WORM.field_04 = WORM.field_08;
-            WORM.field_00 = dat_16e1dc[WORM.field_04].field_00 * 16 + 16;
+            anim = WORM.field_08;
+            WORM.field_04 = anim;
+            WORM.field_00 = dat_16e1dc[anim].field_00 * 16 + 16;
             dat_33706a.field_1926 = 72;
             dat_33706a.field_189e = 500;
             sub_1197ab();
@@ -870,12 +870,12 @@ void sub_11994a(void)
     case 16:
         sub_1197ab();
         sub_118323();
-        dat_33706a.field_1a82 = 1;
-        dat_33706a.field_1a02 = 1;
         dat_342bd8[57] = 1;
+        dat_33706a.field_1a82 = 1;
+        dat_33706a.field_188a = 17;
         dat_33706a.field_18da = 21;
         dat_33706a.field_1a66 = 0;
-        dat_33706a.field_188a = 17;
+        dat_33706a.field_1a02 = 1;
         WORM.field_00 = 0;
         if (dat_33706a.field_1896 > 16)
             WORM.field_04 = 19;
@@ -888,9 +888,9 @@ void sub_11994a(void)
         sub_1197ab();
         sub_118323();
         dat_342bd8[57] = 1;
-        dat_33706a.field_18da = 21;
         dat_33706a.field_1a82 = 1;
         dat_33706a.field_188a = 17;
+        dat_33706a.field_18da = 21;
         dat_33706a.field_1a66 = 0;
         dat_33706a.field_1a02 = 1;
         WORM.field_04 = 21;
@@ -962,8 +962,8 @@ void sub_11994a(void)
                    dat_33706a.field_1876);
         sub_1339da();
         dat_33706a.field_18ce = 0;
-        dat_33706a.field_1a8e = 0;
         dat_33706a.field_1b16 = 1;
+        dat_33706a.field_1a8e = 0;
         dat_33706a.field_188a = 16;
         dat_33706a.field_19da = 1;
         dat_33706a.field_199e = 1;
