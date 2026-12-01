@@ -434,9 +434,20 @@ def shape_pair(ours, theirs, masked):
     from capstone import x86_const as x
     md = Cs(CS_ARCH_X86, CS_MODE_32)
     md.detail = True
-    a, b = list(md.disasm(ours, 0)), list(md.disasm(theirs, 0))
-    if sum(i.size for i in a) != len(ours) or sum(i.size for i in b) != len(theirs):
+    def decode(code):
+        """The instructions, less the padding after the last one."""
+        ins = list(md.disasm(code, 0))
+        if sum(i.size for i in ins) != len(code):
+            return None
+        k = len(ins)
+        while k and only_filler(code[ins[k - 1].address:]):
+            k -= 1
+        return ins[:k]
+    a, b = decode(ours), decode(theirs)
+    if a is None or b is None:
         return "does not decode to the end", False, None, None
+    ours = ours[:a[-1].address + a[-1].size] if a else ours
+    theirs = theirs[:b[-1].address + b[-1].size] if b else theirs
     frame = (x.X86_REG_ESP, x.X86_REG_EBP)
 
     def spare(i):
@@ -570,15 +581,7 @@ def compare(module, seg_index, start, end, addr, span, image, table, tables, sha
     if differing or bad:
         status = "DIFF"
         if span is not None:
-            whole = image[addr:addr + span]
-            while True:
-                for f in FILLERS:
-                    if whole.endswith(f):
-                        whole = whole[:-len(f)]
-                        break
-                else:
-                    break
-            shaped = shape_pair(ours, whole, masked)
+            shaped = shape_pair(ours, image[addr:addr + span], masked)
             if shaped[0] is None:
                 bad2, unchecked2 = verify(shaped[2])
                 if not bad2:
