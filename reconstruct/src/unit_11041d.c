@@ -1119,18 +1119,21 @@ void sub_1119dd(void)
     dat_3354fc = time;
 }
 
-/* 0x111c5c: one tick of the message line. Several globals use different
- * registers. */
+/* 0x111c5c: one tick of the message line. */
 void sub_111c5c(void)
 {
+    int n;
+
     if (dat_16f364.field_04 > dat_16f364.field_0c && (dat_3354e4 == 2 || dat_16f364.field_10 == 0)) {
         dat_16f364.field_10 = 1;
         sub_1119dd();
     } else if (dat_3354e4 == 2) {
         if (dat_17278c) {
             dat_16f364.field_10 = 0;
-            dat_3354f8 %= 16;
-            sub_111915(dat_16e0e0[++dat_3354f8], dat_1c5150 + 20 * 320);
+            n = dat_3354f8 % 16;
+            dat_3354f8 = n;
+            dat_3354f8 = ++n;
+            sub_111915(dat_16e0e0[n], dat_1c5150 + 20 * 320);
             dat_3354fc = 100;
         } else {
             dat_16f364.field_10 = 0;
@@ -1152,8 +1155,8 @@ void sub_111c5c(void)
     if (dat_3354fc == 0 && dat_3354e4 != 0) {
         dat_33550c -= 256;
         if (dat_33550c < 0) {
-            dat_33550c = 0;
             dat_3354e4 = 2;
+            dat_33550c = 0;
         }
     }
 }
