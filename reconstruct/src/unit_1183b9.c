@@ -1566,29 +1566,37 @@ void sub_11b1ae(int worm)
 }
 
 /* 0x11b2bb: after a step: if the cell map has another worm's bit ahead of this
- * one, at its height, one cell on, or 8 pixels up and one cell on: unless the
- * two face the same way (a field_30 of 0 counting as -1) or the spot 3 pixels
- * up and four steps on is solid or off the landscape, moves this worm to a
- * whole pixel and answers -0x10000; else answers -0x20001 if the other worm is
- * not below. Then, if 0x12a374 holds here but not 8 pixels up, it moves the
- * worm 4 pixels up. Returns `result` where no case changes it. The original
- * makes the solid test's 1 or 0 before testing it, and its frame and register
- * allocation differ; ours is 33 bytes shorter. */
+ * one, at its height, one cell on, or 8 pixels up and one cell on: if the two
+ * face the same way (the other's field_30 of 0 counting as -1) and the spot 3
+ * pixels up and four steps on is not solid (off the landscape counts as not
+ * solid), moves this worm to a whole pixel and answers -0x10000; else answers
+ * -0x20001 if the other worm is not below. Then, if 0x12a374 holds here but not 8 pixels
+ * up, it moves the worm 4 pixels up. Returns `result` where no case changes
+ * it. */
 int sub_11b2bb(int result, int worm)
 {
-    int x, y, direction, mask, found, other;
+    int x, y, mask, found, direction, other;
+    uint16_t *cell;
 
     x = dat_33706a.field_04d8[worm].field_18 / 512;
     y = dat_33706a.field_04d8[worm].field_1c / 512;
-    direction = dat_33706a.field_04d8[worm].field_30 > 0 ? 1 : -1;
+    if (dat_33706a.field_04d8[worm].field_30 > 0)
+        direction = 1;
+    else
+        direction = -1;
     dat_33706a.field_1864 = (1 << worm) ^ 0xffff;
     mask = dat_33706a.field_1864;
-    found = mask & (dat_196350[y / 2][x / 2]
-                    | dat_196350[y / 2][x / 2 + direction * 2]);
-    found |= mask & dat_196350[(y - 8) / 2][x / 2 + direction * 2];
+    cell = dat_196350[y / 2] + x / 2;
+    found = mask & (cell[0] | cell[direction * 2]);
+    cell = dat_196350[(y - 8) / 2] + x / 2;
+    found |= mask & cell[direction * 2];
     if (found != 0) {
-        for (other = 0; (found & 1) == 0 && other++ < 16;)
+        other = 0;
+        while ((found & 1) == 0) {
+            if (other++ >= 16)
+                break;
             found >>= 1;
+        }
         dat_33706a.field_1864 = 0;
         if ((dat_33706a.field_04d8[worm].field_30
                  == dat_33706a.field_04d8[other].field_30
@@ -1602,7 +1610,8 @@ int sub_11b2bb(int result, int worm)
         dat_33706a.field_1864 = mask;
         if (sub_12a374(worm, x, y) != 0 && result > -0x20000
             && sub_12a374(worm, x, y - 8) == 0) {
-            dat_33706a.field_04d8[worm].field_1c = (y - 4) << 9;
+            y -= 4;
+            dat_33706a.field_04d8[worm].field_1c = y << 9;
             dat_33706a.field_04d8[worm].field_14 = 0;
         }
     }
