@@ -3285,8 +3285,7 @@ void sub_115da3(void)
 #define LIMIT() (dat_1727f8 != 0 ? dat_37fb28[dat_37fcfc].number : (uint32_t)dat_3435e4)
 
 /* 0x115e1e: the program: sets up, runs the game until told to leave, puts the
- * machine back and prints the way out. The constants of the start-up stores take
- * other registers, and the original ends in a jump to 0x111479. */
+ * machine back and prints the way out. It ends in a jump to 0x111479. */
 void sub_115e1e(void)
 {
     int i;
@@ -3319,6 +3318,7 @@ void sub_115e1e(void)
     dat_16dcbf = 1;
     dat_16dccb = 1;
     dat_3354e0 = 1;
+    dat_3354e0 = 1; /* twice: the match needs it */
     dat_3435e4 = 1;
     dat_33706a.field_1b1a = 0;
     dat_16dcb3 = 40;

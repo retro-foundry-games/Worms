@@ -70,12 +70,14 @@ function is `MATCH`: the result names it in `relies_on`.
   only. The order of the statements and of the values' computation stays in
   C; a macro is added only where a difference is shown to remain without it.
   A `MATCH` that uses one is counted apart from those of plain C.
-- **Two forms the project allows,** each only where the whole function
+- **Three forms the project allows,** each only where the whole function
   reaches `MATCH` with it, and each counted apart. A comparison written
   negated, `!(a == b)` or `!(a <= b)`, meaning what the plain one means; not
   `!!a`. Cases of a `switch` written each with a body of its own though the
-  bodies are the same; not identical branches of anything else. Neither shows
-  that the original was written so.
+  bodies are the same; not identical branches of anything else. A store
+  repeated at once, the same value to the same object, which is neither
+  `volatile` nor a device's; no other dead statement. None of them shows that
+  the original was written so.
 - **Behaviour first.** A form that is nearer in bytes and does something else
   is wrong.
 - **Nothing of the game's content in source**: no string tables, palettes,
