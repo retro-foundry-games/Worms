@@ -3013,14 +3013,12 @@ void sub_130914(void)
  * step, and at any step while it moves down faster than 100 or across faster
  * than 0x400. Any other goes off on touching: 54 with a radius of 55; else with
  * 45 and twice the current worm's field_70, if its team's field_0f98 has
- * field_04 set and dat_172228 is 0; else with 24. Differs: in the solid tests
- * other registers hold the cell's and the pixel's offsets; the two parts of the
- * blast's place that the original keeps in its frame lie the other way round;
- * the last arm takes other registers; and ours does not end as the original
- * does, with a jump to the epilogue of 0x12a0c2. */
+ * field_04 set and dat_172228 is 0; else with 24. Differs only in its last
+ * jump: the original's reaches 0x12a0c2's `add esp, 0xc`, which ours keeps in
+ * 0x12feca while 0x12a0c2's frame is 16 bytes. */
 void sub_130989(void)
 {
-    int i, x, y;
+    int i, x, strength, y;
 
     for (i = 0; i < 10; i++) {
         if (dat_33706a.field_0000[i].field_00 != 0) {
@@ -3035,9 +3033,9 @@ void sub_130989(void)
                 dat_33706a.field_0000[i].field_18 += 8;
             else
                 dat_33706a.field_0000[i].field_18 -= 8;
+            dat_33706a.field_0000[i].field_18 &= 0x7f;
             x = dat_33706a.field_0000[i].field_00 / 512;
             y = dat_33706a.field_0000[i].field_04 / 512;
-            dat_33706a.field_0000[i].field_18 &= 0x7f;
             if (y > 8 && y < 386 && (uint32_t)x < 960) {
                 if (dat_33706a.field_0000[i].field_10 == 67) {
                     if (dat_33706a.field_0000[i].field_14 == 0) {
@@ -3064,10 +3062,11 @@ void sub_130989(void)
                         sub_12b335((x - 8) * 512, (y - 28) * 512, 55,
                                    WORM.field_70, 10);
                     else if (dat_33706a.field_0f98[dat_33706a.field_1876 / 4]
-                                 .field_04 != 0 && dat_172228 == 0)
+                                 .field_04 != 0 && dat_172228 == 0) {
+                        strength = WORM.field_70;
                         sub_12b335((x - 8) * 512, (y - 28) * 512, 45,
-                                   WORM.field_70 * 2, 10);
-                    else
+                                   strength * 2, 10);
+                    } else
                         sub_12b335((x - 8) * 512, (y - 28) * 512, 24,
                                    WORM.field_70, 10);
                 }

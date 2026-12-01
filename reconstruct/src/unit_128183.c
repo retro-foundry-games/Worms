@@ -244,22 +244,32 @@ int sub_1286e9(int x, int y)
  * sine whose angle, base and amplitude wander at random, and where the angle's
  * half turn is within 40 of its ends the pen may turn back for a stretch. It
  * also finds the leftmost and rightmost columns of its stretches more than 80
- * wide above line 330, which nothing reads. The body differs: ours has other
- * stack slots, makes the first assignments in another order and is 4 bytes
- * shorter. */
+ * wide above line 330, which nothing reads. */
 void sub_12871f(void)
 {
-    int x, angle, base, amplitude, amplitude_step, turn, thicken, level, dir,
-        y, left, right, first, last;
+    int base;
+    int amplitude;
+    int amplitude_step;
+    int turn;
+    int thicken;
+    int level;
+    int x;
+    int dir;
+    int y;
+    int angle;
+    int left;
+    int right;
+    int first;
+    int last;
 
     first = 960;
+    last = -1;
     left = 960;
     x = 0;
+    right = -1;
+    dir = 1;
     thicken = sub_128021(50, 100);
     angle = sub_128021(0, 359);
-    right = -1;
-    last = -1;
-    dir = 1;
     if (angle % 180 < 40 || angle % 180 > 140)
         level = 1;
     else

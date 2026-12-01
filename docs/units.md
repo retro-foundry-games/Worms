@@ -500,9 +500,12 @@ searches (0x138e14) and its 31 dwords of targets (0x138e50). The code map has
 the second table and not the first, so `bytematch.py` ends 0x138d93 where the
 original's `DATA` follows it and ours runs on with the same bytes, and leaves
 0x138ecc's reference to the words unchecked. 0x138ecc has the original's length
-and code; one entry of its jump table, into 0x1383eb's epilogue, reaches 1 byte
-further, and our padding ahead of the words differs in length too (`8bc0` for
-`8d4000`): a length among the unit's `DIFF` functions.
+and code; entry 0 of its jump table reaches 0x1383eb's epilogue at the
+original's offset (0x1383eb matches) but 3 bytes earlier in the object, as
+0x1388df and 0x1389af have other lengths, and `bytematch.py` takes a table's
+entry only inside its own function. With entries into another function taken
+by their offset in it, as jumps are, 0x138ecc reads `UNVERIFIED`: the reference
+to the words stays unchecked.
 
 `bytematch.py` has the 60 bytes in `DATA`, without which 0x134f12's length
 reads 1466 for 1406, and 0x1356bd, 0x13575a, 0x135887, 0x135974, 0x13615e and

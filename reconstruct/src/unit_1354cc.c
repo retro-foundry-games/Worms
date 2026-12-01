@@ -1410,12 +1410,7 @@ void sub_1383c2(void)
  * ahead is too steep. dat_35b968 counts down while the worm stands on solid
  * ground and gets no further, to 0 at the place. Once it is 0, returns 1
  * after the worm has rested for dat_35b96c's count, as 0x137c20 does, but
- * sets neither count again. Differs in where the
- * epilogue lies and in two tails: the original has it after the first `return
- * 1`, ours at the end; the original stores dat_35b964 once more, in the branch
- * of a worm off the ground, and keeps its own copy of the clearing of
- * dat_35b968 after the walk to the right, which ours merges. It holds the unit's
- * epilogue. */
+ * sets neither count again. It holds the unit's epilogue. */
 int sub_1383eb(void)
 {
     int x, y;
@@ -1427,6 +1422,7 @@ int sub_1383eb(void)
             && dat_33706a.field_04d8[dat_1726d0].field_28 == 0) {
             if (dat_35b96c-- <= 0)
                 return 1;
+            return 0;
         } else {
             dat_35b96c = 8;
             return 0;
@@ -1442,6 +1438,8 @@ int sub_1383eb(void)
                 if (dat_33706a.field_04d8[dat_1726d0].field_10 > 0)
                     dat_35b968 = 0;
             }
+            dat_35b964 = x;
+            return 0;
         } else if (dat_35b954 > 0) {
             if (x <= dat_35b964) {
                 if (SOLID(x, y + 1))
@@ -1637,8 +1635,8 @@ int sub_1389af(int divisor)
  * is above its worm (0x135ce5, 5 pixels up): of other teams' worms with
  * nothing above them, 16 pixels up, the one of most dat_35b900, the later of
  * equals. If there is one, makes it the aim, spoilt by 0x13631d, and returns
- * 1. Kept, not matched: only the three jumps to 0x138657, in the end of
- * 0x1383eb, differ, each 3 bytes short, as 0x1383eb is. */
+ * 1. Its three early ends are the code at 0x138657, in the end of
+ * 0x1383eb. */
 int sub_138bee(void)
 {
     int i;
