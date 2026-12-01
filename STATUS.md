@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **769** | 160,528 | 92.0% | 67.7% |
+| Byte-matched (identical to the original) | **770** | 160,681 | 92.1% | 67.8% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **53** | 35,141 | 6.3% | 14.8% |
+| Reconstructed, not matched | **52** | 34,988 | 6.2% | 14.8% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -107,10 +107,11 @@ wrong prototype.
   `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
   macros in `reconstruct/src/asm.h`, which the judge's ban on inline assembly
   does not see; the two DSP macros load their status port from the game's
-  variable. 4 of the 12 (`0x13a207`, `0x13a594`, `0x13adca`, `0x13cc00`) do
+  variable. 3 of the 12 (`0x13a594`, `0x13adca`, `0x13cc00`) do
   not match.
-- **9 matches use those macros:** `0x116210`, `0x1161e6`, `0x13a0d5`,
-  `0x13a138`, `0x13a500`, `0x13aa9a`, `0x13c8d3`, `0x13c926` and `0x13caee`.
+- **10 matches use those macros:** `0x116210`, `0x1161e6`, `0x13a0d5`,
+  `0x13a138`, `0x13a207`, `0x13a500`, `0x13aa9a`, `0x13c8d3`, `0x13c926` and
+  `0x13caee`.
 - **`volatile` on the original's evidence alone:** the timer interrupt's
   counters and the first key buffer's positions are not shared with an
   interrupt as the rule asks, and are `volatile` by the project's choice
