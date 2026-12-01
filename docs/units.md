@@ -15,7 +15,7 @@ grade is for the boundary ahead of the file.
 | file | range | flags | boundary ahead | why |
 | --- | --- | --- | --- | --- |
 | `unit_11041d.c` | 0x110010-0x1160a9 | `-ox` | undetermined (start) | jump tables at 0 modulo 4: the object starts at 0x110010 or 0x11017c; nothing ties or parts 0x110010-0x110123 |
-| `unit_1160a9.c` | 0x1160a9-0x116d51 | `-oax -bt=dos` | proven different, at 0x11609b or 0x1160a9 | a byte of `CONST` padding at 0x16058b between 0x115e1e's and 0x11614b's texts; 0x112872 and 0x11614b keep equal 9-byte fall-through exits |
+| `unit_1160a9.c` | 0x1160a9-0x116d51 | `-ox -bt=dos` | proven different, at 0x11609b or 0x1160a9 | a byte of `CONST` padding at 0x16058b between 0x115e1e's and 0x11614b's texts; 0x112872 and 0x11614b keep equal 9-byte fall-through exits |
 | `unit_116d51.c` | 0x116d51-0x1183b9 | `-oax` | proven different, at 0x116c1f, 0x116cd4 or 0x116d51 | 0x1160a9 and 0x117e20 keep fall-through exits with 6 bytes in common (joined, 0x1160a9 is lost to a jump into 0x117e20's), as 0x11614b and 0x116d51 do; 0x116d51's `_DATA` starts at a dword, 0x16f698, after 2 unreferenced zero bytes behind the `int32_t` at 0x16f692. Weak: 0x16f68a and 0x16f68e, which only 0x116bbf, 0x116c1f and 0x116c8f use, are in the block of 0x116420's table |
 | `unit_1183b9.c` | 0x1183b9-0x1203b1 | `-ox` | proven different, after 0x1180c2 and by 0x118413 | 0x117e20 and 0x118413 keep exits with 7 bytes in common; where between is undetermined |
 | `unit_120417.c` | 0x120417-0x128003 (object from 0x1203b1) | `-ox` | proven different, at 0x1203b1 | initial values of automatic arrays at 0x1203b1-0x120417 start an object |
@@ -168,7 +168,10 @@ other), before 0x117cb7, after 0x1180c2 and before 0x118413.
 
 `unit_11041d.c`, `unit_1183b9.c`, `unit_120417.c` and the files from 0x128003
 on are compiled with `-ox`,
-`unit_1160a9.c` and `unit_116d51.c` with the default `-oax`
+`unit_1160a9.c` with `-ox -bt=dos` (0x116c1f and 0x116c8f store a global
+ahead of the next pointer load, which `-oa` lets the scheduler move; the
+file's other functions match either way), `unit_116d51.c` with the default
+`-oax` (`-ox` changes none of its functions)
 (docs/bytematching.md). The counts and byte differences under "What merging
 did" and below were measured with the flags the files had then, `-oax` for all
 but `unit_120417.c`.

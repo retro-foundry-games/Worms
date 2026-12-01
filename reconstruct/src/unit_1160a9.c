@@ -4,7 +4,7 @@
  * routines from 0x116c1f are kept in it, as their data lies in its block,
  * which is not shown. 0x1161e6 saves and restores the flags around its cli
  * with asm.h's macros. */
-/* wcc-flags: -zq -oax -s -5r -bt=dos */
+/* wcc-flags: -zq -ox -s -5r -bt=dos */
 #include <conio.h>
 #include <dos.h>
 #include <i86.h>
@@ -702,15 +702,19 @@ void sub_116bbf(const uint8_t *data, uint8_t *dst)
 }
 
 /* 0x116c1f: unpacks a 960x400 PCX picture and its colours; anything else is
- * left alone. Returns 1 either way. The original builds each 16-bit field with
- * the registers the other way round and tests the height in a register. */
+ * left alone. Returns 1 either way. */
 int sub_116c1f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
 {
     const pcx_t *head;
+    int w;
 
     head = (const pcx_t *)data;
-    dat_16f686.field_04 = head->bytes_per_line[0] | head->bytes_per_line[1] << 8;
-    dat_16f686.field_08 = head->ymax[0] | head->ymax[1] << 8;
+    w = head->bytes_per_line[0];
+    w |= head->bytes_per_line[1] << 8;
+    dat_16f686.field_04 = w;
+    w = head->ymax[0];
+    w |= head->ymax[1] << 8;
+    dat_16f686.field_08 = w;
     if (head->manufacturer == 10 && head->version == 5 && dat_16f686.field_04 == 960
         && dat_16f686.field_08 == 399) {
         sub_116b3b(data, palette, size);
@@ -719,15 +723,20 @@ int sub_116c1f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
     return 1;
 }
 
-/* 0x116c8f: the same for a picture of any size. The original ends by jumping
- * into 0x116c1f. */
+/* 0x116c8f: the same for a picture of any size. It ends by jumping into
+ * 0x116c1f. */
 int sub_116c8f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
 {
     const pcx_t *head;
+    int w;
 
     head = (const pcx_t *)data;
-    dat_16f686.field_04 = head->bytes_per_line[0] | head->bytes_per_line[1] << 8;
-    dat_16f686.field_08 = head->ymax[0] | head->ymax[1] << 8;
+    w = head->bytes_per_line[0];
+    w |= head->bytes_per_line[1] << 8;
+    dat_16f686.field_04 = w;
+    w = head->ymax[0];
+    w |= head->ymax[1] << 8;
+    dat_16f686.field_08 = w;
     if (head->manufacturer == 10 && head->version == 5) {
         sub_116b3b(data, palette, size);
         sub_116bbf(data, dst);
