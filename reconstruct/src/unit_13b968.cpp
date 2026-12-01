@@ -86,14 +86,18 @@ void sub_13ba01(uint32_t address, uint8_t *minute, uint8_t *second,
 }
 
 /* 0x13ba27: such an address in frames, less the 150 ahead of the first.
- * Differs: ours places minute and the other two in other stack slots, loads and
- * multiplies in other registers and takes the 150 off at another point. */
+ * Differs: ours places minute and the other two in other stack slots and
+ * multiplies in other registers. */
 int sub_13ba27(uint32_t address)
 {
     uint8_t minute, second, frame;
+    int sum;
 
     sub_13ba01(address, &minute, &second, &frame);
-    return minute * 4500 + second * 75 + frame - 150;
+    sum = minute * 4500;
+    sum += second * 75;
+    sum += frame - 150;
+    return sum;
 }
 
 /* 0x13ba82: the real-mode segment and offset of an address below 1 MB. */

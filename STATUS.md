@@ -7,8 +7,8 @@
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
 | Byte-matched (identical to the original) | **795** | 172,467 | 95.1% | 72.7% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Same shape, only registers, copies and spills differ | **2** | 1,286 | 0.2% | 0.5% |
-| Reconstructed, not matched | **25** | 21,916 | 3.0% | 9.2% |
+| Same shape, only registers, copies and spills differ | **3** | 1,377 | 0.4% | 0.6% |
+| Reconstructed, not matched | **24** | 21,825 | 2.9% | 9.2% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -96,11 +96,12 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **2 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
+- **3 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
   Rules), an interim stage on the way to a match and not counted as one: `0x13cc00` (its one
-  `cmp` has its operands the other way round) and `0x12bc9f`. Their instructions agree with the
-  original's in order, once copies between registers, spills to frame slots and `push`/`pop`
-  of registers are left out; only registers and frame slots differ. No instruction is reordered.
+  `cmp` has its operands the other way round), `0x12bc9f` and `0x13ba27` (ours puts its three
+  bytes in other stack slots). Their instructions agree with the original's in order, once copies
+  between registers, spills to frame slots and `push`/`pop` of registers are left out; only
+  registers and frame slots differ. No instruction is reordered.
 - **12 matches rely on a jump's offset instead of its distance:** the jump
   lands at the original's offset in the original's function, but code in
   between still has another length, so the distance differs. Each counts only
