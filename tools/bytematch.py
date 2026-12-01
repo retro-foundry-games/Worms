@@ -15,10 +15,12 @@ reconstruct/symbols.txt. Data is named the same way, dat_<address>.
                 checked by value)
     UNVERIFIED  as MATCH, but some linker field could not be checked
     SHAPE       not MATCH, and every linker field names what the original's
-                names, but only registers (and frame slots) differ: the same
-                length, the same instructions in the same order with the same
-                immediates, memory operands, widths and jump structure. The
-                project's relaxed rule; never counted as MATCH
+                names, and the instructions agree in order once copies between
+                registers, register spills to frame slots and push/pop of
+                registers are left out: the same mnemonics, widths,
+                immediates, memory operand forms and jump structure, only
+                registers and frame slots differ. The project's relaxed rule,
+                an interim stage; never counted as MATCH
     LENGTH      equal as far as ours goes, and ours is not the original's length
     DIFF        bytes or references differ
     ERROR       did not compile, no address for the name, or a banned construct
@@ -417,58 +419,59 @@ def data_follows(data, addr, span, image):
     return bool(ours) and theirs.startswith(ours)
 
 
-def paired_fields(ours, theirs):
-    """For two codes with the same mnemonics in order: where each field of an
-    instruction of ours (displacement or immediate) is in the original's
-    instruction. None if they do not pair."""
-    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
-    md = Cs(CS_ARCH_X86, CS_MODE_32)
-    md.detail = True
-    a, b = list(md.disasm(ours, 0)), list(md.disasm(theirs, 0))
-    if len(a) != len(b) or sum(i.size for i in a) != len(ours) or sum(i.size for i in b) != len(theirs) \
-            or any(u.mnemonic != v.mnemonic for u, v in zip(a, b)):
-        return None
-    where = {}
-    for u, v in zip(a, b):
-        for kind in ("disp", "imm"):
-            ou, ov = getattr(u, f"{kind}_offset"), getattr(v, f"{kind}_offset")
-            if getattr(u, f"{kind}_size") == 4 and getattr(v, f"{kind}_size") == 4:
-                where[u.address + ou] = v.address + ov
-        if u.group(1) or u.group(7):      # jumps and calls: a rel32 is the last four bytes
-            if u.size >= 5 and v.size >= 5:
-                where.setdefault(u.address + u.size - 4, v.address + v.size - 4)
-    return where
-
-
-def shape_equal(ours, theirs, masked):
-    """None if the two codes have the same shape, else why not. Registers are
-    ignored, and so are the displacements of frame slots (ESP or EBP bases);
-    everything else is compared: mnemonics, widths, immediates, memory
-    operands, jump structure. An instruction that carries a linker field is
-    compared apart from that field, which the caller has already checked. The
-    second value tells whether one register renaming explains the codes."""
+def shape_pair(ours, theirs, masked):
+    """Compare two codes by shape: registers are ignored, and so are the
+    instructions that only move a value between registers or to and from a
+    frame slot (a copy between registers, a load or store of a register at an
+    ESP or EBP slot, push and pop of a register), and the displacements of
+    frame slots. What is left must agree one for one, in order: mnemonics,
+    widths, immediates, memory operand forms, jump targets (by the instruction
+    they reach). An instruction that carries a linker field of ours is
+    compared apart from that field, which the caller checks.
+    Returns (why not or None, one renaming explains it, where each field of
+    ours is in the original, instructions dropped in ours and in theirs)."""
     from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_OP_IMM, CS_OP_MEM, CS_OP_REG, CS_GRP_JUMP, CS_GRP_CALL
     from capstone import x86_const as x
     md = Cs(CS_ARCH_X86, CS_MODE_32)
     md.detail = True
     a, b = list(md.disasm(ours, 0)), list(md.disasm(theirs, 0))
     if sum(i.size for i in a) != len(ours) or sum(i.size for i in b) != len(theirs):
-        return "does not decode to the end", False
-    if len(a) != len(b):
-        return f"{len(a)} instructions against {len(b)}", False
-    index_a = {i.address: n for n, i in enumerate(a)}
-    index_b = {i.address: n for n, i in enumerate(b)}
+        return "does not decode to the end", False, None, None
     frame = (x.X86_REG_ESP, x.X86_REG_EBP)
-    forward, back, consistent = {}, {}, True
-    for n, (u, v) in enumerate(zip(a, b)):
+
+    def spare(i):
+        kinds = [o.type for o in i.operands]
+        slot = any(o.type == CS_OP_MEM and o.mem.base in frame and not o.mem.index for o in i.operands)
+        if i.mnemonic == "mov" and kinds == [CS_OP_REG, CS_OP_REG]:
+            return True
+        if i.mnemonic in ("push", "pop") and kinds == [CS_OP_REG]:
+            return True
+        return i.mnemonic == "mov" and slot and CS_OP_REG in kinds and CS_OP_IMM not in kinds
+
+    def keep(code):
+        kept, index, n = [], {}, 0
+        for i in code:
+            index[i.address] = n
+            if not spare(i):
+                kept.append(i)
+                n += 1
+        index[len(ours) if code is a else len(theirs)] = n
+        return kept, index
+    ka, index_a = keep(a)
+    kb, index_b = keep(b)
+    dropped = (len(a) - len(ka), len(b) - len(kb))
+    if len(ka) != len(kb):
+        return f"{len(ka)} instructions against {len(kb)} once copies and spills are left out", False, None, dropped
+    forward, back, consistent, where = {}, {}, True, {}
+    for n, (u, v) in enumerate(zip(ka, kb)):
         at = f"instruction {n} at +{u.address:#x}"
         if u.mnemonic != v.mnemonic or len(u.operands) != len(v.operands):
-            return f"{at}: {u.mnemonic} {u.op_str} against {v.mnemonic} {v.op_str}", False
+            return f"{at}: {u.mnemonic} {u.op_str} against {v.mnemonic} {v.op_str}", False, None, dropped
         linked = any(m in masked for m in range(u.address, u.address + u.size))
         branch = u.group(CS_GRP_JUMP) or u.group(CS_GRP_CALL)
         for p, q in zip(u.operands, v.operands):
             if p.type != q.type or p.size != q.size:
-                return f"{at}: operand kinds or widths differ", False
+                return f"{at}: operand kinds or widths differ", False, None, dropped
             if p.type == CS_OP_REG:
                 if forward.setdefault(p.reg, q.reg) != q.reg or back.setdefault(q.reg, p.reg) != p.reg:
                     consistent = False
@@ -477,24 +480,30 @@ def shape_equal(ours, theirs, masked):
                     if linked:
                         continue
                     ta, tb = p.imm, q.imm
-                    if ta in index_a or tb in index_b:
-                        if index_a.get(ta) != index_b.get(tb) or (ta in index_a) != (tb in index_b):
-                            return f"{at}: jumps to a different instruction", False
-                    elif ta != tb:
-                        return f"{at}: jumps to {ta:#x}, original {tb:#x}", False
+                    ia, ib = index_a.get(ta), index_b.get(tb)
+                    if ia is not None or ib is not None:
+                        if ia != ib:
+                            return f"{at}: jumps to a different instruction", False, None, dropped
+                    elif ta - u.address != tb - v.address and ta != tb:
+                        return f"{at}: jumps out to {ta:#x}, original {tb:#x}", False, None, dropped
                 elif not linked and p.imm != q.imm:
-                    return f"{at}: immediate {p.imm:#x}, original {q.imm:#x}", False
+                    return f"{at}: immediate {p.imm:#x}, original {q.imm:#x}", False, None, dropped
             elif p.type == CS_OP_MEM:
                 m, o = p.mem, q.mem
                 if m.segment != o.segment or (m.base == 0) != (o.base == 0) or (m.index == 0) != (o.index == 0) \
                         or (m.index and m.scale != o.scale):
-                    return f"{at}: memory operand differs in form", False
+                    return f"{at}: memory operand differs in form", False, None, dropped
                 if not linked and m.disp != o.disp and not (m.base in frame and o.base in frame):
-                    return f"{at}: displacement {m.disp:#x}, original {o.disp:#x}", False
+                    return f"{at}: displacement {m.disp:#x}, original {o.disp:#x}", False, None, dropped
                 for r, t in ((m.base, o.base), (m.index, o.index)):
                     if r and (forward.setdefault(r, t) != t or back.setdefault(t, r) != r):
                         consistent = False
-    return None, consistent
+        for kind in ("disp", "imm"):
+            if getattr(u, f"{kind}_size") == 4 and getattr(v, f"{kind}_size") == 4:
+                where[u.address + getattr(u, f"{kind}_offset")] = v.address + getattr(v, f"{kind}_offset")
+        if branch and u.size >= 5 and v.size >= 5:
+            where.setdefault(u.address + u.size - 4, v.address + v.size - 4)
+    return None, consistent, where, dropped
 
 
 def compare(module, seg_index, start, end, addr, span, image, table, tables, shared):
@@ -560,16 +569,20 @@ def compare(module, seg_index, start, end, addr, span, image, table, tables, sha
     shaped = None
     if differing or bad:
         status = "DIFF"
-        if span is not None and len(theirs) == len(ours) \
-                and (len(ours) == span or (len(ours) < span and only_filler(image[addr + len(ours):addr + span]))):
-            pairs = paired_fields(ours, theirs)
-            if pairs is not None:
-                bad2, unchecked2 = verify(pairs)
+        if span is not None:
+            whole = image[addr:addr + span]
+            while True:
+                for f in FILLERS:
+                    if whole.endswith(f):
+                        whole = whole[:-len(f)]
+                        break
+                else:
+                    break
+            shaped = shape_pair(ours, whole, masked)
+            if shaped[0] is None:
+                bad2, unchecked2 = verify(shaped[2])
                 if not bad2:
-                    shaped = shape_equal(ours, theirs, masked)
-                    if shaped[0] is None:
-                        status, unchecked = "SHAPE", unchecked2
-                        bad = []
+                    status, unchecked, bad = "SHAPE", unchecked2, []
     elif span is None:
         status = "UNVERIFIED"
         unchecked.append("the code map has no routine at this address: length not checked")
@@ -581,6 +594,7 @@ def compare(module, seg_index, start, end, addr, span, image, table, tables, sha
               "bad_refs": bad, "unchecked": unchecked, "code": ours}
     if status == "SHAPE":
         result["registers_consistent"] = shaped[1]
+        result["dropped"] = shaped[3]
     return result
 
 

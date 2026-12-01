@@ -52,7 +52,7 @@ def table(units):
         row("Game functions in total (runtime library excluded)", list(game)),
         row("Byte-matched (identical to the original)", groups["match"]),
         row("Bytes agree, some references unchecked", groups["unverified"]),
-        row("Same shape and size, registers or frame slots differ", groups["shape"]),
+        row("Same shape, only registers, copies and spills differ", groups["shape"]),
         row("Reconstructed, not matched", groups["differ"]),
         row("Not reconstructed yet", groups["none"]),
         "",
