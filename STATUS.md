@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **786** | 170,055 | 94.0% | 71.7% |
+| Byte-matched (identical to the original) | **791** | 170,976 | 94.6% | 72.1% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **36** | 25,614 | 4.3% | 10.8% |
+| Reconstructed, not matched | **31** | 24,693 | 3.7% | 10.4% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -95,18 +95,20 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **14 matches rely on a jump's offset instead of its distance:** the jump
+- **12 matches rely on a jump's offset instead of its distance:** the jump
   lands at the original's offset in the original's function, but code in
   between still has another length, so the distance differs. Each counts only
   while the function it lands in matches (`docs/bytematching.md`):
-  `0x11267e`, `0x114f76`, `0x122701`, `0x1239dd`, `0x125370`, `0x125f35`,
-  `0x125ff1`, `0x12d03b`, `0x12feca`, `0x130989`, `0x131f32`, `0x1339da`,
-  `0x1345ae` and `0x138bee`.
+  `0x11267e`, `0x114f76`, `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`,
+  `0x12feca`, `0x130989`, `0x131f32`, `0x1339da`, `0x1345ae` and `0x138bee`.
 - **5 matches use a form the project allows for it** (`docs/bytematching.md`,
   Rules); no such form shows how the original was written. A comparison
   written negated: `0x126256`, `0x12b335` and `0x13ea65`. `switch` cases each
   with a body of its own though the bodies are the same: `0x11dddb`. A store
   repeated at once: `0x115e1e`.
+- **5 matches need a conditional that does nothing** in another function,
+  `(i == 6 ? 6 : i)` in `0x12261c`, which does not match itself:
+  `0x12128d`, `0x122aa6`, `0x1238e2`, `0x124127` and `0x124300`.
 - **12 routines are C with assembly macros** (inferred): the timer, seven of
   the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
   `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
