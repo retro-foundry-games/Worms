@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **739** | 144,553 | 88.4% | 61.0% |
+| Byte-matched (identical to the original) | **753** | 151,276 | 90.1% | 63.8% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **83** | 51,116 | 9.9% | 21.6% |
+| Reconstructed, not matched | **69** | 44,393 | 8.3% | 18.7% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -101,6 +101,13 @@ wrong prototype.
   moves the shared epilogue; `0x12a0c2` (`unit_12a0c2.c`) gives `0x1345ae`.
   These show their own code, not that the whole file compiles to the
   original's bytes (`docs/units.md`).
+- **14 matches rely on a jump's offset instead of its distance:** the jump
+  lands at the original's offset in the original's function, but code in
+  between still has another length, so the distance differs. Each counts only
+  while the function it lands in matches (`docs/bytematching.md`):
+  `0x11267e`, `0x114f76`, `0x11b1ae`, `0x120f49`, `0x122701`, `0x1239dd`,
+  `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`, `0x1304ea`, `0x130fef`,
+  `0x131f32` and `0x1339da`.
 - **12 routines are C with assembly macros** (inferred): the timer, seven of
   the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
   `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
