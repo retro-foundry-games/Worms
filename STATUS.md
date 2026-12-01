@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **793** | 171,260 | 94.9% | 72.2% |
+| Byte-matched (identical to the original) | **795** | 172,467 | 95.1% | 72.7% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Reconstructed, not matched | **29** | 24,409 | 3.5% | 10.3% |
+| Reconstructed, not matched | **27** | 23,202 | 3.2% | 9.8% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -123,9 +123,13 @@ wrong prototype.
   interrupt as the rule asks, and are `volatile` by the project's choice
   (`docs/bytematching.md`, Rules). `0x11628d`, `0x11634e`, `0x116379` and
   `0x116485` match by it, and `0x116210` needs it with its macro.
-- **1 match uses a `volatile` the user approved for it alone:** the pointer to
-  the receive buffer in `0x13d8f9`. The network driver reads the fields stored
-  through it and does not write them.
+- **2 matches use a `volatile` the user approved for it alone:** `0x13d8f9`,
+  the pointer to the receive buffer (the network driver reads the fields stored
+  through it and does not write them), and `0x13aa0a`, two variables it shares
+  with the interrupt handler `0x13a900`, which the accesses found do not show
+  as the rule asks.
+- **1 match has a test written out, by the user's approval:** `0x133b27`, where
+  one `SOLID` test is spelled apart with a cast. Both are there for the bytes.
 - **One file is compiled with a stand-in for data we may not include:** the
   object of `unit_120417.c` starts with 102 bytes of the game's own values.
   `bytematch.py` puts as many placeholder bytes there, checking that they move
