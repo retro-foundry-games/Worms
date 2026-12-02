@@ -78,14 +78,13 @@ extern int sub_131b8c(int x, int y);
  * left out where it would reach the right edge, the surface is too low or too
  * uneven under it, it would start above line 33, or one of three points 2
  * lines below the lowest surface is empty. The loop after those tests reads
- * the same pixel every time. The body differs: ours keeps the width and the
- * height in other stack slots and registers, and adds up the three points'
- * subscripts in other orders. */
+ * the same pixel every time. */
 void sub_128258(int skip, int chance, int range, int first)
 {
-    int x, i, n, width, height, top, bottom, quarter, empty, y;
+    int three, x, i, n, width, height, top, bottom, quarter, empty, y;
 
-    for (x = 0; x < 960; x++) {
+    x = 0;
+    for (; x < 960; x++) {
         if (x % 12 == 0 && sub_128021(0, chance) == 0 && dat_30b9b0[x] > 0) {
             n = first + sub_128021(0, range);
             width = dat_16e994[n].width;
@@ -93,29 +92,31 @@ void sub_128258(int skip, int chance, int range, int first)
             if (x + width < 960) {
                 top = 400;
                 bottom = 32;
-                for (i = x; i < x + width; i++) {
-                    if (top > dat_30b9b0[i])
-                        top = dat_30b9b0[i];
-                    if (bottom < dat_30b9b0[i])
-                        bottom = dat_30b9b0[i];
+                for (i = 0; i < width; i++) {
+                    if (top > dat_30b9b0[x + i])
+                        top = dat_30b9b0[x + i];
+                    if (bottom < dat_30b9b0[x + i])
+                        bottom = dat_30b9b0[x + i];
                 }
                 quarter = width / 4;
                 empty = 0;
                 if (dat_2addb0[(bottom + 2) * 960 + x + quarter + quarter / 2]
                     == 128)
                     empty = 1;
-                if (dat_2addb0[(bottom + 2) * 960 + x + quarter * 2
+                if (dat_2addb0[quarter * 2 + ((bottom + 2) * 960 + x)
                                + quarter / 2] == 128)
                     empty = 1;
-                if (dat_2addb0[(bottom + 2) * 960 + x + quarter * 3
-                               + quarter / 2] == 128)
+                three = quarter * 3;
+                if (dat_2addb0[(bottom + 2) * 960 + x + three + quarter / 2]
+                    == 128)
                     empty = 1;
                 for (i = 0; i < width && !empty; i++) {
                     if (dat_2addb0[(bottom + 2) * 960 + x] == 128)
                         empty = 1;
                 }
                 if (bottom < 334 && bottom - top < 32) {
-                    y = bottom + 4 - height;
+                    y = bottom + 4;
+                    y -= height;
                     if (y > 32 && !empty) {
                         sub_12808b(dat_1ea290, dat_16e994[n].x, dat_16e994[n].y,
                                    width, height, dat_2addb0, x, y, 320, 960,
