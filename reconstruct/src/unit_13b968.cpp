@@ -16,6 +16,7 @@
 
 extern "C" {
 #include "worms.h"
+#include "asm.h"
 
 #pragma intrinsic(memcpy)
 
@@ -86,16 +87,25 @@ void sub_13ba01(uint32_t address, uint8_t *minute, uint8_t *second,
 }
 
 /* 0x13ba27: such an address in frames, less the 150 ahead of the first.
- * Differs: the products of minute and second are gathered in the other one of
- * EAX and EDX. */
+ * The products are written as the original's shifts and adds; the pins put
+ * minute in EDX, the running sum in EAX and the second's products in EBX. */
 int sub_13ba27(uint32_t address)
 {
-    uint8_t minute, frame, second;
-    int sum;
+    uint8_t minute, second, frame;
+    int sum, m, s, s5, s5b;
 
     sub_13ba01(address, &minute, &second, &frame);
-    sum = minute * 4500;
-    sum = sum + second * 75 + (frame - 150);
+    m = asm_pass_edx(minute);
+    sum = (m << 5) - m;
+    sum = (sum << 2) + m;
+    sum = asm_pass_eax(sum);
+    sum <<= 2;
+    sum *= 9;
+    s = asm_pass_ebx(second);
+    s5 = (s << 2) + s;
+    s5b = asm_pass_ebx(s5);
+    sum += (s5 << 4) - s5b;
+    sum += frame - 150;
     return sum;
 }
 
