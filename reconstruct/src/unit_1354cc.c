@@ -1277,6 +1277,13 @@ int sub_137c20(int target, int dir)
     return 0;
 }
 
+/* SOLID with the mask on the left of &, which 0x137d29's registers show for
+ * the tests 8 and 16 above the walker. */
+#define SOLID_MASK_FIRST(x, y)                                            \
+    ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
+     ((dat_2addb0[(y) * 960 + (x)] != 128) |                              \
+      (dat_33706a.field_1864 & dat_196350[(y) / 2][(x) / 2])))
+
 /* 0x137d29: walks the ground in thought from dat_1726d0's worm towards dir,
  * as 0x1378bf does, with a jump where the ground 16 pixels ahead is too steep
  * to walk up. Of the places walked to before the first jump the one of most
@@ -1286,9 +1293,9 @@ int sub_137c20(int target, int dir)
  * walks from where it last did, up to 1024 pixels, keeps nothing and plots
  * the way on the screen, 0xff short of dat_35b95c and 0xfe from it on. On
  * landing it takes off each part of the position, which is in 1/512 pixel,
- * the pixel's number over 512, here as in the original. Differs in registers,
- * stack slots and the order operands are loaded in; it ends in a jump to the epilogue at
- * 0x138449. */
+ * the pixel's number over 512, here as in the original. Differs in registers
+ * (the first test's & result, colour and sy) and stack slots; it ends in a
+ * jump to the epilogue at 0x138449. */
 void sub_137d29(int dir)
 {
     int x, y, px, py, vx, vy, count, jumping, state, old_y, top_y, score;
@@ -1350,16 +1357,16 @@ void sub_137d29(int dir)
                 y--;
             if (top_y - y > 32)
                 state = 0;
-            if (SOLID(x, y - 8))
+            if (SOLID_MASK_FIRST(x, y - 8))
                 state = 0;
             if (state != 0
                 && sub_1116ed(x + (dir << 4), y, &dat_35ba14, &dat_35ba10,
                               dir) <= -0x20000) {
                 px += x << 9;
                 py += y << 9;
-                jumping = 1;
                 vx = dir * 486;
                 vy = -1023;
+                jumping = 1;
             }
         } else {
             py += vy;
@@ -1372,7 +1379,8 @@ void sub_137d29(int dir)
                 py -= y / 512;
                 jumping = 0;
             }
-            if (vy > 0x600 || SOLID(x, y - 16) || SOLID(x, y))
+            if (vy > 0x600 || SOLID_MASK_FIRST(x, y - 16)
+                || SOLID(x, y))
                 state = 0;
         }
         if (jumping == 0) {

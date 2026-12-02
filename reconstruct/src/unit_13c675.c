@@ -881,13 +881,11 @@ void sub_13d68f(void)
 
 /* 0x13d74d: sends frame to machine, or to all of them (a negative number),
  * from buffer 0; a number past the count sends nothing, the count itself does
- * send, to what the table holds there. Differs in registers: ours has EAX and
- * EDX the other way round in the loop over the node, and the buffer's pointer
- * in ESI after it, where the original has it in EDX. */
+ * send, to what the table holds there. The driver only reads packet. */
 void sub_13d74d(int machine, netframe_t frame)
 {
     dpmiregs_t real;
-    netbuffer_t *packet;
+    volatile netbuffer_t *packet;
     int buffer, i, j;
 
     if (machine < 0 || machine <= dat_37fccc) {
@@ -907,7 +905,8 @@ void sub_13d74d(int machine, netframe_t frame)
             dat_37faa8[buffer]->source[i] =
                 dat_37faa8[buffer]->destination[i] = dat_37fbf8[0][i];
         }
-        for (j = 0; j < 6; j++) {
+        j = 0;
+        while (j < 6) {
             dat_37faa8[buffer]->source[4 + j] = dat_37fbf8[0][4 + j];
             if (machine < 0) {
                 dat_37faa8[buffer]->immediate[j] =
@@ -917,6 +916,7 @@ void sub_13d74d(int machine, netframe_t frame)
                     dat_37faa8[buffer]->destination[4 + j] =
                         dat_37fbf8[machine][4 + j];
             }
+            j++;
         }
         packet = dat_37faa8[buffer];
         packet->type = 4;
@@ -925,8 +925,9 @@ void sub_13d74d(int machine, netframe_t frame)
         packet->fragment_offset = (int)&dat_37faa8[buffer]->checksum & 0xf;
         packet->fragment_size = 0x2b;
         packet->fragments = 1;
-        packet->destination_socket = packet->source_socket = dat_1727e8;
-        packet->frame = frame;
+        packet->source_socket = dat_1727e8;
+        packet->destination_socket = dat_1727e8;
+        dat_37faa8[buffer]->frame = frame;
         sub_13d5b0(0x7a, &real);
         if (real.eax & 0xff) {
             printf(dat_161b4f, real.eax & 0xff);
