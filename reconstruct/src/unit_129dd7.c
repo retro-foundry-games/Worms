@@ -4083,14 +4083,15 @@ int sub_132e09(void)
  * shorter line faster; a fast swing passing a quarter turn either way makes a
  * sound; the speed is damped; and the worm's picture follows the angle.
  * Whatever field_193a, a worm that has left the landscape gives the line up.
- * Differs: 1927 bytes for 1932. Ours keeps the two angles, the point (x, y)
- * and values of the second half in other registers, loads the mask and the
- * cell in another order in some of the SOLID tests, orders some loads and
- * stores differently around the reads of dat_165caf. Its exits jump to
- * 0x12a0c2's `add esp, 0xc`, as the original's, at another distance. */
+ * t is the angle a quarter turn on, then the line's length in steps, then the
+ * new angle; u the old angle, then the speed. Differs in registers only: 1929
+ * bytes for 1932. The original builds the sum for field_19a6 in the register
+ * of the length where ours takes that of the sine, and holds the speed in EDX
+ * around its limit of 8. Its exits jump to 0x12a0c2's `add esp, 0xc`, as the
+ * original's, at another distance. */
 void sub_133007(void)
 {
-    int length, angle, side, x, y, new_angle, old_angle, speed, frame;
+    int length, angle, t, x, u, y, frame;
 
     if (dat_172224 != 0)
         dat_172224--;
@@ -4099,8 +4100,9 @@ void sub_133007(void)
     length = dat_33706a.field_1936;
     if (dat_172214 == 0)
         sub_132ba8();
+    t = (dat_172210 / 512 & 0xfff) + 0x400;
+    t &= 0xfff;
     angle = dat_172210 / 512 & 0xfff;
-    side = (angle + 0x400) & 0xfff;
     if (dat_33706a.field_193a == 2) {
         if (dat_172690 != 0)
             dat_172690--;
@@ -4121,11 +4123,11 @@ void sub_133007(void)
             dat_33706a.field_19ba = dat_33706a.field_19a2;
             dat_33706a.field_19be = dat_33706a.field_19a6;
             dat_33706a.field_19a2 = dat_33706a.field_19aa
-                + (dat_165caf[side] << 9) / 65536
+                + (dat_165caf[t] << 9) / 65536
                 * (dat_33706a.field_1936 / 512);
-            dat_33706a.field_19a6 = dat_33706a.field_19ae
-                + (dat_33706a.field_1936 / 512)
-                * ((dat_165caf[angle] << 9) / 65536);
+            dat_33706a.field_19a6 = (dat_165caf[angle] << 9) / 65536
+                * (dat_33706a.field_1936 / 512)
+                + dat_33706a.field_19ae;
             WORM.field_10 = 1;
             WORM.field_14 = 1;
             WORM.field_18 = dat_33706a.field_19a2;
@@ -4146,43 +4148,44 @@ void sub_133007(void)
                     sub_132993();
             }
             dat_33706a.field_1864 = 0xffff;
-            dat_17221c += (dat_165caf[side] << 9) * dat_33706a.field_1952
+            dat_17221c += (dat_165caf[t] << 9) * dat_33706a.field_1952
                           / 65536 / 128;
             dat_35b8f4 = dat_172210;
-            length = dat_33706a.field_1936 / 2048;
-            if (length < 4)
-                length = 4;
-            else if (length > 50)
-                length = 50;
-            dat_172210 += dat_17221c * 25 / length;
-            new_angle = dat_172210 / 512 & 0xfff;
-            old_angle = dat_35b8f4 / 512 & 0xfff;
+            t = dat_33706a.field_1936 / 2048;
+            if (t < 4)
+                t = 4;
+            else if (t > 50)
+                t = 50;
+            dat_172210 += dat_17221c * 25 / t;
+            t = dat_172210 / 512 & 0xfff;
+            u = dat_35b8f4 / 512 & 0xfff;
             if (abs(dat_17221c) > 0x200) {
                 if (sub_128021(0, 3) == 0 && dat_17268c == 0
-                    && new_angle < 0x800 && old_angle < 0x800
-                    && ((new_angle > 0x400 && old_angle < 0x400)
-                        || (new_angle < 0x400 && old_angle > 0x400))) {
+                    && t < 0x800 && u < 0x800
+                    && ((t > 0x400 && u < 0x400)
+                        || (t < 0x400 && u > 0x400))) {
                     dat_17268c = 25;
                     sub_13b472(62, sub_1183b9(dat_33706a.field_19a2), 255,
                                dat_33706a.field_1876);
-                } else if (new_angle > 0x800 && old_angle > 0x800
-                           && ((new_angle > 0xc00 && old_angle < 0xc00)
-                               || (new_angle < 0xc00 && old_angle > 0xc00))) {
+                } else if (t > 0x800 && u > 0x800
+                           && ((t > 0xc00 && u < 0xc00)
+                               || (t < 0xc00 && u > 0xc00))) {
                     sub_13b472(63, sub_1183b9(dat_33706a.field_19a2), 255,
                                dat_33706a.field_1876);
                 }
             }
-            speed = abs(dat_17221c) / 256;
-            if (speed > 8)
-                speed = 8;
-            dat_17221c = dat_17221c * dat_172694[speed] / 65536;
+            u = abs(dat_17221c) / 256;
+            if (u > 8)
+                u = 8;
+            dat_17221c = dat_17221c * dat_172694[u] / 65536;
             frame = (dat_172210 & 0x1fffff) / 256 / 512 & 0xf;
             WORM.field_9c = -4;
             if (WORM.field_30 > 0) {
                 WORM.field_9c = -3;
                 frame = (7 - frame) & 0xf;
             }
-            WORM.field_00 = frame * 16 + 0x3840;
+            frame *= 16;
+            WORM.field_00 = frame + 0x3840;
             WORM.field_04 = 57;
             WORM.field_a0 = 6;
         }
