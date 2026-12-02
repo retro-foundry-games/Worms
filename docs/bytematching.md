@@ -98,6 +98,10 @@ function is `MATCH`: the result names it in `relies_on`.
   (`parm [eax] value [eax] modify exact []`), at a few places per function,
   each documented in `asm.h` with the test that shows the compiler then folds
   an operand it does not otherwise; counted apart.
+  **Widened by the user on 2026-12-02** ("pin the registers, we'll note them
+  later"): pins are allowed wherever they reach `SHAPE` or `MATCH`, not only a few per
+  function, and the "mostly macros" limit does not apply to them; each is still
+  counted apart, and how they are noted is the user's to settle later.
 - **Three forms the project allows,** each only where the whole function
   reaches `MATCH` with it, and each counted apart. A comparison written
   negated, `!(a == b)` or `!(a <= b)`, meaning what the plain one means; not
