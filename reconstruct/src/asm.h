@@ -146,4 +146,22 @@ int asm_pass_ebx(int value);
 int asm_pass_esi(int value);
 #pragma aux asm_pass_esi = parm [esi] value [esi] modify exact [];
 
+/* The keyboard interrupt's read: zeroes EDX, sets bit 7 of port 61h, reads
+ * the scan code from port 60h into BL, clears bit 7 of port 61h and returns
+ * the code zero-extended in EDX. One fused step: the constant ports are
+ * in the instructions, and C's inp and outp go through DX. */
+int asm_kbd_read(void);
+#pragma aux asm_kbd_read = \
+    "xor edx,edx" \
+    "in al,61h" \
+    "or al,80h" \
+    "out 61h,al" \
+    "in al,60h" \
+    "mov bl,al" \
+    "in al,61h" \
+    "and al,7fh" \
+    "out 61h,al" \
+    "mov dl,bl" \
+    value [edx] modify exact [eax ebx edx];
+
 #endif

@@ -288,28 +288,25 @@ void sub_1163e2(uint8_t key)
 
 /* 0x116420: the keyboard interrupt. Reads the scan code and acknowledges it,
  * and while dat_16f6c8 is below 3 sets or clears the key's byte of dat_342cd8,
- * queuing on a press the key's entry of dat_16f62c. The original saves the
- * flags with pushfd ahead of its cli and ends with popfd, which C has no form
- * for; interrupts are off on entry, so nothing follows from the pair. Its
- * ports are constants in the instructions; ours go through DX, and the
- * registers around them differ. */
+ * queuing on a press the key's entry of dat_16f62c. The flags are saved with
+ * pushfd ahead of the cli and restored at the end. */
 void __interrupt __far sub_116420(void)
 {
-    int code;
+    int code, key;
 
-    _disable();
-    outp(0x61, inp(0x61) | 0x80);
-    code = inp(0x60);
-    outp(0x61, inp(0x61) & 0x7f);
+    asm_pushf_cli();
+    code = asm_kbd_read();
     if (dat_16f6c8 < 3) {
+        key = code & 0x7f;
         if (code >> 7) {
-            dat_342cd8[code & 0x7f] = 0;
+            dat_342cd8[key] = 0;
         } else {
-            dat_342cd8[code & 0x7f] = 1;
-            sub_1163e2(dat_16f62c[code & 0x7f]);
+            dat_342cd8[key] = 1;
+            sub_1163e2(dat_16f62c[key]);
         }
     }
-    outp(0x20, 0x20);
+    asm_out_20(0x20);
+    asm_popf();
 }
 
 /* 0x116485: installs the keyboard interrupt. Ours loads the handler's address

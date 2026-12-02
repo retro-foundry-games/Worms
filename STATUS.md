@@ -5,10 +5,10 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **802** | 174,990 | 95.9% | 73.8% |
+| Byte-matched (identical to the original) | **803** | 175,091 | 96.1% | 73.8% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
 | Same shape, only registers, copies and spills differ | **3** | 2,701 | 0.4% | 1.1% |
-| Reconstructed, not matched | **17** | 17,978 | 2.0% | 7.6% |
+| Reconstructed, not matched | **16** | 17,877 | 1.9% | 7.5% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -101,7 +101,7 @@ wrong prototype.
   registers), `0x137d29`. Their instructions agree with the original's in order,
   once copies between registers, spills to frame slots and `push`/`pop` of registers are left
   out; only registers and frame slots differ. No instruction is reordered.
-- **5 matches use short instruction macros or register pins, by the user's widening of 2026-12-02:** `0x13cd7d` (six instruction-free register pins and nothing else; the user's 'pin the registers' of 2026-12-02), `0x13a900` (13 macro and pin uses in a 266-byte function: the closest to the Rules' limit on a function that is mostly macros; three of them are instruction-free pins, one on the value of `counter++`), `0x13adca`
+- **6 matches use short instruction macros or register pins, by the user's widening of 2026-12-02:** `0x116420` (the keyboard interrupt: one ten-instruction macro, `asm_kbd_read`, for its whole port read, by the user's decision of 2026-12-02; its logic stays C), `0x13cd7d` (six instruction-free register pins and nothing else; the user's 'pin the registers' of 2026-12-02), `0x13a900` (13 macro and pin uses in a 266-byte function: the closest to the Rules' limit on a function that is mostly macros; three of them are instruction-free pins, one on the value of `counter++`), `0x13adca`
   (nine kinds of macro, among them two instruction-free register pins, by the user's decision of 2026-12-02: they make 10.0a fold an `or ecx, [mem]`), `0x13cc00`
   with one (`and eax, 0Fh` for the checksum's low nibble, which gives the original's `cmp` order), and `0x1388df`,
   with three single-instruction macros of `asm.h` (`lea ecx, [ebx - 2]`, `lea edi, [edx - 2]`,
@@ -128,7 +128,7 @@ wrong prototype.
   macros in `reconstruct/src/asm.h`, which the judge's ban on inline assembly
   does not see; the two DSP macros load their status port from the game's
   variable. All 12 now match.
-- **14 matches use those macros:** `0x13a900`, `0x13adca`, `0x13cc00` (with a further macro of the widening, below), `0x116210`, `0x1161e6`, `0x13a0d5`,
+- **15 matches use those macros:** `0x116420`, `0x13a900`, `0x13adca`, `0x13cc00` (with a further macro of the widening, below), `0x116210`, `0x1161e6`, `0x13a0d5`,
   `0x13a138`, `0x13a207`, `0x13a500`, `0x13a594`, `0x13aa9a`, `0x13c8d3`,
   `0x13c926` and `0x13caee`.
 - **`volatile` on the original's evidence alone:** the timer interrupt's
