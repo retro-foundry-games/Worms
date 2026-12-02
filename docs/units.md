@@ -637,8 +637,8 @@ compiled; 0x13caee and 0x13cc00 rotate a checksum byte with `rol al,1`, which
 C does not give (`(v << 1 | v >> 7)` on a byte compiles to shifts and an or,
 `_rotl` rotates the dword). So they are C with assembly macros (inferred),
 kept with `asm.h`'s `asm_pushf_cli`, `asm_popf` and `asm_rolb`: 0x13c8d3,
-0x13c926 and 0x13caee match; 0x13cc00 differs in one byte, the operands of
-its first byte's test compared the other way round. That test reads
+0x13c926 and 0x13caee match, and 0x13cc00 with `asm_and_f_eax` for the
+checksum's low nibble (counted apart). That test reads
 `(first & 0xf) == (check & 0xf) ^ (check >> 4 & 0xf)` as C's precedence
 gives it, the comparison xored with the high nibble, where the sender
 (0x13caee) puts the two nibbles xored. 0x13c675, 0x13c6e0 and the
@@ -745,7 +745,7 @@ byte (0x1161e6; 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594, 0x13aa9a,
 macros (above, and docs/bytematching.md, Rules): `pushfd` and `popfd` have
 no C form, no header of 10.0a names them, and `<i86.h>`'s `_disable` and
 `_enable` do not restore the flags. 0x1161e6, 0x13a0d5, 0x13a138, 0x13a500,
-0x13aa9a, 0x13c8d3, 0x13c926 and 0x13caee match with them. The keyboard interrupt 0x116420 also has `pushfd;
+0x13aa9a, 0x13c8d3, 0x13c926 and 0x13caee match with them (0x13cc00 with `asm_and_f_eax`). The keyboard interrupt 0x116420 also has `pushfd;
 cli` and `popfd`, but as a hardware interrupt's handler it is entered with
 interrupts off, so the pair changes nothing: it is C with `_disable` alone and
 reads `DIFF`. Its port numbers are also constants in the instructions, as

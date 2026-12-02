@@ -305,9 +305,8 @@ void sub_13caee(const netframe_t *frame)
  * not a packet's, one byte is passed over and the search goes on. 0 when
  * what is left is not a whole packet. The first
  * byte's test reads (low nibble == the checksum's low nibble) ^ its high
- * nibble, as C's precedence gives it. Differs in one byte: the original
- * compares the first byte's nibble with the checksum's, ours the other way
- * round. */
+ * nibble, as C's precedence gives it. The checksum's low nibble is an
+ * asm_and_f_eax. */
 int sub_13cc00(netframe_t *frame)
 {
     unsigned int avail, check, bits, packed, sum, i;
@@ -323,7 +322,7 @@ int sub_13cc00(netframe_t *frame)
         }
         first = dat_37f5a8[dat_1727b4 & 0x3ff];
         check = dat_37f5a8[(dat_1727b4 + 1) & 0x3ff];
-        if ((first & 0xf0) == 0x80 && (check & 0xf) == (first & 0xf) ^ ((check >> 4) & 0xf)) {
+        if ((first & 0xf0) == 0x80 && (first & 0xf) == asm_and_f_eax(check) ^ ((check >> 4) & 0xf)) {
             bits = dat_37f5a8[(dat_1727b4 + 2) & 0x3ff];
             packed = 10;
             for (i = 0; i < 8; i++) {

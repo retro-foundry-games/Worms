@@ -86,17 +86,16 @@ void sub_13ba01(uint32_t address, uint8_t *minute, uint8_t *second,
 }
 
 /* 0x13ba27: such an address in frames, less the 150 ahead of the first.
- * Differs: ours places minute and the other two in other stack slots and
- * multiplies in other registers. */
+ * Differs: the products of minute and second are gathered in the other one of
+ * EAX and EDX. */
 int sub_13ba27(uint32_t address)
 {
-    uint8_t minute, second, frame;
+    uint8_t minute, frame, second;
     int sum;
 
     sub_13ba01(address, &minute, &second, &frame);
     sum = minute * 4500;
-    sum += second * 75;
-    sum += frame - 150;
+    sum = sum + second * 75 + (frame - 150);
     return sum;
 }
 

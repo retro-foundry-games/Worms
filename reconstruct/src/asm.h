@@ -92,4 +92,11 @@ int asm_lea_sub2_edi(int value);
 int asm_zero_eax(void);
 #pragma aux asm_zero_eax = "xor eax,eax" value [eax] modify exact [eax];
 
+/* and eax, 0Fh: a value's low nibble in EAX, the argument kept by the caller.
+ * 10.0a's `(a & 0xf) == (b & 0xf)` computes the left nibble in place in EAX
+ * and compares `cmp eax, edx`; with this macro for the right nibble it keeps
+ * the left in EDX and compares `cmp edx, eax`, as 0x13cc00 does. */
+int asm_and_f_eax(int value);
+#pragma aux asm_and_f_eax = "and eax,0Fh" parm [eax] value [eax] modify exact [eax];
+
 #endif
