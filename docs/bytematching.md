@@ -111,6 +111,10 @@ function is `MATCH`: the result names it in `relies_on`.
   one macro of ten instructions (`asm_kbd_read`, `xor edx,edx` through
   `mov dl,bl`), that function only. Other fused macros, longer ones, and
   0x1389af's shift and mask are not decided: ask.
+  **Multiplication by shifts and adds, by the user's decision of 2026-12-02**
+  ("you can also use shifts and adds to multiply; i think the original avoided
+  imul due to cpu settings"): a product by a constant may be written as the
+  shifts and adds the original's code shows, where that matches; counted apart.
 - **Three forms the project allows,** each only where the whole function
   reaches `MATCH` with it, and each counted apart. A comparison written
   negated, `!(a == b)` or `!(a <= b)`, meaning what the plain one means; not
