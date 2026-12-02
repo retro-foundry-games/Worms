@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **801** | 174,287 | 95.8% | 73.5% |
+| Byte-matched (identical to the original) | **802** | 174,990 | 95.9% | 73.8% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Same shape, only registers, copies and spills differ | **4** | 3,404 | 0.5% | 1.4% |
+| Same shape, only registers, copies and spills differ | **3** | 2,701 | 0.4% | 1.1% |
 | Reconstructed, not matched | **17** | 17,978 | 2.0% | 7.6% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
@@ -96,12 +96,12 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **4 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
+- **3 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
   Rules), an interim stage on the way to a match and not counted as one: `0x12bc9f`, `0x13ba27` (the two products in each other's
-  registers), `0x137d29`, and `0x13cd7d` (five registers differ). Their instructions agree with the original's in order,
+  registers), `0x137d29`. Their instructions agree with the original's in order,
   once copies between registers, spills to frame slots and `push`/`pop` of registers are left
   out; only registers and frame slots differ. No instruction is reordered.
-- **4 matches use short instruction macros, by the user's widening of 2026-12-02:** `0x13a900` (13 macro and pin uses in a 266-byte function: the closest to the Rules' limit on a function that is mostly macros; three of them are instruction-free pins, one on the value of `counter++`), `0x13adca`
+- **5 matches use short instruction macros or register pins, by the user's widening of 2026-12-02:** `0x13cd7d` (six instruction-free register pins and nothing else; the user's 'pin the registers' of 2026-12-02), `0x13a900` (13 macro and pin uses in a 266-byte function: the closest to the Rules' limit on a function that is mostly macros; three of them are instruction-free pins, one on the value of `counter++`), `0x13adca`
   (nine kinds of macro, among them two instruction-free register pins, by the user's decision of 2026-12-02: they make 10.0a fold an `or ecx, [mem]`), `0x13cc00`
   with one (`and eax, 0Fh` for the checksum's low nibble, which gives the original's `cmp` order), and `0x1388df`,
   with three single-instruction macros of `asm.h` (`lea ecx, [ebx - 2]`, `lea edi, [edx - 2]`,

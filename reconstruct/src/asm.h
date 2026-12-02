@@ -140,4 +140,10 @@ int asm_pass_edx(int value);
 int asm_pass_edi(int value);
 #pragma aux asm_pass_edi = parm [edi] value [edi] modify exact [];
 
+/* No instruction: a value in EBX or in ESI where it is computed. */
+int asm_pass_ebx(int value);
+#pragma aux asm_pass_ebx = parm [ebx] value [ebx] modify exact [];
+int asm_pass_esi(int value);
+#pragma aux asm_pass_esi = parm [esi] value [esi] modify exact [];
+
 #endif

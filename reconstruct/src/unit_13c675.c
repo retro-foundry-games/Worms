@@ -357,15 +357,18 @@ int sub_13cc00(netframe_t *frame)
  * (1 or 2), parity ('NONE', 'ODD' or 'EVEN'), baud from clock, and the FIFO's
  * threshold fifo (1, 4, 8 or 14 bytes, or 0 for none); installs the handler on
  * irq. Returns 0, or -1 without a port, a UART or an IRQ. baud holds the
- * divisor after its division. Differs in registers: the original has
- * stop_bits in EDI, parity in ESI, fifo in EBX and the probe, the stop bits'
- * field and the line control in ECX; ours has parity and the line control in
- * EBX, stop_bits in ESI, fifo in ECX and the probe in EDI. */
+ * divisor after its division. The register pins hold stop_bits in EDI,
+ * parity in ESI, fifo in EBX, the stop bits' field and the probe in ECX and
+ * the parity kind in EDX.
+ */
 int sub_13cd7d(int port, int bits, int stop_bits, uint32_t parity,
                uint32_t baud, uint32_t clock, int irq, int fifo)
 {
     int failed, length, stops, kind;
     int stop_field, lcr;
+    stop_bits = asm_pass_edi(stop_bits);
+    parity = asm_pass_esi(parity);
+    fifo = asm_pass_ebx(fifo);
 
     if (!port) {
         printf(dat_161a88);
@@ -382,6 +385,7 @@ int sub_13cd7d(int port, int bits, int stop_bits, uint32_t parity,
     failed &= 0xf0;
     failed |= (inp(dat_37fcf0 + 6) & 0xf0) != 0xf0;
     outp(dat_37fcf0 + 4, 0);
+    failed = asm_pass_ecx(failed);
     if (failed) {
         printf(dat_161aa0);
         return -1;
@@ -417,6 +421,7 @@ int sub_13cd7d(int port, int bits, int stop_bits, uint32_t parity,
         break;
     }
     stop_field = stops << 2;
+    stop_field = asm_pass_ecx(stop_field);
     switch (parity) {
     case 'ODD':
         kind = 1;
@@ -431,7 +436,7 @@ int sub_13cd7d(int port, int bits, int stop_bits, uint32_t parity,
         kind = 0;
         break;
     }
-    lcr = stop_field | (kind << 3);
+    lcr = stop_field | (asm_pass_edx(kind) << 3);
     lcr |= length;
     outp(dat_37fcf0 + 3, lcr);
     outp(dat_37fcf0 + 1, 0);
