@@ -99,4 +99,35 @@ int asm_zero_eax(void);
 int asm_and_f_eax(int value);
 #pragma aux asm_and_f_eax = "and eax,0Fh" parm [eax] value [eax] modify exact [eax];
 
+/* out dx, al; mov al, ah; out dx, al: a value's low and then second byte to
+ * one port, port loaded ahead of the value as asm_out's. `<conio.h>`'s outpw
+ * writes AX to the port in one out, and C's two outp calls load the port and
+ * the value again for the second byte. */
+void asm_out_w(int value, int port);
+#pragma aux asm_out_w = "out dx,al" "mov al,ah" "out dx,al" parm [eax] [edx] modify exact [eax];
+
+/* in al, dx: a read whose byte is not used, with the port loaded and no
+ * `sub eax, eax` ahead as `<conio.h>`'s inp gives. */
+uint8_t asm_in(int port);
+#pragma aux asm_in = "in al,dx" parm [edx] value [al] modify exact [eax];
+
+/* xor ah, 1: a byte held in AH turned over. C's `v ^ 1` on a byte global is
+ * `xor byte ptr [v], 1`, or an AL operation, never AH. */
+uint8_t asm_xor_ah_1(uint8_t value);
+#pragma aux asm_xor_ah_1 = "xor ah,1" parm [ah] value [ah] modify exact [ah];
+
+/* shl eax, cl: a shift of a value in EAX by a count in CL. */
+int asm_shl_cl(int value, int count);
+#pragma aux asm_shl_cl = "shl eax,cl" parm [eax] [ecx] value [eax] modify exact [eax];
+
+/* No instruction: a value in EAX or in ECX where it is computed. With the
+ * count of asm_shl_cl computed in a statement of its own into ECX, 10.0a folds
+ * the `or` of two globals into `or ecx, [mem]` and loads the value into EAX
+ * ahead of it; given both to the macro as arguments it loads each into its
+ * own register and ors them there, or counts first. */
+int asm_pass_eax(int value);
+#pragma aux asm_pass_eax = parm [eax] value [eax] modify exact [];
+int asm_pass_ecx(int value);
+#pragma aux asm_pass_ecx = parm [ecx] value [ecx] modify exact [];
+
 #endif

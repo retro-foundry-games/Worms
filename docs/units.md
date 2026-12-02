@@ -560,15 +560,13 @@ the byte read, before it loads the port, which 10.0a does not with the port
 as a parameter. `asm_out` loads its port ahead of the value, where `outp`
 loads the value first. 0x13a0d5, 0x13a138, 0x13a500, 0x13a594 and 0x13aa9a
 match. 0x13a207 stores a 0 through ESI, ours through
-ECX, two bytes shorter. 0x13adca loads each `out`'s port before its value, as
-0x13a900 does, sends two bytes through one load (`mov al, ah`) and reads
-dat_37bc0c without clearing EAX; with macros for those it differs only in
-working out the shifted count (docs/bytematching.md), so it is kept with
-`outp` and reads `DIFF`.
+ECX, two bytes shorter. 0x13adca matches with `asm_out`, `asm_out_w` (two
+bytes through one load, `mov al, ah`), `asm_in` (a read with EAX not cleared)
+and, for the shifted count, `asm_pass_eax`, `asm_pass_ecx` and `asm_shl_cl`.
 0x13a900, the interrupt handler, has the ordinary `__interrupt` frame and no
-loop, but its port writes load the port first and send two bytes with `mov
-al,ah` between, and it increments dat_37bc00 and adds to dat_37bbbc in memory,
-as `volatile` gives, which is not shown: it is kept as C and reads `DIFF`. The mixers 0x13c473 and
+loop; with the same macros, `asm_xor_ah_1` for the toggle of dat_37bc4c and
+`dat_37bc00` `volatile` (the increment in memory) it reads `SHAPE`, the
+counter's load and the constant 1 in other registers. The mixers 0x13c473 and
 0x13c586 are hand-written: `pushfd; pushad`, and they write their addresses and
 increments into their own instructions. 0x13b7f1 locks 0x13c470 to 0x13c672
 for them.

@@ -711,31 +711,28 @@ void sub_13a813(void)
 /* 0x13a900: the card's interrupt handler: programs the DMA channel for the
  * buffer at dat_37bbe4, acknowledges the card, starts the next block unless
  * dat_37bc1c is set (0x13a594), turns to the other of the two buffers and,
- * unless a call of it is still filling one, fills that. Differs: the
- * original's port accesses are not the intrinsics' (inferred: assembly macros
- * of the driver's, as the DSP's waits are). It loads the port before the
- * value, sends the low and then the high byte of the address and of the count
- * through one load of each (mov al, ah), and reads dat_37bc0c without clearing
- * eax; it loads dat_37bbe8 ahead of the shift count and works the count out in
- * ECX. Ours loads the value first, works out the address and the count again
- * for the high bytes and ors the shift count in EAX. After the ports, the
- * original turns dat_37bc4c through AH where ours xors it in memory, and it
- * loads dat_37bc00 and increments it in memory, where ours increments it in a
- * register and stores it; registers differ to the end. */
+ * unless a call of it is still filling one, fills that. Differs: registers
+ * (the counter's load and the constant 1 are in other registers than the
+ * original's). */
 void __interrupt __far sub_13a900(void)
 {
-    outp(dat_37bbf4, dat_37bbf0);
-    outp(dat_37bbc4, 0);
-    outp(dat_37bbec, (uint32_t)dat_37bbe4);
-    outp(dat_37bbec, (uint32_t)dat_37bbe4 >> 8);
-    outp(dat_37bbe0, (dat_37bbe8 << (dat_37bc20 | dat_37bc04)) - 1);
-    outp(dat_37bbe0, ((dat_37bbe8 << (dat_37bc20 | dat_37bc04)) - 1) >> 8);
-    outp(dat_37bbf4, dat_37bbd8);
-    inp(dat_37bc0c);
+    int32_t block, count;
+    uint8_t which;
+
+    asm_out(dat_37bbf0, dat_37bbf4);
+    asm_out(0, dat_37bbc4);
+    asm_out_w((uint32_t)dat_37bbe4, dat_37bbec);
+    block = asm_pass_eax(dat_37bbe8);
+    count = asm_pass_ecx(dat_37bc20 | dat_37bc04);
+    block = asm_shl_cl(block, count);
+    asm_out_w(block - 1, dat_37bbe0);
+    asm_out(dat_37bbd8, dat_37bbf4);
+    asm_in(dat_37bc0c);
     if (!dat_37bc1c)
         sub_13a594();
-    dat_37bc4c ^= 1;
-    dat_37bbe4 = dat_37ba5c[dat_37bc4c];
+    which = asm_xor_ah_1(dat_37bc4c);
+    dat_37bbe4 = dat_37ba5c[which];
+    dat_37bc4c = which;
     dat_37bc00++;
     dat_37bbbc += dat_37bbb8;
     if (!dat_172780) {
@@ -906,14 +903,11 @@ void sub_13ad53(int voice, const uint8_t *begin, const uint8_t *end, int rate,
 /* 0x13adca: with interrupts disabled, fills the buffer to be played next,
  * halts the DSP's DMA and masks the channel four times, sets the rate, then
  * programs the channel for the buffer as 0x13a900 does, acknowledges the DSP
- * and starts its block. Differs as 0x13a900 does: the original loads each
- * port before its value, sends the address's and count's two bytes through
- * one load (mov al, ah) and reads dat_37bc0c without clearing EAX; and it
- * loads dat_37bbe8 ahead of the shift count and works the count out in ECX
- * (mov ecx, [dat_37bc20]; or ecx, [dat_37bc04]), where ours ors it in EAX and
- * moves it to CL. */
+ * and starts its block. */
 void sub_13adca(void)
 {
+    int32_t block, count;
+
     asm_pushf_cli();
     if (dat_37bc04 || dat_37bc20) {
         sub_13a728();
@@ -921,21 +915,22 @@ void sub_13adca(void)
         sub_13a813();
     }
     asm_dsp_write(0xd0);
-    outp(dat_37bbf4, dat_37bbf0);
+    asm_out(dat_37bbf0, dat_37bbf4);
     asm_dsp_write(0xd0);
-    outp(dat_37bbf4, dat_37bbf0);
+    asm_out(dat_37bbf0, dat_37bbf4);
     asm_dsp_write(0xd0);
-    outp(dat_37bbf4, dat_37bbf0);
+    asm_out(dat_37bbf0, dat_37bbf4);
     asm_dsp_write(0xd0);
-    outp(dat_37bbf4, dat_37bbf0);
+    asm_out(dat_37bbf0, dat_37bbf4);
     sub_13a500();
-    outp(dat_37bbc4, 0);
-    outp(dat_37bbec, (uint32_t)dat_37bbe4);
-    outp(dat_37bbec, (uint32_t)dat_37bbe4 >> 8);
-    outp(dat_37bbe0, (dat_37bbe8 << (dat_37bc20 | dat_37bc04)) - 1);
-    outp(dat_37bbe0, ((dat_37bbe8 << (dat_37bc20 | dat_37bc04)) - 1) >> 8);
-    outp(dat_37bbf4, dat_37bbd8);
-    inp(dat_37bc0c);
+    asm_out(0, dat_37bbc4);
+    asm_out_w((uint32_t)dat_37bbe4, dat_37bbec);
+    block = asm_pass_eax(dat_37bbe8);
+    count = asm_pass_ecx(dat_37bc20 | dat_37bc04);
+    block = asm_shl_cl(block, count);
+    asm_out_w(block - 1, dat_37bbe0);
+    asm_out(dat_37bbd8, dat_37bbf4);
+    asm_in(dat_37bc0c);
     sub_13a594();
     asm_popf();
 }

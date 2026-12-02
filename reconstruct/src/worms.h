@@ -2159,7 +2159,9 @@ extern uint8_t *dat_37ba5c[2];
 /* 0x37bbac, 0x37bbb0: the interrupt masks 0x13aa0a found, of port 0x21 and of
  * the line's own controller. 0x37bbb8: 0xb6db, which 0x13a900 adds to
  * 0x37bbbc; 0x37bc00: counts its calls. */
-extern int32_t dat_37bbac, dat_37bbb0, dat_37bc00;
+extern int32_t dat_37bbac, dat_37bbb0;
+/* volatile: the counter 0x13aa0a clears and 0x13a900 advances. */
+extern volatile int32_t dat_37bc00;
 /* volatile by the user's approval: 0x13aa0a's match needs both. */
 extern volatile int32_t dat_37bbb8, dat_37bbbc;
 /* 0x37bbc0, 0x37bbc4: the DMA controller's mode and flip-flop ports. 0x37bbc8,

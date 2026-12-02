@@ -5,10 +5,10 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **799** | 173,759 | 95.6% | 73.3% |
+| Byte-matched (identical to the original) | **800** | 174,021 | 95.7% | 73.4% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Same shape, only registers, copies and spills differ | **4** | 3,404 | 0.5% | 1.4% |
-| Reconstructed, not matched | **19** | 18,506 | 2.3% | 7.8% |
+| Same shape, only registers, copies and spills differ | **5** | 3,670 | 0.6% | 1.5% |
+| Reconstructed, not matched | **17** | 17,978 | 2.0% | 7.6% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -96,12 +96,13 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **4 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
-  Rules), an interim stage on the way to a match and not counted as one: `0x12bc9f`, `0x13ba27` (the two products in each other's
+- **5 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
+  Rules), an interim stage on the way to a match and not counted as one: `0x12bc9f`, `0x13a900` (two registers; ten macro uses), `0x13ba27` (the two products in each other's
   registers), `0x137d29`, and `0x13cd7d` (five registers differ). Their instructions agree with the original's in order,
   once copies between registers, spills to frame slots and `push`/`pop` of registers are left
   out; only registers and frame slots differ. No instruction is reordered.
-- **2 matches use short instruction macros, by the user's widening of 2026-12-02:** `0x13cc00`
+- **3 matches use short instruction macros, by the user's widening of 2026-12-02:** `0x13adca`
+  (nine kinds of macro, among them two instruction-free register pins, by the user's decision of 2026-12-02: they make 10.0a fold an `or ecx, [mem]`), `0x13cc00`
   with one (`and eax, 0Fh` for the checksum's low nibble, which gives the original's `cmp` order), and `0x1388df`,
   with three single-instruction macros of `asm.h` (`lea ecx, [ebx - 2]`, `lea edi, [edx - 2]`,
   `xor eax, eax`). C gives a `mov` and a `sub` for the first two, and places the `xor` after a
@@ -126,8 +127,8 @@ wrong prototype.
   `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
   macros in `reconstruct/src/asm.h`, which the judge's ban on inline assembly
   does not see; the two DSP macros load their status port from the game's
-  variable. 1 of the 12 (`0x13adca`) does not match.
-- **12 matches use those macros:** `0x13cc00` (with a further macro of the widening, below), `0x116210`, `0x1161e6`, `0x13a0d5`,
+  variable. All 12 now match.
+- **13 matches use those macros:** `0x13adca`, `0x13cc00` (with a further macro of the widening, below), `0x116210`, `0x1161e6`, `0x13a0d5`,
   `0x13a138`, `0x13a207`, `0x13a500`, `0x13a594`, `0x13aa9a`, `0x13c8d3`,
   `0x13c926` and `0x13caee`.
 - **`volatile` on the original's evidence alone:** the timer interrupt's
