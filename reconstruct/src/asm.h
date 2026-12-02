@@ -130,4 +130,14 @@ int asm_pass_eax(int value);
 int asm_pass_ecx(int value);
 #pragma aux asm_pass_ecx = parm [ecx] value [ecx] modify exact [];
 
+/* The same in EDX and in EDI. `asm_pass_edx(counter++)` on a volatile counter
+ * puts the load of the expression's value in EDX where `counter++` alone uses
+ * EAX; `asm_pass_edx(global)` in a statement of its own loads the next global
+ * into EDX; `asm_pass_edi(1)` holds the constant stored to a flag in EDI where
+ * the unpinned store takes EBP. 0x13a900 needs all three. */
+int asm_pass_edx(int value);
+#pragma aux asm_pass_edx = parm [edx] value [edx] modify exact [];
+int asm_pass_edi(int value);
+#pragma aux asm_pass_edi = parm [edi] value [edi] modify exact [];
+
 #endif

@@ -711,12 +711,10 @@ void sub_13a813(void)
 /* 0x13a900: the card's interrupt handler: programs the DMA channel for the
  * buffer at dat_37bbe4, acknowledges the card, starts the next block unless
  * dat_37bc1c is set (0x13a594), turns to the other of the two buffers and,
- * unless a call of it is still filling one, fills that. Differs: registers
- * (the counter's load and the constant 1 are in other registers than the
- * original's). */
+ * unless a call of it is still filling one, fills that. */
 void __interrupt __far sub_13a900(void)
 {
-    int32_t block, count;
+    int32_t block, count, gain;
     uint8_t which;
 
     asm_out(dat_37bbf0, dat_37bbf4);
@@ -733,10 +731,11 @@ void __interrupt __far sub_13a900(void)
     which = asm_xor_ah_1(dat_37bc4c);
     dat_37bbe4 = dat_37ba5c[which];
     dat_37bc4c = which;
-    dat_37bc00++;
-    dat_37bbbc += dat_37bbb8;
+    asm_pass_edx(dat_37bc00++);
+    gain = asm_pass_edx(dat_37bbb8);
+    dat_37bbbc += gain;
     if (!dat_172780) {
-        dat_172780 = 1;
+        dat_172780 = asm_pass_edi(1);
         if (dat_37bc04 || dat_37bc20)
             sub_13a728();
         else if (dat_37bc08)
