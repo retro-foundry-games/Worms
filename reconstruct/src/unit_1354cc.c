@@ -1293,13 +1293,12 @@ int sub_137c20(int target, int dir)
  * walks from where it last did, up to 1024 pixels, keeps nothing and plots
  * the way on the screen, 0xff short of dat_35b95c and 0xfe from it on. On
  * landing it takes off each part of the position, which is in 1/512 pixel,
- * the pixel's number over 512, here as in the original. Differs in registers
- * (the first test's & result, colour and sy) and stack slots; it ends in a
- * jump to the epilogue at 0x138449. */
+ * the pixel's number over 512, here as in the original. t is the height
+ * before the fall and then the plot's column, u the slope and then the plot's
+ * row. */
 void sub_137d29(int dir)
 {
-    int x, y, px, py, vx, vy, count, jumping, state, old_y, top_y, score;
-    int slope, sx, sy, colour;
+    int x, y, py, vy, vx, jumping, px, count, state, t, top_y, score, u, colour;
 
     x = dat_33706a.field_04d8[dat_1726d0].field_18;
     y = dat_33706a.field_04d8[dat_1726d0].field_1c;
@@ -1347,10 +1346,10 @@ void sub_137d29(int dir)
                 }
             }
             x += dir;
-            old_y = y;
+            t = y;
             while (!(SOLID(x, y)) && y < 400)
                 y++;
-            if (y - old_y > 32)
+            if (y - t > 32)
                 state = 0;
             top_y = y;
             while (SOLID(x, y) && y > 0)
@@ -1384,21 +1383,21 @@ void sub_137d29(int dir)
                 state = 0;
         }
         if (jumping == 0) {
-            slope = sub_1116ed(x, y, &dat_35ba14, &dat_35ba10, dir);
-            if (slope <= -0x20000 || slope > 0x100000)
+            u = sub_1116ed(x, y, &dat_35ba14, &dat_35ba10, dir);
+            if (u <= -0x20000 || u > 0x100000)
                 state = 0;
         }
         count--;
         if (dat_1726f8 != 0) {
-            sx = x - dat_33706a.field_1b32 / 4;
-            sy = y - dat_33706a.field_1b36 / 4;
+            t = x - dat_33706a.field_1b32 / 4;
+            u = y - dat_33706a.field_1b36 / 4;
             colour = 0xff;
             if (dir < 0 && x <= dat_35b95c)
                 colour = 0xfe;
             if (dir > 0 && x >= dat_35b95c)
                 colour = 0xfe;
-            if (sx >= 0 && sx < 320 && sy >= 0 && sy < 168)
-                dat_25b2f0[sy * 320 + sx] = colour;
+            if (t >= 0 && t < 320 && u >= 0 && u < 168)
+                dat_25b2f0[u * 320 + t] = colour;
         }
     }
     dat_33706a.field_1864 = 0xffff;
@@ -1730,10 +1729,11 @@ int sub_138d93(void)
  * it) or 0x1389af with divisor 2 (110) may be used; else 0x137437 picks one
  * for 100, or 800 and then 500, at which it stays, choose weapon 0x3d and
  * press space. Differs only in the jump table's first entry, which goes to
- * 0x138449 in 0x1383eb and in ours, with unmatched routines between of other
- * lengths, does not reach it. The judge stops there and leaves the reference to
- * the table of words unchecked;
- * compared apart, the 30 words and the other 30 entries are the original's. */
+ * 0x138449 in 0x1383eb: the table is aligned from the object's start, so with
+ * 0x1365b1 10 bytes too long ours is 2 bytes off. The judge refuses an entry
+ * outside the function and leaves the reference to the table of words
+ * unchecked; compared apart, the 30 words and the other 30 entries are the
+ * original's. */
 void sub_138ecc(void)
 {
     switch (dat_1726dc) {
