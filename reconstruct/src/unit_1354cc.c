@@ -1590,38 +1590,41 @@ int sub_13896e(const uint8_t *pixels)
  * furthest from any worm among those clear of field_0118. If that one is
  * further than apart over divisor, makes (its x - 2, its y - 2), in pixels,
  * the aim and returns 1. Both distances are squared. best_x and best_y are set
- * whenever best is above 0. Differs in registers and stack slots: the original
- * makes the mask with a 16-bit xor after the coordinates, ours zero-extends it
- * before them; it keeps the address of dat_2addb0 + x in a register and x + 2
- * on the stack (4 bytes more of frame), and loads the team's stock into a
- * register; it ends in jumps towards the epilogue at 0x138449. */
+ * whenever best is above 0. */
 int sub_1389af(int divisor)
 {
     skill3_t apart = dat_1354b4;
     skill3_t clear = dat_1354c0;
     int x, y, d, best_x, best_y;
     int best;
+    uint8_t *q;
 
-    if (dat_171b68 * dat_16dcd3 > dat_33706a.field_1b42
-        || dat_33706a.field_1208[dat_1726d0 / 4 * 22 + 11] == 0)
+    if (dat_171b68 * dat_16dcd3 > dat_33706a.field_1b42)
+        return 0;
+    if (dat_33706a.field_1208[dat_1726d0 / 4 * 22 + 11] == 0)
         return 0;
     if (sub_135635(dat_33706a.field_04d8[dat_1726d0].field_18 / 512,
                    dat_33706a.field_04d8[dat_1726d0].field_1c / 512,
-                   (uint16_t)((1 << dat_1726d0) ^ 0xffff))
+                   (1 << dat_1726d0) ^ 0xffff)
             >= apart.value[dat_1726d8] / 2
         && divisor == 1)
         return 0;
     best = 0;
-    for (x = 64; x < 896; x += 4) {
+    x = 64;
+    for (; x < 896; x += 4) {
         y = 48;
-        while ((*(uint32_t *)&dat_2addb0[y * 960 + x] & 0x80808080)
-               && y < 366)
+        q = dat_2addb0 + x + 48 * 960;
+        while ((*(uint32_t *)q & 0x80808080)
+               && y < 366) {
             y++;
+            q += 960;
+        }
         if (y < 366) {
             y -= 32;
             if (y < 16)
                 y = 16;
-            if (*(uint32_t *)&dat_2addb0[y * 960 + x] == 0x80808080
+            q = dat_2addb0 + x + y * 960;
+            if (*(uint32_t *)q == 0x80808080
                 && !sub_1388df(x - 2, y - 2)) {
                 d = sub_135635(x, y, 0xffff);
                 if (d > best) {
@@ -1635,12 +1638,12 @@ int sub_1389af(int divisor)
         }
     }
     if (best > apart.value[dat_1726d8] / divisor) {
+        dat_35ba58 = 0x16;
         dat_35b94c = (best_x - 4) << 9;
         dat_35b950 = (best_y - 2) << 9;
         dat_35b948 = 50;
         dat_35b94c /= 512;
         dat_35b950 /= 512;
-        dat_35ba58 = 0x16;
         return 1;
     }
     return 0;
