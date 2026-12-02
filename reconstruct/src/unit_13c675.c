@@ -357,16 +357,16 @@ int sub_13cc00(netframe_t *frame)
 /* 0x13cd7d: sets up the UART at port: bits of data (5 to 8, else 8), stop bits
  * (1 or 2), parity ('NONE', 'ODD' or 'EVEN'), baud from clock, and the FIFO's
  * threshold fifo (1, 4, 8 or 14 bytes, or 0 for none); installs the handler on
- * irq. Returns 0, or -1 without a port, a UART or an IRQ. Differs: the
- * original keeps bits in a frame slot and baud in EBP, and shifts the stop
- * bits' field ahead of the parity's switch; ours keeps bits in EBP, shifts
- * both after it, and the other registers follow. */
+ * irq. Returns 0, or -1 without a port, a UART or an IRQ. baud holds the
+ * divisor after its division. Differs in registers: the original has
+ * stop_bits in EDI, parity in ESI, fifo in EBX and the probe, the stop bits'
+ * field and the line control in ECX; ours has parity and the line control in
+ * EBX, stop_bits in ESI, fifo in ECX and the probe in EDI. */
 int sub_13cd7d(int port, int bits, int stop_bits, uint32_t parity,
                uint32_t baud, uint32_t clock, int irq, int fifo)
 {
     int failed, length, stops, kind;
-    int control;
-    uint32_t divisor;
+    int stop_field, lcr;
 
     if (!port) {
         printf(dat_161a88);
@@ -380,7 +380,8 @@ int sub_13cd7d(int port, int bits, int stop_bits, uint32_t parity,
     outp(dat_37fcf0 + 4, 0x10);
     failed = inp(dat_37fcf0 + 6);
     outp(dat_37fcf0 + 4, 0x1f);
-    failed = (failed & 0xf0) | ((inp(dat_37fcf0 + 6) & 0xf0) != 0xf0);
+    failed &= 0xf0;
+    failed |= (inp(dat_37fcf0 + 6) & 0xf0) != 0xf0;
     outp(dat_37fcf0 + 4, 0);
     if (failed) {
         printf(dat_161aa0);
@@ -416,6 +417,7 @@ int sub_13cd7d(int port, int bits, int stop_bits, uint32_t parity,
         stops = 0;
         break;
     }
+    stop_field = stops << 2;
     switch (parity) {
     case 'ODD':
         kind = 1;
@@ -430,14 +432,15 @@ int sub_13cd7d(int port, int bits, int stop_bits, uint32_t parity,
         kind = 0;
         break;
     }
-    control = (stops << 2) | (kind << 3) | length;
-    outp(dat_37fcf0 + 3, control);
+    lcr = stop_field | (kind << 3);
+    lcr |= length;
+    outp(dat_37fcf0 + 3, lcr);
     outp(dat_37fcf0 + 1, 0);
-    divisor = clock / (baud << 4);
+    baud = clock / (baud << 4);
     outp(dat_37fcf0 + 3, 0x80);
-    outp(dat_37fcf0, divisor & 0xff);
-    outp(dat_37fcf0 + 1, (divisor >> 8) & 0xff);
-    outp(dat_37fcf0 + 3, control);
+    outp(dat_37fcf0, baud & 0xff);
+    outp(dat_37fcf0 + 1, (baud >> 8) & 0xff);
+    outp(dat_37fcf0 + 3, lcr);
     switch (fifo) {
     case 0:
         outp(dat_37fcf0 + 2, 0);

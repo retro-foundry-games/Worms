@@ -7,8 +7,8 @@
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
 | Byte-matched (identical to the original) | **797** | 173,251 | 95.3% | 73.1% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Same shape, only registers, copies and spills differ | **5** | 3,209 | 0.6% | 1.4% |
-| Reconstructed, not matched | **20** | 19,209 | 2.4% | 8.1% |
+| Same shape, only registers, copies and spills differ | **6** | 3,912 | 0.7% | 1.6% |
+| Reconstructed, not matched | **19** | 18,506 | 2.3% | 7.8% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -96,10 +96,10 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **5 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
+- **6 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
   Rules), an interim stage on the way to a match and not counted as one: `0x13cc00` (its one
   `cmp` has its operands the other way round), `0x12bc9f`, `0x13ba27` (ours puts its three bytes
-  in other stack slots), `0x1388df` and `0x137d29` (two register ties left). Their instructions agree with the original's in order,
+  in other stack slots), `0x1388df` and `0x137d29` (two register ties left) and `0x13cd7d` (five registers differ). Their instructions agree with the original's in order,
   once copies between registers, spills to frame slots and `push`/`pop` of registers are left
   out; only registers and frame slots differ. No instruction is reordered.
 - **1 of them uses assembly macros, by the user's widening of 2026-12-02:** `0x1388df`, with
