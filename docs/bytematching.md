@@ -102,6 +102,13 @@ function is `MATCH`: the result names it in `relies_on`.
   later"): pins are allowed wherever they reach `SHAPE` or `MATCH`, not only a few per
   function, and the "mostly macros" limit does not apply to them; each is still
   counted apart, and how they are noted is the user's to settle later.
+  **Fused macros, by the user's decisions of 2026-12-02:** an inline function of
+  two or three instructions that stands for one operation of the original (the
+  user's reading of `second * 75 + sum` in 0x13ba27: `asm_mul75_add`) is
+  allowed, counted apart; so is the keyboard acknowledge of 0x116420 as one
+  macro (`in al,61h; or al,80h; out 61h,al; and al,7fh; out 61h,al`), that
+  function only. Other fused macros, longer ones, and 0x1389af's shift and mask
+  are not decided: ask.
 - **Three forms the project allows,** each only where the whole function
   reaches `MATCH` with it, and each counted apart. A comparison written
   negated, `!(a == b)` or `!(a <= b)`, meaning what the plain one means; not
