@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **797** | 173,251 | 95.3% | 73.1% |
+| Byte-matched (identical to the original) | **798** | 173,394 | 95.5% | 73.1% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Same shape, only registers, copies and spills differ | **6** | 3,912 | 0.7% | 1.6% |
+| Same shape, only registers, copies and spills differ | **5** | 3,769 | 0.6% | 1.6% |
 | Reconstructed, not matched | **19** | 18,506 | 2.3% | 7.8% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
@@ -96,15 +96,17 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **6 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
+- **5 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
   Rules), an interim stage on the way to a match and not counted as one: `0x13cc00` (its one
   `cmp` has its operands the other way round), `0x12bc9f`, `0x13ba27` (ours puts its three bytes
-  in other stack slots), `0x1388df` and `0x137d29` (two register ties left) and `0x13cd7d` (five registers differ). Their instructions agree with the original's in order,
+  in other stack slots) and `0x137d29` (two register ties left) and `0x13cd7d` (five registers differ). Their instructions agree with the original's in order,
   once copies between registers, spills to frame slots and `push`/`pop` of registers are left
   out; only registers and frame slots differ. No instruction is reordered.
-- **1 of them uses assembly macros, by the user's widening of 2026-12-02:** `0x1388df`, with
-  two single-`lea` macros of `asm.h` (`lea ecx, [ebx - 2]`, `lea edi, [edx - 2]`). C gives a
-  `mov` and a `sub` for those. Four bytes still differ (one `xor` is placed after a `mov`).
+- **1 match uses short instruction macros, by the user's widening of 2026-12-02:** `0x1388df`,
+  with three single-instruction macros of `asm.h` (`lea ecx, [ebx - 2]`, `lea edi, [edx - 2]`,
+  `xor eax, eax`). C gives a `mov` and a `sub` for the first two, and places the `xor` after a
+  copy that the next statement makes. A function of five statements and three macros: the
+  macros give its instruction order and the C gives the rest.
 - **12 matches rely on a jump's offset instead of its distance:** the jump
   lands at the original's offset in the original's function, but code in
   between still has another length, so the distance differs. Each counts only

@@ -86,4 +86,10 @@ int asm_lea_sub2(int value);
 int asm_lea_sub2_edi(int value);
 #pragma aux asm_lea_sub2_edi = "lea edi,[edx-2]" parm [edx] value [edi] modify exact [edi];
 
+/* xor eax, eax: a zero in EAX, placed where the statement stands. 10.0a puts
+ * the xor of `hit = 0` after the copy of an argument that the next statement
+ * makes. */
+int asm_zero_eax(void);
+#pragma aux asm_zero_eax = "xor eax,eax" value [eax] modify exact [eax];
+
 #endif

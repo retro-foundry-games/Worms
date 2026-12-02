@@ -1556,13 +1556,15 @@ int sub_13865e(void)
 }
 
 /* 0x1388df: whether any of the 8 pixels on the diagonal from (x - 2, y - 2)
- * down and to the right is solid. The two starts are leas (asm.h). */
+ * down and to the right is solid. The two starts are leas and the zero of
+ * `hit` an xor (asm.h). */
 int sub_1388df(int x, int y)
 {
-    int px, py, i, hit = 0;
+    int px, py, i, hit;
 
     x = asm_lea_sub2(x);
     y = asm_lea_sub2_edi(y);
+    hit = asm_zero_eax();
     for (i = 0; i < 8 && !hit; i++) {
         py = y + i;
         px = x + i;
