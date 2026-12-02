@@ -46,7 +46,13 @@ function is `MATCH`: the result names it in `relies_on`.
   for these fields, does not write; the match is counted apart. **And by the
   user's approval,** `dat_37bbb8` and `dat_37bbbc` are `volatile`, for the
   match of 0x13aa0a: 0x13a900 and 0x13aa0a share them, but the accesses found
-  do not show it as this rule asks. They extend to no other variable. No subscript runs past its
+  do not show it as this rule asks. **Widened by the user's decision of
+  2026-12-02** ("allow volatile in general"): `volatile` may be put on any
+  global, field or pointer where it makes a function reach `SHAPE` or `MATCH`,
+  for the functions that still do not match; it is not put on a local, is
+  declared once in `worms.h` or the unit, and every use is listed in
+  `STATUS.md` and counted apart from plain C. Where the evidence of both
+  sides' accesses exists it is still the reason given. No subscript runs past its
   declared bounds: if one would match, the declared type is suspect, so
   change it and rematch every unit. A function that does not match stays as
   readable, correct C, with the closest form kept and a comment saying what
