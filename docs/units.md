@@ -744,10 +744,10 @@ macros (above, and docs/bytematching.md, Rules): `pushfd` and `popfd` have
 no C form, no header of 10.0a names them, and `<i86.h>`'s `_disable` and
 `_enable` do not restore the flags. 0x1161e6, 0x13a0d5, 0x13a138, 0x13a500,
 0x13aa9a, 0x13c8d3, 0x13c926 and 0x13caee match with them (0x13cc00 with `asm_and_f_eax`). The keyboard interrupt 0x116420 also has `pushfd;
-cli` and `popfd`, but as a hardware interrupt's handler it is entered with
-interrupts off, so the pair changes nothing: it is C with `_disable` alone and
-reads `DIFF`. Its port numbers are also constants in the instructions, as
-that of the timer interrupt 0x116210 is, which matches with `asm_out_20`.
+cli` and `popfd`, and matches with them and with `asm_kbd_read`, one macro for
+its whole port read (ten instructions; the user's decision of 2026-12-02): its
+port numbers are constants in the instructions, as that of the timer interrupt
+0x116210 is, which matches with `asm_out_20`.
 
 ## The unit at 0x13fd79, and the end of the game's C
 
