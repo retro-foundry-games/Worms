@@ -10,92 +10,140 @@
  * a cs-prefixed mov eax, eax (filler) and an add with a 32-bit immediate.
  * The routines at 0x1402cc and 0x142cf0 store into their own instructions;
  * the stores name the instruction as label+2, the displacement.
+ * Stack parameters and locals are the .equ names, prefixed by their routine; the
+ * other routines take their parameters in registers, named in their comments.
+ * Three pieces, 0x146e20, 0x1474d9 and 0x147555, lie inside the span of the routine
+ * before them in the code map and nothing refers to them.
  */
 	.intel_syntax noprefix
+	.equ three_layer0, 0x8
+	.equ three_layer1, 0xc
+	.equ three_layer2, 0x10
+	.equ three_dst, 0x14
+	.equ three_pitch0, 0x18
+	.equ three_pitch1, 0x1c
+	.equ three_pitch2, 0x20
+	.equ three_dst_pitch, 0x24
+	.equ three_rows, 0x28
+	.equ three_x0, 0x2c
+	.equ three_x1, 0x30
+	.equ three_x2, 0x34
+	.equ scaled_layer0, 0x8
+	.equ scaled_layer1, 0xc
+	.equ scaled_layer2, 0x10
+	.equ scaled_dst, 0x14
+	.equ scaled_pitch0, 0x18
+	.equ scaled_pitch1, 0x1c
+	.equ scaled_pitch2, 0x20
+	.equ scaled_dst_pitch, 0x24
+	.equ scaled_rows, 0x28
+	.equ scaled_zoom, 0x2c
+	.equ scaled_x0, 0x30
+	.equ scaled_x1, 0x34
+	.equ scaled_x2, 0x38
+	.equ scaled_row_phase, -0x4
+	.equ rows_planar_count, -0x4
+	.equ rect_rows, -0x4
+	.equ rect_width, -0x8
+	.equ rect_dst_skip, -0x10
+	.equ rect_src_skip, -0xc
+	.equ rect_dst_back, -0x18
+	.equ rect_src_back, -0x14
+	.equ sprite_src, 0x8
+	.equ sprite_dst, 0xc
+	.equ sprite_width, 0x10
+	.equ sprite_height, 0x14
+	.equ sprite_zoom, 0x18
+	.equ sprite_columns, -0x4
+	.equ sprite_rows_to_skip, -0x8
+	.equ sprite_dst_skip, -0xc
+	.equ sprite_step_fraction, -0x10
+	.equ sprite_step_whole, -0x14
 	.text
 
-/* 0x1402cc */
+/* 0x1402cc: Composes three layers into dst, layer0 in front: a byte with its top bit set
+ * shows the layer behind. cdecl, as in view.c. A layer whose pitch is not 960 wraps. */
 .globl gfx_compose_three_layers
 gfx_compose_three_layers:
 	push ebp
 	{load} mov ebp, esp
 	pushad
-	cmp dword ptr [ebp + 0x28], 0
+	cmp dword ptr [ebp + three_rows], 0
 	jle three_done
-	cmp dword ptr [ebp + 0x18], 0x3c0
+	cmp dword ptr [ebp + three_pitch0], 0x3c0
 	je 1f
-	sub dword ptr [ebp + 0x18], 4
+	sub dword ptr [ebp + three_pitch0], 4
 1:
-	cmp dword ptr [ebp + 0x1c], 0x3c0
+	cmp dword ptr [ebp + three_pitch1], 0x3c0
 	je 1f
-	sub dword ptr [ebp + 0x1c], 4
+	sub dword ptr [ebp + three_pitch1], 4
 1:
-	cmp dword ptr [ebp + 0x20], 0x3c0
+	cmp dword ptr [ebp + three_pitch2], 0x3c0
 	je 1f
-	sub dword ptr [ebp + 0x20], 4
+	sub dword ptr [ebp + three_pitch2], 4
 1:
 	/* Each 0x84-byte group of the body below, ending at its store, takes its
 	 * three source offsets and its destination offset as displacements, stored
 	 * into the code here. A source offset wraps at its layer's pitch. */
-	mov ebx, dword ptr [ebp + 0x2c]
-	mov ecx, dword ptr [ebp + 0x30]
-	mov edx, dword ptr [ebp + 0x34]
+	mov ebx, dword ptr [ebp + three_x0]
+	mov ecx, dword ptr [ebp + three_x1]
+	mov edx, dword ptr [ebp + three_x2]
 	.byte 0x67,0x8d,0x3e,0x98,0x03	/* lea edi, [0x398] */
 	{load} xor eax, eax
 	{load} xor edi, edi
 1:
-	mov dword ptr [edi + three_front_load+2], ebx
+	mov dword ptr [edi + three_layer0_load+2], ebx
 	add ebx, 4
-	cmp ebx, dword ptr [ebp + 0x18]
+	cmp ebx, dword ptr [ebp + three_pitch0]
 	jle 2f
-	sub ebx, dword ptr [ebp + 0x18]
+	sub ebx, dword ptr [ebp + three_pitch0]
 2:
-	mov dword ptr [edi + three_middle_load+2], ecx
+	mov dword ptr [edi + three_layer1_load+2], ecx
 	add ecx, 4
-	cmp ecx, dword ptr [ebp + 0x1c]
+	cmp ecx, dword ptr [ebp + three_pitch1]
 	jle 2f
-	sub ecx, dword ptr [ebp + 0x1c]
+	sub ecx, dword ptr [ebp + three_pitch1]
 2:
-	mov dword ptr [edi + three_back_load+2], edx
+	mov dword ptr [edi + three_layer2_load+2], edx
 	add edx, 4
-	cmp edx, dword ptr [ebp + 0x20]
+	cmp edx, dword ptr [ebp + three_pitch2]
 	jle 2f
-	sub edx, dword ptr [ebp + 0x20]
+	sub edx, dword ptr [ebp + three_pitch2]
 2:
 	mov dword ptr [edi + three_store+2], eax
 	add edi, 0x84
 	add eax, 4
 	cmp eax, 0x140
 	jne 1b
-	cmp dword ptr [ebp + 0x18], 0x3c0
+	cmp dword ptr [ebp + three_pitch0], 0x3c0
 	je 1f
-	add dword ptr [ebp + 0x18], 4
+	add dword ptr [ebp + three_pitch0], 4
 1:
-	cmp dword ptr [ebp + 0x1c], 0x3c0
+	cmp dword ptr [ebp + three_pitch1], 0x3c0
 	je 1f
-	add dword ptr [ebp + 0x1c], 4
+	add dword ptr [ebp + three_pitch1], 4
 1:
-	cmp dword ptr [ebp + 0x20], 0x3c0
+	cmp dword ptr [ebp + three_pitch2], 0x3c0
 	je 1f
-	add dword ptr [ebp + 0x20], 4
+	add dword ptr [ebp + three_pitch2], 4
 1:
-	mov ecx, dword ptr [ebp + 8]
-	mov ebx, dword ptr [ebp + 0xc]
-	mov esi, dword ptr [ebp + 0x10]
-	mov edi, dword ptr [ebp + 0x14]
+	mov ecx, dword ptr [ebp + three_layer0]
+	mov ebx, dword ptr [ebp + three_layer1]
+	mov esi, dword ptr [ebp + three_layer2]
+	mov edi, dword ptr [ebp + three_dst]
 	/* jumps to the next instruction: the prefetch queue still holds the code before the stores */
 	jmp 1f
 1:
 	jmp 1f
 1:
-	jmp three_front_load
+	jmp three_layer0_load
 	.byte 0x2e,0x8b,0xc0	/* mov eax, eax */
-three_front_load:
+three_layer0_load:
 	mov eax, dword ptr [ecx + 0x7fffffff]
 	test eax, 0x80808080
 	je three_store
 	{load} mov edx, eax
-three_middle_load:
+three_layer1_load:
 	mov eax, dword ptr [ebx + 0x7fffffff]
 	cmp edx, 0x80808080
 	je 2f
@@ -122,7 +170,7 @@ three_middle_load:
 	test eax, 0x80808080
 	je three_store
 	{load} mov edx, eax
-three_back_load:
+three_layer2_load:
 	mov eax, dword ptr [esi + 0x7fffffff]
 	cmp edx, 0x80808080
 	je three_store
@@ -4413,35 +4461,35 @@ three_store:
 	rol eax, 0x10
 3:
 	mov dword ptr [edi + 0x7fffffff], eax
-	add ecx, dword ptr [ebp + 0x18]
-	add ebx, dword ptr [ebp + 0x1c]
-	add esi, dword ptr [ebp + 0x20]
-	add edi, dword ptr [ebp + 0x24]
-	dec dword ptr [ebp + 0x28]
-	jne three_front_load
+	add ecx, dword ptr [ebp + three_pitch0]
+	add ebx, dword ptr [ebp + three_pitch1]
+	add esi, dword ptr [ebp + three_pitch2]
+	add edi, dword ptr [ebp + three_dst_pitch]
+	dec dword ptr [ebp + three_rows]
+	jne three_layer0_load
 three_done:
 	popad
 	leave
 	ret
 
-/* 0x142cf0 */
+/* 0x142cf0: As 0x1402cc, scaled: zoom is 16.16, 65536 to one. cdecl, as in view.c. */
 .globl gfx_compose_layers_scaled
 gfx_compose_layers_scaled:
 	push ebp
 	{load} mov ebp, esp
 	add esp, -4
 	pushad
-	cmp dword ptr [ebp + 0x18], 0x3c0
+	cmp dword ptr [ebp + scaled_pitch0], 0x3c0
 	je 1f
-	sub dword ptr [ebp + 0x18], 4
+	sub dword ptr [ebp + scaled_pitch0], 4
 1:
-	cmp dword ptr [ebp + 0x1c], 0x3c0
+	cmp dword ptr [ebp + scaled_pitch1], 0x3c0
 	je 1f
-	sub dword ptr [ebp + 0x1c], 4
+	sub dword ptr [ebp + scaled_pitch1], 4
 1:
-	cmp dword ptr [ebp + 0x20], 0x3c0
+	cmp dword ptr [ebp + scaled_pitch2], 0x3c0
 	je 1f
-	sub dword ptr [ebp + 0x20], 4
+	sub dword ptr [ebp + scaled_pitch2], 4
 1:
 	{load} xor eax, eax
 	{load} xor ebx, ebx
@@ -4453,102 +4501,102 @@ gfx_compose_layers_scaled:
 	/* Each 0x66-byte group of the body below, two pixels, takes its source offsets as
 	 * displacements, stored into the code here: a pixel's offset in each layer
 	 * advances by a 16.16 step, wrapping at the layer's pitch. */
-	mov eax, dword ptr [ebp + 0x30]
-	mov dword ptr [esi + scaled_front_lo+2], eax
-	mov eax, dword ptr [ebp + 0x34]
-	mov dword ptr [esi + scaled_middle_lo+2], eax
-	mov eax, dword ptr [ebp + 0x38]
-	mov dword ptr [esi + scaled_back_lo+2], eax
-	add bx, word ptr [ebp + 0x2c]
-	adc dx, word ptr [ebp + 0x2e]
+	mov eax, dword ptr [ebp + scaled_x0]
+	mov dword ptr [esi + scaled_layer0_lo+2], eax
+	mov eax, dword ptr [ebp + scaled_x1]
+	mov dword ptr [esi + scaled_layer1_lo+2], eax
+	mov eax, dword ptr [ebp + scaled_x2]
+	mov dword ptr [esi + scaled_layer2_lo+2], eax
+	add bx, word ptr [ebp + scaled_zoom]
+	adc dx, word ptr [ebp + scaled_zoom+2]
 	and edx, 0x3ff
-	add dword ptr [ebp + 0x30], edx
-	mov eax, dword ptr [ebp + 0x18]
-	cmp dword ptr [ebp + 0x30], eax
+	add dword ptr [ebp + scaled_x0], edx
+	mov eax, dword ptr [ebp + scaled_pitch0]
+	cmp dword ptr [ebp + scaled_x0], eax
 	jle 2f
-	sub dword ptr [ebp + 0x30], eax
+	sub dword ptr [ebp + scaled_x0], eax
 2:
-	add dword ptr [ebp + 0x34], edx
-	mov eax, dword ptr [ebp + 0x1c]
-	cmp dword ptr [ebp + 0x34], eax
+	add dword ptr [ebp + scaled_x1], edx
+	mov eax, dword ptr [ebp + scaled_pitch1]
+	cmp dword ptr [ebp + scaled_x1], eax
 	jle 2f
-	sub dword ptr [ebp + 0x34], eax
+	sub dword ptr [ebp + scaled_x1], eax
 2:
-	add dword ptr [ebp + 0x38], edx
-	mov eax, dword ptr [ebp + 0x20]
-	cmp dword ptr [ebp + 0x38], eax
+	add dword ptr [ebp + scaled_x2], edx
+	mov eax, dword ptr [ebp + scaled_pitch2]
+	cmp dword ptr [ebp + scaled_x2], eax
 	jle 2f
-	sub dword ptr [ebp + 0x38], eax
+	sub dword ptr [ebp + scaled_x2], eax
 2:
 	{load} xor edx, edx
-	mov eax, dword ptr [ebp + 0x30]
-	mov dword ptr [esi + scaled_front_hi+2], eax
-	mov eax, dword ptr [ebp + 0x34]
-	mov dword ptr [esi + scaled_middle_hi+2], eax
-	mov eax, dword ptr [ebp + 0x38]
-	mov dword ptr [esi + scaled_back_hi+2], eax
-	add bx, word ptr [ebp + 0x2c]
-	adc dx, word ptr [ebp + 0x2e]
+	mov eax, dword ptr [ebp + scaled_x0]
+	mov dword ptr [esi + scaled_layer0_hi+2], eax
+	mov eax, dword ptr [ebp + scaled_x1]
+	mov dword ptr [esi + scaled_layer1_hi+2], eax
+	mov eax, dword ptr [ebp + scaled_x2]
+	mov dword ptr [esi + scaled_layer2_hi+2], eax
+	add bx, word ptr [ebp + scaled_zoom]
+	adc dx, word ptr [ebp + scaled_zoom+2]
 	and edx, 0x3ff
-	add dword ptr [ebp + 0x30], edx
-	mov eax, dword ptr [ebp + 0x18]
-	cmp dword ptr [ebp + 0x30], eax
+	add dword ptr [ebp + scaled_x0], edx
+	mov eax, dword ptr [ebp + scaled_pitch0]
+	cmp dword ptr [ebp + scaled_x0], eax
 	jle 2f
-	sub dword ptr [ebp + 0x30], eax
+	sub dword ptr [ebp + scaled_x0], eax
 2:
-	add dword ptr [ebp + 0x34], edx
-	mov eax, dword ptr [ebp + 0x1c]
-	cmp dword ptr [ebp + 0x34], eax
+	add dword ptr [ebp + scaled_x1], edx
+	mov eax, dword ptr [ebp + scaled_pitch1]
+	cmp dword ptr [ebp + scaled_x1], eax
 	jle 2f
-	sub dword ptr [ebp + 0x34], eax
+	sub dword ptr [ebp + scaled_x1], eax
 2:
-	add dword ptr [ebp + 0x38], edx
-	mov eax, dword ptr [ebp + 0x20]
-	cmp dword ptr [ebp + 0x38], eax
+	add dword ptr [ebp + scaled_x2], edx
+	mov eax, dword ptr [ebp + scaled_pitch2]
+	cmp dword ptr [ebp + scaled_x2], eax
 	jle 2f
-	sub dword ptr [ebp + 0x38], eax
+	sub dword ptr [ebp + scaled_x2], eax
 2:
 	{load} xor edx, edx
 	.byte 0x81,0xc6,0x66,0x00,0x00,0x00	/* add esi, 0x66 */
 	add ecx, 2
 	cmp ecx, 0x140
 	jne 1b
-	cmp dword ptr [ebp + 0x18], 0x3c0
+	cmp dword ptr [ebp + scaled_pitch0], 0x3c0
 	je 1f
-	add dword ptr [ebp + 0x18], 4
+	add dword ptr [ebp + scaled_pitch0], 4
 1:
-	cmp dword ptr [ebp + 0x1c], 0x3c0
+	cmp dword ptr [ebp + scaled_pitch1], 0x3c0
 	je 1f
-	add dword ptr [ebp + 0x1c], 4
+	add dword ptr [ebp + scaled_pitch1], 4
 1:
-	cmp dword ptr [ebp + 0x20], 0x3c0
+	cmp dword ptr [ebp + scaled_pitch2], 0x3c0
 	je 1f
-	add dword ptr [ebp + 0x20], 4
+	add dword ptr [ebp + scaled_pitch2], 4
 1:
-	mov ecx, dword ptr [ebp + 8]
-	mov ebx, dword ptr [ebp + 0xc]
-	mov esi, dword ptr [ebp + 0x10]
-	mov edi, dword ptr [ebp + 0x14]
-	mov dword ptr [ebp - 4], 0
-	cmp dword ptr [ebp + 0x28], 0
+	mov ecx, dword ptr [ebp + scaled_layer0]
+	mov ebx, dword ptr [ebp + scaled_layer1]
+	mov esi, dword ptr [ebp + scaled_layer2]
+	mov edi, dword ptr [ebp + scaled_dst]
+	mov dword ptr [ebp + scaled_row_phase], 0
+	cmp dword ptr [ebp + scaled_rows], 0
 	jle scaled_done
 	/* jumps to the next instruction: the prefetch queue still holds the code before the stores */
 	jmp 1f
 1:
 	jmp 1f
 1:
-	jmp scaled_front_lo
+	jmp scaled_layer0_lo
 	nop
-scaled_front_lo:
+scaled_layer0_lo:
 	mov al, byte ptr [ecx + 0x7fffffff]
-scaled_front_hi:
+scaled_layer0_hi:
 	mov ah, byte ptr [ecx + 0x7fffffff]
 	test eax, 0x8080
 	je 3f
 	{load} mov edx, eax
-scaled_middle_lo:
+scaled_layer1_lo:
 	mov al, byte ptr [ebx + 0x7fffffff]
-scaled_middle_hi:
+scaled_layer1_hi:
 	mov ah, byte ptr [ebx + 0x7fffffff]
 	cmp dx, 0x8080
 	je 2f
@@ -4563,9 +4611,9 @@ scaled_middle_hi:
 	test ax, 0x8080
 	je 3f
 	{load} mov edx, eax
-scaled_back_lo:
+scaled_layer2_lo:
 	mov al, byte ptr [esi + 0x7fffffff]
-scaled_back_hi:
+scaled_layer2_hi:
 	mov ah, byte ptr [esi + 0x7fffffff]
 	cmp dx, 0x8080
 	je 3f
@@ -9825,24 +9873,28 @@ scaled_back_hi:
 	{load} mov ah, dh
 3:
 	mov word ptr [edi + 0x13e], ax
-	mov eax, dword ptr [ebp + 0x2c]
-	add dword ptr [ebp - 4], eax
+	mov eax, dword ptr [ebp + scaled_zoom]
+	add dword ptr [ebp + scaled_row_phase], eax
 1:
-	cmp word ptr [ebp - 2], 0
+	cmp word ptr [ebp + scaled_row_phase+2], 0
 	je 1f
-	sub word ptr [ebp - 2], 1
-	add ecx, dword ptr [ebp + 0x18]
-	add ebx, dword ptr [ebp + 0x1c]
-	add esi, dword ptr [ebp + 0x20]
+	sub word ptr [ebp + scaled_row_phase+2], 1
+	add ecx, dword ptr [ebp + scaled_pitch0]
+	add ebx, dword ptr [ebp + scaled_pitch1]
+	add esi, dword ptr [ebp + scaled_pitch2]
 	jmp 1b
 1:
-	add edi, dword ptr [ebp + 0x24]
-	dec dword ptr [ebp + 0x28]
-	jne scaled_front_lo
+	add edi, dword ptr [ebp + scaled_dst_pitch]
+	dec dword ptr [ebp + scaled_rows]
+	jne scaled_layer0_lo
 scaled_done:
 	popad
 	leave
 	ret
+
+/* 0x146e20: not in the code map, nothing refers to it. Copies ebx rows of 16 bytes,
+	 * each reversed, pitch 320 both: src = eax, dst = edx. */
+mirror_rows16:
 	pushad
 	{load} mov esi, eax
 	{load} mov edi, edx
@@ -9878,7 +9930,7 @@ scaled_done:
 	popad
 	ret
 
-/* 0x146e84 */
+/* 0x146e84: Copies 168 rows of 320 bytes: src = eax, dst = edx. */
 .globl gfx_copy_view_linear
 gfx_copy_view_linear:
 	pushad
@@ -10059,7 +10111,8 @@ gfx_copy_view_linear:
 	popad
 	ret
 
-/* 0x1471a7 */
+/* 0x1471a7: Copies 168 rows of 320 bytes into the four planes of mode X, 80 bytes a plane
+ * a row: src = eax, dst = edx. */
 .globl gfx_copy_view_planar
 gfx_copy_view_planar:
 	pushad
@@ -10204,7 +10257,8 @@ gfx_copy_view_planar:
 	popad
 	ret
 
-/* 0x14744a */
+/* 0x14744a: Copies 64000 bytes into the four planes of mode X, plane n taking every fourth
+ * pixel: src = eax, dst = edx. */
 .globl gfx_copy_screen_planar
 gfx_copy_screen_planar:
 	pushad
@@ -10235,7 +10289,8 @@ gfx_copy_screen_planar:
 	popad
 	ret
 
-/* 0x14748d */
+/* 0x14748d: As 0x14744a for count groups of eight source bytes a plane: src = eax,
+ * dst = edx, count = ebx. */
 .globl gfx_copy_rows_planar
 gfx_copy_rows_planar:
 	push ebp
@@ -10244,7 +10299,7 @@ gfx_copy_rows_planar:
 	pushad
 	{load} mov esi, eax
 	{load} mov edi, edx
-	mov dword ptr [ebp - 4], ebx
+	mov dword ptr [ebp + rows_planar_count], ebx
 	mov ebx, 0
 1:
 	{load} mov ecx, ebx
@@ -10253,7 +10308,7 @@ gfx_copy_rows_planar:
 	mov al, 2
 	mov edx, 0x3c4
 	out dx, ax
-	mov ecx, dword ptr [ebp - 4]
+	mov ecx, dword ptr [ebp + rows_planar_count]
 2:
 	mov eax, dword ptr [esi]
 	mov ah, byte ptr [esi + 4]
@@ -10262,7 +10317,7 @@ gfx_copy_rows_planar:
 	add edi, 2
 	dec ecx
 	jne 2b
-	mov eax, dword ptr [ebp - 4]
+	mov eax, dword ptr [ebp + rows_planar_count]
 	{load} add eax, eax
 	{load} sub edi, eax
 	shl eax, 2
@@ -10274,28 +10329,33 @@ gfx_copy_rows_planar:
 	popad
 	leave
 	ret
+
+/* 0x1474d9: not in the code map, nothing refers to it. The same copy for a rectangle:
+	 * src = eax, dst = edx, rows = ebx, width = ecx in groups of eight source bytes,
+	 * 40 to a row of 320 bytes. */
+copy_rect_planar:
 	push ebp
 	{load} mov ebp, esp
 	add esp, -0x18
 	pushad
 	{load} mov esi, eax
 	{load} mov edi, edx
-	mov dword ptr [ebp - 4], ebx
-	mov dword ptr [ebp - 8], ecx
+	mov dword ptr [ebp + rect_rows], ebx
+	mov dword ptr [ebp + rect_width], ecx
 	mov ecx, 0x28
-	sub ecx, dword ptr [ebp - 8]
+	sub ecx, dword ptr [ebp + rect_width]
 	{load} add ecx, ecx
-	mov dword ptr [ebp - 0x10], ecx
+	mov dword ptr [ebp + rect_dst_skip], ecx
 	shl ecx, 2
-	mov dword ptr [ebp - 0xc], ecx
+	mov dword ptr [ebp + rect_src_skip], ecx
 	mov eax, 0x50
-	mul dword ptr [ebp - 4]
-	mov dword ptr [ebp - 0x18], eax
-	mov eax, dword ptr [ebp - 8]
-	mul dword ptr [ebp - 4]
+	mul dword ptr [ebp + rect_rows]
+	mov dword ptr [ebp + rect_dst_back], eax
+	mov eax, dword ptr [ebp + rect_width]
+	mul dword ptr [ebp + rect_rows]
 	shl eax, 3
 	dec eax
-	mov dword ptr [ebp - 0x14], eax
+	mov dword ptr [ebp + rect_src_back], eax
 	mov ebx, 0
 1:
 	{load} mov ecx, ebx
@@ -10304,9 +10364,9 @@ gfx_copy_rows_planar:
 	mov al, 2
 	mov edx, 0x3c4
 	out dx, ax
-	mov edx, dword ptr [ebp - 4]
+	mov edx, dword ptr [ebp + rect_rows]
 2:
-	mov ecx, dword ptr [ebp - 8]
+	mov ecx, dword ptr [ebp + rect_width]
 3:
 	mov eax, dword ptr [esi]
 	mov ah, byte ptr [esi + 4]
@@ -10315,17 +10375,21 @@ gfx_copy_rows_planar:
 	add edi, 2
 	dec ecx
 	jne 3b
-	add edi, dword ptr [ebp - 0x10]
+	add edi, dword ptr [ebp + rect_dst_skip]
 	dec edx
 	jne 2b
-	sub esi, dword ptr [ebp - 0x14]
-	sub edi, dword ptr [ebp - 0x18]
+	sub esi, dword ptr [ebp + rect_src_back]
+	sub edi, dword ptr [ebp + rect_dst_back]
 	inc ebx
 	cmp ebx, 4
 	jne 1b
 	popad
 	leave
 	ret
+
+/* 0x147555: after the ret, not in the code map, nothing refers to it. The end of a copy
+	 * that skips a constant 0x1f8 words, jumping back into the plane loop above. */
+copy_rect_planar_tail:
 	mov eax, 0x1f8
 	{load} add eax, eax
 	{load} sub edi, eax
@@ -10340,7 +10404,8 @@ gfx_copy_rows_planar:
 	leave
 	ret
 
-/* 0x147572 */
+/* 0x147572: Copies width by height bytes whose top bit is clear, pitch 320 both: src = eax,
+ * dst = edx, width = ebx, height = ecx. Nothing for either of them zero. */
 .globl gfx_blit_sprite
 gfx_blit_sprite:
 	pushad
@@ -10370,34 +10435,35 @@ gfx_blit_sprite:
 	popad
 	ret
 
-/* 0x1475a1 */
+/* 0x1475a1: As 0x147572, stepping zoom (16.16, 65536 to one) in both directions. cdecl, as
+ * in view.c. */
 .globl gfx_blit_sprite_scaled
 gfx_blit_sprite_scaled:
 	push ebp
 	{load} mov ebp, esp
 	add esp, -0x14
 	pushad
-	mov eax, dword ptr [ebp + 0x18]
+	mov eax, dword ptr [ebp + sprite_zoom]
 	shl eax, 0x10
-	mov dword ptr [ebp - 0x10], eax
-	mov eax, dword ptr [ebp + 0x18]
+	mov dword ptr [ebp + sprite_step_fraction], eax
+	mov eax, dword ptr [ebp + sprite_zoom]
 	shr eax, 0x10
-	mov dword ptr [ebp - 0x14], eax
-	cmp dword ptr [ebp + 0x10], 0
+	mov dword ptr [ebp + sprite_step_whole], eax
+	cmp dword ptr [ebp + sprite_width], 0
 	je 4f
-	cmp dword ptr [ebp + 0x14], 0
+	cmp dword ptr [ebp + sprite_height], 0
 	je 4f
-	mov esi, dword ptr [ebp + 8]
-	mov edi, dword ptr [ebp + 0xc]
+	mov esi, dword ptr [ebp + sprite_src]
+	mov edi, dword ptr [ebp + sprite_dst]
 	mov eax, 0x140
-	sub eax, dword ptr [ebp + 0x10]
-	mov dword ptr [ebp - 0xc], eax
-	mov dword ptr [ebp - 8], 0
+	sub eax, dword ptr [ebp + sprite_width]
+	mov dword ptr [ebp + sprite_dst_skip], eax
+	mov dword ptr [ebp + sprite_rows_to_skip], 0
 	{load} xor ecx, ecx
 1:
 	{load} xor edx, edx
-	mov eax, dword ptr [ebp + 0x10]
-	mov dword ptr [ebp - 4], eax
+	mov eax, dword ptr [ebp + sprite_width]
+	mov dword ptr [ebp + sprite_columns], eax
 	push esi
 2:
 	mov al, byte ptr [esi]
@@ -10406,29 +10472,30 @@ gfx_blit_sprite_scaled:
 	mov byte ptr [edi], al
 3:
 	inc edi
-	add edx, dword ptr [ebp - 0x10]
-	adc esi, dword ptr [ebp - 0x14]
-	dec dword ptr [ebp - 4]
+	add edx, dword ptr [ebp + sprite_step_fraction]
+	adc esi, dword ptr [ebp + sprite_step_whole]
+	dec dword ptr [ebp + sprite_columns]
 	jne 2b
 	pop esi
-	mov eax, dword ptr [ebp - 0x14]
-	add ecx, dword ptr [ebp - 0x10]
-	adc dword ptr [ebp - 8], eax
+	mov eax, dword ptr [ebp + sprite_step_whole]
+	add ecx, dword ptr [ebp + sprite_step_fraction]
+	adc dword ptr [ebp + sprite_rows_to_skip], eax
 	je 3f
 2:
 	add esi, 0x140
-	dec dword ptr [ebp - 8]
+	dec dword ptr [ebp + sprite_rows_to_skip]
 	jne 2b
 3:
-	add edi, dword ptr [ebp - 0xc]
-	dec dword ptr [ebp + 0x14]
+	add edi, dword ptr [ebp + sprite_dst_skip]
+	dec dword ptr [ebp + sprite_height]
 	jne 1b
 4:
 	popad
 	leave
 	ret
 
-/* 0x14761f */
+/* 0x14761f: Nine rows of 320 bytes, source pitch 640, destination pitch 320: a source byte
+ * with its top bit set shows dst. src = eax, dst = edx. */
 .globl gfx_overlay_msg_line
 gfx_overlay_msg_line:
 	pushad
@@ -12690,7 +12757,8 @@ gfx_overlay_msg_line:
 	popad
 	ret
 
-/* 0x148ab2 */
+/* 0x148ab2: Rows of 320 bytes, pitch 320 both: a zero source byte shows dst. src = eax,
+ * dst = edx, rows = ebx. */
 .globl gfx_overlay_rows
 gfx_overlay_rows:
 	pushad
@@ -14952,7 +15020,8 @@ gfx_overlay_rows:
 	popad
 	ret
 
-/* 0x14a122 */
+/* 0x14a122: Copies a glyph of 8 by 8 bytes, source pitch 480, destination pitch 640:
+ * src = eax, dst = edx. */
 .globl gfx_copy_glyph8
 gfx_copy_glyph8:
 	pushad
@@ -14993,7 +15062,8 @@ gfx_copy_glyph8:
 	popad
 	ret
 
-/* 0x14a1db */
+/* 0x14a1db: Rows of 10 bytes, pitch 320 both: a zero source byte shows dst. src = eax,
+ * dst = edx, rows = ebx, skip = ecx; nothing unless rows is above 0 and skip is 0. */
 .globl gfx_blit_glyph10
 gfx_blit_glyph10:
 	pushad

@@ -804,7 +804,10 @@ the original (`tools/bytematch.py`). The code map folds the 19 bytes at
 two encodings, `{load}`, `{disp32}` and `{disp8}` select the original's; three
 instructions are bytes (`a16 lea` at 0x14030a, a cs-prefixed `mov eax, eax`,
 an `add esi, 0x66` with a 32-bit immediate). The stores of 0x1402cc and
-0x142cf0 into their own instructions name the instruction (`three_front_load+2`);
-the early exits are `three_done` and `scaled_done`; every other branch target is
+0x142cf0 into their own instructions name the instruction (`three_layer0_load+2`);
+the early exits are `three_done` and `scaled_done`; stack parameters and locals are
+`.equ` names (`three_pitch0`); three pieces nothing refers to lie inside the spans
+of the routines before them: 0x146e20 (a mirrored copy of 16-byte rows), 0x1474d9
+(a rectangle copy to the planes) and 0x147555 (the tail of a variant of it); every other branch target is
 a numeric local label.
 
