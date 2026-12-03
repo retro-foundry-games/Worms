@@ -8,7 +8,7 @@
  * and a landscape made from a number. One translation unit, which starts at
  * 0x128183 or earlier: shared epilogues tie 0x128496 to 0x1299c9, and the
  * padding ahead of 0x129a13's jump table puts the object's start at 3 modulo 4
- * before 0x128496 (docs/units.md). Whether it also holds unit_128003.c, ahead
+ * before 0x128496 (docs/units.md). Whether it also holds random.c, ahead
  * of it, is not shown. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
@@ -425,7 +425,7 @@ void sub_128cbe(int *px, int *py, int below)
 {
     int x, y;
 
-    dat_33706a.field_1864 = 0;
+    dat_33706a.cell_mask = 0;
     x = sub_135992(0, 0x380) + 32;
     while (dat_30b9b0[x] < 32 || dat_30b9b0[x] > 334)
         x = sub_135992(0, 0x380) + 32;
@@ -453,7 +453,7 @@ void sub_128cbe(int *px, int *py, int below)
 }
 
 /* 0x128fcb: whether a place, in 512ths of a pixel, is within 23 pixels both
- * ways of one of the 16 worms' field_18 and field_1c, or on line 16 or above or
+ * ways of one of the 16 worms' x and y, or on line 16 or above or
  * line 374 or below. */
 int sub_128fcb(int x, int y)
 {
@@ -463,8 +463,8 @@ int sub_128fcb(int x, int y)
     y /= 512;
     found = 0;
     for (i = 0; i < 16 && !found; i++) {
-        if ((abs(dat_33706a.field_04d8[i].field_18 / 512 - x) < 24
-             && abs(dat_33706a.field_04d8[i].field_1c / 512 - y) < 24)
+        if ((abs(dat_33706a.worms[i].x / 512 - x) < 24
+             && abs(dat_33706a.worms[i].y / 512 - y) < 24)
             || y <= 16 || y >= 374)
             found = 1;
     }
@@ -508,12 +508,12 @@ void sub_1290fc(void)
                 below ^= 1;
             } while (sub_128fcb(x << 9, y << 9) && n++ < 512);
             if (n < 512) {
-                dat_33706a.field_04d8[i].field_18 = x << 9;
-                dat_33706a.field_04d8[i].field_1c = (y - 1) << 9;
-                dat_33706a.field_04d8[i].field_20 =
-                    dat_33706a.field_04d8[i].field_18;
-                dat_33706a.field_04d8[i].field_24 =
-                    dat_33706a.field_04d8[i].field_1c;
+                dat_33706a.worms[i].x = x << 9;
+                dat_33706a.worms[i].y = (y - 1) << 9;
+                dat_33706a.worms[i].draw_x =
+                    dat_33706a.worms[i].x;
+                dat_33706a.worms[i].draw_y =
+                    dat_33706a.worms[i].y;
             } else {
                 dat_16f3a4 = 1;
             }
@@ -531,8 +531,8 @@ void sub_1290fc(void)
                     y = sub_129062(x);
                 }
                 if (x < 928) {
-                    dat_33706a.field_04d8[i * 4 + j].field_18 = x << 9;
-                    dat_33706a.field_04d8[i * 4 + j].field_1c = y << 9;
+                    dat_33706a.worms[i * 4 + j].x = x << 9;
+                    dat_33706a.worms[i * 4 + j].y = y << 9;
                     placed++;
                 }
                 x += 24;
@@ -544,10 +544,10 @@ void sub_1290fc(void)
     }
 }
 
-/* 0x1292a8: places the dat_171a3c objects of field_0118, each 2 lines above a
+/* 0x1292a8: places the dat_171a3c objects of mines, each 2 lines above a
  * place of 0x128cbe's that is clear of the worms, of what 0x131b8c looks for
  * and of what is solid, in 513 tries; one that cannot be placed gets 0 as its
- * field_00. With dat_171b98 set, one in five gets -1 in field_1c. */
+ * x. With dat_171b98 set, one in five gets -1 in trigger_mode. */
 void sub_1292a8(void)
 {
     int x, y, i, n;
@@ -560,19 +560,19 @@ void sub_1292a8(void)
         } while ((sub_128fcb(x << 9, y << 9) || sub_131b8c(x, y)
                   || SOLID(x, y)) && n++ < 512);
         if (n < 512) {
-            dat_33706a.field_0118[i].field_10 = 0;
-            dat_33706a.field_0118[i].field_14 = 0;
-            dat_33706a.field_0118[i].field_18 = 0;
-            dat_33706a.field_0118[i].field_00 = x << 9;
-            dat_33706a.field_0118[i].field_20 = 0;
-            dat_33706a.field_0118[i].field_04 = y << 9;
+            dat_33706a.mines[i].speed_x = 0;
+            dat_33706a.mines[i].speed_y = 0;
+            dat_33706a.mines[i].spin = 0;
+            dat_33706a.mines[i].x = x << 9;
+            dat_33706a.mines[i].fuse = 0;
+            dat_33706a.mines[i].y = y << 9;
             if (dat_171b98 != 0 && sub_128021(0, 4) == 0)
-                dat_33706a.field_0118[i].field_1c = -1;
+                dat_33706a.mines[i].trigger_mode = -1;
             else
-                dat_33706a.field_0118[i].field_1c = 0;
-            dat_33706a.field_0118[i].field_24 = 0;
+                dat_33706a.mines[i].trigger_mode = 0;
+            dat_33706a.mines[i].view_follow_ticks = 0;
         } else {
-            dat_33706a.field_0118[i].field_00 = 0;
+            dat_33706a.mines[i].x = 0;
         }
     }
 }
@@ -697,7 +697,7 @@ void sub_1295a1(void)
 
     dat_16dd87 = 0;
     dat_16dd83 = -1;
-    dat_16f686.field_00 = 1;
+    dat_16f686.keep_palette = 1;
     ext = &dat_1fcf90[strlen(dat_1fcf90) - 3];
     sub_14a29d(ext, dat_161978);
     length = sub_11655b(dat_1fcf90);
@@ -720,7 +720,7 @@ void sub_1295a1(void)
     }
     ext = &dat_1fcf90[strlen(dat_1fcf90) - 3];
     sub_14a29d(ext, dat_161980);
-    dat_16f686.field_00 = 0;
+    dat_16f686.keep_palette = 0;
 }
 
 /* 0x1296fe: looks up three settings, each held to its table's entries. */
@@ -730,17 +730,17 @@ void sub_1296fe(int first, int second, int third)
         first = 0;
     if (first > 2)
         first = 2;
-    dat_33706a.field_1952 = dat_1721e0[first];
+    dat_33706a.gravity = dat_1721e0[first];
     if (second < 0)
         second = 0;
     if (second > 2)
         second = 2;
-    dat_33706a.field_1956 = dat_1721ec[second];
+    dat_33706a.ground_friction = dat_1721ec[second];
     if (third < 0)
         third = 0;
     if (third > 3)
         third = 3;
-    dat_33706a.field_195a = dat_1721f8[third];
+    dat_33706a.wind_max = dat_1721f8[third];
 }
 
 /* 0x129753: loads the landscape file named in dat_1fcf90: its pictures
@@ -827,7 +827,7 @@ void sub_129753(void)
  * the table's entries. */
 void sub_1299c9(void)
 {
-    dat_33706a.field_195a = dat_1721f8[dat_171b78];
+    dat_33706a.wind_max = dat_1721f8[dat_171b78];
 }
 
 /* 0x129a13: makes the landscape of the number `seed`, which chooses its theme
@@ -863,12 +863,12 @@ void sub_129a13(uint32_t seed)
             sub_128517(dat_1ea290);
             sub_128598(dat_1ea290 + 128 * 320, 129);
             sub_12862b(dat_1ea290 + 128 * 320 + 32, 130);
-            dat_33706a.field_1952 = 61;
+            dat_33706a.gravity = 61;
             switch (dat_3354d0) {
             case 2:
                 sub_128258(48, 2, 7, 0);
                 sub_128258(128, 4, 3, 8);
-                dat_33706a.field_1952 = 40;
+                dat_33706a.gravity = 40;
                 break;
             case 0:
                 sub_128258(64, 3, 5, 12);
@@ -905,7 +905,7 @@ void sub_129a13(uint32_t seed)
             case 9:
                 sub_128258(64, 3, 5, 105);
                 sub_128258(12, 4, 1, 111);
-                dat_33706a.field_1952 = 40;
+                dat_33706a.gravity = 40;
                 break;
             case 10:
                 sub_128258(64, 3, 6, 113);

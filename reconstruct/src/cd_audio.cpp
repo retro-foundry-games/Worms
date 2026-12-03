@@ -3,7 +3,7 @@
  * driver, sent through MSCDEX (interrupt 0x2f, 0x1510) as a real-mode
  * interrupt (DPMI function 0x300). 0x13c019 ends in a jump into 0x13be2c's end
  * (0x13be86). No jump was found between this code and the sound driver ahead
- * of it (unit_13976f.c). As C++ (WPP386), the chains of zeros through the
+ * of it (sound.c). As C++ (WPP386), the chains of zeros through the
  * request pointers (0x13ba92, 0x13bb2a, 0x13bbd4, 0x13bd68) and 0x13c23d's
  * byte compares are the original's; as C they were not had. Its functions have
  * C linkage, as the other units call them. Another object than the sound

@@ -96,8 +96,8 @@ extern char dat_161706[], dat_161713[], dat_161720[];
 extern char *dat_171f83[8];
 
 /* The ranking: per worm of dat_1709e0, which it is (team in the high half,
- * name number in the low) and its score, field_5a of it in the low half and
- * in the high half field_5a as a percentage of field_96 (inferred). */
+ * name number in the low) and its score, kills of it in the low half and
+ * in the high half kills as a percentage of matches (inferred). */
 typedef struct {
     int32_t worm;
     int32_t score;
@@ -205,8 +205,8 @@ extern int32_t dat_172127;
 /* Seconds of 50 ticks without a press before a demonstration starts
  * (inferred), the tick that wait began at, and a flag that holds it off. */
 extern int32_t dat_171cb8, dat_1721d8, dat_171ccc;
-/* What 0x127a8d keeps of dat_33706a.field_1b16 and field_1a8e while dat_16dcc3
- * is set. */
+/* What 0x127a8d keeps of dat_33706a.controls_locked and unlock_wait while
+ * dat_16dcc3 is set. */
 extern int32_t dat_1721d0, dat_1721d4;
 /* Cleared with dat_171d15. */
 extern int32_t dat_171d19;
@@ -362,7 +362,7 @@ void sub_1204e4(int target)
 {
     int time;
 
-    time = dat_33706a.field_1b1a;
+    time = dat_33706a.tick_count;
     dat_171cd8 = target;
     dat_171ce0 = time;
 }
@@ -370,14 +370,14 @@ void sub_1204e4(int target)
 /* 0x1204f8 */
 void sub_1204f8(void)
 {
-    dat_171ce0 = dat_33706a.field_1b1a;
+    dat_171ce0 = dat_33706a.tick_count;
     dat_171cd8 = 80;
 }
 
 /* 0x120510 */
 void sub_120510(void)
 {
-    dat_171ce0 = dat_33706a.field_1b1a;
+    dat_171ce0 = dat_33706a.tick_count;
     dat_171cd8 = 0;
 }
 
@@ -390,7 +390,7 @@ void sub_12051a(void)
     for (i = 0; i < 0x400; i++)
         dat_3350b0[i] = dat_3575bc[i];
     dat_171cd4 = 255;
-    dat_171ce0 = dat_33706a.field_1b1a;
+    dat_171ce0 = dat_33706a.tick_count;
     dat_171cdc = 256;
     dat_171cd8 = 0;
     dat_171ce4 = 1;
@@ -399,7 +399,7 @@ void sub_12051a(void)
 /* 0x12056c */
 void sub_12056c(void)
 {
-    dat_171ce0 = dat_33706a.field_1b1a;
+    dat_171ce0 = dat_33706a.tick_count;
     dat_171cd8 = 255;
 }
 
@@ -430,9 +430,9 @@ void sub_1205b1(void)
     int step, i;
 
     dat_171cec = 0;
-    step = (int)(dat_33706a.field_1b1a - dat_171ce0) * 288 / 50;
+    step = (int)(dat_33706a.tick_count - dat_171ce0) * 288 / 50;
     if (step != 0 && dat_171cd4 != dat_171cd8) {
-        dat_171ce0 = dat_33706a.field_1b1a;
+        dat_171ce0 = dat_33706a.tick_count;
         if (dat_171cd4 != dat_171cd8) {
             if (dat_171cd4 > dat_171cd8) {
                 dat_171cd4 -= step;
@@ -472,7 +472,7 @@ void sub_120718(int target)
 {
     int time;
 
-    time = dat_33706a.field_1b1a;
+    time = dat_33706a.tick_count;
     dat_171cd8 = target;
     dat_171ce0 = time;
     while (dat_171cd4 != dat_171cd8) {
@@ -734,14 +734,14 @@ void sub_120d73(void)
     }
     dat_171cbc = 0;
     dat_16f390 = 0;
-    dat_33706a.field_1858 = 1;
+    dat_33706a.zoom_change = 1;
     dat_16dd3f = 0;
-    dat_33706a.field_18a2 = 0;
+    dat_33706a.typing_code = 0;
     dat_342cd8[0x39] = 0;
     dat_342bd8[0x39] = 0;
     sub_112904();
-    dat_33706a.field_185c = 1;
-    dat_33706a.field_18d6 = 0;
+    dat_33706a.wind_change_pending = 1;
+    dat_33706a.round_running = 0;
     dat_17278c = 0;
     sub_127cb1();
     dat_3590ac = 0;
@@ -773,7 +773,7 @@ void sub_120d73(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
     sub_13d102();
     sub_110096(16, 255);
     sub_13d13e();
@@ -794,7 +794,7 @@ void sub_120f49(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x120fde: clears the teams' counts. */
@@ -803,12 +803,12 @@ void sub_120fde(void)
     int i;
 
     for (i = 0; i < 16; i++) {
-        dat_1717c8[i].field_00 = 0;
-        dat_1717c8[i].field_04 = 0;
-        dat_1717c8[i].field_08 = 0;
-        dat_1717c8[i].field_0c = 0;
-        dat_1717c8[i].field_10 = 0;
-        dat_1717c8[i].field_14 = 0;
+        dat_1717c8[i].played = 0;
+        dat_1717c8[i].won = 0;
+        dat_1717c8[i].lost = 0;
+        dat_1717c8[i].worms_killed = 0;
+        dat_1717c8[i].worms_lost = 0;
+        dat_1717c8[i].points = 0;
     }
 }
 
@@ -843,11 +843,11 @@ void sub_121069(void)
     while (i < 16) {
         for (j = 0; j < 8; j++)
             dat_171d7c[i][j] = dat_1709e0[i].name[0][j];
-        sub_121013(dat_171d7c[i] + 9, dat_1717c8[i].field_00, 4);
-        sub_121013(dat_171d7c[i] + 13, dat_1717c8[i].field_04, 4);
-        sub_121013(dat_171d7c[i] + 17, dat_1717c8[i].field_0c, 4);
-        sub_121013(dat_171d7c[i] + 21, dat_1717c8[i].field_10, 4);
-        difference = dat_1717c8[i].field_0c - dat_1717c8[i].field_10;
+        sub_121013(dat_171d7c[i] + 9, dat_1717c8[i].played, 4);
+        sub_121013(dat_171d7c[i] + 13, dat_1717c8[i].won, 4);
+        sub_121013(dat_171d7c[i] + 17, dat_1717c8[i].worms_killed, 4);
+        sub_121013(dat_171d7c[i] + 21, dat_1717c8[i].worms_lost, 4);
+        difference = dat_1717c8[i].worms_killed - dat_1717c8[i].worms_lost;
         sub_121013(dat_171d7c[i] + 25, difference, 4);
         sign = 25;
         if (dat_171d7c[i][sign + 1] == ' ')
@@ -862,8 +862,8 @@ void sub_121069(void)
     }
 }
 
-/* 0x121194: sorts the teams: those whose field_00 is not 0 first, by field_14
- * from the highest and then field_00 from the lowest; and a team moves down
+/* 0x121194: sorts the teams: those whose played is not 0 first, by points
+ * from the highest and then played from the lowest; and a team moves down
  * past one with a higher named[0] (0x1709e0). At most 255 passes are made. */
 void sub_121194(void)
 {
@@ -876,16 +876,16 @@ void sub_121194(void)
     while (again != 0 && ++passes < 256) {
         again = 0;
         for (i = 0; i < 15; i++) {
-            if ((dat_1717c8[dat_343c3c[i]].field_14
-                     < dat_1717c8[dat_343c3c[i + 1]].field_14
-                 && dat_1717c8[dat_343c3c[i + 1]].field_00 != 0)
-                || (dat_1717c8[dat_343c3c[i]].field_00 == 0
-                    && dat_1717c8[dat_343c3c[i + 1]].field_00 != 0)
-                || (dat_1717c8[dat_343c3c[i]].field_14
-                        == dat_1717c8[dat_343c3c[i + 1]].field_14
-                    && dat_1717c8[dat_343c3c[i]].field_00
-                           > dat_1717c8[dat_343c3c[i + 1]].field_00
-                    && dat_1717c8[dat_343c3c[i + 1]].field_00 != 0)
+            if ((dat_1717c8[dat_343c3c[i]].points
+                     < dat_1717c8[dat_343c3c[i + 1]].points
+                 && dat_1717c8[dat_343c3c[i + 1]].played != 0)
+                || (dat_1717c8[dat_343c3c[i]].played == 0
+                    && dat_1717c8[dat_343c3c[i + 1]].played != 0)
+                || (dat_1717c8[dat_343c3c[i]].points
+                        == dat_1717c8[dat_343c3c[i + 1]].points
+                    && dat_1717c8[dat_343c3c[i]].played
+                           > dat_1717c8[dat_343c3c[i + 1]].played
+                    && dat_1717c8[dat_343c3c[i + 1]].played != 0)
                 || dat_1709e0[dat_343c3c[i]].named[0]
                        < dat_1709e0[dat_343c3c[i + 1]].named[0]) {
                 swap = dat_343c3c[i];
@@ -969,7 +969,7 @@ void sub_1213e0(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x12145d: one tick of the table's screen with a button held: chooses and
@@ -989,9 +989,9 @@ void sub_12145d(void)
             direction = 1;
         else
             direction = -1;
-        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        elapsed = dat_33706a.tick_count - dat_171d25;
         if (elapsed > 35) {
-            dat_171d25 = dat_33706a.field_1b1a;
+            dat_171d25 = dat_33706a.tick_count;
             for (i = 0; i < 8; i++) {
                 if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
                     team = dat_343c3c[dat_3590a8 * 8 + i];
@@ -1144,7 +1144,7 @@ int sub_121926(const char *text, int n)
 int sub_12194a(const char *name, int team, int entry)
 {
     int length, first, end, i, j;
-    const rec1709e0_t *record;
+    const team_t *record;
 
     if (entry != 0)
         length = 16;
@@ -1207,9 +1207,9 @@ void sub_121a9b(void)
         else
             dat_1709e0[dat_171d21].named[i] = 0;
         if (dat_1709e0[dat_171d21].named[i] == 0) {
-            dat_1709e0[dat_171d21].field_96[i] = 0;
-            dat_1709e0[dat_171d21].field_5a[i] = 0;
-            dat_1709e0[dat_171d21].field_6e[i] = 0;
+            dat_1709e0[dat_171d21].matches[i] = 0;
+            dat_1709e0[dat_171d21].kills[i] = 0;
+            dat_1709e0[dat_171d21].deaths[i] = 0;
             blank++;
         }
     }
@@ -1306,17 +1306,17 @@ void sub_121df5(void)
             dat_1709e0[dat_171d21].name[i][j] = ' ';
             j++;
         }
-        dat_1709e0[dat_171d21].field_96[i] = 0;
-        dat_1709e0[dat_171d21].field_5a[i] = 0;
-        dat_1709e0[dat_171d21].field_6e[i] = 0;
+        dat_1709e0[dat_171d21].matches[i] = 0;
+        dat_1709e0[dat_171d21].kills[i] = 0;
+        dat_1709e0[dat_171d21].deaths[i] = 0;
         dat_1709e0[dat_171d21].named[i] = 0;
     }
-    dat_1717c8[dat_171d21].field_00 = 0;
-    dat_1717c8[dat_171d21].field_04 = 0;
-    dat_1717c8[dat_171d21].field_08 = 0;
-    dat_1717c8[dat_171d21].field_0c = 0;
-    dat_1717c8[dat_171d21].field_10 = 0;
-    dat_1717c8[dat_171d21].field_14 = 0;
+    dat_1717c8[dat_171d21].played = 0;
+    dat_1717c8[dat_171d21].won = 0;
+    dat_1717c8[dat_171d21].lost = 0;
+    dat_1717c8[dat_171d21].worms_killed = 0;
+    dat_1717c8[dat_171d21].worms_lost = 0;
+    dat_1717c8[dat_171d21].points = 0;
     dat_171728[dat_171d21] = 3;
     dat_171778[dat_171d21] = 100;
 }
@@ -1333,7 +1333,7 @@ void sub_121ead(void)
     dat_171cf4 = -168;
     dat_171cf8 = 1;
     dat_16f704 = -1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x121f16: draws another screen with two choices. */
@@ -1351,7 +1351,7 @@ void sub_121f16(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x121fb1: one tick of the screen of a team's names with a button held: line
@@ -1440,9 +1440,9 @@ void sub_122122(void)
 
     if (dat_16f700 != 0)
         for (i = 0; i < 16; i++) {
-            dat_33706a.field_04d8[i].field_90 = 1;
-            dat_33706a.field_04d8[i].field_94 = 1;
-            dat_33706a.field_04d8[i].field_98 = 1;
+            dat_33706a.worms[i].alt_weapon_5 = 1;
+            dat_33706a.worms[i].alt_weapon_3 = 1;
+            dat_33706a.worms[i].alt_weapon_9 = 1;
         }
 }
 
@@ -1452,9 +1452,9 @@ void sub_122153(void)
     int team;
 
     for (team = 0; team < 4; team++) {
-        dat_33706a.field_1208[team * 22 + 20] = dat_1719e4[20];
-        dat_33706a.field_1208[team * 22 + 18] = dat_1719e4[18];
-        dat_33706a.field_1208[team * 22 + 19] = dat_1719e4[19];
+        dat_33706a.stock[team * 22 + 20] = dat_1719e4[20];
+        dat_33706a.stock[team * 22 + 18] = dat_1719e4[18];
+        dat_33706a.stock[team * 22 + 19] = dat_1719e4[19];
     }
 }
 
@@ -1557,7 +1557,7 @@ void sub_122366(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x1223c2: one tick of the screen of stocks with a button held: either button
@@ -1572,9 +1572,9 @@ void sub_1223c2(void)
             step = 1;
         else
             step = -1;
-        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        elapsed = dat_33706a.tick_count - dat_171d25;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.field_1b1a;
+            dat_171d25 = dat_33706a.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 18; i++) {
                 if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1 && i < 18) {
@@ -1678,7 +1678,7 @@ void sub_122670(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x122701: one tick of the audio options with a button held: either button
@@ -1693,9 +1693,9 @@ void sub_122701(void)
             step = 1;
         else
             step = -1;
-        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        elapsed = dat_33706a.tick_count - dat_171d25;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.field_1b1a;
+            dat_171d25 = dat_33706a.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 7; i++) {
                 if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
@@ -1764,7 +1764,7 @@ void sub_122701(void)
                         dat_16f704 %= dat_16f692;
                         sub_13b6c0(0, dat_342dd8[dat_16f704]);
                         dat_172794[0] = 0;
-                        dat_33706a.field_1876 = 0;
+                        dat_33706a.current_worm = 0;
                         dat_171cbc = 1;
                         break;
                     }
@@ -1851,7 +1851,7 @@ void sub_122b0e(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x122b48: one tick of that screen with a button held: flips the switch
@@ -1862,9 +1862,9 @@ void sub_122b48(void)
     int elapsed, i;
 
     if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        elapsed = dat_33706a.tick_count - dat_171d25;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.field_1b1a;
+            dat_171d25 = dat_33706a.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 3; i++) {
                 if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
@@ -1934,7 +1934,7 @@ void sub_122cf0(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x122d5e: one tick of that list with a button held: lines 1 and 2 scroll it,
@@ -1945,20 +1945,20 @@ void sub_122d5e(void)
     int elapsed;
 
     if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        elapsed = dat_33706a.tick_count - dat_171d25;
         if (elapsed > 5) {
             if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
                 dat_16f704--;
                 if (dat_16f704 < 0)
                     dat_16f704 = 0;
                 sub_122c34();
-                dat_171d25 = dat_33706a.field_1b1a;
+                dat_171d25 = dat_33706a.tick_count;
             }
             if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
                 if (dat_16f704 < dat_16f692 - 8)
                     dat_16f704++;
                 sub_122c34();
-                dat_171d25 = dat_33706a.field_1b1a;
+                dat_171d25 = dat_33706a.tick_count;
             }
         }
         if (elapsed > 25) {
@@ -1974,7 +1974,7 @@ void sub_122d5e(void)
                     sub_116cd4(dat_161687);
                 }
                 sub_122c34();
-                dat_171d25 = dat_33706a.field_1b1a;
+                dat_171d25 = dat_33706a.tick_count;
             }
         }
         if (sub_120b1c(dat_171cc4, dat_171cc8) == 3) {
@@ -2009,7 +2009,7 @@ void sub_122f06(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x122f40: whether the file can be opened for reading. */
@@ -2139,7 +2139,7 @@ void sub_1231b4(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x123212: one tick of the screen that asks: counts down to the action and to
@@ -2188,7 +2188,7 @@ void sub_123212(void)
     }
 }
 
-/* 0x12334b: ranks the 80 worms of dat_1709e0, those with field_96 at 0 last,
+/* 0x12334b: ranks the 80 worms of dat_1709e0, those with matches at 0 last,
  * and writes the first eight into the lines: the worm's name, the team's and
  * the points, with a '-' before them if the score is negative. */
 void sub_12334b(void)
@@ -2201,14 +2201,14 @@ void sub_12334b(void)
     while (team < 20) {
         for (worm = 1; worm < 5; worm++) {
             dat_3439bc[n].worm = team << 16 | worm;
-            if (dat_1709e0[team].field_96[worm] != 0) {
+            if (dat_1709e0[team].matches[worm] != 0) {
                 dat_3439bc[n].score =
-                    (dat_1709e0[team].field_5a[worm] * 100
-                     / dat_1709e0[team].field_96[worm]) << 16
-                    | dat_1709e0[team].field_5a[worm];
+                    (dat_1709e0[team].kills[worm] * 100
+                     / dat_1709e0[team].matches[worm]) << 16
+                    | dat_1709e0[team].kills[worm];
                 if (dat_3439bc[n].score > 9999 << 16)
                     dat_3439bc[n].score =
-                        dat_1709e0[team].field_5a[worm] | 9999 << 16;
+                        dat_1709e0[team].kills[worm] | 9999 << 16;
             } else {
                 dat_3439bc[n].score = 0xf0000001;
             }
@@ -2284,7 +2284,7 @@ void sub_1235c8(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x123607: one tick of the ranking's screen: line 1 leaves it. */
@@ -2314,7 +2314,7 @@ void sub_12364a(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x1236c3: one tick of that screen: line 1 clears the counts, line 2 does
@@ -2481,7 +2481,7 @@ void sub_123974(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x1239dd: one tick of the first page. With a button held, every 36 ticks,
@@ -2498,9 +2498,9 @@ void sub_1239dd(void)
             step = 1;
         else
             step = -1;
-        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        elapsed = dat_33706a.tick_count - dat_171d25;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.field_1b1a;
+            dat_171d25 = dat_33706a.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 11; i++) {
                 if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
@@ -2525,7 +2525,7 @@ void sub_1239dd(void)
                             dat_1719c0 = 70;
                         if (dat_1719c0 > 70)
                             dat_1719c0 = 10;
-                        dat_33706a.field_18d2 = dat_1719c0 * 50;
+                        dat_33706a.turn_ticks = dat_1719c0 * 50;
                         break;
                     case 3:
                         dat_1719b0 ^= 1;
@@ -2696,7 +2696,7 @@ void sub_123deb(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x123e51: one tick of the second page, as 0x1239dd of the first: lines 1 to
@@ -2710,9 +2710,9 @@ void sub_123e51(void)
             step = 1;
         else
             step = -1;
-        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        elapsed = dat_33706a.tick_count - dat_171d25;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.field_1b1a;
+            dat_171d25 = dat_33706a.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 11; i++) {
                 if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
@@ -2844,7 +2844,7 @@ void sub_124187(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x1241d5: one tick of the third page, as 0x1239dd of the first: line 1 steps
@@ -2858,9 +2858,9 @@ void sub_1241d5(void)
             step = 1;
         else
             step = -1;
-        elapsed = dat_33706a.field_1b1a - dat_171d25;
+        elapsed = dat_33706a.tick_count - dat_171d25;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.field_1b1a;
+            dat_171d25 = dat_33706a.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 5; i++) {
                 if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
@@ -2928,7 +2928,7 @@ void sub_1243ec(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x124426: starts typing a password. */
@@ -2995,8 +2995,8 @@ void sub_124499(void)
 void sub_12456b(void)
 {
     if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if ((int)(dat_33706a.field_1b1a - dat_171d25) > 35)
-            dat_171d25 = dat_33706a.field_1b1a;
+        if ((int)(dat_33706a.tick_count - dat_171d25) > 35)
+            dat_171d25 = dat_33706a.tick_count;
         if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
             sub_124426();
             sub_120d09(1);
@@ -3026,8 +3026,8 @@ void sub_12460d(void)
     while (i < 10) {
         for (j = 0; j < 8; j++)
             dat_172017[i][j] = dat_171bb0[i].name[j];
-        sub_121013(dat_172017[i] + 12, dat_171bb0[i].field_10, 5);
-        sub_121013(dat_172017[i] + 22, dat_171bb0[i].field_14 * 100 / 25, 2);
+        sub_121013(dat_172017[i] + 12, dat_171bb0[i].score, 5);
+        sub_121013(dat_172017[i] + 22, dat_171bb0[i].mission * 100 / 25, 2);
         i++;
     }
 }
@@ -3057,15 +3057,15 @@ void sub_124711(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x124750: one tick of the rankings: line 1 leaves them. */
 void sub_124750(void)
 {
     if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if ((int)(dat_33706a.field_1b1a - dat_171d25) > 35)
-            dat_171d25 = dat_33706a.field_1b1a;
+        if ((int)(dat_33706a.tick_count - dat_171d25) > 35)
+            dat_171d25 = dat_33706a.tick_count;
         if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
             dat_17278c = 0;
             dat_171cf8 = 0;
@@ -3099,7 +3099,7 @@ void sub_124808(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
     sub_13d102();
     sub_110096(dat_171ee8[14], dat_1719cc * 255 / 10);
     sub_13d13e();
@@ -3109,8 +3109,8 @@ void sub_124808(void)
 void sub_124896(void)
 {
     if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if ((int)(dat_33706a.field_1b1a - dat_171d25) > 35)
-            dat_171d25 = dat_33706a.field_1b1a;
+        if ((int)(dat_33706a.tick_count - dat_171d25) > 35)
+            dat_171d25 = dat_33706a.tick_count;
         if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
             dat_17278c = 0;
             dat_171cf8 = 0;
@@ -3144,7 +3144,7 @@ void sub_12494c(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x124986: one tick of it: each of its six lines goes to a screen. */
@@ -3183,7 +3183,7 @@ void sub_124986(void)
 void sub_124a85(void)
 {
     if (dat_16dcc3 == 0 && dat_16dccb == 0 && dat_16f390 == 0
-        && dat_33706a.field_18d6 != 0 && dat_17206b >= 0) {
+        && dat_33706a.round_running != 0 && dat_17206b >= 0) {
         if (dat_1719bc < 35 && dat_17206b != 0)
             dat_17206b--;
         dat_17206f++;
@@ -3305,10 +3305,10 @@ void sub_124dea(int unused)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
-    dat_33706a.field_18d6 = 1;
-    dat_33706a.field_1b16 = 1;
-    dat_33706a.field_1a8e = 0;
+    dat_171cfc = dat_33706a.tick_count;
+    dat_33706a.round_running = 1;
+    dat_33706a.controls_locked = 1;
+    dat_33706a.unlock_wait = 0;
 }
 
 /* 0x124e5a: one tick of it: line 1 goes on, into sudden death, with the round's
@@ -3322,7 +3322,7 @@ void sub_124e5a(void)
             if (dat_1719c8 != 0 && dat_171dbc == 0) {
                 dat_16dcd7 = 1;
                 dat_171dbc = 1;
-                dat_33706a.field_18d6 = 1;
+                dat_33706a.round_running = 1;
                 time = dat_17206f;
                 sub_124aec();
                 dat_17206f += time;
@@ -3332,7 +3332,7 @@ void sub_124e5a(void)
                 sub_119612();
                 sub_12056c();
             } else {
-                dat_33706a.field_18d6 = 0;
+                dat_33706a.round_running = 0;
                 dat_17278c = 0;
                 dat_171cf8 = 0;
                 dat_171d1d = -2;
@@ -3403,7 +3403,7 @@ void sub_12503f(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x1250c5: one tick of them: lines 1 and 2, not there in the challenge mode,
@@ -3422,16 +3422,16 @@ void sub_1250c5(void)
             dat_16dda7 = 50;
             dat_16dcd7 = 1;
             dat_16f390 = 0;
-            dat_33706a.field_18de = dat_17211f;
+            dat_33706a.choosing_point = dat_17211f;
             dat_171dbc = 1;
-            dat_33706a.field_18d6 = 1;
+            dat_33706a.round_running = 1;
             time = dat_17206f;
             sub_124aec();
             dat_17206f += time;
             dat_172073 = 0;
             dat_171cf8 = 0;
             dat_171d1d = -3;
-            dat_33706a.field_04d8[dat_33706a.field_1876].field_84 = 1;
+            dat_33706a.worms[dat_33706a.current_worm].moved_this_turn = 1;
             sub_12056c();
         }
         if (dat_16f6fc == 0 && sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
@@ -3448,19 +3448,19 @@ void sub_1250c5(void)
             sub_13c3d9();
             sub_113d7b();
             sub_13d13e();
-            dat_33706a.field_18de = dat_17211f;
+            dat_33706a.choosing_point = dat_17211f;
             dat_16dda7 = 50;
             dat_16f390 = 0;
-            dat_33706a.field_18d6 = 1;
+            dat_33706a.round_running = 1;
             dat_171cf8 = 0;
             dat_171d1d = -3;
-            dat_33706a.field_04d8[dat_33706a.field_1876].field_84 = 1;
+            dat_33706a.worms[dat_33706a.current_worm].moved_this_turn = 1;
             sub_12500c();
             sub_12056c();
         }
         if (sub_120b1c(dat_171cc4, dat_171cc8) == 4) {
-            dat_33706a.field_1858 = 1;
-            dat_33706a.field_18d6 = 0;
+            dat_33706a.zoom_change = 1;
+            dat_33706a.round_running = 0;
             dat_171cf8 = 0;
             dat_171d1d = 1;
             dat_16f390 = 0;
@@ -3523,7 +3523,7 @@ void sub_125370(int mask)
             sub_1208f1(18, dat_1720cb);
         sub_124bba(48);
         sub_1252b5(mask, 85);
-        if (dat_16dcff[0].field_08 != 0) {
+        if (dat_16dcff[0].rounds_won != 0) {
             sub_1401ba();
             if (dat_1745f6 + 1 == 25)
                 sub_120aa3(160, 144, dat_161809);
@@ -3563,7 +3563,7 @@ void sub_125572(int mask)
 {
     int level;
 
-    if (dat_16f6fc != 0 && dat_16dcff[0].field_08 != 0 && dat_1745f6 + 1 == 25) {
+    if (dat_16f6fc != 0 && dat_16dcff[0].rounds_won != 0 && dat_1745f6 + 1 == 25) {
         sub_124808();
     } else {
         dat_171cc4 = 160;
@@ -3573,10 +3573,10 @@ void sub_125572(int mask)
         dat_171cf0 = 168;
         dat_171cf4 = -168;
         dat_171cf8 = 1;
-        dat_171cfc = dat_33706a.field_1b1a;
+        dat_171cfc = dat_33706a.tick_count;
         sub_13d102();
         level = dat_1719cc * 255 / 10;
-        if (dat_16f6fc == 0 || dat_16dcff[0].field_08 != 0)
+        if (dat_16f6fc == 0 || dat_16dcff[0].rounds_won != 0)
             sub_110096(dat_171ee8[13], level);
         else
             sub_110096(dat_171ee8[15], level);
@@ -3591,7 +3591,7 @@ void sub_125636(void)
     if (dat_3354e0 != 0) {
         if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
             if (dat_16f6fc != 0) {
-                if (dat_16dcff[0].field_08 != 0) {
+                if (dat_16dcff[0].rounds_won != 0) {
                     dat_1745f6++;
                     dat_171cf8 = 0;
                     if (dat_1745f6 != 25)
@@ -3639,7 +3639,7 @@ void sub_12577d(int mask)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x1257b7: one tick of it: line 1 goes on to screen 23. */
@@ -3681,40 +3681,40 @@ void sub_125821(void)
     useless_worm = 0;
     unused_value = 0;
     for (i = 0; i < count; i++) {
-        if (dat_34369c[i].field_18 != 0 && dat_34369c[i].field_2c != 0) {
-            v1 = ((dat_34369c[i].field_24 - dat_34369c[i].field_20) << 16)
-                    + dat_34369c[i].field_24;
+        if (dat_34369c[i].status != 0 && dat_34369c[i].turns != 0) {
+            v1 = ((dat_34369c[i].damage_dealt - dat_34369c[i].damage_taken) << 16)
+                    + dat_34369c[i].damage_dealt;
             if (v1 >= best_value) {
                 best_worm = i;
                 best_value = v1;
             }
-            v2 = (1 - dat_33706a.field_04d8[i].field_7c)
-                    | dat_34369c[i].field_24 << 8;
+            v2 = (1 - dat_33706a.worms[i].surrendered)
+                    | dat_34369c[i].damage_dealt << 8;
             if (v2 <= useless_value) {
                 useless_worm = i;
                 useless_value = v2;
             }
-            v3 = (dat_34369c[i].field_1c << 16) + dat_34369c[i].field_24;
+            v3 = (dat_34369c[i].most_kills_in_turn << 16) + dat_34369c[i].damage_dealt;
             if (v3 >= shot_value) {
                 shot_worm = i;
                 shot_value = v3;
             }
-            v4 = dat_34369c[i].field_04;
-            v4 = (v4 << 16) + dat_34369c[i].field_24;
+            v4 = dat_34369c[i].kills;
+            v4 = (v4 << 16) + dat_34369c[i].damage_dealt;
             if (v4 >= violent_value) {
                 violent_worm = i;
                 violent_value = v4;
             }
-            v5 = dat_34369c[i].field_08 << 16;
-            v5 += 0xffff - dat_34369c[i].field_24;
+            v5 = dat_34369c[i].times_hurt << 16;
+            v5 += 0xffff - dat_34369c[i].damage_dealt;
             if (v5 >= unused_value)
                 unused_value = v5;
             if (dat_1719a8 == 0 && dat_17278c == 0) {
-                dat_1709e0[dat_171d3c[i / 4]].field_6e[i % 4 + 1] +=
-                    dat_34369c[i].field_28;
-                dat_1709e0[dat_171d3c[i / 4]].field_5a[i % 4 + 1] +=
-                    dat_34369c[i].field_04;
-                dat_1709e0[dat_171d3c[i / 4]].field_96[i % 4 + 1]++;
+                dat_1709e0[dat_171d3c[i / 4]].deaths[i % 4 + 1] +=
+                    dat_34369c[i].deaths;
+                dat_1709e0[dat_171d3c[i / 4]].kills[i % 4 + 1] +=
+                    dat_34369c[i].kills;
+                dat_1709e0[dat_171d3c[i / 4]].matches[i % 4 + 1]++;
             }
         }
     }
@@ -3754,26 +3754,26 @@ void sub_125821(void)
         switch (k) {
         case 0:
             if (best_value != 0) {
-                sub_121013(kills.text + 1, dat_34369c[best_worm].field_04, 2);
+                sub_121013(kills.text + 1, dat_34369c[best_worm].kills, 2);
                 last = 1;
             }
             break;
         case 1:
             if (shot_value != 0) {
-                sub_121013(kills.text + 1, dat_34369c[shot_worm].field_1c, 2);
+                sub_121013(kills.text + 1, dat_34369c[shot_worm].most_kills_in_turn, 2);
                 last = 1;
             }
             break;
         case 2:
             if (violent_value != 0) {
-                sub_121013(kills.text + 1, dat_34369c[violent_worm].field_04,
+                sub_121013(kills.text + 1, dat_34369c[violent_worm].kills,
                            2);
                 last = 1;
             }
             break;
         case 3:
             if (useless_value != 0x7fffffff) {
-                sub_121013(kills.text + 1, dat_34369c[useless_worm].field_04,
+                sub_121013(kills.text + 1, dat_34369c[useless_worm].kills,
                            2);
                 last = 1;
             }
@@ -3827,7 +3827,7 @@ void sub_125cb4(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
     sub_13d102();
     sub_110096(dat_171ee8[12], dat_1719cc * 255 / 10);
     sub_13d13e();
@@ -3925,7 +3925,7 @@ void sub_125f35(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x125f6f: one tick of it: line 1 goes on to screen 46. */
@@ -3964,7 +3964,7 @@ void sub_125ff1(void)
     dat_171cf0 = 168;
     dat_171cf4 = -168;
     dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
 }
 
 /* 0x12602b: one tick of it: line 1 leaves for screen 1. */
@@ -4155,7 +4155,7 @@ void sub_126423(void)
     int elapsed, step, line, i;
     const char *name;
 
-    elapsed = dat_33706a.field_1b1a - dat_171d25;
+    elapsed = dat_33706a.tick_count - dat_171d25;
     sub_126256();
     if (dat_3354e0 != 0 || dat_3354dc != 0) {
         if (dat_3354e0 != 0)
@@ -4180,14 +4180,14 @@ void sub_126423(void)
                     dat_171728[dat_171d21] = 3;
                 sub_120969(6, -1, -1, dat_171d6c[dat_171728[dat_171d21]]);
                 sub_120d09(6);
-                dat_171d25 = dat_33706a.field_1b1a;
+                dat_171d25 = dat_33706a.tick_count;
             }
             if (line == 7) {
                 if (sub_1261ba()) {
                     dat_171d21 = (dat_171d21 - 1) & 15;
                     sub_121ca1();
                     sub_120d09(line);
-                    dat_171d25 = dat_33706a.field_1b1a;
+                    dat_171d25 = dat_33706a.tick_count;
                 }
             }
             if (line == 8) {
@@ -4195,7 +4195,7 @@ void sub_126423(void)
                     dat_171d21 = (dat_171d21 + 1) & 15;
                     sub_121ca1();
                     sub_120d09(line);
-                    dat_171d25 = dat_33706a.field_1b1a;
+                    dat_171d25 = dat_33706a.tick_count;
                 }
             }
             if (line == 10) {
@@ -4206,13 +4206,13 @@ void sub_126423(void)
                     dat_171778[dat_171d21] = 500;
                 sub_121013(dat_171d31 + 7, dat_171778[dat_171d21], 3);
                 sub_120d09(10);
-                dat_171d25 = dat_33706a.field_1b1a;
+                dat_171d25 = dat_33706a.tick_count;
             }
             if (line == 11) {
                 sub_121df5();
                 sub_121ca1();
                 sub_120d09(line);
-                dat_171d25 = dat_33706a.field_1b1a;
+                dat_171d25 = dat_33706a.tick_count;
             }
             if (line == 12) {
                 dat_171a50[dat_171d21].flag += step;
@@ -4220,7 +4220,7 @@ void sub_126423(void)
                     dat_171a50[dat_171d21].flag = 7;
                 dat_171a50[dat_171d21].flag %= 8;
                 sub_1263bd();
-                dat_171d25 = dat_33706a.field_1b1a;
+                dat_171d25 = dat_33706a.tick_count;
             }
             if (line == 13) {
                 if (dat_16f704 == -1)
@@ -4234,7 +4234,7 @@ void sub_126423(void)
                 for (i = 0; i < 8; i++)
                     dat_171a50[dat_171d21].name[i] = name[i];
                 sub_120d09(13);
-                dat_171d25 = dat_33706a.field_1b1a;
+                dat_171d25 = dat_33706a.tick_count;
             }
         }
         if (line == 9) {
@@ -4460,7 +4460,7 @@ void sub_126bac(void)
         sub_125ff1();
 }
 
-/* 0x126cee: gives each side's worms the value of dat_171d5c as their field_64
+/* 0x126cee: gives each side's worms the value of dat_171d5c as their energy
  * (energy, inferred). */
 void sub_126cee(void)
 {
@@ -4470,7 +4470,7 @@ void sub_126cee(void)
         value = dat_171d5c[i];
         dat_16dcef[i] = value;
         for (j = 0; j < 4; j++) {
-            dat_33706a.field_04d8[i * 4 + j].field_64 = value;
+            dat_33706a.worms[i * 4 + j].energy = value;
             sub_11138d(i * 4 + j);
         }
     }
@@ -4478,7 +4478,7 @@ void sub_126cee(void)
 
 /* 0x126d38: sets up the sides' worms: a worm of a team with a name for it is
  * counted in dat_34369c, any other worm of such a team has three fields
- * cleared; for sides from dat_16dcd3 on, only field_18 of both is cleared. */
+ * cleared; for sides from dat_16dcd3 on, only x of both is cleared. */
 void sub_126d38(void)
 {
     int i, j;
@@ -4488,20 +4488,20 @@ void sub_126d38(void)
     for (i = 0; i < 4; i++) {
         if (i >= dat_16dcd3) {
             for (j = 0; j < 4; j++) {
-                dat_33706a.field_04d8[i * 4 + j].field_18 = 0;
-                dat_34369c[i * 4 + j].field_18 = 0;
+                dat_33706a.worms[i * 4 + j].x = 0;
+                dat_34369c[i * 4 + j].status = 0;
             }
         } else {
             for (j = 0; j < 4; j++) {
                 if (dat_1709e0[dat_171d3c[i]].named[j + 1] != 0) {
-                    dat_34369c[i * 4 + j].field_18 = 1;
-                    dat_34369c[i * 4 + j].field_00 =
-                        dat_33706a.field_04d8[i * 4 + j].field_64;
+                    dat_34369c[i * 4 + j].status = 1;
+                    dat_34369c[i * 4 + j].last_energy =
+                        dat_33706a.worms[i * 4 + j].energy;
                 } else {
-                    dat_33706a.field_04d8[i * 4 + j].field_18 = 0;
-                    dat_33706a.field_04d8[i * 4 + j].field_10 = 0;
-                    dat_33706a.field_04d8[i * 4 + j].field_14 = 0;
-                    dat_34369c[i * 4 + j].field_18 = 0;
+                    dat_33706a.worms[i * 4 + j].x = 0;
+                    dat_33706a.worms[i * 4 + j].speed_x = 0;
+                    dat_33706a.worms[i * 4 + j].speed_y = 0;
+                    dat_34369c[i * 4 + j].status = 0;
                 }
             }
         }
@@ -4520,11 +4520,11 @@ void sub_126def(void)
         sub_13fe80(dat_1745f6);
         dat_34366c[0] = 0;
         dat_34366c[1] = 0;
-        dat_16dcff[0].field_08 = 0;
-        dat_16dcff[1].field_08 = 0;
+        dat_16dcff[0].rounds_won = 0;
+        dat_16dcff[1].rounds_won = 0;
     }
     dat_16dce3 = 1;
-    dat_33706a.field_1b42 = 0;
+    dat_33706a.turns_played = 0;
     if (dat_16dceb != 0) {
         dat_16dceb = 0;
         if (dat_171b90 == 0)
@@ -4537,10 +4537,10 @@ void sub_126def(void)
     sub_12174c();
     dat_1721c8 = 0;
     dat_171dbc = 0;
-    dat_33706a.field_18d2 = dat_1719c0 * 50;
+    dat_33706a.turn_ticks = dat_1719c0 * 50;
     for (i = 0; i < sub_135992(5, 10); i++)
         dat_16dd2f += sub_135992(0, 0x7fff);
-    dat_33706a.field_18d6 = 1;
+    dat_33706a.round_running = 1;
     dat_1726d0 = -1;
     dat_16dcbb = 1;
     dat_1721c0 = -1;
@@ -4557,17 +4557,17 @@ void sub_126f12(void)
     int i;
 
     for (i = 0; i < 16; i++) {
-        dat_34369c[i].field_18 = 1;
-        dat_34369c[i].field_04 = 0;
-        dat_34369c[i].field_1c = 0;
-        dat_34369c[i].field_24 = 0;
-        dat_34369c[i].field_20 = 0;
-        dat_34369c[i].field_08 = 0;
-        dat_34369c[i].field_0c = 0;
-        dat_34369c[i].field_10 = 0;
-        dat_34369c[i].field_14 = 0;
-        dat_34369c[i].field_28 = 0;
-        dat_34369c[i].field_2c = 0;
+        dat_34369c[i].status = 1;
+        dat_34369c[i].kills = 0;
+        dat_34369c[i].most_kills_in_turn = 0;
+        dat_34369c[i].damage_dealt = 0;
+        dat_34369c[i].damage_taken = 0;
+        dat_34369c[i].times_hurt = 0;
+        dat_34369c[i].enemies_hurt = 0;
+        dat_34369c[i].deaths_unread = 0;
+        dat_34369c[i].direct_hit_turns = 0;
+        dat_34369c[i].deaths = 0;
+        dat_34369c[i].turns = 0;
     }
 }
 
@@ -4579,34 +4579,34 @@ void sub_126f6c(int worm)
 {
     int kills, team, i;
 
-    kills = dat_34369c[worm].field_04;
+    kills = dat_34369c[worm].kills;
     team = worm / 4;
     for (i = 0; i < dat_16dcd3 * 4; i++) {
-        if (dat_34369c[i].field_18 == 1
-            && dat_34369c[i].field_00 != dat_33706a.field_04d8[i].field_64) {
+        if (dat_34369c[i].status == 1
+            && dat_34369c[i].last_energy != dat_33706a.worms[i].energy) {
             if (i / 4 != team) {
-                dat_34369c[worm].field_0c++;
-                dat_34369c[worm].field_24 +=
-                    dat_34369c[i].field_00 - dat_33706a.field_04d8[i].field_64;
+                dat_34369c[worm].enemies_hurt++;
+                dat_34369c[worm].damage_dealt +=
+                    dat_34369c[i].last_energy - dat_33706a.worms[i].energy;
             }
-            dat_34369c[i].field_20 +=
-                dat_34369c[i].field_00 - dat_33706a.field_04d8[i].field_64;
-            dat_34369c[i].field_08++;
-            if (dat_33706a.field_04d8[i].field_64 == 0) {
-                dat_34369c[i].field_18 = 2;
-                dat_34369c[i].field_28++;
+            dat_34369c[i].damage_taken +=
+                dat_34369c[i].last_energy - dat_33706a.worms[i].energy;
+            dat_34369c[i].times_hurt++;
+            if (dat_33706a.worms[i].energy == 0) {
+                dat_34369c[i].status = 2;
+                dat_34369c[i].deaths++;
                 if (i / 4 != team)
-                    dat_34369c[worm].field_04++;
-                dat_34369c[i].field_10++;
+                    dat_34369c[worm].kills++;
+                dat_34369c[i].deaths_unread++;
             }
-            dat_34369c[i].field_00 = dat_33706a.field_04d8[i].field_64;
+            dat_34369c[i].last_energy = dat_33706a.worms[i].energy;
         }
     }
-    kills = dat_34369c[worm].field_04 - kills;
-    if (kills > dat_34369c[worm].field_1c)
-        dat_34369c[worm].field_1c = kills;
-    dat_34369c[worm].field_14 += dat_1721cc;
-    dat_34369c[worm].field_2c++;
+    kills = dat_34369c[worm].kills - kills;
+    if (kills > dat_34369c[worm].most_kills_in_turn)
+        dat_34369c[worm].most_kills_in_turn = kills;
+    dat_34369c[worm].direct_hit_turns += dat_1721cc;
+    dat_34369c[worm].turns++;
 }
 
 /* 0x1270df: starts a match: the sides, drawn for a demonstration, else the
@@ -4625,10 +4625,10 @@ void sub_1270df(void)
         dat_3590a4 |= 0x80000;
     }
     dat_16dcd3 = dat_3590a0;
-    dat_16dcff[3].field_08 = 0;
-    dat_16dcff[2].field_08 = 0;
-    dat_16dcff[1].field_08 = 0;
-    dat_16dcff[0].field_08 = 0;
+    dat_16dcff[3].rounds_won = 0;
+    dat_16dcff[2].rounds_won = 0;
+    dat_16dcff[1].rounds_won = 0;
+    dat_16dcff[0].rounds_won = 0;
     sub_126f12();
     for (i = 0; i < 4; i++) {
         dat_34366c[i] = 0;
@@ -4665,11 +4665,11 @@ void sub_12721c(void)
     if (dat_16f6c8 == 2 || dat_16f6c8 == 3)
         return;
     delay = dat_171cb8;
-    if (dat_33706a.field_18d6 != 0 || past || dat_171d1d >= 20)
-        dat_1721d8 = dat_33706a.field_1b1a;
+    if (dat_33706a.round_running != 0 || past || dat_171d1d >= 20)
+        dat_1721d8 = dat_33706a.tick_count;
     if (dat_16dcc3 == 0 || dat_171ccc != 0 || dat_1721b4 != 0 || dat_171d29 != 0)
-        dat_1721d8 = dat_33706a.field_1b1a;
-    if (delay * 50 + dat_1721d8 < (int32_t)dat_33706a.field_1b1a
+        dat_1721d8 = dat_33706a.tick_count;
+    if (delay * 50 + dat_1721d8 < (int32_t)dat_33706a.tick_count
         && dat_171d1d > 0) {
         dat_17278c = 1;
         dat_3590a0 = sub_135992(2, dat_1719c4);
@@ -4693,18 +4693,18 @@ int sub_127338(void)
 
     if (dat_1721c0 == -2)
         return dat_1721c0;
-    if (dat_33706a.field_1aaa != 0)
+    if (dat_33706a.full_damage_hit != 0)
         dat_1721cc = 1;
-    if ((dat_33706a.field_1876 != dat_1721c0
-         && (int32_t)dat_33706a.field_1b1a >= dat_1721c4)
-        || dat_33706a.field_18d6 == 0) {
+    if ((dat_33706a.current_worm != dat_1721c0
+         && (int32_t)dat_33706a.tick_count >= dat_1721c4)
+        || dat_33706a.round_running == 0) {
         if (dat_1721c0 == -1) {
             for (i = 0; i < 4;)
                 dat_34368c[i++] = 4;
         } else {
             i = 0;
             while (i < 16) {
-                if (dat_33706a.field_04d8[i].field_18 != 0)
+                if (dat_33706a.worms[i].x != 0)
                     alive.n[i / 4]++;
                 i++;
             }
@@ -4719,11 +4719,11 @@ int sub_127338(void)
             }
             sub_126f6c(dat_1721c0);
         }
-        dat_1721c0 = dat_33706a.field_1876;
+        dat_1721c0 = dat_33706a.current_worm;
         dat_1721cc = 0;
-        dat_1721c4 = dat_33706a.field_1b1a;
+        dat_1721c4 = dat_33706a.tick_count;
     }
-    if (dat_33706a.field_18d6 == 0) {
+    if (dat_33706a.round_running == 0) {
         dat_1721c0 = -2;
         dat_1721cc = 0;
     }
@@ -4753,13 +4753,13 @@ int sub_127483(void)
         i++;
     }
     for (i = 0; i < 16; i++) {
-        if (dat_33706a.field_04d8[i].field_18 != 0
-            && dat_33706a.field_04d8[i].field_7c == 0) {
+        if (dat_33706a.worms[i].x != 0
+            && dat_33706a.worms[i].surrendered == 0) {
             team = i / 4;
             if (dat_1719c8 != 0)
                 order[team] = team + 0x10000;
             else
-                order[team] += (dat_33706a.field_04d8[i].field_64 + 2000) << 8;
+                order[team] += (dat_33706a.worms[i].energy + 2000) << 8;
         }
     }
     swapped = 1;
@@ -4794,7 +4794,7 @@ int sub_127483(void)
     return 0;
 }
 
-/* 0x1275e1: how many of a team's four worms have field_18 clear. No caller was
+/* 0x1275e1: how many of a team's four worms have x clear. No caller was
  * found. */
 int sub_1275e1(int team)
 {
@@ -4802,7 +4802,7 @@ int sub_1275e1(int team)
 
     n = 0;
     for (i = team * 4; i < team * 4 + 4; i++) {
-        if (dat_33706a.field_04d8[i].field_18 == 0)
+        if (dat_33706a.worms[i].x == 0)
             n++;
     }
     return n;
@@ -4821,15 +4821,15 @@ void sub_127616(int winners)
         team = dat_171d3c[i];
         if (team >= 0) {
             if ((winners & (1 << i)) != 0)
-                dat_1717c8[team].field_04++;
+                dat_1717c8[team].won++;
             else
-                dat_1717c8[team].field_08++;
-            dat_1717c8[team].field_00++;
-            dat_1717c8[team].field_0c += dat_34367c[i];
-            dat_1717c8[team].field_10 += dat_34365c[i];
-            dat_1717c8[team].field_14 = dat_1717c8[team].field_04 << 16;
-            dat_1717c8[team].field_14 +=
-                dat_1717c8[team].field_0c - dat_1717c8[team].field_10;
+                dat_1717c8[team].lost++;
+            dat_1717c8[team].played++;
+            dat_1717c8[team].worms_killed += dat_34367c[i];
+            dat_1717c8[team].worms_lost += dat_34365c[i];
+            dat_1717c8[team].points = dat_1717c8[team].won << 16;
+            dat_1717c8[team].points +=
+                dat_1717c8[team].worms_killed - dat_1717c8[team].worms_lost;
         }
     }
 }
@@ -4886,8 +4886,8 @@ void sub_1276dd(int y)
     }
 }
 
-/* 0x12789e: once the round's tick has stopped (field_18d6 clear and nothing
- * left of field_1b12): finds who has won (0x127483), counts it, keeps what
+/* 0x12789e: once the round's tick has stopped (round_running clear and nothing
+ * left of settle_ticks): finds who has won (0x127483), counts it, keeps what
  * 0x127a8d keeps, and opens the screen of the result: a round's, a match's, or
  * with dat_17206b at -1 or in a demonstration the main menu. Returns 0. */
 int sub_12789e(void)
@@ -4896,17 +4896,17 @@ int sub_12789e(void)
 
     if (dat_17206b == -1) {
         sub_12174c();
-        dat_33706a.field_18d6 = 0;
-        dat_33706a.field_1b12 = 0;
+        dat_33706a.round_running = 0;
+        dat_33706a.settle_ticks = 0;
     }
-    if (sub_124b89() == 0 && dat_33706a.field_1a6e != 0) {
-        dat_33706a.field_18d6 = 0;
-        dat_33706a.field_1b12 = 0;
+    if (sub_124b89() == 0 && dat_33706a.turn_ended != 0) {
+        dat_33706a.round_running = 0;
+        dat_33706a.settle_ticks = 0;
     }
-    dat_33706a.field_1a6e = 0;
-    if (dat_33706a.field_1b12 != 0 || dat_16f6c8 == 2 || dat_16f6c8 == 3)
+    dat_33706a.turn_ended = 0;
+    if (dat_33706a.settle_ticks != 0 || dat_16f6c8 == 2 || dat_16f6c8 == 3)
         return 0;
-    if (dat_33706a.field_18d6 != 0)
+    if (dat_33706a.round_running != 0)
         return 0;
     dat_1721c8 = 1;
     winners = sub_127483();
@@ -4926,19 +4926,19 @@ int sub_12789e(void)
         if (dat_1721c8 == 3)
             sub_127616(winners);
         if ((winners & 1) != 0)
-            dat_16dcff[0].field_08++;
+            dat_16dcff[0].rounds_won++;
         if ((winners & 2) != 0)
-            dat_16dcff[1].field_08++;
+            dat_16dcff[1].rounds_won++;
         if ((winners & 4) != 0)
-            dat_16dcff[2].field_08++;
+            dat_16dcff[2].rounds_won++;
         if ((winners & 8) != 0)
-            dat_16dcff[3].field_08++;
+            dat_16dcff[3].rounds_won++;
     }
     dat_16dcc3 = 1;
     sub_127e98();
-    dat_1721d0 = dat_33706a.field_1b16;
-    dat_33706a.field_1b16 = 1;
-    dat_33706a.field_1a8e = 0;
+    dat_1721d0 = dat_33706a.controls_locked;
+    dat_33706a.controls_locked = 1;
+    dat_33706a.unlock_wait = 0;
     if (dat_17206b == -1 || dat_17278c != 0) {
         if (dat_17278c != 0)
             dat_171cb8 = 5;
@@ -4987,20 +4987,20 @@ void sub_127a8d(void)
     }
     if (dat_171d1d == 0 && dat_171cf4 >= 168 && dat_171cd4 == 255) {
         if (dat_16dcc3 != 0) {
-            dat_33706a.field_1b16 = dat_1721d0;
+            dat_33706a.controls_locked = dat_1721d0;
             dat_16dcc3 = 0;
-            dat_33706a.field_1a8e = dat_1721d4;
+            dat_33706a.unlock_wait = dat_1721d4;
         }
         if (dat_342bd8[1] != 0 && dat_16dccb == 0 && dat_16f6b8 == 0
             && dat_16f6c8 != 3) {
-            dat_33706a.field_18a2 = 0;
+            dat_33706a.typing_code = 0;
             dat_16dcc3 = 1;
-            dat_17211f = dat_33706a.field_18de;
+            dat_17211f = dat_33706a.choosing_point;
             sub_127e98();
-            dat_1721d0 = dat_33706a.field_1b16;
-            dat_33706a.field_1b16 = 1;
-            dat_1721d4 = dat_33706a.field_1a8e;
-            dat_33706a.field_1a8e = 0;
+            dat_1721d0 = dat_33706a.controls_locked;
+            dat_33706a.controls_locked = 1;
+            dat_1721d4 = dat_33706a.unlock_wait;
+            dat_33706a.unlock_wait = 0;
             if (dat_17278c != 0)
                 sub_120d73();
             else
@@ -5014,23 +5014,23 @@ void sub_127a8d(void)
         sub_1152d1();
         sub_1270df();
         dat_16dcc3 = 0;
-        dat_33706a.field_1b16 = 0;
-        dat_33706a.field_1a8e = 0;
+        dat_33706a.controls_locked = 0;
+        dat_33706a.unlock_wait = 0;
         dat_171d1d = 0;
     }
     if (dat_171d1d == -2 && dat_171cf4 >= 168 && dat_171cd4 == 0) {
         sub_1152d1();
         sub_126def();
         dat_16dcc3 = 0;
-        dat_33706a.field_1b16 = 0;
-        dat_33706a.field_1a8e = 0;
+        dat_33706a.controls_locked = 0;
+        dat_33706a.unlock_wait = 0;
         dat_171d1d = 0;
     }
     if (dat_171d1d == -3 && dat_171cf4 >= 168 && dat_171cd4 == dat_171cd8) {
         sub_1152d1();
         dat_16dcc3 = 0;
-        dat_33706a.field_1b16 = 0;
-        dat_33706a.field_1a8e = 0;
+        dat_33706a.controls_locked = 0;
+        dat_33706a.unlock_wait = 0;
         dat_171d1d = 0;
     }
     if (dat_16dcc3 != 0)
@@ -5128,11 +5128,11 @@ void sub_127dff(void)
     }
 }
 
-/* 0x127e98: clears field_18de and puts the front end's pointer at
+/* 0x127e98: clears choosing_point and puts the front end's pointer at
  * (160, 100). */
 void sub_127e98(void)
 {
-    dat_33706a.field_18de = 0;
+    dat_33706a.choosing_point = 0;
     dat_171cc4 = 160;
     dat_171cc8 = 100;
 }
@@ -5143,7 +5143,7 @@ void sub_127e98(void)
 void sub_127ebd(void)
 {
     sub_127a63();
-    dat_171cfc = dat_33706a.field_1b1a;
+    dat_171cfc = dat_33706a.tick_count;
     if (dat_171cf8 != 0) {
         if (dat_171cf4 < 0) {
             dat_171cf4 += 5;

@@ -14,20 +14,20 @@ grade is for the boundary ahead of the file.
 
 | file | range | flags | boundary ahead | why |
 | --- | --- | --- | --- | --- |
-| `unit_11041d.c` | 0x110010-0x1160a9 | `-ox` | undetermined (start) | jump tables at 0 modulo 4: the object starts at 0x110010 or 0x11017c; nothing ties or parts 0x110010-0x110123 |
-| `unit_1160a9.c` | 0x1160a9-0x116d51 | `-ox -bt=dos` | proven different, at 0x11609b or 0x1160a9 | a byte of `CONST` padding at 0x16058b between 0x115e1e's and 0x11614b's texts; 0x112872 and 0x11614b keep equal 9-byte fall-through exits |
-| `unit_116d51.c` | 0x116d51-0x1183b9 | `-oax` | proven different, at 0x116c1f, 0x116cd4 or 0x116d51 | 0x1160a9 and 0x117e20 keep fall-through exits with 6 bytes in common (joined, 0x1160a9 is lost to a jump into 0x117e20's), as 0x11614b and 0x116d51 do; 0x116d51's `_DATA` starts at a dword, 0x16f698, after 2 unreferenced zero bytes behind the `int32_t` at 0x16f692. Weak: 0x16f68a and 0x16f68e, which only 0x116bbf, 0x116c1f and 0x116c8f use, are in the block of 0x116420's table |
-| `unit_1183b9.c` | 0x1183b9-0x1203b1 | `-ox` | proven different, after 0x1180c2 and by 0x118413 | 0x117e20 and 0x118413 keep exits with 7 bytes in common; where between is undetermined |
-| `unit_120417.c` | 0x120417-0x128003 (object from 0x1203b1) | `-ox` | proven different, at 0x1203b1 | initial values of automatic arrays at 0x1203b1-0x120417 start an object |
-| `unit_128003.c` | 0x128003-0x128183 | `-ox` | proven different, after 0x127ce5 and by 0x128055; put at 0x128003 | 0x128055's exit, entered by jumps only, equals 0x12051a's and others' (joined, 0x128055 is lost). Weak for 0x128003: 0x127dac, 0x127e98, 0x127ebd and 0x127f59 use 0x171cc4-0x171d15, in the `_DATA` of the object from 0x1203b1; 0x128003 sets the state that 0x128021 steps |
-| `unit_128183.c` | 0x128183-0x129dd7 | `-ox` | undetermined | the object of 0x1299c9 starts at 3 modulo 4 (0x1299da's filler) at 0x127dff, 0x128003, 0x12808b or 0x128183; nothing else was found |
-| `unit_129dd7.c` | 0x129dd7-0x135490 | `-ox` | proven different, at 0x129dd7, 0x129e1b, 0x129eb7 or 0x129ee3; put at 0x129dd7 | 0x128258 and 0x129ee3 keep equal 7-byte exits, 0x128496 and 0x12a1eb 10-byte ones; 0x12bc8f is at 3 modulo 4. Weak for 0x129dd7: its 0x172238-0x172248 lie in the next object's `_DATA`, after 0x172210, which only that object uses |
-| `unit_1354cc.c` | 0x1354cc-0x13974d (object from 0x135490) | `-ox` | proven different, at 0x135490 | initial values of automatic arrays at 0x135490-0x1354cc |
-| `unit_13976f.c` | 0x13976f-0x13b968 (object from 0x13974d) | `-ox -bt=dos` | proven different, at 0x13974d | the 34 bytes at 0x13974d are the initial value of 0x13b326's automatic `char[34]`, which start its object; 0x1362ab and 0x139997 keep equal 7-byte exits |
-| `unit_13b968.cpp` | 0x13b968-0x13c46d | `-ox`, C++ | proven different, after 0x13b7f1 and by 0x13bc7d; put at 0x13b968 | 0x13a2e1 and 0x13bc7d keep fall-through exits with 6 bytes in common; C++. Weak for 0x13b968: it uses 0x37bc70-0x37bd90, the `_BSS` that 0x13ba92-0x13bc7d use |
+| `main.c` | 0x110010-0x1160a9 | `-ox` | undetermined (start) | jump tables at 0 modulo 4: the object starts at 0x110010 or 0x11017c; nothing ties or parts 0x110010-0x110123 |
+| `system.c` | 0x1160a9-0x116d51 | `-ox -bt=dos` | proven different, at 0x11609b or 0x1160a9 | a byte of `CONST` padding at 0x16058b between 0x115e1e's and 0x11614b's texts; 0x112872 and 0x11614b keep equal 9-byte fall-through exits |
+| `view.c` | 0x116d51-0x1183b9 | `-oax` | proven different, at 0x116c1f, 0x116cd4 or 0x116d51 | 0x1160a9 and 0x117e20 keep fall-through exits with 6 bytes in common (joined, 0x1160a9 is lost to a jump into 0x117e20's), as 0x11614b and 0x116d51 do; 0x116d51's `_DATA` starts at a dword, 0x16f698, after 2 unreferenced zero bytes behind the `int32_t` at 0x16f692. Weak: 0x16f68a and 0x16f68e, which only 0x116bbf, 0x116c1f and 0x116c8f use, are in the block of 0x116420's table |
+| `worm.c` | 0x1183b9-0x1203b1 | `-ox` | proven different, after 0x1180c2 and by 0x118413 | 0x117e20 and 0x118413 keep exits with 7 bytes in common; where between is undetermined |
+| `frontend.c` | 0x120417-0x128003 (object from 0x1203b1) | `-ox` | proven different, at 0x1203b1 | initial values of automatic arrays at 0x1203b1-0x120417 start an object |
+| `random.c` | 0x128003-0x128183 | `-ox` | proven different, after 0x127ce5 and by 0x128055; put at 0x128003 | 0x128055's exit, entered by jumps only, equals 0x12051a's and others' (joined, 0x128055 is lost). Weak for 0x128003: 0x127dac, 0x127e98, 0x127ebd and 0x127f59 use 0x171cc4-0x171d15, in the `_DATA` of the object from 0x1203b1; 0x128003 sets the state that 0x128021 steps |
+| `landscape.c` | 0x128183-0x129dd7 | `-ox` | undetermined | the object of 0x1299c9 starts at 3 modulo 4 (0x1299da's filler) at 0x127dff, 0x128003, 0x12808b or 0x128183; nothing else was found |
+| `weapons.c` | 0x129dd7-0x135490 | `-ox` | proven different, at 0x129dd7, 0x129e1b, 0x129eb7 or 0x129ee3; put at 0x129dd7 | 0x128258 and 0x129ee3 keep equal 7-byte exits, 0x128496 and 0x12a1eb 10-byte ones; 0x12bc8f is at 3 modulo 4. Weak for 0x129dd7: its 0x172238-0x172248 lie in the next object's `_DATA`, after 0x172210, which only that object uses |
+| `computer_player.c` | 0x1354cc-0x13974d (object from 0x135490) | `-ox` | proven different, at 0x135490 | initial values of automatic arrays at 0x135490-0x1354cc |
+| `sound.c` | 0x13976f-0x13b968 (object from 0x13974d) | `-ox -bt=dos` | proven different, at 0x13974d | the 34 bytes at 0x13974d are the initial value of 0x13b326's automatic `char[34]`, which start its object; 0x1362ab and 0x139997 keep equal 7-byte exits |
+| `cd_audio.cpp` | 0x13b968-0x13c46d | `-ox`, C++ | proven different, after 0x13b7f1 and by 0x13bc7d; put at 0x13b968 | 0x13a2e1 and 0x13bc7d keep fall-through exits with 6 bytes in common; C++. Weak for 0x13b968: it uses 0x37bc70-0x37bd90, the `_BSS` that 0x13ba92-0x13bc7d use |
 | (hand-written) | 0x13c46d-0x13c675 | | | the mixers and their marks, not compiled C |
-| `unit_13c675.c` | 0x13c675-0x13fd79 | `-ox` | proven different, after 0x13bc7d | 0x13bc7d and 0x13cc00 keep exits with 6 bytes in common; a `CONST` byte of padding at 0x161a87; 0x13cd6d's table at 1 modulo 4, as 0x13c675 |
-| `unit_13fd79.c` | 0x13fd79-0x1402c9 | `-ox` | proven different, after 0x13f8b9 and by 0x13fda5; put at 0x13fd79 | 0x13de64 and 0x13fda5 keep exits with 6 bytes in common, 0x13cc00 and 0x14013c 7 (joined, 0x14013c is lost); a `CONST` byte of padding at 0x161fff. Weak for 0x13fd79: 0x13fcba and 0x13fd6a use the network object's data |
+| `network.c` | 0x13c675-0x13fd79 | `-ox` | proven different, after 0x13bc7d | 0x13bc7d and 0x13cc00 keep exits with 6 bytes in common; a `CONST` byte of padding at 0x161a87; 0x13cd6d's table at 1 modulo 4, as 0x13c675 |
+| `challenge.c` | 0x13fd79-0x1402c9 | `-ox` | proven different, after 0x13f8b9 and by 0x13fda5; put at 0x13fd79 | 0x13de64 and 0x13fda5 keep exits with 6 bytes in common, 0x13cc00 and 0x14013c 7 (joined, 0x14013c is lost); a `CONST` byte of padding at 0x161fff. Weak for 0x13fd79: 0x13fcba and 0x13fd6a use the network object's data |
 
 Inside the files, the old cuts at 0x139915 and 0x13ded3 are one object each
 (0x13974d's initial values; jumps into 0x13cc00's and 0x13e372's ends), and
@@ -52,15 +52,15 @@ A `const` global goes into `_TEXT`, at the object's start (test files). So:
 - a datum that only one file's functions use is weak evidence that their object
   defines it, and so of where its block is.
 
-The game's `CONST` runs from 0x160004 (0x160000 holds `01 01 01 00`, inferred to be the start-up code's) to 0x163d00: the objects of `unit_11041d.c` (to 0x16058a),
-`unit_1160a9.c` (0x16058c-0x160653), `unit_120417.c` (0x160654-0x161977, its
-initialisers' texts first), `unit_128183.c` (0x161978-0x161993),
-`unit_129dd7.c` (0x161994-0x1619ab), `unit_13976f.c` (0x1619ac-0x161a86),
-`unit_13c675.c` (0x161a88-0x161ffe) and the challenge's texts (0x162000-0x163d00,
-named by the tables from 0x172940 that `unit_13fd79.c` and
-`unit_120417.c` read). The files
-`unit_116d51.c`, `unit_1183b9.c`, `unit_128003.c`, `unit_1354cc.c`,
-The code from 0x138ecc and `unit_13b968.cpp` have no texts. The game's `_DATA` (from about
+The game's `CONST` runs from 0x160004 (0x160000 holds `01 01 01 00`, inferred to be the start-up code's) to 0x163d00: the objects of `main.c` (to 0x16058a),
+`system.c` (0x16058c-0x160653), `frontend.c` (0x160654-0x161977, its
+initialisers' texts first), `landscape.c` (0x161978-0x161993),
+`weapons.c` (0x161994-0x1619ab), `sound.c` (0x1619ac-0x161a86),
+`network.c` (0x161a88-0x161ffe) and the challenge's texts (0x162000-0x163d00,
+named by the tables from 0x172940 that `challenge.c` and
+`frontend.c` read). The files
+`view.c`, `worm.c`, `random.c`, `computer_player.c`,
+The code from 0x138ecc and `cd_audio.cpp` have no texts. The game's `_DATA` (from about
 0x163f60) and `_BSS` (from about 0x172a0e) show the same order where a file has data of its own.
 
 ## Method
@@ -111,7 +111,7 @@ boundaries the first batches had:
 
 So the unit runs from 0x11017c to 0x115e1e at least. 0x11017c ends in `add
 esp, 0xc0; jmp 0x1128ba`, into 0x112872's pops, and matches only in
-0x112872's file. `reconstruct/src/unit_11041d.c` holds 0x110010-0x1160a9.
+0x112872's file. `reconstruct/src/main.c` holds 0x110010-0x1160a9.
 Where the object begins and ends is not known: 0x110010, 0x110065, 0x110096
 and 0x110123 before it, and the routines after 0x115e1e, have no tie either
 way. They are in the file for want of evidence against it; all four match
@@ -141,12 +141,12 @@ reconstructed:
 
 | file | range | what ties its later part |
 | --- | --- | --- |
-| `unit_11041d.c` | 0x110010-0x1160a9 | jumps to 0x111478/9, the last from 0x115e1e |
-| `unit_1160a9.c` | 0x1160a9-0x116d51 | jumps back into 0x1160a9, 0x11614b, 0x116210 and 0x116820, the last from 0x116bbf; 0x116c8f jumps into 0x116c1f |
-| `unit_116d51.c` | 0x116d51-0x1183b9 | 0x117cb7 and 0x1180c2 jump into 0x117e20 |
-| `unit_120417.c` | 0x120417-0x128003 | the unit at 0x1203b1 (below) |
-| `unit_128183.c` | 0x128183-0x129dd7 | jumps into 0x128496, 0x12862b, 0x1290fc and 0x1296fe, the last from 0x1299c9; the padding ahead of 0x129a13's jump table (below) |
-| `unit_1183b9.c` | 0x1183b9-0x1203b1 | jumps to 0x118495-0x118499 in 0x118413, the last from 0x11e6d6; also to the call at 0x119781 in 0x11969a, to the epilogue at 0x11917c in 0x118e53, to the one in 0x11b566, and among the routines that choose a weapon; later ones from 0x11e77f to 0x11cfe9, from 0x11eb40, 0x11ef72 and 0x11f2dd to the epilogue in 0x11b566, and from 0x11f2dd on to 0x118498, the last from 0x1202d9 |
+| `main.c` | 0x110010-0x1160a9 | jumps to 0x111478/9, the last from 0x115e1e |
+| `system.c` | 0x1160a9-0x116d51 | jumps back into 0x1160a9, 0x11614b, 0x116210 and 0x116820, the last from 0x116bbf; 0x116c8f jumps into 0x116c1f |
+| `view.c` | 0x116d51-0x1183b9 | 0x117cb7 and 0x1180c2 jump into 0x117e20 |
+| `frontend.c` | 0x120417-0x128003 | the unit at 0x1203b1 (below) |
+| `landscape.c` | 0x128183-0x129dd7 | jumps into 0x128496, 0x12862b, 0x1290fc and 0x1296fe, the last from 0x1299c9; the padding ahead of 0x129a13's jump table (below) |
+| `worm.c` | 0x1183b9-0x1203b1 | jumps to 0x118495-0x118499 in 0x118413, the last from 0x11e6d6; also to the call at 0x119781 in 0x11969a, to the epilogue at 0x11917c in 0x118e53, to the one in 0x11b566, and among the routines that choose a weapon; later ones from 0x11e77f to 0x11cfe9, from 0x11eb40, 0x11ef72 and 0x11f2dd to the epilogue in 0x11b566, and from 0x11f2dd on to 0x118498, the last from 0x1202d9 |
 
 The table of bounds above ends that range at 0x120435. That tie came from
 0x120417 being unlisted: 0x120435 jumps to its start, so the last tie is
@@ -164,17 +164,17 @@ starts; nothing shows that they are in the same unit, or that they are not:
 after 0x115e1e, after 0x116bbf (0x116c1f and 0x116c8f are tied only to each
 other), before 0x117cb7, after 0x1180c2 and before 0x118413.
 
-`unit_1160a9.c` is compiled with `-bt=dos` as a whole, which costs no match.
+`system.c` is compiled with `-bt=dos` as a whole, which costs no match.
 
-`unit_11041d.c`, `unit_1183b9.c`, `unit_120417.c` and the files from 0x128003
+`main.c`, `worm.c`, `frontend.c` and the files from 0x128003
 on are compiled with `-ox`,
-`unit_1160a9.c` with `-ox -bt=dos` (0x116c1f and 0x116c8f store a global
+`system.c` with `-ox -bt=dos` (0x116c1f and 0x116c8f store a global
 ahead of the next pointer load, which `-oa` lets the scheduler move; the
-file's other functions match either way), `unit_116d51.c` with the default
+file's other functions match either way), `view.c` with the default
 `-oax` (`-ox` changes none of its functions)
 (docs/bytematching.md). The counts and byte differences under "What merging
 did" and below were measured with the flags the files had then, `-oax` for all
-but `unit_120417.c`.
+but `frontend.c`.
 `dat_3435e4`, which the timer interrupt advances, is `volatile` for every unit.
 
 Compared function by function with the separate files, the first merges (to
@@ -185,7 +185,7 @@ changed. These changed (bytes differing, before and after): 0x114f76 149, 161;
 61, 59; 0x119182 368, 367; 0x11969a 134, 135; 0x1197ed 294, 293; 0x11994a
 898, 811.
 
-Merging the five files from 0x11a431 into `unit_1183b9.c` at first lost
+Merging the five files from 0x11a431 into `worm.c` at first lost
 0x11849f and 0x11941c (below). With the order of the stores in 0x11bafe,
 0x11bd19 and 0x11b1ae corrected it loses none and gains ten: 0x11a5bc,
 0x11a61c, 0x11a6c8, 0x11a6f7, 0x11a919, 0x11a93d, 0x11a961, 0x11a9bf, 0x11aa26
@@ -193,18 +193,18 @@ and 0x11b6b2 (135 to 145 of 221). These changed too (bytes differing, before
 and after): 0x11b1ae 164, 1; 0x11ba43 166, 168; 0x11bafe 215, 34; 0x11bd19
 166, 131.
 
-Merging the three batches 0x11bfa1-0x11e77f into `unit_1183b9.c` loses no
+Merging the three batches 0x11bfa1-0x11e77f into `worm.c` loses no
 match and gains three, which differed only in their jumps to 0x118413's
 epilogue: 0x11c78b, 0x11d67a and 0x11d980 (151 to 154 of 238). These changed
 too (bytes differing, before and after): 0x11bfa1 986, 987; 0x11cfe9 966, 964;
 0x11da8d 155, 153; 0x11dddb 908, 890; 0x11e490 252, 251; 0x11e6d6 9, 7.
 
-An earlier merge, of the batches 0x113216-0x114de0 into `unit_11041d.c`,
+An earlier merge, of the batches 0x113216-0x114de0 into `main.c`,
 changed no status either (45 of 80 matched).
 
-Merging the batches 0x11e77f-0x1202d9 into `unit_1183b9.c` loses no match and
+Merging the batches 0x11e77f-0x1202d9 into `worm.c` loses no match and
 gains three: 0x11ef72, 0x11f6a8 and 0x1202d9. With 0x1202d9 out of their file,
-0x120435 matches too, in `unit_120417.c`. Of the rest, 0x11eb40 went from 27
+0x120435 matches too, in `frontend.c`. Of the rest, 0x11eb40 went from 27
 bytes differing to 21 (7 after reordering three declarations), and these
 changed besides: 0x11e77f 492, 489; 0x11f2dd 90, 84; 0x11f765 46, 47; 0x11f8c7
 42, 40; 0x11fc4a 107, 105; 0x1200d1 2, 5, which now differs only in sharing
@@ -239,7 +239,7 @@ without those values, so each of our tables gets 2 bytes of filler more or
 less than the original's, and no jump across one has the original's distance
 whatever the lengths of the functions between.
 
-`unit_120417.c` holds 0x120417-0x128003 of it. 0x126f6c, 0x127616 and the
+`frontend.c` holds 0x120417-0x128003 of it. 0x126f6c, 0x127616 and the
 routines after them jump to its epilogues (0x127ce5 to 0x1207a4). The code map
 lists none of 0x125ff1 (reached by a jump from 0x126bac), 0x126141, 0x12639c
 and 0x1275e1 (no caller found). The file is compiled with `-ox`, without `-oa`:
@@ -280,7 +280,7 @@ start until every earlier function has its length and the object's 102 bytes of
 initial values come first.
 
 Joining `unit_125ff1.c`, `unit_1263bd.c` and `unit_126bac.c` into
-`unit_120417.c` changed no status (112 of 177 matched). The own epilogues those
+`frontend.c` changed no status (112 of 177 matched). The own epilogues those
 files ended in are gone: 0x125ff1 (17 bytes differing, now 1), 0x1263bd (8, 1)
 and 0x126cee (7, 2) differ only in jumps.
 
@@ -313,7 +313,7 @@ and let 14 functions of the file match. Since later matches it stands in its
 place again with no match lost. It matches now, with the original's four saves
 and an epilogue of its own.
 
-In `unit_1183b9.c` the copy to keep, in 0x118413, moved to 0x11a21b once
+In `worm.c` the copy to keep, in 0x118413, moved to 0x11a21b once
 0x11bafe or 0x11bd19 followed. The original's two functions do not save EDI
 and use the other epilogue (0x11917c); ours stored their constants in another
 order, needed EDI, and so wanted the first one. With their stores in an order
@@ -334,9 +334,9 @@ lies among them. But **an object starts after 0x127ce5 and by 0x128055**:
 that nothing falls into, and the same five bytes end 0x12051a, 0x1207aa,
 0x121ca1, 0x1220a0 and others of the object from 0x1203b1. Within one object
 the compiler retargets such jumps to an earlier function's equal exit
-(docs/bytematching.md): joined after `unit_120417.c` ours does so and 0x128055
+(docs/bytematching.md): joined after `frontend.c` ours does so and 0x128055
 no longer matches. Which of 0x127dac to 0x128055 starts it is not shown.
-`unit_120417.c` runs to 0x128003 and `unit_128003.c` holds 0x128003-0x128183:
+`frontend.c` runs to 0x128003 and `random.c` holds 0x128003-0x128183:
 0x127dac, 0x127e98, 0x127ebd and 0x127f59 use 0x171cc4-0x171d15, which lie in
 the `_DATA` of the object from 0x1203b1 (weak), and 0x128003 sets the random
 numbers' state that 0x128021 steps. Both are compiled with `-ox`, and every
@@ -363,7 +363,7 @@ aligned and nothing else is padded between functions here. So 0x129a13 is in the
 unit of 0x1299c9. The object's code then starts at an address that is 3 modulo
 4: 0x128258 (0) and 0x128496 (2) are not, and the nearest routines that are, are
 0x128183 and 0x128003. So the unit begins at 0x128183 or before, and 0x128183
-and 0x128258 are in it. `unit_128183.c` holds 0x128183-0x129dd7; whether
+and 0x128258 are in it. `landscape.c` holds 0x128183-0x129dd7; whether
 0x12808b, or 0x128003 and 0x127dff with what lies between, are in it too is not
 shown: joined to it they change no status, and no exit of theirs equals an
 earlier one of the object.
@@ -382,7 +382,7 @@ of the four, no status or byte count changes. None of the four routines
 0x129dd7-0x129ee3 has an exit that tells, and they use no constant of either
 object's `CONST`; but 0x129dd7 uses 0x172238-0x172248, in the second object's
 `_DATA`, and 0x129eb7 0x19634e and 0x1fce80, beside 0x129ee3's 0x196350 and
-0x1fce90 (weak), so `unit_129dd7.c` starts the second object at 0x129dd7. Those of the
+0x1fce90 (weak), so `weapons.c` starts the second object at 0x129dd7. Those of the
 two objects are 0x161978-0x161993 (0x1295a1's and 0x129753's texts) and from
 0x161994 (0x12dc2b's six dwords), each starting at a dword as Watcom's `CONST`
 does; no routine from 0x127dac to 0x128258 has any.
@@ -397,7 +397,7 @@ ahead of them. 0x12acc2 (0x12ae6b-0x12ae7d) jumps to 0x12a32e too.
 (0x12a32d, 0x12a32e), and so do routines on to 0x12fc28 at least.
 0x12c038 jumps to the end of 0x12b335 (0x12b4cc, its pops and `ret 4`) and
 0x12c9dc to the pops of 0x12a1eb, as 0x12ca71 and 0x12d136 do; 0x12d03b jumps
-there and to the call of 0x118076 at 0x12b761, in 0x12b6be. `unit_129dd7.c`
+there and to the call of 0x118076 at 0x12b761, in 0x12b6be. `weapons.c`
 holds the whole unit from 0x129dd7 (above) to its end (below), compiled with `-ox`,
 under which its matches read as the program; 0x12acc2 matches only with
 0x12a1eb in the same file. The code map does not list 0x12a44a, which nothing
@@ -475,7 +475,7 @@ after was found to reach back over it. 0x1354cc jumps forward to 0x138449
 (its epilogue), as 0x1365b1, 0x136c28 and 0x1378bf do and 0x137d29 does, so the
 new unit runs to there at least.
 
-`unit_1354cc.c` holds 0x1354cc-0x138e11. 0x135572 ends in a jump into the
+`computer_player.c` holds 0x1354cc-0x138e11. 0x135572 ends in a jump into the
 epilogue of 0x1356bd, 0x1355d6 into the end of 0x135572, 0x135635 to the end of
 0x1357f1, 0x13575a into 0x1356bd's and 0x135887 into 0x1357f1's; 0x135d8e and
 0x135e51 jump into 0x1356bd's too, 0x1360c6 to 0x13587d and 0x13587f, in
@@ -526,7 +526,7 @@ and, in `DATA`, the 63 bytes from 0x138e11 (up to the table of dwords) and the
 `c:\wormsams\english0\12345678.raw`, into its frame (`rep movsd; movsw` from
 0x13974d): the initial value of an automatic array, which Watcom puts ahead of
 the object's functions. So 0x13976f to 0x13b326 and on are one object, and
-`unit_13976f.c` (0x13976f-0x13b968) holds it; the source takes the value from
+`sound.c` (0x13976f-0x13b968) holds it; the source takes the value from
 an `extern const` (docs/bytematching.md), so the text is not in it. Its first
 part is inferred a Gravis UltraSound driver in C.
 0x1397b5 jumps to 0x13976f's pops (0x1397b0), 0x13983c into 0x1397f2's end
@@ -582,7 +582,7 @@ names, and its calls into the runtime match 10.0a's `CLIB3R.LIB`
 
 ## The unit from 0x13b968
 
-`unit_13b968.cpp` (0x13b968-0x13c46d) is the CD drive's audio, through MSCDEX,
+`cd_audio.cpp` (0x13b968-0x13c46d) is the CD drive's audio, through MSCDEX,
 up to the mixers. 0x13c019 ends in a jump to 0x13be86, in 0x13be2c's end, so
 they are one object. No jump was found from here into the sound driver, none
 out of 0x13be93-0x13c459 to what follows. `-ox`: with `-oax`, 0x13bc7d and
@@ -613,7 +613,7 @@ Its flags are `-ox` from its own evidence: in the joined copy below, `-oax`
 loses 0x13d102, 0x13dc31, 0x13ee11, 0x13f225 and 0x13fcba, and `-4r` eight
 matches, 0x13d566 and 0x13e283 among them.
 
-`unit_13c675.c` holds it, 0x13c675-0x13fd79. Joined from two files
+`network.c` holds it, 0x13c675-0x13fd79. Joined from two files
 (0x13c675-0x13ded3 and 0x13ded3-0x13fd79), it gained no `MATCH` and lost none,
 but the jumps of 0x13da2b into 0x13e372's end agree (it matches since 0x13daf9
 has its length).
@@ -670,15 +670,15 @@ evidence of two objects:
 
 | files joined | flags | result |
 | --- | --- | --- |
-| `unit_11041d.c`, `unit_1160a9.c` (and `unit_116d51.c`) | `-ox -bt=dos` | 0x11666b and 0x116bbf lost (and 0x117e20, 0x1180c2) |
-| `unit_1160a9.c`, `unit_116d51.c` | `-oax -bt=dos` | 0x1160a9 lost, its exit a jump into 0x117e20's; 0x1169c7 lost (4 bytes) |
-| `unit_116d51.c`, `unit_1183b9.c` (and `unit_1160a9.c`) | `-oax` or `-ox` | 9 or more lost, 0x117e20, 0x1180c2, 0x11b566 and 0x11cfe9 among them |
-| `unit_120417.c` with 0x127dac-0x128003 | `-ox` | no status changes (now one file); with 0x128003-0x128183 too, 0x128055 lost |
+| `main.c`, `system.c` (and `view.c`) | `-ox -bt=dos` | 0x11666b and 0x116bbf lost (and 0x117e20, 0x1180c2) |
+| `system.c`, `view.c` | `-oax -bt=dos` | 0x1160a9 lost, its exit a jump into 0x117e20's; 0x1169c7 lost (4 bytes) |
+| `view.c`, `worm.c` (and `system.c`) | `-oax` or `-ox` | 9 or more lost, 0x117e20, 0x1180c2, 0x11b566 and 0x11cfe9 among them |
+| `frontend.c` with 0x127dac-0x128003 | `-ox` | no status changes (now one file); with 0x128003-0x128183 too, 0x128055 lost |
 | 0x128258-0x129ee3 with 0x129ee3 (and with 0x127dac-0x128258, or the unit of 0x12a0c2) | `-ox` | 0x129ee3 lost, 2 bytes short, into 0x128258's copy; with the unit of 0x12a0c2, 0x12a1eb's copy goes to 0x128496 and 35 of that unit's matches are lost: two objects (above) |
 | 0x129a13-0x12a0c2 with the unit of 0x12a0c2 | `-ox` | no status changes; the padding ahead of 0x12bc8f becomes the original's (above) |
 | 0x127dac-0x128183 and 0x128258-0x129dd7, cut to start at 0x127dac, 0x127dff, 0x128003, 0x12808b or 0x128183 | `-ox` | no status changes |
 | 0x129a13 with the files before it, and 0x129dd7-0x12a0c2 with the unit after, cut at 0x129dd7, 0x129e1b, 0x129eb7 or 0x129ee3 | `-ox` | no status changes |
-| `unit_13c675.c`, `unit_13fd79.c` | `-ox` | 0x13fda5 and 0x14013c lost; 0x13ded3-0x13fd79 and `unit_13fd79.c` alone lose 0x14013c |
+| `network.c`, `challenge.c` | `-ox` | 0x13fda5 and 0x14013c lost; 0x13ded3-0x13fd79 and `challenge.c` alone lose 0x14013c |
 | 0x13c675-0x13ded3, 0x13ded3-0x13fd79 | `-ox` | no status changes (now one file); 0x13da2b then differs only in the distance of its jump into 0x13e372, which does not match |
 | 0x1354cc-0x138e11, 0x138ecc-0x13974d | `-ox` | no status changes (now one file); 0x138ecc then differs only in one jump table entry |
 | 0x13976f-0x139915, 0x139915-0x13b968 | `-ox -bt=dos` | no status changes (now one file) |
@@ -706,23 +706,23 @@ they had C) and ahead of jump tables, where the padding depends on the object's 
 other routine or data is missing from the middle of a file.
 
 Jump tables are aligned to 4 from the start of the object: those of
-`unit_11041d.c` are at 0 modulo 4 as 0x110010 is, those of `unit_120417.c` at
+`main.c` are at 0 modulo 4 as 0x110010 is, those of `frontend.c` at
 1 as 0x1203b1 is, 0x138e50 at 0 as 0x135490 is, 0x13cd6d at 1 as 0x13c675 is.
-0x12bc8f is at 3, so that object does not start at 0x12a0c2; `unit_129dd7.c`
+0x12bc8f is at 3, so that object does not start at 0x12a0c2; `weapons.c`
 starts at 0x129dd7 (3 modulo 4) and its padding ahead of 0x12bc8f is the
 original's. The 1-byte filler at 0x1299da ahead of 0x129a13's table at 0x1299db
 puts that table in an object that starts at 3 modulo 4 before 0x128496:
-`unit_128183.c` starts at 0x128183, and with its functions of the original's
+`landscape.c` starts at 0x128183, and with its functions of the original's
 lengths the filler is the original's (ours is 6 bytes longer ahead of it,
 0x128258 and 0x12871f not matching, and pads with 3). Where exactly each of the
 two objects starts is open (above).
 
-A copy of `unit_120417.c` with a function appended whose automatic `char[102]`
+A copy of `frontend.c` with a function appended whose automatic `char[102]`
 has placeholder initial values gets the object's 102 bytes of initial values
 at the start of its code without their content, and every function up to
 0x12128d then lies at its original address. `bytematch.py` does so for this
 unit (`LEADS`; docs/bytematching.md: it checks that the placeholder changes nothing but
-offsets) reads 23 more `MATCH` in `unit_120417.c` (157 to 180 of 196): the
+offsets) reads 23 more `MATCH` in `frontend.c` (157 to 180 of 196): the
 functions from 0x122b0e to 0x12577d whose jumps cross the table at 0x1224fd,
 which with the 102 bytes and 0x12128d at its length lies at the original's
 offset modulo 4 (0x121a9b's -16 being a multiple of 4).
@@ -754,7 +754,7 @@ port numbers are constants in the instructions, as that of the timer interrupt
 
 ## The unit at 0x13fd79, and the end of the game's C
 
-`unit_13fd79.c` (0x13fd79-0x1402c9) puts the saved settings away and brings
+`challenge.c` (0x13fd79-0x1402c9) puts the saved settings away and brings
 them back around the challenge mode, sets a mission up and keeps that mode's
 points and rankings: eight functions, all `MATCH`. 0x13fd91 ends in a jump
 into 0x13fd79's `rep movsd` and pops, so the two are one object. No other jump
@@ -764,7 +764,7 @@ was found between this code and anything else, in either direction.
 4` and five pops, whose last 6 bytes (`pop ebp` to `ret`) end 0x13de64 too, and
 0x14013c in six pops and `ret`, the last 7 bytes of 0x13cc00's exit, into which
 the network object's functions jump; both keep their own copies, which one
-object does not (docs/bytematching.md), and joined after `unit_13c675.c` ours
+object does not (docs/bytematching.md), and joined after `network.c` ours
 makes 0x14013c jump into the earlier copy. So an object starts after 0x13f8b9
 and by 0x13fda5. Whether 0x13fcba, 0x13fd6a and 0x13fd79 with 0x13fd91 are on
 the network object's side is not shown: the network game's last functions,

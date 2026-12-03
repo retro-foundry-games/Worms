@@ -3,7 +3,7 @@
  * behind what is there. An object starts after 0x127ce5 and by 0x128055
  * (docs/units.md); this file starts at 0x128003, the candidate the data
  * favours, which is not shown. Whether these are in the object of
- * unit_128183.c, which starts at 3 modulo 4 (at 0x127dff, 0x128003, 0x12808b
+ * landscape.c, which starts at 3 modulo 4 (at 0x127dff, 0x128003, 0x12808b
  * or 0x128183), is not shown either. */
 /* wcc-flags: -zq -ox -s -5r */
 #include <stdint.h>
@@ -14,19 +14,19 @@
  * it) from one 32-bit number. */
 void sub_128003(uint32_t seed)
 {
-    dat_33706a.field_1866 = seed & 0xffff;
-    dat_33706a.field_186a = (seed >> 16) & 0xffff;
+    dat_33706a.random_state = seed & 0xffff;
+    dat_33706a.random_addend = (seed >> 16) & 0xffff;
 }
 
 
 /* 0x128021: the next random number from low to high: steps the 16 bits of
- * field_1866 and scales them to the range. */
+ * random_state and scales them to the range. */
 int sub_128021(int low, int high)
 {
-    dat_33706a.field_1866 =
-        (dat_33706a.field_1866 * 0x6255 + 0x3619 + dat_33706a.field_186a)
+    dat_33706a.random_state =
+        (dat_33706a.random_state * 0x6255 + 0x3619 + dat_33706a.random_addend)
         & 0xffff;
-    return low + ((uint32_t)((high - low + 1) * dat_33706a.field_1866) >> 16);
+    return low + ((uint32_t)((high - low + 1) * dat_33706a.random_state) >> 16);
 }
 
 /* 0x128055: a number from the first 16 characters of a string: for each, the

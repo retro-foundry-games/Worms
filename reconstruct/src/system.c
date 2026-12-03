@@ -1,6 +1,6 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x1160a9-0x116d51. Shared tails
  * tie 0x1160a9-0x116bbf into one translation unit, another object than
- * unit_11041d.c's (docs/units.md). It ends after 0x116bbf and by 0x116d51: the
+ * main.c's (docs/units.md). It ends after 0x116bbf and by 0x116d51: the
  * routines from 0x116c1f are kept in it, as their data lies in its block,
  * which is not shown. 0x1161e6 saves and restores the flags around its cli
  * with asm.h's macros. */
@@ -19,7 +19,7 @@
 
 /* The head of a packed file; the packed bytes follow it. */
 typedef struct {
-    char field_00[4];
+    char signature[4];
     uint32_t crc;          /* of the unpacked bytes */
     uint32_t length;       /* unpacked */
 } packed_t;
@@ -662,7 +662,7 @@ void sub_116b3b(const uint8_t *data, uint8_t *palette, int size)
         p += 3;
     } while (p != data + 0x300);
     palette -= 0x400;
-    if (dat_16f686.field_00 == 0) {
+    if (dat_16f686.keep_palette == 0) {
         for (i = 0; i < 0x40; i += 4)
             *(uint32_t *)(palette + i) = *(uint32_t *)&dat_1fd130[i];
         for (i = 0x2c0; i < 0x400; i += 4)
@@ -678,11 +678,11 @@ void sub_116bbf(const uint8_t *data, uint8_t *dst)
     int count;
     uint8_t value;
 
-    rows = dat_16f686.field_08;
+    rows = dat_16f686.rows;
     data += sizeof(pcx_t);
     while (rows-- > 0) {
         x = 0;
-        while (x < dat_16f686.field_04) {
+        while (x < dat_16f686.bytes_per_line) {
             if (*data > 0xc0) {
                 count = *data - 0xc0;
                 value = data[1];
@@ -708,12 +708,12 @@ int sub_116c1f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
     head = (const pcx_t *)data;
     w = head->bytes_per_line[0];
     w |= head->bytes_per_line[1] << 8;
-    dat_16f686.field_04 = w;
+    dat_16f686.bytes_per_line = w;
     w = head->ymax[0];
     w |= head->ymax[1] << 8;
-    dat_16f686.field_08 = w;
-    if (head->manufacturer == 10 && head->version == 5 && dat_16f686.field_04 == 960
-        && dat_16f686.field_08 == 399) {
+    dat_16f686.rows = w;
+    if (head->manufacturer == 10 && head->version == 5 && dat_16f686.bytes_per_line == 960
+        && dat_16f686.rows == 399) {
         sub_116b3b(data, palette, size);
         sub_116bbf(data, dst);
     }
@@ -730,10 +730,10 @@ int sub_116c8f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
     head = (const pcx_t *)data;
     w = head->bytes_per_line[0];
     w |= head->bytes_per_line[1] << 8;
-    dat_16f686.field_04 = w;
+    dat_16f686.bytes_per_line = w;
     w = head->ymax[0];
     w |= head->ymax[1] << 8;
-    dat_16f686.field_08 = w;
+    dat_16f686.rows = w;
     if (head->manufacturer == 10 && head->version == 5) {
         sub_116b3b(data, palette, size);
         sub_116bbf(data, dst);

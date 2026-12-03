@@ -94,7 +94,7 @@ wrong prototype.
   68 of 274 matches, `-4r` loses 5 and gains none, and 10.5 and 10.6 each gain
   5 and lose 15. The sources were tuned on 10.0a with `-5r`.
   One unit is C++ (inferred), the CD audio from `0x13b968`
-  (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
+  (`cd_audio.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
 - **2 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
   Rules), an interim stage on the way to a match and not counted as one: `0x12bc9f` (six
@@ -153,7 +153,7 @@ wrong prototype.
 - **1 match has a test written out, by the user's approval:** `0x133b27`, where
   one `SOLID` test is spelled apart with a cast. Both are there for the bytes.
 - **One file is compiled with a stand-in for data we may not include:** the
-  object of `unit_120417.c` starts with 102 bytes of the game's own values.
+  object of `frontend.c` starts with 102 bytes of the game's own values.
   `bytematch.py` puts as many placeholder bytes there, checking that they move
   only offsets. Without them `0x12334b` is lost, and 22 more of the file's
   matches would count only by their jumps' offsets.

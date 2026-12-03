@@ -17,379 +17,378 @@
 
 /* 28 bytes; 10 at 0x33706a. Count: the loop at 0x130992 ends at 0x118. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-    int32_t field_18;
-} rec1c_t;
-STATIC_ASSERT(rec1c_t_size, sizeof(rec1c_t) == 0x1c);
+    int32_t x;
+    int32_t y;
+    int32_t speed_x;
+    int32_t speed_y;
+    int32_t weapon;
+    int32_t fuse;
+    int32_t spin;
+} bomblet_t;
+STATIC_ASSERT(bomblet_t_size, sizeof(bomblet_t) == 0x1c);
 
 /* 40 bytes; 24 at 0x337182. Count: the loops at 0x13091b (end 0x3c0) and 0x130484. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-    int32_t field_18;
-    int32_t field_1c;
-    int32_t field_20;
-    int32_t field_24;
-} rec28_t;
-STATIC_ASSERT(rec28_t_size, sizeof(rec28_t) == 0x28);
+    int32_t x;
+    int32_t y;
+    int32_t old_x;
+    int32_t old_y;
+    int32_t speed_x;
+    int32_t speed_y;
+    int32_t spin;
+    int32_t trigger_mode;
+    int32_t fuse;
+    int32_t view_follow_ticks;
+} mine_t;
+STATIC_ASSERT(mine_t_size, sizeof(mine_t) == 0x28);
 
-/* 172 bytes; 16 at 0x337542. Count: 0x12ca67. 4 teams of 4. The name is
-   inferred, and so are: field_18/field_1c position in 1/512 pixel (x, y),
-   field_54 name length, field_64 energy. */
+/* 172 bytes; 16 at 0x337542. Count: 0x12ca67. 4 teams of 4. The names are
+   inferred; x and y are in 1/512 pixel. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-    int32_t field_18;
-    int32_t field_1c;
-    int32_t field_20;
-    int32_t field_24;
-    int32_t field_28;
-    int32_t field_2c;
-    int32_t field_30;
-    int32_t field_34;
-    int32_t field_38;
-    int32_t field_3c;
-    int32_t field_40;
-    int32_t field_44;
-    int32_t field_48;
-    int32_t field_4c;
-    int32_t field_50;
-    int32_t field_54;
-    int32_t field_58;
-    int32_t field_5c;
-    int32_t field_60;
-    int32_t field_64;
-    int32_t field_68;
-    int32_t field_6c;
-    int32_t field_70;
-    int32_t field_74;
-    int32_t field_78;
-    int32_t field_7c;
-    int32_t field_80;
-    int32_t field_84;
-    int32_t field_88;
-    int32_t field_8c;
-    int32_t field_90;
-    int32_t field_94;
-    int32_t field_98;
-    int32_t field_9c;
-    int32_t field_a0;
-    uint8_t *field_a4;     /* sprite data: set to 0x201db0 by 0x113635 */
-    uint8_t *field_a8;
+    int32_t anim_frame;
+    int32_t animation;
+    int32_t aim_animation;
+    int32_t unused_0c;
+    int32_t speed_x;
+    int32_t speed_y;
+    int32_t x;
+    int32_t y;
+    int32_t draw_x;
+    int32_t draw_y;
+    int32_t walk_step;
+    int32_t ground_slope;
+    int32_t facing;
+    int32_t last_facing;
+    int32_t thrown;
+    int32_t jump_phase;
+    int32_t jump_launched;
+    int32_t bounce_roll;
+    int32_t weapon;
+    int32_t saved_panel_entry;
+    int32_t walking;
+    int32_t name_length;
+    int32_t energy_digits;
+    int32_t damage_digits;
+    int32_t label_hidden;
+    int32_t energy;
+    int32_t pending_damage;
+    int32_t damage_display;
+    int32_t weapon_damage;
+    int32_t last_attacker;
+    int32_t refresh_ticks;
+    int32_t surrendered;
+    int32_t saved_aim;
+    int32_t moved_this_turn;
+    int32_t saved_fuse;
+    int32_t saved_bounce;
+    int32_t alt_weapon_5;
+    int32_t alt_weapon_3;
+    int32_t alt_weapon_9;
+    int32_t picture_dx;
+    int32_t picture_dy;
+    uint8_t *picture;                   /* set to 0x201db0 by 0x113635 */
+    uint8_t *picture_right;
 } worm_t;
 STATIC_ASSERT(worm_t_size, sizeof(worm_t) == 0xac);
 
 /* 12 bytes; 4 at 0x338002. Count: 0x110456. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-} rec0c_t;
-STATIC_ASSERT(rec0c_t_size, sizeof(rec0c_t) == 0x0c);
+    int32_t strong_shell;
+    int32_t strong_bomblets;
+    int32_t strong_walker;
+} team_powerups_t;
+STATIC_ASSERT(team_powerups_t_size, sizeof(team_powerups_t) == 0x0c);
 
 /* 36 bytes; 9 at 0x338032 and 2 at 0x338176 (only the first is seen in use).
  * The counts are inferred from where the next array starts. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-    uint8_t *field_18;     /* a picture */
-    int32_t field_1c;
-    int32_t field_20;
-} rec24_t;
-STATIC_ASSERT(rec24_t_size, sizeof(rec24_t) == 0x24);
+    int32_t x;
+    int32_t y;
+    int32_t old_x;
+    int32_t old_y;
+    int32_t speed_x;
+    int32_t speed_y;
+    uint8_t *picture;
+    int32_t kind_or_fuse;               /* shots: kind; timed_shots: fuse */
+    int32_t life_or_kind;               /* shots: life; timed_shots: weapon */
+} projectile_t;
+STATIC_ASSERT(projectile_t_size, sizeof(projectile_t) == 0x24);
 
 /* 36 bytes; 5 at 0x3381be, which 0x12f422, 0x131c49, 0x131f32 and 0x113985's
  * clearing index from 0x3381be: what is dropped for the worms to collect
  * (crates, inferred from 0x131c49's message). */
 typedef struct {
-    int32_t field_00;                   /* x in 1/512 pixel; 0: not in use */
-    int32_t field_04;                   /* y */
-    int32_t field_08;                   /* added to x each tick */
-    int32_t field_0c;                   /* added to y each tick */
-    int32_t field_10;
-    int32_t field_14;                   /* 0 to 23: its place in the tables of
+    int32_t x;                          /* in 1/512 pixel; 0: not in use */
+    int32_t y;
+    int32_t speed_x;                    /* added to x each tick */
+    int32_t speed_y;                    /* added to y each tick */
+    int32_t settle_count;
+    int32_t content;                    /* 0 to 23: its place in the tables of
                                            what it holds */
-    int32_t field_18;                   /* where in dat_2addb0 the picture under
+    int32_t under_offset;               /* where in dat_2addb0 the picture under
                                            it was saved from; 0: not drawn there */
-    int32_t field_1c;
-    int32_t field_20;
+    int32_t drop_delay;
+    int32_t parachute_ticks;
 } crate_t;
 STATIC_ASSERT(crate_t_size, sizeof(crate_t) == 0x24);
 
 /* 32 bytes; 32 at 0x3383d2. Count: the searches at 0x130eeb and 0x130f56. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-    int32_t field_18;
-    int32_t field_1c;
-} rec20_t;
-STATIC_ASSERT(rec20_t_size, sizeof(rec20_t) == 0x20);
+    int32_t x;
+    int32_t y;
+    int32_t old_x;
+    int32_t old_y;
+    int32_t speed_x;
+    int32_t speed_y;
+    int32_t picture_offset;
+    int32_t is_flag;
+} remains_t;
+STATIC_ASSERT(remains_t_size, sizeof(remains_t) == 0x20);
 
 /* 44 bytes; 1 at 0x3387d2. Indexed by 0x2c; one element fits before 0x3387fe. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-    int32_t field_18;
-    int32_t field_1c;
-    int32_t field_20;
-    int32_t field_24;
-    uint8_t *field_28;                  /* a picture */
-} rec2c_t;
-STATIC_ASSERT(rec2c_t_size, sizeof(rec2c_t) == 0x2c);
+    int32_t x;
+    int32_t y;
+    int32_t speed_x;
+    int32_t speed_y;
+    int32_t direction;
+    int32_t jump_ticks;
+    int32_t old_x;
+    int32_t old_y;
+    int32_t fuse;
+    int32_t frame;
+    uint8_t *picture;
+} walker_t;
+STATIC_ASSERT(walker_t_size, sizeof(walker_t) == 0x2c);
 
 /* 24 bytes; 8 at 0x3387fe. Count: the search at 0x12b358. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-} rec18_t;
-STATIC_ASSERT(rec18_t_size, sizeof(rec18_t) == 0x18);
+    int32_t x;
+    int32_t y;
+    int32_t age;
+    int32_t radius;
+    int32_t damage;
+    int32_t centre_drop;
+} blast_t;
+STATIC_ASSERT(blast_t_size, sizeof(blast_t) == 0x18);
 
 /* The game state: 0x1b4e bytes that 0x11041d and 0x110437 copy whole.
    The comment on a member is its address in the live copy. */
 typedef struct {
-    rec1c_t field_0000[10];             /* 0x33706a */
-    rec28_t field_0118[24];             /* 0x337182 */
-    worm_t field_04d8[16];              /* 0x337542 */
-    rec0c_t field_0f98[4];              /* 0x338002 */
-    rec24_t field_0fc8[9];              /* 0x338032 */
-    rec24_t field_110c[2];              /* 0x338176 */
-    crate_t field_1154[5];              /* 0x3381be */
-    int32_t field_1208[4 * 22];          /* 0x338272: [team * 22 + weapon], meaning inferred */
-    rec20_t field_1368[32];             /* 0x3383d2 */
-    rec2c_t field_1768[1];              /* 0x3387d2 */
-    rec18_t field_1794[8];              /* 0x3387fe */
+    bomblet_t bomblets[10];             /* 0x33706a */
+    mine_t mines[24];                   /* 0x337182 */
+    worm_t worms[16];                   /* 0x337542 */
+    team_powerups_t team_bonuses[4];    /* 0x338002 */
+    projectile_t shots[9];              /* 0x338032 */
+    projectile_t timed_shots[2];        /* 0x338176 */
+    crate_t crates[5];                  /* 0x3381be */
+    int32_t stock[4 * 22];               /* 0x338272: [team * 22 + weapon], meaning inferred */
+    remains_t death_debris[32];         /* 0x3383d2 */
+    walker_t walkers[1];                /* 0x3387d2 */
+    blast_t blasts[8];                  /* 0x3387fe */
     uint8_t gap_1854[4];                /* 0x3388be */
-    int32_t field_1858;                 /* 0x3388c2 */
-    int32_t field_185c;                 /* 0x3388c6 */
-    int32_t field_1860;                 /* 0x3388ca */
-    uint16_t field_1864;                /* 0x3388ce: mask for the cell map; unsigned: every load zero-extends */
-    int32_t field_1866;                 /* 0x3388d0 */
-    int32_t field_186a;                 /* 0x3388d4 */
-    int32_t field_186e;                 /* 0x3388d8 */
-    int32_t field_1872;                 /* 0x3388dc */
-    int32_t field_1876;                 /* 0x3388e0: worm index, inferred */
-    int32_t field_187a;                 /* 0x3388e4 */
-    int32_t field_187e;                 /* 0x3388e8 */
-    int32_t field_1882;                 /* 0x3388ec */
-    int32_t field_1886;                 /* 0x3388f0 */
-    int32_t field_188a;                 /* 0x3388f4 */
-    int32_t field_188e;                 /* 0x3388f8 */
-    int32_t field_1892;                 /* 0x3388fc */
-    int32_t field_1896;                 /* 0x338900 */
-    int32_t field_189a;                 /* 0x338904 */
-    int32_t field_189e;                 /* 0x338908 */
-    int32_t field_18a2;                 /* 0x33890c */
-    int32_t field_18a6;                 /* 0x338910 */
-    int32_t field_18aa;                 /* 0x338914 */
-    int32_t field_18ae;                 /* 0x338918 */
-    int32_t field_18b2;                 /* 0x33891c */
-    int32_t field_18b6;                 /* 0x338920 */
-    int32_t field_18ba;                 /* 0x338924 */
-    int32_t field_18be;                 /* 0x338928 */
-    int32_t field_18c2;                 /* 0x33892c */
-    int32_t field_18c6;                 /* 0x338930 */
-    int32_t field_18ca;                 /* 0x338934 */
-    int32_t field_18ce;                 /* 0x338938 */
-    int32_t field_18d2;                 /* 0x33893c */
-    int32_t field_18d6;                 /* 0x338940 */
-    int32_t field_18da;                 /* 0x338944 */
-    int32_t field_18de;                 /* 0x338948 */
-    int32_t field_18e2;                 /* 0x33894c */
-    int32_t field_18e6;                 /* 0x338950 */
-    int32_t field_18ea;                 /* 0x338954 */
-    int32_t field_18ee;                 /* 0x338958 */
-    int32_t field_18f2;                 /* 0x33895c */
-    uint8_t *field_18f6;                /* 0x338960: a picture */
-    int32_t field_18fa;                 /* 0x338964 */
-    int32_t field_18fe;                 /* 0x338968 */
-    int32_t field_1902;                 /* 0x33896c */
-    int32_t field_1906;                 /* 0x338970 */
-    int32_t field_190a;                 /* 0x338974 */
-    int32_t field_190e;                 /* 0x338978 */
-    int32_t field_1912;                 /* 0x33897c */
-    int32_t field_1916;                 /* 0x338980 */
-    int32_t field_191a;                 /* 0x338984 */
-    int32_t field_191e;                 /* 0x338988 */
-    int32_t field_1922;                 /* 0x33898c */
-    int32_t field_1926;                 /* 0x338990 */
-    int32_t field_192a;                 /* 0x338994 */
-    int32_t field_192e;                 /* 0x338998 */
-    int32_t field_1932;                 /* 0x33899c */
-    int32_t field_1936;                 /* 0x3389a0 */
-    int32_t field_193a;                 /* 0x3389a4 */
-    int32_t field_193e;                 /* 0x3389a8 */
-    int32_t field_1942;                 /* 0x3389ac */
-    int32_t field_1946;                 /* 0x3389b0 */
-    int32_t field_194a;                 /* 0x3389b4 */
-    int32_t field_194e;                 /* 0x3389b8 */
-    int32_t field_1952;                 /* 0x3389bc */
-    int32_t field_1956;                 /* 0x3389c0 */
-    int32_t field_195a;                 /* 0x3389c4 */
-    int32_t field_195e;                 /* 0x3389c8 */
-    int32_t field_1962;                 /* 0x3389cc */
-    int32_t field_1966;                 /* 0x3389d0 */
-    int32_t field_196a;                 /* 0x3389d4 */
-    int32_t field_196e;                 /* 0x3389d8 */
-    int32_t field_1972;                 /* 0x3389dc */
-    int32_t field_1976;                 /* 0x3389e0 */
-    int32_t field_197a;                 /* 0x3389e4 */
-    int32_t field_197e;                 /* 0x3389e8 */
-    char *field_1982;                   /* 0x3389ec: text of the chosen weapon, inferred */
-    int32_t field_1986;                 /* 0x3389f0 */
-    int32_t field_198a;                 /* 0x3389f4 */
-    int32_t field_198e;                 /* 0x3389f8 */
-    int32_t field_1992;                 /* 0x3389fc */
-    int32_t field_1996;                 /* 0x338a00 */
-    int32_t field_199a;                 /* 0x338a04 */
-    int32_t field_199e;                 /* 0x338a08 */
-    int32_t field_19a2;                 /* 0x338a0c */
-    int32_t field_19a6;                 /* 0x338a10 */
-    int32_t field_19aa;                 /* 0x338a14 */
-    int32_t field_19ae;                 /* 0x338a18 */
-    int32_t field_19b2;                 /* 0x338a1c */
-    int32_t field_19b6;                 /* 0x338a20 */
-    int32_t field_19ba;                 /* 0x338a24 */
-    int32_t field_19be;                 /* 0x338a28 */
-    int32_t field_19c2;                 /* 0x338a2c */
-    int32_t field_19c6;                 /* 0x338a30 */
-    int32_t field_19ca;                 /* 0x338a34 */
-    int32_t field_19ce;                 /* 0x338a38 */
-    int32_t field_19d2;                 /* 0x338a3c */
-    int32_t field_19d6;                 /* 0x338a40 */
-    int32_t field_19da;                 /* 0x338a44 */
-    int32_t field_19de;                 /* 0x338a48 */
-    int32_t field_19e2[4];              /* 0x338a4c */
-    int32_t field_19f2;                 /* 0x338a5c */
-    int32_t field_19f6;                 /* 0x338a60 */
-    int32_t field_19fa;                 /* 0x338a64 */
-    int32_t field_19fe;                 /* 0x338a68 */
-    int32_t field_1a02;                 /* 0x338a6c */
-    int32_t field_1a06;                 /* 0x338a70 */
-    int32_t field_1a0a;                 /* 0x338a74 */
-    int32_t field_1a0e;                 /* 0x338a78 */
-    int32_t field_1a12;                 /* 0x338a7c */
-    int32_t field_1a16;                 /* 0x338a80 */
-    int32_t field_1a1a;                 /* 0x338a84 */
-    int32_t field_1a1e;                 /* 0x338a88 */
-    int32_t field_1a22;                 /* 0x338a8c */
-    int32_t field_1a26;                 /* 0x338a90 */
-    int32_t field_1a2a;                 /* 0x338a94 */
-    int32_t field_1a2e;                 /* 0x338a98 */
-    int32_t field_1a32;                 /* 0x338a9c */
-    int32_t field_1a36;                 /* 0x338aa0 */
-    int32_t field_1a3a;                 /* 0x338aa4 */
-    int32_t field_1a3e;                 /* 0x338aa8 */
-    int32_t field_1a42;                 /* 0x338aac */
-    int32_t field_1a46;                 /* 0x338ab0 */
-    int32_t field_1a4a;                 /* 0x338ab4 */
-    int32_t field_1a4e;                 /* 0x338ab8 */
-    int32_t field_1a52;                 /* 0x338abc */
-    int32_t field_1a56;                 /* 0x338ac0 */
-    int32_t field_1a5a;                 /* 0x338ac4 */
-    int32_t field_1a5e;                 /* 0x338ac8 */
-    int32_t field_1a62;                 /* 0x338acc */
-    int32_t field_1a66;                 /* 0x338ad0 */
-    int32_t field_1a6a;                 /* 0x338ad4 */
-    int32_t field_1a6e;                 /* 0x338ad8 */
-    int32_t field_1a72;                 /* 0x338adc */
-    int32_t field_1a76;                 /* 0x338ae0 */
-    int32_t field_1a7a;                 /* 0x338ae4 */
-    int32_t field_1a7e;                 /* 0x338ae8 */
-    int32_t field_1a82;                 /* 0x338aec */
-    int32_t field_1a86;                 /* 0x338af0 */
-    int32_t field_1a8a;                 /* 0x338af4 */
-    int32_t field_1a8e;                 /* 0x338af8 */
-    int32_t field_1a92;                 /* 0x338afc */
-    int32_t field_1a96;                 /* 0x338b00 */
-    int32_t field_1a9a;                 /* 0x338b04 */
-    int32_t field_1a9e;                 /* 0x338b08 */
-    int32_t field_1aa2;                 /* 0x338b0c */
-    int32_t field_1aa6;                 /* 0x338b10 */
-    int32_t field_1aaa;                 /* 0x338b14 */
-    int32_t field_1aae;                 /* 0x338b18 */
-    int32_t field_1ab2;                 /* 0x338b1c */
-    int32_t field_1ab6;                 /* 0x338b20 */
-    int32_t field_1aba;                 /* 0x338b24 */
-    int32_t field_1abe;                 /* 0x338b28 */
-    int32_t field_1ac2;                 /* 0x338b2c */
-    int32_t field_1ac6;                 /* 0x338b30 */
-    int32_t field_1aca;                 /* 0x338b34 */
-    int32_t field_1ace;                 /* 0x338b38 */
-    int32_t field_1ad2;                 /* 0x338b3c */
-    int32_t field_1ad6;                 /* 0x338b40 */
-    int32_t field_1ada;                 /* 0x338b44 */
-    int32_t field_1ade;                 /* 0x338b48 */
+    int32_t zoom_change;                /* 0x3388c2 */
+    int32_t wind_change_pending;        /* 0x3388c6 */
+    int32_t worm_in_blast;              /* 0x3388ca */
+    uint16_t cell_mask;                 /* 0x3388ce: mask for the cell map; unsigned: every load zero-extends */
+    int32_t random_state;               /* 0x3388d0 */
+    int32_t random_addend;              /* 0x3388d4 */
+    int32_t unused_186e;                /* 0x3388d8 */
+    int32_t turn_ticks_left;            /* 0x3388dc */
+    int32_t current_worm;               /* 0x3388e0: worm index, inferred */
+    int32_t current_team;               /* 0x3388e4 */
+    int32_t arrow_wait;                 /* 0x3388e8 */
+    int32_t arrow_speed_y;              /* 0x3388ec */
+    int32_t arrow_y;                    /* 0x3388f0 */
+    int32_t shot_power;                 /* 0x3388f4 */
+    int32_t aim_dx;                     /* 0x3388f8 */
+    int32_t aim_dy;                     /* 0x3388fc */
+    int32_t aim_angle;                  /* 0x338900 */
+    int32_t fuse_ticks;                 /* 0x338904 */
+    int32_t idle_ticks;                 /* 0x338908 */
+    int32_t typing_code;                /* 0x33890c */
+    int32_t code_cursor;                /* 0x338910 */
+    int32_t wind;                       /* 0x338914 */
+    int32_t wind_shown;                 /* 0x338918 */
+    int32_t wind_bar_start;             /* 0x33891c */
+    int32_t power_shown;                /* 0x338920 */
+    int32_t power_bar_start;            /* 0x338924 */
+    int32_t found_worm;                 /* 0x338928 */
+    int32_t acted_this_tick;            /* 0x33892c */
+    int32_t power_drawn;                /* 0x338930 */
+    int32_t wind_drawn;                 /* 0x338934 */
+    int32_t turn_actions_left;          /* 0x338938 */
+    int32_t turn_ticks;                 /* 0x33893c */
+    int32_t round_running;              /* 0x338940 */
+    int32_t dig_ticks;                  /* 0x338944 */
+    int32_t choosing_point;             /* 0x338948 */
+    int32_t pointer_qx;                 /* 0x33894c */
+    int32_t pointer_qy;                 /* 0x338950 */
+    int32_t impact_x;                   /* 0x338954 */
+    int32_t impact_y;                   /* 0x338958 */
+    int32_t impact_frame;               /* 0x33895c */
+    uint8_t *impact_picture;            /* 0x338960: a picture */
+    int32_t kamikaze_flying;            /* 0x338964 */
+    int32_t dig_step_x;                 /* 0x338968 */
+    int32_t dig_step_y;                 /* 0x33896c */
+    int32_t aim_step_wait;              /* 0x338970 */
+    int32_t slope_frame_offset;         /* 0x338974 */
+    int32_t kamikaze_state;             /* 0x338978 */
+    int32_t kamikaze_ticks;             /* 0x33897c */
+    int32_t death_wait;                 /* 0x338980 */
+    int32_t teleport_out_ticks;         /* 0x338984 */
+    int32_t teleport_in_ticks;          /* 0x338988 */
+    int32_t airstrike_wait;             /* 0x33898c */
+    int32_t burst_ticks;                /* 0x338990 */
+    int32_t homing_target_x;            /* 0x338994 */
+    int32_t homing_target_y;            /* 0x338998 */
+    int32_t homing_target_set;          /* 0x33899c */
+    int32_t line_length;                /* 0x3389a0 */
+    int32_t rope_state;                 /* 0x3389a4 */
+    int32_t bungee_state;               /* 0x3389a8 */
+    int32_t bungee_length;              /* 0x3389ac */
+    int32_t homing_unread_1946;         /* 0x3389b0 */
+    int32_t homing_ticks;               /* 0x3389b4 */
+    int32_t homing_unread_194e;         /* 0x3389b8 */
+    int32_t gravity;                    /* 0x3389bc */
+    int32_t ground_friction;            /* 0x3389c0 */
+    int32_t wind_max;                   /* 0x3389c4 */
+    int32_t burst_hit_x;                /* 0x3389c8 */
+    int32_t burst_hit_y;                /* 0x3389cc */
+    int32_t shake_size;                 /* 0x3389d0 */
+    int32_t shake_dy;                   /* 0x3389d4 */
+    int32_t shake_dx;                   /* 0x3389d8 */
+    int32_t shake_phase;                /* 0x3389dc */
+    int32_t girder_shape;               /* 0x3389e0 */
+    int32_t placing_girder;             /* 0x3389e4 */
+    int32_t stock_index;                /* 0x3389e8 */
+    char *weapon_line;                  /* 0x3389ec: text of the chosen weapon, inferred */
+    int32_t drop_turns;                 /* 0x3389f0 */
+    int32_t pan_phase;                  /* 0x3389f4 */
+    int32_t pan_zooming;                /* 0x3389f8 */
+    int32_t teleport_pointer;           /* 0x3389fc */
+    int32_t mine_pushed;                /* 0x338a00 */
+    int32_t bounce;                     /* 0x338a04 */
+    int32_t turn_clock_stopped;         /* 0x338a08 */
+    int32_t line_x;                     /* 0x338a0c */
+    int32_t line_y;                     /* 0x338a10 */
+    int32_t line_end_x;                 /* 0x338a14 */
+    int32_t line_end_y;                 /* 0x338a18 */
+    int32_t line_anchor_x;              /* 0x338a1c */
+    int32_t line_anchor_y;              /* 0x338a20 */
+    int32_t line_prev_x;                /* 0x338a24 */
+    int32_t line_prev_y;                /* 0x338a28 */
+    int32_t line_step_x;                /* 0x338a2c */
+    int32_t line_step_y;                /* 0x338a30 */
+    int32_t current_worm_blasted;       /* 0x338a34 */
+    int32_t reset_weapon;               /* 0x338a38 */
+    int32_t fire_punch_rising;          /* 0x338a3c */
+    int32_t airstrike_started;          /* 0x338a40 */
+    int32_t one_shot_used;              /* 0x338a44 */
+    int32_t fire_punch_used;            /* 0x338a48 */
+    int32_t team_last_worm[4];          /* 0x338a4c */
+    int32_t fall_check_worm;            /* 0x338a5c */
+    int32_t walk_step_wait;             /* 0x338a60 */
+    int32_t sight_hidden;               /* 0x338a64 */
+    int32_t jump_stall_ticks;           /* 0x338a68 */
+    int32_t fire_key_held;              /* 0x338a6c */
+    int32_t fkey_pressed;               /* 0x338a70 */
+    int32_t fkey_prev;                  /* 0x338a74 */
+    int32_t fkey_last;                  /* 0x338a78 */
+    int32_t squash_dx;                  /* 0x338a7c */
+    int32_t squash_dy;                  /* 0x338a80 */
+    int32_t squash_ticks;               /* 0x338a84 */
+    int32_t worm_killed;                /* 0x338a88 */
+    int32_t dying_worm;                 /* 0x338a8c */
+    int32_t fkey_toggle_f1;             /* 0x338a90 */
+    int32_t fkey_toggle_f2;             /* 0x338a94 */
+    int32_t fkey_toggle_f3;             /* 0x338a98 */
+    int32_t fkey_toggle_f4;             /* 0x338a9c */
+    int32_t fkey_toggle_f5;             /* 0x338aa0 */
+    int32_t fkey_toggle_f6;             /* 0x338aa4 */
+    int32_t fkey_toggle_f7;             /* 0x338aa8 */
+    int32_t fkey_toggle_f8;             /* 0x338aac */
+    int32_t fkey_toggle_f9;             /* 0x338ab0 */
+    int32_t fkey_toggle_f10;            /* 0x338ab4 */
+    int32_t fkey_toggle_f11;            /* 0x338ab8 */
+    int32_t fkey_toggle_spare1;         /* 0x338abc */
+    int32_t fkey_toggle_spare2;         /* 0x338ac0 */
+    int32_t unused_1a5a;                /* 0x338ac4 */
+    int32_t unused_1a5e;                /* 0x338ac8 */
+    int32_t farewell_ticks;             /* 0x338acc */
+    int32_t dig_stop_requested;         /* 0x338ad0 */
+    int32_t released_from_line;         /* 0x338ad4 */
+    int32_t turn_ended;                 /* 0x338ad8 */
+    int32_t punch_piece_phase;          /* 0x338adc */
+    int32_t drill_piece_phase;          /* 0x338ae0 */
+    int32_t blink_phase;                /* 0x338ae4 */
+    int32_t time_out_handled;           /* 0x338ae8 */
+    int32_t self_move_weapon_used;      /* 0x338aec */
+    int32_t end_turn_choice;            /* 0x338af0 */
+    int32_t changing_worm;              /* 0x338af4 */
+    int32_t unlock_wait;                /* 0x338af8 */
+    int32_t mine_drop_ticks;            /* 0x338afc */
+    int32_t shotgun_shots;              /* 0x338b00 */
+    int32_t shotgun_paid;               /* 0x338b04 */
+    int32_t weapon_locked;              /* 0x338b08 */
+    int32_t long_shot_hit;              /* 0x338b0c */
+    int32_t long_shot_wait;             /* 0x338b10 */
+    int32_t full_damage_hit;            /* 0x338b14 */
+    int32_t first_worm_out;             /* 0x338b18 */
+    int32_t hurt_self;                  /* 0x338b1c */
+    int32_t hurt_own_team;              /* 0x338b20 */
+    int32_t nearby_cry_ticks;           /* 0x338b24 */
+    int32_t first_blood;                /* 0x338b28 */
+    int32_t worm_left_landscape;        /* 0x338b2c */
+    int32_t hurt_enemy;                 /* 0x338b30 */
+    int32_t near_miss_own;              /* 0x338b34 */
+    int32_t near_miss_other;            /* 0x338b38 */
+    int32_t revenge_hit;                /* 0x338b3c */
+    int32_t same_victim_again;          /* 0x338b40 */
+    int32_t last_victim;                /* 0x338b44 */
+    int32_t teams_left;                 /* 0x338b48 */
     uint8_t gap_1ae2[12];               /* 0x338b4c */
-    int32_t field_1aee;                 /* 0x338b58 */
-    int32_t field_1af2[4];              /* 0x338b5c */
-    int32_t field_1b02;                 /* 0x338b6c */
-    int32_t field_1b06;                 /* 0x338b70 */
-    int32_t field_1b0a;                 /* 0x338b74 */
-    int32_t field_1b0e;                 /* 0x338b78 */
-    int32_t field_1b12;                 /* 0x338b7c */
-    int32_t field_1b16;                 /* 0x338b80 */
-    uint32_t field_1b1a;                /* 0x338b84: unsigned: compared with jbe/ja */
-    int32_t field_1b1e;                 /* 0x338b88 */
-    int32_t field_1b22;                 /* 0x338b8c */
-    int32_t field_1b26;                 /* 0x338b90 */
-    int32_t field_1b2a;                 /* 0x338b94 */
-    int32_t field_1b2e;                 /* 0x338b98 */
-    int32_t field_1b32;                 /* 0x338b9c */
-    int32_t field_1b36;                 /* 0x338ba0 */
-    int32_t field_1b3a;                 /* 0x338ba4 */
-    int32_t field_1b3e;                 /* 0x338ba8 */
-    int32_t field_1b42;                 /* 0x338bac */
-    int32_t field_1b46;                 /* 0x338bb0 */
-    int32_t field_1b4a;                 /* 0x338bb4 */
+    int32_t unused_1aee;                /* 0x338b58 */
+    int32_t team_out_announced[4];      /* 0x338b5c */
+    int32_t walker_turn_wait;           /* 0x338b6c */
+    int32_t walker_jump_sound_wait;     /* 0x338b70 */
+    int32_t walker_hold_frame;          /* 0x338b74 */
+    int32_t damage_dealt;               /* 0x338b78 */
+    int32_t settle_ticks;               /* 0x338b7c */
+    int32_t controls_locked;            /* 0x338b80 */
+    uint32_t tick_count;                /* 0x338b84: unsigned: compared with jbe/ja */
+    int32_t zoom;                       /* 0x338b88 */
+    int32_t view_x;                     /* 0x338b8c */
+    int32_t view_y;                     /* 0x338b90 */
+    int32_t view_target_qx;             /* 0x338b94 */
+    int32_t view_target_qy;             /* 0x338b98 */
+    int32_t view_qx;                    /* 0x338b9c */
+    int32_t view_qy;                    /* 0x338ba0 */
+    int32_t view_follow_mode;           /* 0x338ba4 */
+    int32_t fall_damage_done;           /* 0x338ba8 */
+    int32_t turns_played;               /* 0x338bac */
+    int32_t retreat_ticks;              /* 0x338bb0 */
+    int32_t acted_this_turn;            /* 0x338bb4 */
 } state_t;
 
-STATIC_ASSERT(state_0000, offsetof(state_t, field_0000) == 0x0000);
-STATIC_ASSERT(state_0118, offsetof(state_t, field_0118) == 0x0118);
-STATIC_ASSERT(state_04d8, offsetof(state_t, field_04d8) == 0x04d8);
-STATIC_ASSERT(state_0f98, offsetof(state_t, field_0f98) == 0x0f98);
-STATIC_ASSERT(state_0fc8, offsetof(state_t, field_0fc8) == 0x0fc8);
-STATIC_ASSERT(state_110c, offsetof(state_t, field_110c) == 0x110c);
-STATIC_ASSERT(state_1154, offsetof(state_t, field_1154) == 0x1154);
-STATIC_ASSERT(state_1208, offsetof(state_t, field_1208) == 0x1208);
-STATIC_ASSERT(state_1368, offsetof(state_t, field_1368) == 0x1368);
-STATIC_ASSERT(state_1768, offsetof(state_t, field_1768) == 0x1768);
-STATIC_ASSERT(state_1794, offsetof(state_t, field_1794) == 0x1794);
-STATIC_ASSERT(state_1864, offsetof(state_t, field_1864) == 0x1864);
-STATIC_ASSERT(state_1866, offsetof(state_t, field_1866) == 0x1866);
-STATIC_ASSERT(state_1876, offsetof(state_t, field_1876) == 0x1876);
-STATIC_ASSERT(state_19e2, offsetof(state_t, field_19e2) == 0x19e2);
-STATIC_ASSERT(state_1af2, offsetof(state_t, field_1af2) == 0x1af2);
-STATIC_ASSERT(state_1b1a, offsetof(state_t, field_1b1a) == 0x1b1a);
-STATIC_ASSERT(state_1b4a, offsetof(state_t, field_1b4a) == 0x1b4a);
+STATIC_ASSERT(state_0000, offsetof(state_t, bomblets) == 0x0000);
+STATIC_ASSERT(state_0118, offsetof(state_t, mines) == 0x0118);
+STATIC_ASSERT(state_04d8, offsetof(state_t, worms) == 0x04d8);
+STATIC_ASSERT(state_0f98, offsetof(state_t, team_bonuses) == 0x0f98);
+STATIC_ASSERT(state_0fc8, offsetof(state_t, shots) == 0x0fc8);
+STATIC_ASSERT(state_110c, offsetof(state_t, timed_shots) == 0x110c);
+STATIC_ASSERT(state_1154, offsetof(state_t, crates) == 0x1154);
+STATIC_ASSERT(state_1208, offsetof(state_t, stock) == 0x1208);
+STATIC_ASSERT(state_1368, offsetof(state_t, death_debris) == 0x1368);
+STATIC_ASSERT(state_1768, offsetof(state_t, walkers) == 0x1768);
+STATIC_ASSERT(state_1794, offsetof(state_t, blasts) == 0x1794);
+STATIC_ASSERT(state_1864, offsetof(state_t, cell_mask) == 0x1864);
+STATIC_ASSERT(state_1866, offsetof(state_t, random_state) == 0x1866);
+STATIC_ASSERT(state_1876, offsetof(state_t, current_worm) == 0x1876);
+STATIC_ASSERT(state_19e2, offsetof(state_t, team_last_worm) == 0x19e2);
+STATIC_ASSERT(state_1af2, offsetof(state_t, team_out_announced) == 0x1af2);
+STATIC_ASSERT(state_1b1a, offsetof(state_t, tick_count) == 0x1b1a);
+STATIC_ASSERT(state_1b4a, offsetof(state_t, acted_this_turn) == 0x1b4a);
 STATIC_ASSERT(state_size, sizeof(state_t) == 0x1b4e);
 
 /* 18 bytes; 1024 at 0x1d0f50 (0x11041d clears them): particles. 0x12e692 and
@@ -408,9 +407,9 @@ typedef struct {
     int32_t x, y;                       /* in 1/512 pixel; 0 as x: not in use */
     int32_t speed_x, speed_y;
     int32_t age;                        /* inferred: 0x12f760 ends one at 128 */
-    int32_t field_14;                   /* dat_172258 when it was made */
-} rec35a9b0_t;
-STATIC_ASSERT(rec35a9b0_t_size, sizeof(rec35a9b0_t) == 0x18);
+    int32_t serial;                     /* dat_172258 when it was made */
+} debris_t;
+STATIC_ASSERT(debris_t_size, sizeof(debris_t) == 0x18);
 
 #pragma pack()
 /* The live game state, and the copy kept for the replay (use inferred). */
@@ -421,11 +420,11 @@ extern state_t dat_33706a;
 
 /* One per team; the meaning is inferred. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-} rec16dcff_t;
-STATIC_ASSERT(rec16dcff_t_size, sizeof(rec16dcff_t) == 0x0c);
+    int32_t bar_shown;
+    int32_t bar_total;
+    int32_t rounds_won;
+} team_tally_t;
+STATIC_ASSERT(team_tally_t_size, sizeof(team_tally_t) == 0x0c);
 
 /* Globals more than one unit uses. */
 
@@ -436,7 +435,7 @@ extern int32_t dat_16dccb;
 /* 0x16dcef: one per team, inferred */
 extern int32_t dat_16dcef[4];
 /* 0x16dcff */
-extern rec16dcff_t dat_16dcff[4];
+extern team_tally_t dat_16dcff[4];
 /* 0x16df3a: the 16 worm names, 16 bytes each, indexed flat (0x1119dd holds a
    name's offset apart from the array). */
 extern uint8_t dat_16df3a[16 * 16];
@@ -514,7 +513,7 @@ typedef struct {
     char *text;
     void (*select)(void);
     int32_t icon;          /* offset of its picture, none if negative */
-    int32_t field_0c;
+    int32_t no_hover_select;
     int32_t weapon;        /* -1 if it is not a weapon */
 } panel_entry_t;
 STATIC_ASSERT(panel_entry_t_size, sizeof(panel_entry_t) == 0x14);
@@ -595,7 +594,7 @@ int sub_122f40(const char *name);
 /* 0x16f698, 0x16f69c: added to the row of the layer behind the landscape and
    of the one behind that (use of the layers inferred). */
 extern int32_t dat_16f698, dat_16f69c;
-/* 0x243fb0: the water's frames (unit_116d51.c). */
+/* 0x243fb0: the water's frames (view.c). */
 extern uint8_t dat_243fb0[];
 /* 0x2addb0: the landscape, 960 wide. */
 extern uint8_t dat_2addb0[];
@@ -929,7 +928,7 @@ extern char dat_342dd8[256][8];
 /* 0x3435e4: the tick counter the timer interrupt advances. */
 extern volatile int32_t dat_3435e4;
 
-/* Functions of unit_1183b9.c and later units. */
+/* Functions of worm.c and later units. */
 
 /* 0x11aa26 */
 void sub_11aa26(void);
@@ -969,7 +968,7 @@ void sub_11ca06(int worm);
 /* 0x16ddb3: not aligned. */
 extern int32_t dat_16ddb3;
 
-/* 0x11da8d: puts the current weapon's aiming animation in field_08, by the
+/* 0x11da8d: puts the current weapon's aiming animation in aim_animation, by the
  * aim, inferred. */
 int sub_11da8d(int worm);
 /* 0x11dbf1 */
@@ -989,7 +988,7 @@ void sub_12ba66(int weapon);
 /* 0x12d136 */
 void sub_12d136(int arg);
 /* 0x12d870: whether some worm is in a box, inferred; it leaves which in
- * field_18be. */
+ * found_worm. */
 int sub_12d870(int x, int y, int width, int height);
 /* 0x12f526 */
 void sub_12f526(const uint8_t *src, uint8_t *dst, int x, int y, int width,
@@ -1021,7 +1020,7 @@ void sub_12df80(void);
 extern int32_t dat_172224;
 /* 0x11a93d */
 void sub_11a93d(void);
-/* 0x12f20d: leaves what it found in field_1996. */
+/* 0x12f20d: leaves what it found in mine_pushed. */
 void sub_12f20d(int x, int y, int size);
 /* 0x12f32a, 0x12f422: push what is within a square of size pixels. */
 void sub_12f32a(int x, int y, int size);
@@ -1036,7 +1035,7 @@ int sub_12f760(int first);
 void sub_12f8e5(void);
 /* 0x131b10 */
 void sub_131b10(int n);
-extern rec35a9b0_t dat_35a9b0[128];
+extern debris_t dat_35a9b0[128];
 /* 0x35b5b0: which of the eight sets of dat_35a9b0 are in use. */
 extern int32_t dat_35b5b0[8];
 /* 0x171b88: with it 0, 0x12f6c3, 0x12f760 and 0x12f8e5 do nothing; an option
@@ -1046,30 +1045,30 @@ extern int32_t dat_171b88;
 extern int32_t dat_17220c;
 /* 0x12f9ca: makes the first count particles of a set at (x, y). */
 void sub_12f9ca(int x, int y, int set, int count);
-/* 0x12fa63: moves the 128 particles from first on; returns field_1b12. */
+/* 0x12fa63: moves the 128 particles from first on; returns settle_ticks. */
 int sub_12fa63(int first);
-/* 0x12fc28, 0x12fd0c, 0x12fdeb: what the entry n of field_1794 leaves, by its
+/* 0x12fc28, 0x12fd0c, 0x12fdeb: what the entry n of blasts leaves, by its
  * size. */
 void sub_12fc28(int n);
 void sub_12fd0c(int n);
 void sub_12fdeb(int n);
 /* 0x12feca: the tick of the blasts and what they throw out. */
 void sub_12feca(void);
-/* 0x1303cb: draws the flashes of the entries of field_1794. */
+/* 0x1303cb: draws the flashes of the entries of blasts. */
 void sub_1303cb(void);
-/* 0x130479: puts an entry of field_0118 at (x, y), in 1/512 pixel. */
+/* 0x130479: puts an entry of mines at (x, y), in 1/512 pixel. */
 void sub_130479(int x, int y);
-/* 0x1304ea, 0x130914: the tick of field_0118 and its drawing. */
+/* 0x1304ea, 0x130914: the tick of mines and its drawing. */
 void sub_1304ea(void);
 void sub_130914(void);
-/* 0x130989: the tick of field_0000. */
+/* 0x130989: the tick of bomblets. */
 void sub_130989(void);
-/* 0x130da9: draws field_0000. */
+/* 0x130da9: draws bomblets. */
 void sub_130da9(void);
-/* 0x130edd: puts the two entries of field_1368 that a worm at (x, y) leaves,
+/* 0x130edd: puts the two entries of death_debris that a worm at (x, y) leaves,
  * inferred. */
 void sub_130edd(int x, int y, int worm);
-/* 0x130fef, 0x131253: the tick of field_1368 and its drawing. */
+/* 0x130fef, 0x131253: the tick of death_debris and its drawing. */
 void sub_130fef(void);
 void sub_131253(void);
 /* 0x13131b: how a picture, width by height from the byte picture of sheet 736
@@ -1096,11 +1095,11 @@ void sub_1327ba(void);
  * returns 1. */
 int sub_13956d(int *x, int *y, int *hit_x, int *hit_y);
 
-/* 0x172234: field_1aa6 as it was when dat_172230 was last raised by a
+/* 0x172234: long_shot_wait as it was when dat_172230 was last raised by a
  * blast. */
 extern int32_t dat_172234;
 /* 0x132993 and 0x134d25: called when a blast reaches the current worm, with
- * field_193a 2 and field_193e 2 or more. */
+ * rope_state 2 and bungee_state 2 or more. */
 void sub_132993(void);
 void sub_134d25(void);
 
@@ -1112,7 +1111,7 @@ void sub_12e78f(int x, int y, int radius, int damage, int lower);
 void sub_12ec91(int x, int y, int radius, int damage, int lower);
 
 /* The current worm. */
-#define WORM dat_33706a.field_04d8[dat_33706a.field_1876]
+#define WORM dat_33706a.worms[dat_33706a.current_worm]
 
 /* 0x11a431 */
 void sub_11a431(int time, int weapon, int stock, char *line);
@@ -1122,21 +1121,20 @@ void sub_11a51b(void);
 /* 0x11a9d8 */
 void sub_11a9d8(void);
 
-/* 24 bytes: one animation, inferred. field_00 and field_04 are its first and
-   last frame, field_08 what a tick adds to a worm's field_00 (in 1/16 frame;
-   its sign is the direction), field_0c and field_10 go to the worm's field_9c
-   and field_a0, and field_14 is the frame at which the weapon acts. */
+/* 24 bytes: one animation, inferred. frame_step is what a tick adds to a
+   worm's anim_frame (in 1/16 frame; its sign is the direction); offset_x and
+   offset_y go to the worm's picture_dx and picture_dy. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-} rec16e1dc_t;
-STATIC_ASSERT(rec16e1dc_t_size, sizeof(rec16e1dc_t) == 0x18);
-/* 0x16e1dc: indexed by a worm's field_04. */
-extern rec16e1dc_t dat_16e1dc[];
+    int32_t first_frame;
+    int32_t last_frame;
+    int32_t frame_step;
+    int32_t offset_x;
+    int32_t offset_y;
+    int32_t action_frame;
+} worm_anim_t;
+STATIC_ASSERT(worm_anim_t_size, sizeof(worm_anim_t) == 0x18);
+/* 0x16e1dc: indexed by a worm's animation. */
+extern worm_anim_t dat_16e1dc[];
 
 /* 0x11d67a */
 int sub_11d67a(int worm);
@@ -1250,7 +1248,7 @@ void sub_127cb1(void);
 /* 0x171cc4, 0x171cc8: two int32_t that each screen sets as it is drawn. */
 extern int32_t dat_171cc4, dat_171cc8;
 /* 0x171cf0 to 0x171d1d: each screen sets these as it is drawn; 0x171cfc takes
- * the time, dat_33706a.field_1b1a. */
+ * the time, dat_33706a.tick_count. */
 extern int32_t dat_171cf0, dat_171cf4, dat_171cf8, dat_171cfc;
 extern int32_t dat_171d1d;
 
@@ -1263,21 +1261,21 @@ extern int32_t dat_171d1d;
 #pragma pack(1)
 typedef struct {
     char name[5][0x12];
-    int32_t field_5a[5];
-    int32_t field_6e[5];
+    int32_t kills[5];
+    int32_t deaths[5];
     int32_t named[5];
-    int32_t field_96[5];
-} rec1709e0_t;
+    int32_t matches[5];
+} team_t;
 #pragma pack()
-typedef char rec1709e0_size[sizeof(rec1709e0_t) == 0xaa ? 1 : -1];
-typedef char rec1709e0_named[offsetof(rec1709e0_t, named) == 0x82 ? 1 : -1];
+typedef char team_t_size[sizeof(team_t) == 0xaa ? 1 : -1];
+typedef char team_t_named[offsetof(team_t, named) == 0x82 ? 1 : -1];
 /* 0x1709e0 */
-extern rec1709e0_t dat_1709e0[20];
+extern team_t dat_1709e0[20];
 
 /* 0x171728 and 0x171778: an int32_t per team of dat_1709e0 each. */
 extern int32_t dat_171728[20], dat_171778[20];
 /* 0x1719e4: the starting stock of each weapon, which every team's row of
- * dat_33706a.field_1208 is set up from. */
+ * dat_33706a.stock is set up from. */
 extern int32_t dat_1719e4[21];
 /* 0x1145d4, 0x1146e1: turn the cheat on and off. */
 void sub_1145d4(void);
@@ -1313,12 +1311,12 @@ extern int32_t dat_171d25;
 typedef struct {
     int32_t flag;
     char name[8];
-    uint8_t field_0c[2];
-} rec171a50_t;
+    uint8_t pad[2];
+} team_flag_voice_t;
 #pragma pack()
-STATIC_ASSERT(rec171a50_t_size, sizeof(rec171a50_t) == 14);
-STATIC_ASSERT(rec171a50_t_name, offsetof(rec171a50_t, name) == 4);
-extern rec171a50_t dat_171a50[];
+STATIC_ASSERT(team_flag_voice_t_size, sizeof(team_flag_voice_t) == 14);
+STATIC_ASSERT(team_flag_voice_t_name, offsetof(team_flag_voice_t, name) == 4);
+extern team_flag_voice_t dat_171a50[];
 /* 0x172794: per side, a hash of the team name whose sound effects are loaded
  * (0x13b5d4). */
 extern int32_t dat_172794[4];
@@ -1330,12 +1328,12 @@ int sub_1167a4(const char *name, const void *data, int length);
  * 0x14013c sorts. */
 typedef struct {
     char name[16];
-    int32_t field_10;
-    int32_t field_14;
-} rec171bb0_t;
-STATIC_ASSERT(rec171bb0_t_size, sizeof(rec171bb0_t) == 0x18);
+    int32_t score;
+    int32_t mission;
+} challenge_rank_t;
+STATIC_ASSERT(challenge_rank_t_size, sizeof(challenge_rank_t) == 0x18);
 /* 0x171bb0: the last 11 records of the saved block. */
-extern rec171bb0_t dat_171bb0[11];
+extern challenge_rank_t dat_171bb0[11];
 
 /* The 0x12d8 bytes from 0x1709e0 are saved to a file, loaded from one and
  * set to defaults as one block: dat_1709e0 to dat_171bb0 lie in it. It is one
@@ -1343,7 +1341,7 @@ extern rec171bb0_t dat_171bb0[11];
  * stands for it where it is copied whole. */
 typedef struct {
     uint8_t bytes[0x11d0];
-    rec171bb0_t ranking[11];
+    challenge_rank_t ranking[11];
 } saved_t;
 STATIC_ASSERT(saved_t_whole, sizeof(saved_t) == 0x12d8);
 /* 0x357dbc: a second block laid out as the one at 0x1709e0, which 0x13fd79
@@ -1357,15 +1355,15 @@ extern int32_t dat_1719d4;
 /* 0x1717c8: counts kept for the teams, which 0x121069 prints and 0x121194
  * sorts by. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-} rec1717c8_t;
-typedef char rec1717c8_size[sizeof(rec1717c8_t) == 0x18 ? 1 : -1];
-extern rec1717c8_t dat_1717c8[20];
+    int32_t played;
+    int32_t won;
+    int32_t lost;
+    int32_t worms_killed;
+    int32_t worms_lost;
+    int32_t points;
+} team_league_t;
+typedef char team_league_t_size[sizeof(team_league_t) == 0x18 ? 1 : -1];
+extern team_league_t dat_1717c8[20];
 /* 0x171d7c: the table's line for each team. */
 extern char *dat_171d7c[16];
 /* 0x171d3c, 0x171d4c, 0x171d5c: per side of a game, the team of dat_1709e0
@@ -1420,28 +1418,28 @@ typedef struct {
     char *title;
     char *text[8];
     char *name;
-    int32_t field_2c;           /* dat_1719c0 */
-    int32_t field_30;           /* 0x13fda5's n for the first side's team */
-    int32_t field_34;           /* the same for team 19 */
+    int32_t turn_time;          /* dat_1719c0 */
+    int32_t player_worms;       /* 0x13fda5's n for the first side's team */
+    int32_t enemy_worms;        /* the same for team 19 */
     int32_t flag;               /* dat_171a50[19] */
     char flag_name[8];
     char team_name[5][0x12];    /* dat_1709e0[19].name */
-    int32_t field_9e;           /* dat_171778[19] */
-    int32_t field_a2;           /* dat_171778 of the first side's team */
-    int32_t field_a6;           /* dat_171728[19] */
-    int32_t field_aa[11];       /* options of the second page */
+    int32_t enemy_energy;       /* dat_171778[19] */
+    int32_t player_energy;      /* dat_171778 of the first side's team */
+    int32_t enemy_control;      /* dat_171728[19] */
+    int32_t options[11];        /* options of the second page */
     char *password;
-    int32_t field_da[18];       /* the stocks of weapons, and dat_171a3c */
-    int32_t field_122;          /* the points, which the round's seconds
+    int32_t stocks[18];         /* the stocks of weapons, and dat_171a3c */
+    int32_t points;             /* the points, which the round's seconds
                                    lessen (0x1401ba) */
 } mission_t;
 #pragma pack()
 STATIC_ASSERT(mission_t_size, sizeof(mission_t) == 0x126);
 STATIC_ASSERT(mission_t_name, offsetof(mission_t, name) == 0x28);
 STATIC_ASSERT(mission_t_team, offsetof(mission_t, team_name) == 0x44);
-STATIC_ASSERT(mission_t_options, offsetof(mission_t, field_aa) == 0xaa);
+STATIC_ASSERT(mission_t_options, offsetof(mission_t, options) == 0xaa);
 STATIC_ASSERT(mission_t_password, offsetof(mission_t, password) == 0xd6);
-STATIC_ASSERT(mission_t_points, offsetof(mission_t, field_122) == 0x122);
+STATIC_ASSERT(mission_t_points, offsetof(mission_t, points) == 0x122);
 /* 0x17293c: 25 records, up to 0x1745f2. */
 extern mission_t dat_17293c[25];
 /* 0x172938: the points of the challenge mode. */
@@ -1532,28 +1530,28 @@ extern int32_t dat_17223c;
 /* 0x34369c: what is counted per worm during a match, up to the password line
  * at 0x34399c. Names are not given: the uses typed so far show widths only. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-    int32_t field_18;
-    int32_t field_1c;
-    int32_t field_20;
-    int32_t field_24;
-    int32_t field_28;
-    int32_t field_2c;
-} rec34369c_t;
-STATIC_ASSERT(rec34369c_t_size, sizeof(rec34369c_t) == 0x30);
-extern rec34369c_t dat_34369c[16];
+    int32_t last_energy;
+    int32_t kills;
+    int32_t times_hurt;
+    int32_t enemies_hurt;
+    int32_t deaths_unread;
+    int32_t direct_hit_turns;
+    int32_t status;
+    int32_t most_kills_in_turn;
+    int32_t damage_taken;
+    int32_t damage_dealt;
+    int32_t deaths;
+    int32_t turns;
+} worm_match_stats_t;
+STATIC_ASSERT(worm_match_stats_t_size, sizeof(worm_match_stats_t) == 0x30);
+extern worm_match_stats_t dat_34369c[16];
 
 /* A point of the 960-wide landscape is solid if its pixel is not 128 or its
- * 2x2 cell has one of the bits in dat_33706a.field_1864. */
+ * 2x2 cell has one of the bits in dat_33706a.cell_mask. */
 #define SOLID(x, y)                                                       \
     ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
      ((dat_2addb0[(y) * 960 + (x)] != 128) |                              \
-      (dat_196350[(y) / 2][(x) / 2] & dat_33706a.field_1864)))
+      (dat_196350[(y) / 2][(x) / 2] & dat_33706a.cell_mask)))
 
 /* 0x14a29d: writes a formatted string; its arguments go on the stack. */
 int sub_14a29d(char *buf, const char *format, ...);
@@ -1664,7 +1662,7 @@ void sub_122122(void);
 
 /* The count of a turn, which 0x127338 keeps: the worm whose turn is counted
  * (-1 before the first, -2 once the round is over), the tick from which the
- * next may start, and what 0x126f6c adds to that worm's field_14. */
+ * next may start, and what 0x126f6c adds to that worm's direct_hit_turns. */
 extern int32_t dat_1721c0, dat_1721c4, dat_1721c8, dat_1721cc;
 /* How many sides share the first place (0x127483). */
 extern int32_t dat_172123;
@@ -1688,7 +1686,7 @@ extern int32_t dat_34366c[4];
 extern int32_t dat_1719ac, dat_1719b4, dat_1719b8;
 /* Cleared by 0x127a63. */
 extern int32_t dat_172244, dat_172248;
-/* field_18de as the menu of a round found it. */
+/* choosing_point as the menu of a round found it. */
 extern int32_t dat_17211f;
 /* The entry of dat_343cfc that is highlighted. */
 extern int32_t dat_171d15;
@@ -1749,9 +1747,9 @@ int sub_129062(int x);
 /* 0x16f686: PCX state, inferred: replace palette entries, bytes per row and
  * rows. */
 typedef struct {
-    int32_t field_00;
-    int32_t field_04;
-    int32_t field_08;
+    int32_t keep_palette;
+    int32_t bytes_per_line;
+    int32_t rows;
 } pcx_state_t;
 STATIC_ASSERT(pcx_state_t_size, sizeof(pcx_state_t) == 0x0c);
 extern pcx_state_t dat_16f686;
@@ -1816,7 +1814,7 @@ extern int32_t dat_172238;
 /* A setting of the options. */
 extern int32_t dat_171ba4;
 
-/* The steps of making a landscape (unit_128183.c). */
+/* The steps of making a landscape (landscape.c). */
 void sub_128258(int skip, int chance, int range, int first);
 void sub_128496(void);
 void sub_128517(const uint8_t *texture);
@@ -1827,7 +1825,7 @@ void sub_12871f(void);
 void sub_128a7b(void);
 void sub_1299c9(void);
 
-/* 0x1116ed (unit_11041d.c). */
+/* 0x1116ed (main.c). */
 int sub_1116ed(int x, int y, int *out_x, int *out_y, int dx);
 /* The worms' pictures in the cell map, and the keeping of what a copy draws
  * over. */
@@ -1850,7 +1848,7 @@ void sub_12aa78(void);
 void sub_12ab9d(void);
 void sub_12acc2(void);
 
-/* The routines of unit_129dd7.c from 0x12b02a. */
+/* The routines of weapons.c from 0x12b02a. */
 int sub_12b02a(int *x, int *y, int old_x, int old_y, int *out1, int *out0);
 void sub_12b4d2(void);
 void sub_12b4f5(int x, int y);
@@ -1865,12 +1863,12 @@ void sub_12b9c7(void);
  * aligned. */
 extern int32_t dat_1658af[256];
 /* 0x171a40: the first page of the game options has it as a setting
- * (unit_120417.c). */
+ * (frontend.c). */
 extern int32_t dat_171a40;
 /* 0x172228 */
 extern int32_t dat_172228;
 
-/* The routines of unit_129dd7.c from 0x12ba01. */
+/* The routines of weapons.c from 0x12ba01. */
 void sub_12ba01(void);
 void sub_12bc9f(int x, int y, int *out_x, int *out_y);
 void sub_12c038(int x, int y, int *speed_x, int *speed_y, int slow);
@@ -1880,13 +1878,13 @@ void sub_12c93e(int x, int y);
 void sub_12c977(int x, int y);
 void sub_12c9dc(int n);
 
-/* The routines of unit_129dd7.c from 0x12ca71. */
+/* The routines of weapons.c from 0x12ca71. */
 void sub_12ca71(void);
 void sub_12d03b(void);
 void sub_12d608(void);
 void sub_12d7b6(void);
 
-/* 0x11138d: shows record n's field_64 (unit_11041d.c). */
+/* 0x11138d: shows worm n's energy (main.c). */
 void sub_11138d(int n);
 /* 0x128183 */
 void sub_128183(const uint8_t *src, int sx, int sy, int width, int height,
@@ -1905,7 +1903,7 @@ extern int32_t dat_35b8fc;
  * from 0, and from 30 on other things; with 0x172504's names. */
 extern int32_t dat_1723e4[24];
 
-/* The routines of unit_129dd7.c from 0x13182d that another file calls. */
+/* The routines of weapons.c from 0x13182d that another file calls. */
 void sub_13182d(void);
 void sub_131958(void);
 void sub_131aa2(int n);
@@ -1936,7 +1934,7 @@ extern int32_t dat_17268c;
 extern int32_t dat_172690;
 /* 0x165caf: 4096 sines of a turn, 0x10000 for 1. It is not aligned. */
 extern int32_t dat_165caf[4096];
-/* 0x1339da, 0x133b27, 0x133f4e: of the entry of field_1768. */
+/* 0x1339da, 0x133b27, 0x133f4e: of the entry of walkers. */
 void sub_1339da(void);
 void sub_133b27(int x, int y, int dx, int land);
 void sub_133f4e(int x, int y);
@@ -1949,7 +1947,7 @@ extern int32_t dat_1726d0;
  * units of 256, up to 8. */
 extern int32_t dat_172694[9];
 /* 0x1726b8: 3 times the way the worm faced when 0x1348c4 hung it; 0x133793
- * takes it from the line's far end across when field_193e is 2 or more. */
+ * takes it from the line's far end across when bungee_state is 2 or more. */
 extern int32_t dat_1726b8;
 /* 0x1726bc, 0x1726c0, 0x1726c8, which 0x1348c4 sets up for the hanging: how
  * fast the line grows, whether it has its full length, and, from 0x100 up to
@@ -2008,7 +2006,7 @@ int sub_137585(void);
 int sub_137600(void);
 int sub_13770f(void);
 /* 0x135490, 0x13549c: initial values of 0x136c28's automatic arrays, by
- * dat_1726d8: the most field_64 of a target, and the squared miss, in pixels,
+ * dat_1726d8: the most energy of a target, and the squared miss, in pixels,
  * it must stay under. */
 typedef struct {
     int32_t value[3];
@@ -2022,7 +2020,7 @@ extern int32_t dat_35ba04, dat_35ba08;
 /* 0x35ba40, 0x35ba4c: the power and the aim 0x13738c works out from the
  * velocity in dat_35ba44 and dat_35ba48. */
 extern int32_t dat_35ba40, dat_35ba4c;
-/* 0x35b97c: field_64 of the worm 0x1378bf finds with 0x1357f1, -1 for none,
+/* 0x35b97c: energy of the worm 0x1378bf finds with 0x1357f1, -1 for none,
  * which 0x137600 and 0x13770f hold against a limit for each weapon. */
 extern int32_t dat_35b97c;
 /* 0x35b988 to 0x35ba00: what 0x1365b1 or 0x136c28 left in dat_35ba1c and the
@@ -2063,7 +2061,7 @@ extern int32_t dat_35b970, dat_35b974, dat_35b978, dat_35b980, dat_35b984;
 extern int32_t dat_35ba10, dat_35ba14;
 
 /* 0x135572, 0x135635: the squared distance from (x, y), in pixels, to the
- * nearest entry of field_0118, and to the nearest worm whose bit is in mask;
+ * nearest entry of mines, and to the nearest worm whose bit is in mask;
  * 0x7fffffff for none. */
 int sub_135572(int x, int y);
 int sub_135635(int x, int y, int mask);
@@ -2086,7 +2084,7 @@ int sub_1395eb(void);
 int sub_13962e(void);
 void sub_139653(void);
 /* 0x1354a8: the range of 0x13865e's 0x1360c6; 0x1354b4, 0x1354c0: what
- * 0x1389af's place must keep to, from worms and from field_0118, in squared
+ * 0x1389af's place must keep to, from worms and from mines, in squared
  * pixels; each an automatic array's initial values, by dat_1726d8. */
 extern const skill3_t dat_1354a8, dat_1354b4, dat_1354c0;
 /* 0x1726d4: set while the computer plays the current worm. 0x1726dc: what
@@ -2382,7 +2380,7 @@ int sub_13c459(void);
 
 /* The serial port's driver, from 0x13c675. A frame of the network game, as it
  * is sent: only the low byte of number goes, and of each of bits the bits
- * 0x33 (so unit_13c675.c; the rest of the names say no more). */
+ * 0x33 (so network.c; the rest of the names say no more). */
 #pragma pack(1)
 typedef struct {
     uint32_t number;
@@ -2390,12 +2388,12 @@ typedef struct {
         uint8_t data[7];                /* as 0x13c962 packs them */
         struct {
             uint32_t keys;              /* 0x13d337's, or 0xd72b524d */
-            int8_t field_8, field_9, field_a;
+            int8_t mouse_dx, mouse_dy, queued_key;
         };
     };
     union {
         uint8_t bits[2];
-        uint16_t field_b;
+        uint16_t team_slots;
     };
 } netframe_t;
 #pragma pack()
@@ -2541,7 +2539,7 @@ extern char dat_161b12[];
 extern int32_t dat_37fcf4;
 extern int32_t dat_37f108[16];
 /* 0x1727b8, 0x1727bc: where the next byte to send goes and the next one the
- * UART is given from, in the ring at 0x37f1a8. volatile: unit_13c675.c. */
+ * UART is given from, in the ring at 0x37f1a8. volatile: network.c. */
 extern volatile int32_t dat_1727b8, dat_1727bc;
 /* 0x171f73: the file of settings, or 0. */
 extern char *dat_171f73;

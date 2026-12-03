@@ -1,6 +1,6 @@
 /* WRMS.EXE (Worms, Team17, 1995), code object, 0x116d51-0x1183b9. A shared
  * tail ties 0x117cb7-0x1180c2 into one translation unit (docs/units.md),
- * another object than unit_1160a9.c's. It ends after 0x1180c2 and by
+ * another object than system.c's. It ends after 0x1180c2 and by
  * 0x118413; where between is not shown. */
 #include <stdint.h>
 #include <stdlib.h>
@@ -211,7 +211,7 @@ void sub_117290(int x, int y, int zoom)
     dst = dat_25b2f0;
     if (rows > 168)
         rows = 168;
-    if ((dat_33706a.field_1b1e * rows >> 16) + y / 9 < 200) {
+    if ((dat_33706a.zoom * rows >> 16) + y / 9 < 200) {
         sub_142cf0(land, back, far_layer, dst, land_pitch, back_pitch,
                    far_pitch, dst_pitch, rows, zoom, x, x >> 1, x / 3);
         land += src_rows * land_pitch;
@@ -220,7 +220,7 @@ void sub_117290(int x, int y, int zoom)
         rows = 168 - rows;
     } else {
         near_rows = 200 - y / 9;
-        near_out = (near_rows << 16) / dat_33706a.field_1b1e;
+        near_out = (near_rows << 16) / dat_33706a.zoom;
         sub_142cf0(land, back, far_layer, dst, land_pitch, back_pitch,
                    far_pitch, dst_pitch, near_out, zoom, x, x >> 1, x / 3);
         land += near_rows * land_pitch;
@@ -326,9 +326,9 @@ void sub_117a77(const uint8_t *src, uint8_t *dst, int x, int y, int width,
 {
     int skip;
 
-    x -= dat_33706a.field_1b22;
-    y -= dat_33706a.field_1b26;
-    if (dat_33706a.field_1b1e == 0x10000) {
+    x -= dat_33706a.view_x;
+    y -= dat_33706a.view_y;
+    if (dat_33706a.zoom == 0x10000) {
         if (x > 0 && x + width < 320 && y > 0 && y + height < 168) {
             sub_147572(src, dst + x + y * 320, width, height);
         } else if (x + width > 0 && x < 320 && y + height > 0 && y < 168) {
@@ -351,32 +351,32 @@ void sub_117a77(const uint8_t *src, uint8_t *dst, int x, int y, int width,
             sub_147572(src, dst + x + y * 320, width, height);
         }
     } else {
-        x = (x << 16) / dat_33706a.field_1b1e;
-        y = (y << 16) / dat_33706a.field_1b1e;
-        width = (width << 16) / dat_33706a.field_1b1e;
-        height = (height << 16) / dat_33706a.field_1b1e;
+        x = (x << 16) / dat_33706a.zoom;
+        y = (y << 16) / dat_33706a.zoom;
+        width = (width << 16) / dat_33706a.zoom;
+        height = (height << 16) / dat_33706a.zoom;
         if (x > 0 && x + width < 320 && y > 0 && y + height < 168) {
             sub_1475a1(src, dst + x + y * 320, width, height,
-                       dat_33706a.field_1b1e);
+                       dat_33706a.zoom);
         } else if (x + width > 0 && x < 320 && y + height > 0 && y < 168) {
             if (x + width > 320)
                 width -= x + width - 320;
             if (y + height > 168)
                 height -= y + height - 168;
             if (x < 0) {
-                skip = -(x * dat_33706a.field_1b1e >> 16);
+                skip = -(x * dat_33706a.zoom >> 16);
                 width += x;
                 src += skip;
                 x = 0;
             }
             if (y < 0) {
-                skip = -(y * dat_33706a.field_1b1e >> 16);
+                skip = -(y * dat_33706a.zoom >> 16);
                 src += skip * 320;
                 height += y;
                 y = 0;
             }
             sub_1475a1(src, dst + x + y * 320, width, height,
-                       dat_33706a.field_1b1e);
+                       dat_33706a.zoom);
         }
     }
 }
@@ -387,97 +387,97 @@ void sub_117cb7(void)
 {
     int x, y, mid_x, mid_y, right, bottom;
 
-    if (dat_33706a.field_1b1e < 1)
-        dat_33706a.field_1b1e = 1;
-    if (dat_33706a.field_1b1e > 0x20000)
-        dat_33706a.field_1b1e = 0x20000;
-    x = dat_33706a.field_1b32 / 4 + dat_33706a.field_196e / 512;
-    y = dat_33706a.field_1b36 / 4 + dat_33706a.field_196a / 512;
+    if (dat_33706a.zoom < 1)
+        dat_33706a.zoom = 1;
+    if (dat_33706a.zoom > 0x20000)
+        dat_33706a.zoom = 0x20000;
+    x = dat_33706a.view_qx / 4 + dat_33706a.shake_dx / 512;
+    y = dat_33706a.view_qy / 4 + dat_33706a.shake_dy / 512;
     mid_x = x + 160;
     mid_y = y + 84;
-    x = mid_x - (dat_33706a.field_1b1e * 160 >> 16);
-    y = mid_y - (dat_33706a.field_1b1e * 84 >> 16);
+    x = mid_x - (dat_33706a.zoom * 160 >> 16);
+    y = mid_y - (dat_33706a.zoom * 84 >> 16);
     if (x < 0)
         x = 0;
     if (y < 0)
         y = 0;
-    right = x + (dat_33706a.field_1b1e * 320 >> 16);
-    bottom = y + (dat_33706a.field_1b1e * 168 >> 16);
+    right = x + (dat_33706a.zoom * 320 >> 16);
+    bottom = y + (dat_33706a.zoom * 168 >> 16);
     if (right > 959)
-        x = 958 - (dat_33706a.field_1b1e * 320 >> 16);
+        x = 958 - (dat_33706a.zoom * 320 >> 16);
     if (bottom > 399)
-        y = 398 - (dat_33706a.field_1b1e * 168 >> 16);
-    dat_33706a.field_1b22 = x;
-    dat_33706a.field_1b26 = y;
+        y = 398 - (dat_33706a.zoom * 168 >> 16);
+    dat_33706a.view_x = x;
+    dat_33706a.view_y = y;
 }
 
 /* 0x117de8: draws the view. */
 void sub_117de8(void)
 {
-    if (dat_33706a.field_1b1e == 0x10000)
-        sub_116d51(dat_33706a.field_1b22, dat_33706a.field_1b26);
+    if (dat_33706a.zoom == 0x10000)
+        sub_116d51(dat_33706a.view_x, dat_33706a.view_y);
     else
-        sub_117290(dat_33706a.field_1b22, dat_33706a.field_1b26,
-                   dat_33706a.field_1b1e);
+        sub_117290(dat_33706a.view_x, dat_33706a.view_y,
+                   dat_33706a.zoom);
 }
 
 /* 0x117e20: moves the view's target with the mouse and the view towards it, by
- * a fraction that field_1b3a chooses. `shift` is not set for other values of
- * it, in the original too. */
+ * a fraction that view_follow_mode chooses. `shift` is not set for other values
+ * of it, in the original too. */
 void sub_117e20(void)
 {
     int shift;
 
     if (dat_16dcc3 != 0) {
-        if (dat_33706a.field_18d6 != 0)
+        if (dat_33706a.round_running != 0)
             return;
-        dat_33706a.field_1b2a = 0x500;
-        dat_33706a.field_1b2e = 0x3a0;
+        dat_33706a.view_target_qx = 0x500;
+        dat_33706a.view_target_qy = 0x3a0;
     } else {
-        if (dat_33706a.field_1b3a == 0 && dat_33706a.field_18de == 0
+        if (dat_33706a.view_follow_mode == 0 && dat_33706a.choosing_point == 0
             && dat_16dd43 == 0) {
-            dat_33706a.field_1b2a += (dat_3354f4 - dat_335504) * 8;
-            dat_33706a.field_1b2e += (dat_3354f0 - dat_335508) * 8;
+            dat_33706a.view_target_qx += (dat_3354f4 - dat_335504) * 8;
+            dat_33706a.view_target_qy += (dat_3354f0 - dat_335508) * 8;
         }
-        if (abs(dat_33706a.field_1b32 - dat_33706a.field_1b2a)
-            + abs(dat_33706a.field_1b36 - dat_33706a.field_1b2e) < 32)
-            dat_33706a.field_1b3a = 0;
-        if (dat_33706a.field_1b2a >= 0xa00)
-            dat_33706a.field_1b2a = 0xa00;
-        if (dat_33706a.field_1b2a < 0)
-            dat_33706a.field_1b2a = 0;
-        if (dat_33706a.field_1b2e >= 0x3a0)
-            dat_33706a.field_1b2e = 0x3a0;
-        if (dat_33706a.field_1b2e < 0)
-            dat_33706a.field_1b2e = 0;
+        if (abs(dat_33706a.view_qx - dat_33706a.view_target_qx)
+            + abs(dat_33706a.view_qy - dat_33706a.view_target_qy) < 32)
+            dat_33706a.view_follow_mode = 0;
+        if (dat_33706a.view_target_qx >= 0xa00)
+            dat_33706a.view_target_qx = 0xa00;
+        if (dat_33706a.view_target_qx < 0)
+            dat_33706a.view_target_qx = 0;
+        if (dat_33706a.view_target_qy >= 0x3a0)
+            dat_33706a.view_target_qy = 0x3a0;
+        if (dat_33706a.view_target_qy < 0)
+            dat_33706a.view_target_qy = 0;
     }
-    if (dat_33706a.field_1b3a == 0)
+    if (dat_33706a.view_follow_mode == 0)
         shift = 3;
-    if (dat_33706a.field_1b3a == 1)
+    if (dat_33706a.view_follow_mode == 1)
         shift = 2;
-    if (dat_33706a.field_1b3a == 2)
+    if (dat_33706a.view_follow_mode == 2)
         shift = 6;
-    if (dat_33706a.field_1b3a == 3)
+    if (dat_33706a.view_follow_mode == 3)
         shift = 4;
-    dat_33706a.field_1b32 += (dat_33706a.field_1b2a - dat_33706a.field_1b32) >> shift;
-    dat_33706a.field_1b36 += (dat_33706a.field_1b2e - dat_33706a.field_1b36) >> shift;
+    dat_33706a.view_qx += (dat_33706a.view_target_qx - dat_33706a.view_qx) >> shift;
+    dat_33706a.view_qy += (dat_33706a.view_target_qy - dat_33706a.view_qy) >> shift;
 }
 
-/* 0x117f9d: the screen shake: field_1966 is its size, field_1972 its phase,
- * field_196e and field_196a the offsets of the view (inferred). */
+/* 0x117f9d: the screen shake: shake_size is its size, shake_phase its phase,
+ * shake_dx and shake_dy the offsets of the view (inferred). */
 void sub_117f9d(void)
 {
-    if (dat_33706a.field_1966 == 0)
+    if (dat_33706a.shake_size == 0)
         return;
-    dat_33706a.field_1972 = (dat_33706a.field_1972 + 32) & 255;
-    dat_33706a.field_196a =
-        dat_1658af[dat_33706a.field_1972] * dat_33706a.field_1966 / 0x10000;
-    dat_33706a.field_196e = dat_1658af[(dat_33706a.field_1972 + 80) & 255]
-                            * (dat_33706a.field_1966 / 2) / 0x10000;
-    if (dat_33706a.field_1972 == 0) {
-        dat_33706a.field_1966 = dat_33706a.field_1966 * 160 / 256;
-        if (dat_33706a.field_1966 < 128)
-            dat_33706a.field_1966 = 0;
+    dat_33706a.shake_phase = (dat_33706a.shake_phase + 32) & 255;
+    dat_33706a.shake_dy =
+        dat_1658af[dat_33706a.shake_phase] * dat_33706a.shake_size / 0x10000;
+    dat_33706a.shake_dx = dat_1658af[(dat_33706a.shake_phase + 80) & 255]
+                            * (dat_33706a.shake_size / 2) / 0x10000;
+    if (dat_33706a.shake_phase == 0) {
+        dat_33706a.shake_size = dat_33706a.shake_size * 160 / 256;
+        if (dat_33706a.shake_size < 128)
+            dat_33706a.shake_size = 0;
     }
 }
 
@@ -569,29 +569,29 @@ void sub_1181f6(const uint8_t *src, uint8_t *dst, int width, int height,
 /* 0x11825b: clears a group of the state's fields and three globals beside it. */
 void sub_11825b(void)
 {
-    dat_33706a.field_1ac2 = 0;
-    dat_33706a.field_1ab2 = 0;
-    dat_33706a.field_1ab6 = 0;
-    dat_33706a.field_1aa2 = 0;
-    dat_33706a.field_1aa6 = -1;
-    dat_33706a.field_1aae = 0;
-    dat_33706a.field_1aaa = 0;
-    dat_33706a.field_1aca = 0;
-    dat_33706a.field_1ace = 0;
-    dat_33706a.field_1ac6 = 0;
-    dat_33706a.field_1aba = 0;
-    dat_33706a.field_1ad2 = 0;
+    dat_33706a.worm_left_landscape = 0;
+    dat_33706a.hurt_self = 0;
+    dat_33706a.hurt_own_team = 0;
+    dat_33706a.long_shot_hit = 0;
+    dat_33706a.long_shot_wait = -1;
+    dat_33706a.first_worm_out = 0;
+    dat_33706a.full_damage_hit = 0;
+    dat_33706a.near_miss_own = 0;
+    dat_33706a.near_miss_other = 0;
+    dat_33706a.hurt_enemy = 0;
+    dat_33706a.nearby_cry_ticks = 0;
+    dat_33706a.revenge_hit = 0;
     dat_17222c = 0;
     dat_172230 = 0;
     dat_172234 = -1;
-    dat_33706a.field_1ad6 = 0;
+    dat_33706a.same_victim_again = 0;
 }
 
-/* 0x1182c7: sets the current worm's field_30 to -1 if it is 0. */
+/* 0x1182c7: sets the current worm's facing to -1 if it is 0. */
 void sub_1182c7(void)
 {
-    if (dat_33706a.field_04d8[dat_33706a.field_1876].field_30 == 0)
-        dat_33706a.field_04d8[dat_33706a.field_1876].field_30 = -1;
+    if (dat_33706a.worms[dat_33706a.current_worm].facing == 0)
+        dat_33706a.worms[dat_33706a.current_worm].facing = -1;
 }
 
 /* 0x1182e5: if dat_16f6c0 is set, sets dat_16f6c8 to 2, which 0x12acc2 acts
@@ -599,7 +599,7 @@ void sub_1182c7(void)
 void sub_1182e5(void)
 {
     if (dat_16f6c0 != 0) {
-        dat_33706a.field_1b12 = 50;
+        dat_33706a.settle_ticks = 50;
         dat_16f6c8 = 2;
         dat_16f6c4 = dat_16f6bc;
         dat_16f6bc = 0;
@@ -625,7 +625,7 @@ int sub_118357(int worm)
 {
     int x;
 
-    x = dat_33706a.field_04d8[worm].field_18 / 512 - dat_33706a.field_1b32 / 4;
+    x = dat_33706a.worms[worm].x / 512 - dat_33706a.view_qx / 4;
     if (x < 0)
         x = 0;
     if (x > 320)
