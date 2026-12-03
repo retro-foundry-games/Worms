@@ -37,7 +37,7 @@ grade is for the boundary ahead of the file.
 | `computer_player.c` | 0x1354cc-0x13974d (object from 0x135490) | `-ox` | proven different, at 0x135490 | initial values of automatic arrays at 0x135490-0x1354cc |
 | `sound.c` | 0x13976f-0x13b968 (object from 0x13974d) | `-ox -bt=dos` | proven different, at 0x13974d | the 34 bytes at 0x13974d are the initial value of 0x13b326's automatic `char[34]`, which start its object; 0x1362ab and 0x139997 keep equal 7-byte exits |
 | `cd_audio.cpp` | 0x13b968-0x13c46d | `-ox`, C++ | proven different, after 0x13b7f1 and by 0x13bc7d; put at 0x13b968 | 0x13a2e1 and 0x13bc7d keep fall-through exits with 6 bytes in common; C++. Weak for 0x13b968: it uses 0x37bc70-0x37bd90, the `_BSS` that 0x13ba92-0x13bc7d use |
-| (hand-written) | 0x13c46d-0x13c675 | | | the mixers and their marks, not compiled C |
+| `sound_mixers.S` | 0x13c470-0x13c675 | | | the mixers and their marks: hand-written assembly, not compiled C |
 | `network.c` | 0x13c675-0x13fd79 | `-ox` | proven different, after 0x13bc7d | 0x13bc7d and 0x13cc00 keep exits with 6 bytes in common; a `CONST` byte of padding at 0x161a87; 0x13cd6d's table at 1 modulo 4, as 0x13c675 |
 | `challenge.c` | 0x13fd79-0x1402c9 | `-ox` | proven different, after 0x13f8b9 and by 0x13fda5; put at 0x13fd79 | 0x13de64 and 0x13fda5 keep exits with 6 bytes in common, 0x13cc00 and 0x14013c 7 (joined, 0x14013c is lost); a `CONST` byte of padding at 0x161fff. Weak for 0x13fd79: 0x13fcba and 0x13fd6a use the network object's data |
 
@@ -609,8 +609,9 @@ are C. 0x13976f-0x139915 matches whole either way.
 Behind it: two zeros, then 0x13c470 and 0x13c672, each `pushfd; popfd; ret`,
 around the two mixers 0x13c473 and 0x13c586 (hand-written, above). 0x13b7f1
 locks from the first to the second, so they are the mixers' start and end
-marks; all of it is left out, and 0x13c46d-0x13c473 is in `bytematch.py`'s
-`DATA`.
+marks. They are `reconstruct/src/sound_mixers.S`, GNU as linked at 0x13c470;
+the judge counts the marks as routines of 3 bytes, 0x13c672 split off
+0x13c586 (`UNLISTED`) and 0x13c470 added in `spans()`.
 
 ## The unit from 0x13c675
 
@@ -747,8 +748,7 @@ each was checked against its disassembly.
 | 0x13c473, 0x13c586 | the mixers, hand-written: `pushfd; pushad`, and they write into their own instructions |
 
 Beside them, 0x13c470 and 0x13c672 are `pushfd; popfd; ret`, the mixers' start
-and end marks: the first is in `bytematch.py`'s `DATA`, the second counts as
-0x13c586's.
+and end marks (`snd_mixer_code_start`, `snd_mixer_code_end`).
 
 The routines that save the flags around a `cli`, wait on the DSP or rotate a
 byte (0x1161e6; 0x13a0d5, 0x13a138, 0x13a207, 0x13a500, 0x13a594, 0x13aa9a,

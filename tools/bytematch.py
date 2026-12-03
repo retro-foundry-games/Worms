@@ -69,7 +69,7 @@ UNLISTED = (0x110e85, 0x111ea0, 0x113d25, 0x115477, 0x115502, 0x115591, 0x115a95
             0x13a591, 0x13a900, 0x13b13f, 0x13b1b7, 0x13b326, 0x13b94f,
             0x13c237, 0x13c23d, 0x13c28d, 0x13c370,
             0x13c770, 0x13d062, 0x13d526,
-            0x110356, 0x14a28a)
+            0x110356, 0x14a28a, 0x13c672)
 
 # Data in the code object, {address: bytes}: no part of the routine it follows.
 DATA = {0x1203b1: 0x120417 - 0x1203b1,      # initial values of automatic arrays
@@ -169,6 +169,7 @@ def spans():
         before = max((a for a in found if a <= table), default=None)
         if before is not None and before + found[before] >= table + 4 * entries:
             found[before] = table - before
+    found[0x13c470] = 3                # the mixers' start mark, in no code map routine
     for data, length in DATA.items():
         before = max(a for a in found if a <= data)
         if before + found[before] >= data + length:

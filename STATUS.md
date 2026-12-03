@@ -4,12 +4,12 @@
 
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
-| Game functions in total (runtime library excluded) | **836** | 237,077 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **830** | 231,404 | 99.3% | 97.6% |
+| Game functions in total (runtime library excluded) | **838** | 237,080 | 100.0% | 100.0% |
+| Byte-matched (identical to the original) | **834** | 231,921 | 99.5% | 97.8% |
 | Bytes agree, some references unchecked | **1** | 1,505 | 0.1% | 0.6% |
 | Same shape, only registers, copies and spills differ | **3** | 3,654 | 0.4% | 1.5% |
 | Reconstructed, not matched | **0** | 0 | 0.0% | 0.0% |
-| Not reconstructed yet | **2** | 514 | 0.2% | 0.2% |
+| Not reconstructed yet | **0** | 0 | 0.0% | 0.0% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
 - No reconstructed C is part of either machine: the game runs on its original code. No reconstructed function has been run against the original.
@@ -85,7 +85,9 @@ runtime library are 12 more routines of hand-written assembly (inferred), in
 `reconstruct/src/gfx.S`: all 12 are byte-identical and are counted as matches,
 **as assembly source, not C**: the source dictates the bytes, the routines'
 meaning is not documented yet, and three instructions are written as bytes. The
-table counts the two mixers as not reconstructed. What does not match was reconstructed
+table counts every game function as reconstructed: the two sound mixers and
+their two marks are in `reconstruct/src/sound_mixers.S`, likewise as assembly
+source. What does not match was reconstructed
 from the disassembly, so its behaviour is a reading. 0x112a53 matched with a
 wrong prototype.
 
