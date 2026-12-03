@@ -125,7 +125,7 @@ typedef struct {
     int32_t settle_count;
     int32_t content;                    /* 0 to 23: its place in the tables of
                                            what it holds */
-    int32_t under_offset;               /* where in dat_2addb0 the picture under
+    int32_t under_offset;               /* where in landscape_pixels the picture under
                                            it was saved from; 0: not drawn there */
     int32_t drop_delay;
     int32_t parachute_ticks;
@@ -392,7 +392,7 @@ STATIC_ASSERT(state_1b4a, offsetof(state_t, acted_this_turn) == 0x1b4a);
 STATIC_ASSERT(state_size, sizeof(state_t) == 0x1b4e);
 
 /* 18 bytes; 1024 at 0x1d0f50 (0x11041d clears them): particles. 0x12e692 and
- * 0x13020c take them in eight sets of 128, one for each of dat_1fd090. */
+ * 0x13020c take them in eight sets of 128, one for each of weapon_particle_sets. */
 typedef struct {
     int32_t x, y;                       /* in 1/512 pixel; 0 as x: not in use */
     int32_t speed_x, speed_y;
@@ -407,16 +407,16 @@ typedef struct {
     int32_t x, y;                       /* in 1/512 pixel; 0 as x: not in use */
     int32_t speed_x, speed_y;
     int32_t age;                        /* inferred: 0x12f760 ends one at 128 */
-    int32_t serial;                     /* dat_172258 when it was made */
+    int32_t serial;                     /* weapon_flame_serial when it was made */
 } debris_t;
 STATIC_ASSERT(debris_t_size, sizeof(debris_t) == 0x18);
 
 #pragma pack()
 /* The live game state, and the copy kept for the replay (use inferred). */
 /* 0x33551c */
-extern state_t dat_33551c;
+extern state_t game_replay_start;
 /* 0x33706a */
-extern state_t dat_33706a;
+extern state_t game_state;
 
 /* One per team; the meaning is inferred. */
 typedef struct {
@@ -429,83 +429,83 @@ STATIC_ASSERT(team_tally_t_size, sizeof(team_tally_t) == 0x0c);
 /* Globals more than one unit uses. */
 
 /* 0x16dcc3 */
-extern int32_t dat_16dcc3;
+extern int32_t menu_overlay_open;
 /* 0x16dccb */
-extern int32_t dat_16dccb;
+extern int32_t match_preview_ticks;
 /* 0x16dcef: one per team, inferred */
-extern int32_t dat_16dcef[4];
+extern int32_t match_team_energies[4];
 /* 0x16dcff */
-extern team_tally_t dat_16dcff[4];
+extern team_tally_t match_team_tallies[4];
 /* 0x16df3a: the 16 worm names, 16 bytes each, indexed flat (0x1119dd holds a
    name's offset apart from the array). */
-extern uint8_t dat_16df3a[16 * 16];
+extern uint8_t worm_names[16 * 16];
 /* 0x17278c */
-extern int32_t dat_17278c;
+extern int32_t demo_running;
 /* 0x175390 */
-extern uint8_t dat_175390[];
+extern uint8_t panel_energy_bars[];
 /* 0x23f1b0 */
-extern uint8_t dat_23f1b0[];
+extern uint8_t panel_bar_sheet[];
 /* 0x25b2f0: 200 lines of 320 pixels, which 0x11017c clears whole. */
-extern uint8_t dat_25b2f0[64000];
+extern uint8_t gfx_screen_buffer[64000];
 /* 0x2ac1f0 */
-extern uint8_t dat_2ac1f0[];
+extern uint8_t gfx_team_fonts[];
 /* 0x3354d0 */
-extern int32_t dat_3354d0;
+extern int32_t landscape_theme;
 /* 0x335510 */
-extern int32_t dat_335510;
+extern int32_t gfx_planar_mode;
 
 /* 0x1642f9, 0x164322, 0x16434b: three lines of 41 characters, the prompt for a
  * landscape's code, the line showing the code of one generated and a third;
  * the code is at column 26 of each. */
-extern char dat_1642f9[41], dat_164322[41], dat_16434b[41];
+extern char landscape_code_prompt_line[41], landscape_code_shown_line[41], landscape_code_saved_line[41];
 /* 0x164374: weapon text lines */
-extern char dat_164374[25][41];
+extern char panel_weapon_lines[25][41];
 /* 0x16dcd3 */
-extern int32_t dat_16dcd3;
+extern int32_t match_team_count;
 /* 0x16f37c */
-extern int32_t dat_16f37c;
+extern int32_t view_bars_last_tick;
 /* 0x16f3a4 */
-extern int32_t dat_16f3a4;
+extern int32_t landscape_failed;
 /* 0x3354e4 */
-extern int32_t dat_3354e4;
+extern int32_t msg_state;
 /* 0x3354fc */
-extern int32_t dat_3354fc;
+extern int32_t msg_time_left;
 /* 0x33550c */
-extern int32_t dat_33550c;
+extern int32_t msg_scroll;
 
 /* 0x16dd2f */
-extern int32_t dat_16dd2f;
+extern int32_t landscape_seed;
 /* 0x16dd37 */
-extern int32_t dat_16dd37;
+extern int32_t landscape_code_666_flag;
 /* 0x16f390 */
-extern int32_t dat_16f390;
+extern int32_t game_paused;
 /* 0x16f3a8 */
-extern int32_t dat_16f3a8;
+extern int32_t landscape_forced_theme;
 /* 0x1719cc */
-extern int32_t dat_1719cc;
+extern int32_t opt_music_volume;
 /* 0x201db0: 320-wide graphics */
-extern uint8_t dat_201db0[784][320];
+extern uint8_t gfx_sprite_sheet[784][320];
 /* 0x26edf0: the same with every 16 pixels mirrored. */
-extern uint8_t dat_26edf0[784][320];
+extern uint8_t gfx_sprite_sheet_mirrored[784][320];
 
 /* 0x16dd73 */
-extern int32_t dat_16dd73;
+extern int32_t game_cheat_on;
 /* 0x16dd33 */
-extern int32_t dat_16dd33;
+extern int32_t landscape_regen_pending;
 /* 0x16dd3f */
-extern int32_t dat_16dd3f;
+extern int32_t menu_pointer_frozen;
 /* 0x16dd6b */
-extern int32_t dat_16dd6b;
+extern int32_t landscape_generating;
 /* 0x16dd4b */
-extern int32_t dat_16dd4b;
+extern int32_t panel_y;
 /* 0x16dda7 */
-extern int32_t dat_16dda7;
+extern int32_t msg_weapon_line_wait;
 /* 0x17206b */
-extern int32_t dat_17206b;
+extern int32_t match_round_time_left;
 /* 0x3354bc */
-extern char dat_3354bc[];
+extern char landscape_last_code[];
 /* 0x3354dc */
-extern int32_t dat_3354dc;
+extern int32_t input_mouse_right;
 
 /* An entry of the weapon panel, two pages of 12 at 0x16f3b4. The names are
    inferred. */
@@ -518,608 +518,608 @@ typedef struct {
 } panel_entry_t;
 STATIC_ASSERT(panel_entry_t_size, sizeof(panel_entry_t) == 0x14);
 /* 0x16f3b4 */
-extern panel_entry_t dat_16f3b4[];
+extern panel_entry_t panel_entries[];
 
 /* 0x16dcdb */
-extern int32_t dat_16dcdb;
+extern int32_t view_demo_sign_hidden;
 /* 0x16dd43: the weapon panel is open, inferred */
-extern int32_t dat_16dd43;
+extern int32_t panel_open;
 /* 0x16dd47: the panel's slide speed, inferred */
-extern int32_t dat_16dd47;
+extern int32_t panel_slide_speed;
 /* 0x16dd4f */
-extern int32_t dat_16dd4f;
+extern int32_t panel_page;
 /* 0x16dd63 */
-extern int32_t dat_16dd63;
+extern int32_t panel_chosen_column;
 /* 0x1719dc: 0x1103a0 plays no film while this is 0. The first of the three
- * switches of 0x122a31; the others are dat_335510 and dat_171bac. */
-extern int32_t dat_1719dc;
+ * switches of 0x122a31; the others are gfx_planar_mode and opt_zoom_between_turns. */
+extern int32_t opt_full_motion_video;
 /* 0x16f6fc */
-extern int32_t dat_16f6fc;
+extern int32_t challenge_mode;
 /* 0x3354b8 */
-extern int32_t dat_3354b8;
+extern int32_t panel_open_wait;
 /* 0x3354d8 */
-extern int32_t dat_3354d8;
+extern int32_t view_sprite_count;
 /* 0x3354e0 */
-extern int32_t dat_3354e0;
+extern int32_t input_mouse_left;
 
 /* 0x16dd57: the panel pointer, in quarter pixels, inferred */
-extern int32_t dat_16dd57;
+extern int32_t panel_pointer_qx;
 /* 0x16dd5b */
-extern int32_t dat_16dd5b;
+extern int32_t panel_pointer_qy;
 /* 0x16dd67 */
-extern int32_t dat_16dd67;
+extern int32_t panel_visible;
 /* 0x16ddaf */
-extern int32_t dat_16ddaf;
+extern int32_t screen_loading_shown;
 /* 0x2430b0 */
-extern uint8_t dat_2430b0[];
+extern uint8_t panel_power_bar_picture[];
 /* 0x3350b0 */
-extern uint8_t dat_3350b0[];
+extern uint8_t pal_base[];
 /* 0x3354f0 */
-extern int32_t dat_3354f0;
+extern int32_t input_mouse_y;
 /* 0x3354f4 */
-extern int32_t dat_3354f4;
+extern int32_t input_mouse_x;
 /* 0x335504 */
-extern int32_t dat_335504;
+extern int32_t input_mouse_prev_x;
 /* 0x335508 */
-extern int32_t dat_335508;
+extern int32_t input_mouse_prev_y;
 /* 0x335514 */
-extern int32_t dat_335514;
+extern int32_t gfx_page_offset;
 
 /* 0x1c5150: the message strip, 40 lines of 320 pixels filled whole. A message
  * is drawn into its second half, from line 20, and shown from two lines for
- * every 512 of dat_33550c on. */
-extern uint8_t dat_1c5150[12800];
+ * every 512 of msg_scroll on. */
+extern uint8_t msg_strip[12800];
 /* 0x1c8350: each worm's name and energy, drawn three worms to every 12 lines
  * of 320 pixels. */
-extern uint8_t dat_1c8350[];
+extern uint8_t view_worm_labels[];
 
 /* 0x16dcb3 */
-extern int32_t dat_16dcb3;
+extern int32_t view_top_bar_slide;
 /* 0x16dcbb */
-extern int32_t dat_16dcbb;
+extern int32_t match_round_setup_pending;
 /* 0x16dcbf */
-extern int32_t dat_16dcbf;
+extern int32_t gfx_video_mode_set;
 /* 0x16f628: the CD's path from the environment */
-extern char *dat_16f628;
+extern char *cd_path;
 /* 0x1719c0 */
-extern int32_t dat_1719c0;
+extern int32_t opt_turn_seconds;
 /* 0x1727f8 */
-extern int32_t dat_1727f8;
+extern int32_t net_game;
 /* 0x1727fc: set when NETINFO has a serial port's setting (0x13df69). */
-extern int32_t dat_1727fc;
+extern int32_t net_serial;
 
 /* 0x122f40: whether the file can be opened for reading. */
-int sub_122f40(const char *name);
+int file_exists(const char *name);
 
 /* 0x16f698, 0x16f69c: added to the row of the layer behind the landscape and
    of the one behind that (use of the layers inferred). */
-extern int32_t dat_16f698, dat_16f69c;
+extern int32_t view_back_row, view_far_row;
 /* 0x243fb0: the water's frames (view.c). */
-extern uint8_t dat_243fb0[];
+extern uint8_t view_water_frames[];
 /* 0x2addb0: the landscape, 960 wide. */
-extern uint8_t dat_2addb0[];
+extern uint8_t landscape_pixels[];
 /* 0x30c8b0, 0x320cb0: the two layers behind it, 324 wide. */
-extern uint8_t dat_30c8b0[], dat_320cb0[];
+extern uint8_t landscape_near_layer[], landscape_far_layer[];
 
 /* 0x16f6c8: what 0x12acc2 is to do, inferred */
-extern int32_t dat_16f6c8;
+extern int32_t replay_state;
 
 /* 0x16419e, 0x1641c7: messages */
-extern char dat_16419e[], dat_1641c7[];
+extern char msg_ex_worm[], msg_team_no_more[];
 /* 0x16f6b4, 0x16f6b8 */
-extern int32_t dat_16f6b4, dat_16f6b8;
+extern int32_t match_end_sound_wait, match_decided;
 /* 0x172250 */
-extern int32_t dat_172250;
+extern int32_t view_hold_ticks;
 
 /* 0x16dcc7, 0x16dcdf, 0x16dd6f */
-extern int32_t dat_16dcc7, dat_16dcdf, dat_16dd6f;
+extern int32_t game_action_replay_on, panel_hover_refresh_ticks, landscape_undo_on;
 /* 0x16f6b0-0x16f6cc */
-extern int32_t dat_16f6b0, dat_16f6bc, dat_16f6c0, dat_16f6c4, dat_16f6cc;
+extern int32_t match_last_team, replay_worms_out, replay_recorded, replay_worms_out_goal, ai_owns_turn;
 /* 0x171b68, 0x171b6c, 0x171b70 */
-extern int32_t dat_171b68, dat_171b6c, dat_171b70;
+extern int32_t opt_teleport_delay, opt_airstrike_delay, opt_homing_delay;
 /* 0x171b7c, 0x171b80, 0x171b8c: more of the second page of the options. */
-extern int32_t dat_171b7c, dat_171b80, dat_171b8c;
+extern int32_t opt_worm_select, opt_worm_retreat, opt_fall_damage;
 /* 0x335518 */
-extern int32_t dat_335518;
+extern int32_t cd_track_ticks_left;
 
 /* 0x196350: the cell map, one cell to 2x2 pixels of the landscape. */
-extern uint16_t dat_196350[][480];
+extern uint16_t landscape_cells[][480];
 
 /* 0x16f6d0 */
-extern int32_t dat_16f6d0;
+extern int32_t worm_fired;
 
 /* Functions more than one unit uses. */
 
 /* 0x110456 */
-void sub_110456(void);
+void weapon_clear_strong_bonuses(void);
 /* 0x111245 */
-void sub_111245(int c, uint8_t *dst, const uint8_t *font);
+void gfx_draw_small_glyph(int c, uint8_t *dst, const uint8_t *font);
 /* 0x11162c */
-void sub_11162c(int y);
+void view_draw_team_names(int y);
 /* 0x112282 */
-void sub_112282(void);
+void match_total_team_energy(void);
 /* 0x1123b8 */
-void sub_1123b8(uint8_t *dst, int pitch);
+void view_update_energy_bars(uint8_t *dst, int pitch);
 /* 0x1126f3 */
-void sub_1126f3(void);
+void view_slide_energy_strip(void);
 /* 0x112857 */
-void sub_112857(void);
+void view_draw_bottom_panel(void);
 /* 0x112904 */
-void sub_112904(void);
-/* 0x1129b6: it reads no argument, but 0x122bda and 0x122fd2 pass dat_335510,
+void view_reset_power_wind_bars(void);
+/* 0x1129b6: it reads no argument, but 0x122bda and 0x122fd2 pass gfx_planar_mode,
  * so it has no prototype here. */
-void sub_1129b6();
+void gfx_present_buffer_set_mode();
 /* 0x112a53 */
-void sub_112a53(char *text, int weapon);
+void panel_write_weapon_stock(char *text, int weapon);
 /* 0x116a7f */
-void sub_116a7f(int mode);
+void gfx_set_bios_mode(int mode);
 /* 0x118117 */
-void sub_118117(const uint8_t *src, uint8_t *dst, int x, int y, int width,
+void gfx_blit_masked_clipped(const uint8_t *src, uint8_t *dst, int x, int y, int width,
                 int height, int src_pitch, int dst_pitch);
 /* 0x11a21b */
-void sub_11a21b(char *text);
+void weapon_line_write_stock(char *text);
 /* 0x13d102 */
-void sub_13d102(void);
+void input_tick_save(void);
 /* 0x13d13e */
-void sub_13d13e(void);
+void input_tick_restore(void);
 /* 0x111915 */
-void sub_111915(const char *text, uint8_t *dst);
+void msg_render_line(const char *text, uint8_t *dst);
 /* 0x11147f */
-void sub_11147f(void);
+void worm_draw_name_labels(void);
 /* 0x11158f */
-void sub_11158f(void);
+void view_render_team_names(void);
 /* 0x111c5c */
-void sub_111c5c(void);
+void msg_tick(void);
 /* 0x11267e */
-void sub_11267e(void);
+void gfx_mirror_sprite_sheet(void);
 /* 0x112e3c */
-void sub_112e3c(int seed);
+void match_setup_round(int seed);
 /* 0x113137 */
-void sub_113137(void);
+void landscape_make_random_code(void);
 /* 0x11319f */
-void sub_11319f(void);
+void landscape_blank_shown_code(void);
 /* 0x1131b2 */
-void sub_1131b2(char *name);
+void landscape_find_custom_picture(char *name);
 /* 0x1169c7 */
-void sub_1169c7(void);
+void input_mouse_init(void);
 /* 0x11870d */
-void sub_11870d(void);
+void turn_reset_state(void);
 /* 0x128021 */
-int sub_128021(int low, int high);
+int random_range(int low, int high);
 /* 0x110010 */
-void sub_110010(int from, int to);
+void cd_fade_volume(int from, int to);
 /* 0x110fe9 */
-void sub_110fe9(void);
+void worm_arrow_reset(void);
 /* 0x113f98 */
-void sub_113f98(void);
+void landscape_try_codes(void);
 /* 0x128055 */
-int sub_128055(const char *text);
+int rng_hash_code(const char *text);
 /* 0x147572 */
-void sub_147572(const uint8_t *src, uint8_t *dst, int width, int height);
+void gfx_blit_sprite(const uint8_t *src, uint8_t *dst, int width, int height);
 /* 0x110096 */
-void sub_110096(int track, int level);
+void cd_change_track(int track, int level);
 /* 0x1110f9 */
-void sub_1110f9(void);
+void worm_arrow_draw(void);
 /* 0x1124be */
-void sub_1124be(void);
+void turn_change_wind(void);
 /* 0x114737 */
-void sub_114737(void);
+void panel_toggle(void);
 /* 0x114847 */
-void sub_114847(void);
+void panel_take_entry(void);
 /* 0x114ae1 */
-void sub_114ae1(void);
+void panel_slide(void);
 /* 0x114c65 */
-void sub_114c65(void);
+void panel_track_pointer(void);
 /* 0x114f76 */
-void sub_114f76(int y);
+void view_draw_round_wins(int y);
 /* 0x11115c */
-void sub_11115c(void);
+void view_draw_panel_tab(void);
 /* 0x11118a */
-void sub_11118a(void);
+void view_draw_turn_timer(void);
 /* 0x111dc5 */
-void sub_111dc5(const uint8_t *src, uint8_t *dst);
+void view_draw_power_bar(const uint8_t *src, uint8_t *dst);
 /* 0x111fc8 */
-void sub_111fc8(void);
+void view_draw_energy_bars(void);
 /* 0x1125a1 */
-void sub_1125a1(const uint8_t *src, uint8_t *dst);
+void view_draw_wind_bar(const uint8_t *src, uint8_t *dst);
 /* 0x113c99 */
-void sub_113c99(void);
+void view_draw_pause_sign(void);
 /* 0x113f55 */
-void sub_113f55(void);
+void view_draw_replay_sign(void);
 /* 0x114a32 */
-void sub_114a32(void);
+void panel_draw_icons(void);
 /* 0x114c24 */
-void sub_114c24(void);
+void panel_draw_pointer(void);
 /* 0x1150fc */
-void sub_1150fc(void);
+void view_draw_status_label(void);
 /* 0x1151c1 */
-void sub_1151c1(void);
+void view_draw_blink_sign_32x8(void);
 /* 0x11524c */
-void sub_11524c(void);
+void view_draw_objects(void);
 /* 0x1152d1 */
-void sub_1152d1(void);
+void view_draw_frame(void);
 /* 0x11666b */
-int sub_11666b(const char *name, void *dst);
+int file_load(const char *name, void *dst);
 /* 0x120718 */
-void sub_120718(int arg);
+void pal_fade_wait(int arg);
 /* 0x110477 */
-void sub_110477(void);
+void game_init_state(void);
 /* 0x112d10 */
-void sub_112d10(void);
+void cd_check_disc(void);
 /* 0x113216 */
-void sub_113216(void);
+void landscape_code_key(void);
 /* 0x113934 */
-void sub_113934(void);
+void match_clear_round(void);
 /* 0x11103b */
-void sub_11103b(void);
+void worm_arrow_bounce(void);
 /* 0x113b27 */
-void sub_113b27(void);
+void view_step_power_wind_shown(void);
 /* 0x113b8e */
-void sub_113b8e(void);
+void view_zoom_tick(void);
 /* 0x113daa */
-void sub_113daa(void);
-/* 0x1140ee: the argument, dat_16dd2f at both calls, is not read */
-void sub_1140ee(int seed);
+void game_pause_tick(void);
+/* 0x1140ee: the argument, landscape_seed at both calls, is not read */
+void match_intermission_tick(int seed);
 /* 0x11561e */
-void sub_11561e(void);
+void input_move_pointer(void);
 /* 0x1152a7 */
-void sub_1152a7(void);
+void game_tick_view_and_panel(void);
 /* 0x1155ee */
-void sub_1155ee(void);
+void game_reset_tick_count(void);
 /* 0x1157b1 */
-void sub_1157b1(void);
+void view_follow_moving(void);
 /* 0x117a77 */
-void sub_117a77(const uint8_t *src, uint8_t *dst, int x, int y, int width,
+void view_draw_sprite(const uint8_t *src, uint8_t *dst, int x, int y, int width,
                 int height);
 /* 0x117cb7 */
-void sub_117cb7(void);
+void view_clamp_position(void);
 /* 0x117de8 */
-void sub_117de8(void);
+void view_draw(void);
 /* 0x117e20 */
-void sub_117e20(void);
+void view_follow_target(void);
 /* 0x117f9d */
-void sub_117f9d(void);
+void view_shake_step(void);
 /* 0x118053 */
-void sub_118053(const uint8_t *src, uint8_t *dst);
+void gfx_copy_screen(const uint8_t *src, uint8_t *dst);
 /* 0x118076 */
-void sub_118076(void *sprite, int x, int y, int width, int height);
+void view_queue_sprite(void *sprite, int x, int y, int width, int height);
 /* 0x1180c2 */
-void sub_1180c2(void);
+void view_draw_queued(void);
 /* 0x11825b */
-void sub_11825b(void);
+void turn_clear_event_flags(void);
 /* 0x1182c7 */
-void sub_1182c7(void);
+void worm_default_facing(void);
 /* 0x1182e5 */
-void sub_1182e5(void);
+void turn_replay_end_record(void);
 /* 0x118323 */
-void sub_118323(void);
+void turn_replay_start_record(void);
 /* 0x118357 */
-int sub_118357(int worm);
+int snd_pan_for_worm(int worm);
 /* 0x112a5e */
-void sub_112a5e(void);
+void panel_init_weapon_lines(void);
 /* 0x114817 */
-void sub_114817(void);
+void panel_hide_now(void);
 /* 0x1183b9 */
-int sub_1183b9(int x);
+int snd_pan_at_x(int x);
 /* 0x118413 */
-void sub_118413(void);
+void match_announce_teams_out(void);
 /* 0x11849f */
-void sub_11849f(int worm);
+void worm_take_out(int worm);
 /* 0x11862a */
-void sub_11862a(void);
+void view_aim_at_current_worm(void);
 /* 0x118897 */
-int sub_118897(int team);
+int match_team_alive(int team);
 /* 0x1188e8 */
-void sub_1188e8(void);
+void match_count_teams_left(void);
 /* 0x118975 */
-void sub_118975(void);
+void match_end_round_if_won(void);
 /* 0x118a3e */
-int sub_118a3e(void);
+int turn_next_worm(void);
 /* 0x118ac6 */
-void sub_118ac6(void);
+void turn_advance_worm(void);
 /* 0x16f6a0: one per team. */
-extern int32_t dat_16f6a0[4];
+extern int32_t match_team_loss_flags[4];
 /* 0x111989: queues a message; it does not read its second argument, for which
- * 0x11a30c passes the second half of dat_1c5150. */
-void sub_111989(char *text, uint8_t *unused, int n, int time);
-/* 0x11a30c: calls 0x111989 with these unless dat_17278c is set */
-void sub_11a30c(char *text, int n, int time);
+ * 0x11a30c passes the second half of msg_strip. */
+void msg_enqueue(char *text, uint8_t *unused, int n, int time);
+/* 0x11a30c: calls 0x111989 with these unless demo_running is set */
+void msg_queue(char *text, int n, int time);
 /* 0x129dd7 */
-void sub_129dd7(void);
+void replay_reset_state(void);
 /* 0x13b472: plays a sound */
-void sub_13b472(int sound, int pan, int volume, int worm);
+void snd_play(int sound, int pan, int volume, int worm);
 /* 0x1144c0 */
-void sub_1144c0(void);
+void panel_set_entry5_variant(void);
 /* 0x11451c */
-void sub_11451c(void);
+void panel_set_entry3_variant(void);
 /* 0x114578 */
-void sub_114578(void);
+void panel_set_entry9_variant(void);
 /* 0x118b57 */
-void sub_118b57(void);
+void weapon_refresh_timed_lines(void);
 /* 0x118bed */
-void sub_118bed(void);
+void turn_switch_worm(void);
 /* 0x118e53 */
-void sub_118e53(void);
+void turn_start_next(void);
 /* 0x119182 */
-void sub_119182(void);
+void turn_tick(void);
 /* 0x11941c */
-void sub_11941c(void);
+void turn_tick_countdowns(void);
 /* 0x119612 */
-void sub_119612(void);
+void view_aim_at_current_worm_free(void);
 /* 0x119661 */
-void sub_119661(void);
+void weapon_take_from_stock(void);
 /* 0x11969a */
-void sub_11969a(void);
+void turn_skip_or_surrender(void);
 /* 0x1197ab */
-void sub_1197ab(void);
+void weapon_use_up(void);
 /* 0x1197ed */
-int sub_1197ed(void);
+int rope_launch_blocked(void);
 /* 0x11994a */
-void sub_11994a(void);
+void weapon_fire(void);
 /* 0x11a326 */
-void sub_11a326(const char *text);
+void msg_show(const char *text);
 /* 0x11a349 */
-void sub_11a349(char *text);
+void msg_show_long(char *text);
 /* 0x11a38d */
-void sub_11a38d(int fuse, char *line, int column);
+void weapon_set_fuse(int fuse, char *line, int column);
 /* 0x11a3d5 */
-void sub_11a3d5(int bounce, char *line, char *at);
+void weapon_set_bounce(int bounce, char *line, char *at);
 /* 0x110065 */
-void sub_110065(void);
+void cd_restart_track(void);
 /* 0x1103a0 */
-void sub_1103a0(void);
+void cd_play_next_film(void);
 /* 0x116086 */
-void sub_116086(void);
+void input_mouse_drop_motion(void);
 /* 0x11628d */
-void sub_11628d(void);
+void input_install_timer(void);
 /* 0x11630c */
-void sub_11630c(void);
+void input_remove_timer(void);
 /* 0x11632f */
-void sub_11632f(void);
+void input_flush_keys(void);
 /* 0x11634e */
-uint8_t sub_11634e(void);
+uint8_t input_get_key(void);
 /* 0x116485 */
-void sub_116485(void);
+void input_install_keyboard(void);
 /* 0x1164ee */
-void sub_1164ee(void);
+void input_remove_keyboard(void);
 /* 0x11655b */
-int sub_11655b(const char *name);
+int file_length(const char *name);
 /* 0x116590 */
-int sub_116590(const char *name);
+int file_can_open(const char *name);
 /* 0x116820 */
-void sub_116820(void);
+void input_mouse_require(void);
 /* 0x11686a */
-void sub_11686a(void);
+void input_mouse_poll(void);
 /* 0x11690c */
-void sub_11690c(void);
+void gfx_wait_vretrace(void);
 /* 0x11691b */
-void sub_11691b(void);
+void gfx_set_mode_x(void);
 /* 0x1169a1 */
-void sub_1169a1(void);
+void gfx_flip_page(void);
 /* 0x116cd4 */
-void sub_116cd4(const char *pattern);
+void file_list_matching(const char *pattern);
 /* 0x11fc4a */
-void sub_11fc4a(void);
+void worm_deal_damage(void);
 /* 0x14a2e3 */
-int sub_14a2e3(const char *fmt, ...);
+int rt_printf(const char *fmt, ...);
 /* 0x14a306 */
-void sub_14a306(int status);
+void rt_exit(int status);
 
 /* Declarations more than one translation unit uses. */
 /* 0x16414c: "TIME'S UP!" */
-extern char dat_16414c[];
+extern char msg_times_up[];
 /* 0x164175 */
-extern char dat_164175[];
+extern char msg_get_em[];
 /* 0x16f692 */
-extern int32_t dat_16f692;
+extern int32_t file_list_count;
 /* 0x171cdc */
-extern int32_t dat_171cdc;
+extern int32_t pal_fade_colours;
 /* 0x3354e8 */
-extern int32_t dat_3354e8;
+extern int32_t input_mouse_left_prev;
 /* 0x335500 */
-extern int32_t dat_335500;
+extern int32_t input_mouse_right_prev;
 /* 0x342bd8: the keys by scan code. */
-extern uint8_t dat_342bd8[256];
+extern uint8_t input_keys[256];
 /* 0x342cd8: the keys held, by scan code; the keyboard interrupt 0x116420
    writes them. */
-extern volatile uint8_t dat_342cd8[256];
+extern volatile uint8_t input_keys_held[256];
 /* 0x342dd8: the landscape pictures' names, without their extensions. */
-extern char dat_342dd8[256][8];
+extern char landscape_names[256][8];
 /* 0x3435e4: the tick counter the timer interrupt advances. */
-extern volatile int32_t dat_3435e4;
+extern volatile int32_t input_timer_ticks;
 
 /* Functions of worm.c and later units. */
 
 /* 0x11aa26 */
-void sub_11aa26(void);
+void weapon_keys(void);
 /* 0x11b1ae */
-void sub_11b1ae(int worm);
+void worm_jump_launch(int worm);
 /* 0x11b566 */
-void sub_11b566(int worm, int direction);
+void worm_walk_step(int worm, int direction);
 /* 0x11b6b2 */
-void sub_11b6b2(void);
+void weapon_aim_keys(void);
 /* 0x11b8a1 */
-void sub_11b8a1(void);
+void weapon_dig_stop(void);
 /* 0x11bafe */
-void sub_11bafe(void);
+void weapon_teleport_tick(void);
 /* 0x11bd19 */
-void sub_11bd19(void);
+void weapon_airstrike_tick(void);
 /* 0x11be4d */
-void sub_11be4d(void);
+void weapon_homing_take_target(void);
 /* 0x11beed */
-void sub_11beed(void);
+void worm_cycle_labels(void);
 /* 0x12a374: asks the cell map and the landscape about a worm at (x, y) in
  * pixels, inferred. */
-int sub_12a374(int worm, int x, int y);
+int worm_pixel_solid_for(int worm, int x, int y);
 
 /* 0x11c78b */
-int sub_11c78b(int worm);
+int worm_thrown_hits_worm(int worm);
 /* 0x11c928 */
-void sub_11c928(int worm);
+void worm_end_jump(int worm);
 /* 0x11c95e */
-void sub_11c95e(int worm);
+void worm_land_fire_punch(int worm);
 /* 0x11c982 */
-void sub_11c982(int worm);
+void worm_stop_thrown(int worm);
 /* 0x11c9b8 */
-void sub_11c9b8(int worm);
+void worm_land_jump_hard(int worm);
 /* 0x11ca06 */
-void sub_11ca06(int worm);
+void worm_land_thrown_hard(int worm);
 
 /* 0x16ddb3: not aligned. */
-extern int32_t dat_16ddb3;
+extern int32_t landscape_slippery;
 
 /* 0x11da8d: puts the current weapon's aiming animation in aim_animation, by the
  * aim, inferred. */
-int sub_11da8d(int worm);
+int worm_aim_animation(int worm);
 /* 0x11dbf1 */
-void sub_11dbf1(int n, int dx, int dy);
+void weapon_kamikaze_picture(int n, int dx, int dy);
 /* 0x11dddb */
-void sub_11dddb(int n);
+void weapon_animation_action(int n);
 /* 0x11e41c */
-void sub_11e41c(int worm);
+void weapon_drill_carve(int worm);
 /* 0x11e490 */
-void sub_11e490(int worm, int n);
+void weapon_drill_tick(int worm, int n);
 /* 0x11e6d6 */
-void sub_11e6d6(int worm);
+void weapon_fire_punch_carve(int worm);
 /* 0x11f494 */
-void sub_11f494(int worm, int damage);
+void worm_add_damage(int worm, int damage);
 /* 0x12ba66 */
-void sub_12ba66(int weapon);
+void weapon_fire_timed(int weapon);
 /* 0x12d136 */
-void sub_12d136(int arg);
+void weapon_fire_shot(int arg);
 /* 0x12d870: whether some worm is in a box, inferred; it leaves which in
  * found_worm. */
-int sub_12d870(int x, int y, int width, int height);
+int weapon_box_hits_other_worm(int x, int y, int width, int height);
 /* 0x12f526 */
-void sub_12f526(const uint8_t *src, uint8_t *dst, int x, int y, int width,
+void landscape_cut_shape(const uint8_t *src, uint8_t *dst, int x, int y, int width,
                 int height, int src_pitch, int dst_pitch);
 
 /* 0x172208 */
-extern int32_t dat_172208;
+extern int32_t worm_sight_off;
 
 /* 0x172254: with it set, 0x12d987 finds only the current worm. */
-extern int32_t dat_172254;
+extern int32_t crate_pickup_only_current;
 /* 0x1d0f50 */
-extern particle_t dat_1d0f50[1024];
+extern particle_t weapon_particles[1024];
 /* 0x1fd090: which sets of particles are in use. */
-extern int32_t dat_1fd090[8];
+extern int32_t weapon_particle_sets[8];
 /* 0x1fd0b0: the four colours each of the 8 sets' particles are given, read
  * at set * 4 + n. */
-extern int32_t dat_1fd0b0[8 * 4];
+extern int32_t weapon_particle_colours[8 * 4];
 
 /* The routines of unit_12d870.c; 0x12d870 is above. */
-int sub_12d987(int x, int y, int width, int height);
-int sub_12da8b(int x, int y, int width, int height);
-void sub_12db38(int n);
-int sub_12dc03(int a, int b);
-void sub_12dc2b(int n);
-void sub_12def3(int x, int y, int direction);
-void sub_12df80(void);
+int weapon_box_hits_worm(int x, int y, int width, int height);
+int weapon_box_hits_sheep(int x, int y, int width, int height);
+void weapon_shot_fall(int n);
+int weapon_larger_abs(int a, int b);
+void weapon_homing_steer(int n);
+void weapon_rope_hit_particles(int x, int y, int direction);
+void weapon_shots_tick(void);
 
 /* 0x172224 */
-extern int32_t dat_172224;
+extern int32_t rope_retry_wait;
 /* 0x11a93d */
-void sub_11a93d(void);
+void weapon_choose_ninja_rope(void);
 /* 0x12f20d: leaves what it found in mine_pushed. */
-void sub_12f20d(int x, int y, int size);
+void weapon_push_mines(int x, int y, int size);
 /* 0x12f32a, 0x12f422: push what is within a square of size pixels. */
-void sub_12f32a(int x, int y, int size);
-void sub_12f422(int x, int y, int size);
+void weapon_push_bomblets(int x, int y, int size);
+void crate_blast_nearby(int x, int y, int size);
 /* 0x12f62b: takes up to four colours for a set from the landscape below
  * (x, y). */
-void sub_12f62b(int x, int y, int set, int height);
+void weapon_particles_pick_colours(int x, int y, int set, int height);
 /* 0x12f6c3, 0x12f760, 0x12f8e5: make a set's pieces, move the 16 from first
  * on and draw all of them. */
-void sub_12f6c3(int x, int y, int set, int count);
-int sub_12f760(int first);
-void sub_12f8e5(void);
+void weapon_debris_start(int x, int y, int set, int count);
+int weapon_debris_tick(int first);
+void weapon_debris_draw(void);
 /* 0x131b10 */
-void sub_131b10(int n);
-extern debris_t dat_35a9b0[128];
-/* 0x35b5b0: which of the eight sets of dat_35a9b0 are in use. */
-extern int32_t dat_35b5b0[8];
+void crate_restore_under(int n);
+extern debris_t weapon_debris[128];
+/* 0x35b5b0: which of the eight sets of weapon_debris are in use. */
+extern int32_t weapon_debris_sets[8];
 /* 0x171b88: with it 0, 0x12f6c3, 0x12f760 and 0x12f8e5 do nothing; an option
  * page turns it over. */
-extern int32_t dat_171b88;
+extern int32_t opt_flamelets;
 /* 0x17220c */
-extern int32_t dat_17220c;
+extern int32_t crate_blast_sound_wait;
 /* 0x12f9ca: makes the first count particles of a set at (x, y). */
-void sub_12f9ca(int x, int y, int set, int count);
+void weapon_particles_start(int x, int y, int set, int count);
 /* 0x12fa63: moves the 128 particles from first on; returns settle_ticks. */
-int sub_12fa63(int first);
+int weapon_particles_tick(int first);
 /* 0x12fc28, 0x12fd0c, 0x12fdeb: what the entry n of blasts leaves, by its
  * size. */
-void sub_12fc28(int n);
-void sub_12fd0c(int n);
-void sub_12fdeb(int n);
+void weapon_crater_large(int n);
+void weapon_crater_medium(int n);
+void weapon_crater_small(int n);
 /* 0x12feca: the tick of the blasts and what they throw out. */
-void sub_12feca(void);
+void weapon_blasts_tick(void);
 /* 0x1303cb: draws the flashes of the entries of blasts. */
-void sub_1303cb(void);
+void weapon_blasts_draw(void);
 /* 0x130479: puts an entry of mines at (x, y), in 1/512 pixel. */
-void sub_130479(int x, int y);
+void weapon_mine_place(int x, int y);
 /* 0x1304ea, 0x130914: the tick of mines and its drawing. */
-void sub_1304ea(void);
-void sub_130914(void);
+void weapon_mines_tick(void);
+void weapon_mines_draw(void);
 /* 0x130989: the tick of bomblets. */
-void sub_130989(void);
+void weapon_bomblets_tick(void);
 /* 0x130da9: draws bomblets. */
-void sub_130da9(void);
+void weapon_bomblets_draw(void);
 /* 0x130edd: puts the two entries of death_debris that a worm at (x, y) leaves,
  * inferred. */
-void sub_130edd(int x, int y, int worm);
+void worm_death_debris_add(int x, int y, int worm);
 /* 0x130fef, 0x131253: the tick of death_debris and its drawing. */
-void sub_130fef(void);
-void sub_131253(void);
+void worm_death_debris_tick(void);
+void worm_death_debris_draw(void);
 /* 0x13131b: how a picture, width by height from the byte picture of sheet 736
  * on, would lie at (x, y) of the landscape: whether it touches something
  * solid. */
-int sub_13131b(int width, int height, int picture, int x, int y);
+int landscape_piece_overlaps(int width, int height, int picture, int x, int y);
 /* 0x13148f: 0x12808b, for a part at (x, y) cut to 960 by 400. */
-void sub_13148f(const uint8_t *src, int sx, int sy, int width, int height,
+void landscape_blit_sheet_clipped(const uint8_t *src, int sx, int sy, int width, int height,
                 uint8_t *dst, int x, int y);
 /* 0x171b84: an option an option page turns over; with it set, 0x13131b
  * counts a place over 200 pixels from the current worm as touching. */
-extern int32_t dat_171b84;
+extern int32_t opt_girder_restrict;
 /* 0x171b9c: an option, 0 to 4; with it set, 0x1304ea gives what a worm
  * touches a delay. */
-extern int32_t dat_171b9c;
+extern int32_t opt_mine_delay;
 /* 0x13009b and 0x13020c: a shot's end; solid is whether the landscape is, at
  * the pixel hit. */
-void sub_13009b(int x, int y, int speed_x, int speed_y, int solid);
-void sub_13020c(int x, int y, int speed_x, int speed_y, int solid);
+void weapon_shotgun_hit(int x, int y, int speed_x, int speed_y, int solid);
+void weapon_bullet_hit(int x, int y, int speed_x, int speed_y, int solid);
 /* 0x1327ba */
-void sub_1327ba(void);
-/* 0x13956d: while the computer plays at dat_1726d8 0 and its weapon is 0: once
- * dat_35b940 has run out, gives the pixel (*x, *y) as the one hit, and then
+void rope_attach(void);
+/* 0x13956d: while the computer plays at ai_skill 0 and its weapon is 0: once
+ * ai_flight_left has run out, gives the pixel (*x, *y) as the one hit, and then
  * returns 1. */
-int sub_13956d(int *x, int *y, int *hit_x, int *hit_y);
+int ai_shot_timer_expired(int *x, int *y, int *hit_x, int *hit_y);
 
-/* 0x172234: long_shot_wait as it was when dat_172230 was last raised by a
+/* 0x172234: long_shot_wait as it was when worm_hurt_most_amount was last raised by a
  * blast. */
-extern int32_t dat_172234;
+extern int32_t worm_hurt_most_wait;
 /* 0x132993 and 0x134d25: called when a blast reaches the current worm, with
  * rope_state 2 and bungee_state 2 or more. */
-void sub_132993(void);
-void sub_134d25(void);
+void rope_release(void);
+void rope_bungee_release(void);
 
 /* The routines of unit_12e620.c. In a blast, (x, y) is in 1/512 pixel and
  * radius in pixels. */
-void sub_12e620(void);
-void sub_12e692(void);
-void sub_12e78f(int x, int y, int radius, int damage, int lower);
-void sub_12ec91(int x, int y, int radius, int damage, int lower);
+void weapon_shots_draw(void);
+void weapon_particles_draw(void);
+void weapon_blast_hurt_worms(int x, int y, int radius, int damage, int lower);
+void weapon_hit_hurt_worms(int x, int y, int radius, int damage, int lower);
 
 /* The current worm. */
-#define WORM dat_33706a.worms[dat_33706a.current_worm]
+#define WORM game_state.worms[game_state.current_worm]
 
 /* 0x11a431 */
-void sub_11a431(int time, int weapon, int stock, char *line);
+void weapon_choose(int time, int weapon, int stock, char *line);
 
 /* 0x11a51b */
-void sub_11a51b(void);
+void weapon_choose_bazooka(void);
 /* 0x11a9d8 */
-void sub_11a9d8(void);
+void weapon_choose_skip_go(void);
 
 /* 24 bytes: one animation, inferred. frame_step is what a tick adds to a
    worm's anim_frame (in 1/16 frame; its sign is the direction); offset_x and
@@ -1134,81 +1134,81 @@ typedef struct {
 } worm_anim_t;
 STATIC_ASSERT(worm_anim_t_size, sizeof(worm_anim_t) == 0x18);
 /* 0x16e1dc: indexed by a worm's animation. */
-extern worm_anim_t dat_16e1dc[];
+extern worm_anim_t worm_animations[];
 
 /* 0x11d67a */
-int sub_11d67a(int worm);
+int worm_animation_end(int worm);
 /* 0x12ae82: takes a position in pixels and a speed. */
-void sub_12ae82(int x, int y, int dx, int dy);
+void view_follow_point(int x, int y, int dx, int dy);
 /* 0x12b335 */
-void sub_12b335(int x, int y, int arg2, int arg3, int arg4);
+void weapon_blast_add(int x, int y, int arg2, int arg3, int arg4);
 /* 0x16f6d8: where in the sheets the pictures 0x11dbf1 chose start. */
-extern uint8_t *dat_16f6d8;
+extern uint8_t *weapon_kamikaze_sheet_pos;
 /* 0x16f6dc: the offsets 0x11dbf1 chose with them. */
-extern int32_t dat_16f6dc, dat_16f6e0, dat_16f6e4, dat_16f6e8;
+extern int32_t weapon_kamikaze_draw_dx, weapon_kamikaze_draw_dy, weapon_kamikaze_hit_dx, weapon_kamikaze_hit_dy;
 
 /* 0x12a346: its two pointers are to locals no caller seen reads. */
-int sub_12a346(int worm, int x, int y, int *out0, int *out1, int direction);
+int worm_ground_step_no_cells(int worm, int x, int y, int *out0, int *out1, int direction);
 /* 0x17222c */
-extern int32_t dat_17222c;
+extern int32_t worm_hurt_most;
 /* 0x172230 */
-extern int32_t dat_172230;
+extern int32_t worm_hurt_most_amount;
 
 /* 0x12a1eb */
-void sub_12a1eb(int worm);
+void worm_cellmap_update(int worm);
 /* 0x11d980 */
-int sub_11d980(int worm);
+int worm_flight_frame(int worm);
 /* 0x16f398 */
-extern int32_t dat_16f398;
+extern int32_t replay_sign_blink;
 /* 0x16f6f0, 0x16f6f4, 0x16f6f8: worms a remark is about, inferred. */
-extern int32_t dat_16f6f0, dat_16f6f4, dat_16f6f8;
+extern int32_t worm_remark_victim, worm_remark_near_miss, worm_remark_last_victim;
 /* 0x343658: set by 0x11f8c7. */
-extern int32_t dat_343658;
+extern int32_t turn_others_lost_more;
 
 /* 0x120435 */
-void sub_120435(void);
+void gfx_wait_retrace(void);
 /* 0x120453 */
-void sub_120453(const uint8_t *palette);
+void pal_load_vga(const uint8_t *palette);
 /* 0x1204a0 */
-void sub_1204a0(void);
+void pal_overscan_black(void);
 /* 0x1204c9 */
-int sub_1204c9(void);
+int pal_is_faded_out(void);
 /* 0x171cd4 */
-extern int32_t dat_171cd4;
+extern int32_t pal_fade_level;
 /* 0x171ce4 */
-extern int32_t dat_171ce4;
+extern int32_t pal_fade_out_started;
 /* 0x3575bc: 256 palette entries of 4 bytes. */
-extern uint8_t dat_3575bc[0x400];
+extern uint8_t pal_shown[0x400];
 
 /* 0x120510 */
-void sub_120510(void);
+void pal_fade_out(void);
 /* 0x12056c */
-void sub_12056c(void);
+void pal_fade_in(void);
 /* 0x120579 */
-void sub_120579(uint8_t *palette);
+void pal_fade_to_palette(uint8_t *palette);
 /* 0x120593 */
-void sub_120593(void);
+void pal_upload_if_changed(void);
 /* 0x1205b1 */
-void sub_1205b1(void);
+void pal_fade_step(void);
 /* 0x171cd0: the palette a fade goes to, 0 for one that scales (0x1205b1). */
-extern uint8_t *dat_171cd0;
+extern uint8_t *pal_fade_palette;
 
 /* 0x120718 */
-void sub_120718(int target);
+void pal_fade_wait(int target);
 /* 0x120842: draws a string in the 10-pixel font into a 320-wide buffer. */
-void sub_120842(uint8_t *dst, char *text);
+void gfx_draw_text(uint8_t *dst, char *text);
 /* 0x12092c */
-void sub_12092c(int x, int y, char *text);
+void screen_draw_text_at(int x, int y, char *text);
 /* 0x120969 */
-void sub_120969(int n, int x, int y, char *text);
+void screen_set_label(int n, int x, int y, char *text);
 /* 0x171cd8, 0x171ce0: a fade's target level and the time of its last step. */
-extern int32_t dat_171cd8, dat_171ce0;
+extern int32_t pal_fade_goal, pal_fade_last_tick;
 /* 0x171d11: which of the font's sheets 0x120842 draws with. */
-extern int32_t dat_171d11;
+extern int32_t menu_font_sheet;
 /* 0x3354c8 */
-extern int32_t dat_3354c8;
+extern int32_t menu_pointer_on_label;
 /* 0x34a3bc: a 320x168 view that text is drawn into. */
-extern uint8_t dat_34a3bc[];
+extern uint8_t menu_text_view[];
 
 /* A line of text on the view, where 0x120969 put it. Entry 0 is not used by
  * the routines that go through them. */
@@ -1218,39 +1218,39 @@ typedef struct {
 } label_t;
 typedef char label_size[sizeof(label_t) == 0x14 ? 1 : -1];
 /* 0x343cfc */
-extern label_t dat_343cfc[32];
-/* 0x3590ac: the last entry of dat_343cfc in use. */
-extern int32_t dat_3590ac;
+extern label_t menu_labels[32];
+/* 0x3590ac: the last entry of menu_labels in use. */
+extern int32_t menu_last_label;
 
 /* 0x1208f1 */
-void sub_1208f1(int y, char *text);
+void screen_draw_text_centred(int y, char *text);
 /* 0x120a30 */
-void sub_120a30(int y, char *text);
+void screen_add_label_centred(int y, char *text);
 /* 0x120aa3 */
-void sub_120aa3(int x, int y, char *text);
+void screen_add_label_at(int x, int y, char *text);
 /* 0x120b1c */
-int sub_120b1c(int x, int y);
+int screen_label_at_point(int x, int y);
 /* 0x120b92 */
-void sub_120b92(int n);
+void screen_draw_label(int n);
 /* 0x120d09 */
-void sub_120d09(int n);
+void screen_redraw_label(int n);
 /* 0x120bd1 */
-void sub_120bd1(int n);
+void screen_erase_label(int n);
 /* 0x120c75 */
-void sub_120c75(int n, int add);
+void screen_label_highlight(int n, int add);
 /* 0x120cc6 */
-void sub_120cc6(void);
+void screen_clear_highlights(void);
 /* 0x120d4b */
-int sub_120d4b(void);
-/* 0x127cb1: clears the highlights of dat_343cfc, and copies the 320x168
+int menu_enough_teams(void);
+/* 0x127cb1: clears the highlights of menu_labels, and copies the 320x168
  * picture at 0x1dcf50 over the view. */
-void sub_127cb1(void);
+void menu_draw_background(void);
 /* 0x171cc4, 0x171cc8: two int32_t that each screen sets as it is drawn. */
-extern int32_t dat_171cc4, dat_171cc8;
+extern int32_t menu_pointer_x, menu_pointer_y;
 /* 0x171cf0 to 0x171d1d: each screen sets these as it is drawn; 0x171cfc takes
- * the time, dat_33706a.tick_count. */
-extern int32_t dat_171cf0, dat_171cf4, dat_171cf8, dat_171cfc;
-extern int32_t dat_171d1d;
+ * the time, game_state.tick_count. */
+extern int32_t menu_slide_rows, menu_slide_pos, menu_screen_shown, menu_screen_opened_tick;
+extern int32_t menu_screen;
 
 /* 20 records of 0xaa bytes, one per team of a list (inferred; the screens
  * show the first 16, 0x12334b ranks the worms of all). 0x171d7c's
@@ -1270,41 +1270,41 @@ typedef struct {
 typedef char team_t_size[sizeof(team_t) == 0xaa ? 1 : -1];
 typedef char team_t_named[offsetof(team_t, named) == 0x82 ? 1 : -1];
 /* 0x1709e0 */
-extern team_t dat_1709e0[20];
+extern team_t menu_teams[20];
 
-/* 0x171728 and 0x171778: an int32_t per team of dat_1709e0 each. */
-extern int32_t dat_171728[20], dat_171778[20];
+/* 0x171728 and 0x171778: an int32_t per team of menu_teams each. */
+extern int32_t menu_team_controls[20], menu_team_energies[20];
 /* 0x1719e4: the starting stock of each weapon, which every team's row of
- * dat_33706a.stock is set up from. */
-extern int32_t dat_1719e4[21];
+ * game_state.stock is set up from. */
+extern int32_t match_weapon_stocks[21];
 /* 0x1145d4, 0x1146e1: turn the cheat on and off. */
-void sub_1145d4(void);
-void sub_1146e1(void);
+void match_cheat_on(void);
+void match_cheat_off(void);
 /* 0x16f700: whether the cheat that 0x1222e1 sets is on. */
-extern int32_t dat_16f700;
+extern int32_t menu_cheat_on;
 /* 0x171e0a: lines of text of the options' screen (meaning inferred), on a
  * 2-byte boundary. */
-extern char *dat_171e0a[18];
+extern char *menu_weapon_lines[18];
 /* 0x13c425: sets a volume, 0 to 255 (inferred: 0x11041d's units and the
- * audio screen scale dat_1719cc to it). */
-void sub_13c425(int arg);
+ * audio screen scale opt_music_volume to it). */
+void cd_set_volume(int arg);
 /* 0x171bac: a switch of the audio screen, inferred. */
-extern int32_t dat_171bac;
-/* 0x16f704: a number into the names of dat_342dd8. */
-extern int32_t dat_16f704;
+extern int32_t opt_zoom_between_turns;
+/* 0x16f704: a number into the names of landscape_names. */
+extern int32_t file_list_pos;
 /* 0x121013: writes a number right aligned into `width` characters. */
-void sub_121013(char *dst, int value, int width);
+void menu_format_number(char *dst, int value, int width);
 /* Loads the saved settings, if their file is there. Returns 0. */
-int sub_123037(void);
+int file_load_status(void);
 /* 0x121c51: right aligns the part before the first space of 8 characters. */
-void sub_121c51(const char *src, char *dst);
-/* 0x171cbc: set when a screen has stepped through the names of dat_342dd8
+void menu_right_align_name(const char *src, char *dst);
+/* 0x171cbc: set when a screen has stepped through the names of landscape_names
  * (meaning inferred). */
-extern int32_t dat_171cbc;
+extern int32_t menu_sample_set_browsed;
 /* 0x171d25: the time of a screen's last repeated press. */
-extern int32_t dat_171d25;
+extern int32_t menu_repeat_tick;
 /* 0x171a50: a record of 14 bytes per team: the number of its flag, 0 to 7,
- * and 8 characters copied from a name of dat_342dd8 (not terminated). The last
+ * and 8 characters copied from a name of landscape_names (not terminated). The last
  * 2 bytes are not seen used. It lies in the saved block; the number of records
  * is not shown. */
 #pragma pack(1)
@@ -1316,12 +1316,12 @@ typedef struct {
 #pragma pack()
 STATIC_ASSERT(team_flag_voice_t_size, sizeof(team_flag_voice_t) == 14);
 STATIC_ASSERT(team_flag_voice_t_name, offsetof(team_flag_voice_t, name) == 4);
-extern team_flag_voice_t dat_171a50[];
+extern team_flag_voice_t menu_team_flags[];
 /* 0x172794: per side, a hash of the team name whose sound effects are loaded
  * (0x13b5d4). */
-extern int32_t dat_172794[4];
+extern int32_t snd_bank_hashes[4];
 /* 0x1167a4: writes a file; exits if it cannot be opened. */
-int sub_1167a4(const char *name, const void *data, int length);
+int file_save(const char *name, const void *data, int length);
 /* A record of the rankings of the challenge mode: a name, of which 8
  * characters are used, a score and the number of a mission from 1, shown as a
  * percentage of 25. The screen shows 10; the 11th takes a new entry before
@@ -1333,10 +1333,10 @@ typedef struct {
 } challenge_rank_t;
 STATIC_ASSERT(challenge_rank_t_size, sizeof(challenge_rank_t) == 0x18);
 /* 0x171bb0: the last 11 records of the saved block. */
-extern challenge_rank_t dat_171bb0[11];
+extern challenge_rank_t challenge_rankings[11];
 
 /* The 0x12d8 bytes from 0x1709e0 are saved to a file, loaded from one and
- * set to defaults as one block: dat_1709e0 to dat_171bb0 lie in it. It is one
+ * set to defaults as one block: menu_teams to challenge_rankings lie in it. It is one
  * object, of which only the end is typed yet (docs/structures.md); this
  * stands for it where it is copied whole. */
 typedef struct {
@@ -1346,12 +1346,12 @@ typedef struct {
 STATIC_ASSERT(saved_t_whole, sizeof(saved_t) == 0x12d8);
 /* 0x357dbc: a second block laid out as the one at 0x1709e0, which 0x13fd79
  * and 0x13fd91 copy to and from it. */
-extern saved_t dat_357dbc;
+extern saved_t challenge_settings_backup;
 /* 0x16f708: that block's defaults. */
-extern saved_t dat_16f708;
+extern saved_t file_default_saves;
 /* 0x1719d4: a setting of 0 to 10 that 0x13af91 takes as 1000 a step above
  * 5000. */
-extern int32_t dat_1719d4;
+extern int32_t opt_audio_quality;
 /* 0x1717c8: counts kept for the teams, which 0x121069 prints and 0x121194
  * sorts by. */
 typedef struct {
@@ -1363,73 +1363,73 @@ typedef struct {
     int32_t points;
 } team_league_t;
 typedef char team_league_t_size[sizeof(team_league_t) == 0x18 ? 1 : -1];
-extern team_league_t dat_1717c8[20];
+extern team_league_t menu_league_records[20];
 /* 0x171d7c: the table's line for each team. */
-extern char *dat_171d7c[16];
-/* 0x171d3c, 0x171d4c, 0x171d5c: per side of a game, the team of dat_1709e0
+extern char *menu_league_lines[16];
+/* 0x171d3c, 0x171d4c, 0x171d5c: per side of a game, the team of menu_teams
  * that plays it, or a negative number, and what 0x12174c copies from
- * dat_171728 and dat_171778 for that team. */
-extern int32_t dat_171d3c[4], dat_171d4c[4], dat_171d5c[4];
+ * menu_team_controls and menu_team_energies for that team. */
+extern int32_t match_side_teams[4], match_side_controls[4], match_side_energies[4];
 /* 0x1615bb, 0x1615bf, 0x161611: lines of text the screens show. */
-extern char dat_1615bb[], dat_1615bf[], dat_161611[];
+extern char menu_text_yes[], menu_text_no[], menu_text_exit[];
 /* 0x1719a8: 0 or 1, chosen on the screen 0x12128d draws (inferred). */
-extern int32_t dat_1719a8;
+extern int32_t match_friendly;
 /* 0x343c3c: the teams in the order 0x12128d shows them. */
-extern int32_t dat_343c3c[16];
+extern int32_t menu_team_order[16];
 /* 0x3590a0, 0x3590a4, 0x3590a8: on that screen, how many teams are chosen, a
  * bit for each, and the page of 8 shown. */
-extern int32_t dat_3590a0, dat_3590a4, dat_3590a8;
-extern char dat_16161c[], dat_161625[];
+extern int32_t menu_teams_chosen, menu_teams_chosen_mask, menu_teams_page;
+extern char menu_text_league[], menu_text_friendly[];
 /* 0x16e03b: the four team names, 16 bytes each, indexed flat; 0x16e07c: each
    one's width in pixels. */
-extern uint8_t dat_16e03b[4 * 16];
-extern int32_t dat_16e07c[4];
+extern uint8_t team_names[4 * 16];
+extern int32_t team_name_widths[4];
 /* 0x12128d */
-void sub_12128d(void);
+void menu_draw_team_select(void);
 
-/* 0x171d21: the team of dat_1709e0 whose names the lines of 0x171dc4 show. */
-extern int32_t dat_171d21;
-extern char *dat_171dc4[5];
+/* 0x171d21: the team of menu_teams whose names the lines of 0x171dc4 show. */
+extern int32_t menu_edited_team;
+extern char *menu_team_name_lines[5];
 /* 0x121a2b */
-void sub_121a2b(void);
+void menu_team_names_to_lines(void);
 
 /* 0x1dcf50: the picture without the text, 320 wide. */
-extern uint8_t dat_1dcf50[];
+extern uint8_t menu_background[];
 
 /* 0x120fde: clears the teams' counts. */
-void sub_120fde(void);
+void menu_clear_league_stats(void);
 /* 0x161651: "NEXT". */
-extern char dat_161651[];
+extern char menu_text_next[];
 /* 0x1fd130: colours of four bytes, the first one 0, which replace a picture's
  * first 16 and last 80. */
-extern uint8_t dat_1fd130[0x400];
+extern uint8_t pal_fixed_colours[0x400];
 /* 0x1ffd30: the flags' pictures, 16 bytes apart, 320 wide: just ahead of
- * dat_201db0. */
-extern uint8_t dat_1ffd30[];
+ * gfx_sprite_sheet. */
+extern uint8_t gfx_cross_pictures[];
 
 /* 0x171a44: a switch of the options (the last of the first page). */
-extern int32_t dat_171a44;
+extern int32_t opt_action_tracking;
 
 /* The 25 challenge missions. 0x13fe80 takes a mission's options and the
- * team it brings, which becomes team 19 of dat_1709e0. */
+ * team it brings, which becomes team 19 of menu_teams. */
 #pragma pack(1)
 typedef struct {
     int32_t number;
     char *title;
     char *text[8];
     char *name;
-    int32_t turn_time;          /* dat_1719c0 */
+    int32_t turn_time;          /* opt_turn_seconds */
     int32_t player_worms;       /* 0x13fda5's n for the first side's team */
     int32_t enemy_worms;        /* the same for team 19 */
-    int32_t flag;               /* dat_171a50[19] */
+    int32_t flag;               /* menu_team_flags[19] */
     char flag_name[8];
-    char team_name[5][0x12];    /* dat_1709e0[19].name */
-    int32_t enemy_energy;       /* dat_171778[19] */
-    int32_t player_energy;      /* dat_171778 of the first side's team */
-    int32_t enemy_control;      /* dat_171728[19] */
+    char team_name[5][0x12];    /* menu_teams[19].name */
+    int32_t enemy_energy;       /* menu_team_energies[19] */
+    int32_t player_energy;      /* menu_team_energies of the first side's team */
+    int32_t enemy_control;      /* menu_team_controls[19] */
     int32_t options[11];        /* options of the second page */
     char *password;
-    int32_t stocks[18];         /* the stocks of weapons, and dat_171a3c */
+    int32_t stocks[18];         /* the stocks of weapons, and opt_max_mines */
     int32_t points;             /* the points, which the round's seconds
                                    lessen (0x1401ba) */
 } mission_t;
@@ -1441,91 +1441,91 @@ STATIC_ASSERT(mission_t_options, offsetof(mission_t, options) == 0xaa);
 STATIC_ASSERT(mission_t_password, offsetof(mission_t, password) == 0xd6);
 STATIC_ASSERT(mission_t_points, offsetof(mission_t, points) == 0x122);
 /* 0x17293c: 25 records, up to 0x1745f2. */
-extern mission_t dat_17293c[25];
+extern mission_t challenge_missions[25];
 /* 0x172938: the points of the challenge mode. */
-extern int32_t dat_172938;
-/* 0x12300b: saves dat_357dbc to the settings' file. Returns 0. */
-int sub_12300b(void);
-/* 0x1745f2: set once 0x13fe80 has put the settings away in dat_357dbc;
+extern int32_t challenge_points;
+/* 0x12300b: saves challenge_settings_backup to the settings' file. Returns 0. */
+int file_save_kept_status(void);
+/* 0x1745f2: set once 0x13fe80 has put the settings away in challenge_settings_backup;
  * 0x120d73 then brings them back. 0x1745f6: the mission chosen, from 0. */
-extern int32_t dat_1745f2;
-extern int32_t dat_1745f6;
-/* 0x13fd79, 0x13fd91: copy the saved block to dat_357dbc, and back. */
-void sub_13fd79(void);
-void sub_13fd91(void);
+extern int32_t challenge_settings_kept;
+extern int32_t challenge_mission;
+/* 0x13fd79, 0x13fd91: copy the saved block to challenge_settings_backup, and back. */
+void challenge_save_settings(void);
+void challenge_restore_settings(void);
 /* 0x13fda5: of a team's five names keeps those up to number n. */
-void sub_13fda5(int team, int n);
+void challenge_set_team_size(int team, int n);
 /* 0x13fe04: turns on three weapons for all worms, by their options. */
-void sub_13fe04(void);
+void challenge_set_alt_weapons(void);
 /* 0x13fe80: sets the game up for a mission. */
-void sub_13fe80(int mission);
+void challenge_setup_mission(int mission);
 /* 0x14013c: sorts the rankings. */
-void sub_14013c(void);
-/* 0x1401ba: adds a won mission's points to dat_172938. */
-void sub_1401ba(void);
-/* 0x140223: puts dat_172938 into the rankings of dat_357dbc and saves it. */
-void sub_140223(void);
+void challenge_sort_rankings(void);
+/* 0x1401ba: adds a won mission's points to challenge_points. */
+void challenge_add_points(void);
+/* 0x140223: puts challenge_points into the rankings of challenge_settings_backup and saves it. */
+void challenge_record_score(void);
 /* 0x16157f: "CHALLENGE MODE". */
-extern char dat_16157f[];
+extern char menu_text_challenge_mode[];
 
 /* 0x124a85: counts a tick of the round and of the whole time. */
-void sub_124a85(void);
-/* 0x124b89: also sets dat_172073 if the result is 0. Returns the seconds left
- * of dat_17206b's ticks (inferred). */
-int sub_124b89(void);
+void match_clock_tick(void);
+/* 0x124b89: also sets match_round_timed_out if the result is 0. Returns the seconds left
+ * of match_round_time_left's ticks (inferred). */
+int match_round_seconds_left(void);
 /* 0x16dd77 */
-extern int32_t dat_16dd77;
+extern int32_t demo_long_round;
 /* 0x171ee8: numbers of music tracks (inferred), 0x110096's first argument. */
-extern int32_t dat_171ee8[17];
+extern int32_t menu_track_numbers[17];
 
 /* 0x16ddf3: by such a number, the CD's track that 0x13c2a4 plays and its
- * length in the ticks of dat_335518, which counts it down (inferred). The
+ * length in the ticks of cd_track_ticks_left, which counts it down (inferred). The
  * landscape's settings fill element 18. */
 typedef struct {
     int32_t track;
     int32_t ticks;
 } music_t;
 STATIC_ASSERT(music_t_size, sizeof(music_t) == 8);
-extern music_t dat_16ddf3[23];
+extern music_t cd_tunes[23];
 /* 0x16df2e: which of 0x1103a0's films was last chosen; 0x16df32: whether one
  * is due. */
-extern int32_t dat_16df2e, dat_16df32;
+extern int32_t cd_film_index, cd_film_due;
 
 /* 0x1719bc: the options' time of a round, 5 to 35; 35 is none (it shows as
  * "OFF" and the time does not run). */
-extern int32_t dat_1719bc;
+extern int32_t opt_round_minutes;
 
 /* 0x160b55: a blank line of the screens. */
-extern char dat_160b55[];
-/* 0x16dcd7: set with dat_171dbc when sudden death begins. */
-extern int32_t dat_16dcd7;
+extern char menu_text_blank[];
+/* 0x16dcd7: set with match_sudden_death when sudden death begins. */
+extern int32_t match_sudden_death_pending;
 /* 0x16dd53 */
-extern int32_t dat_16dd53;
+extern int32_t panel_flip_page;
 /* 0x1719c8: the option of sudden death. 0x171dbc: whether it has begun
  * (inferred). */
-extern int32_t dat_1719c8, dat_171dbc;
+extern int32_t opt_sudden_death, match_sudden_death;
 /* 0x172067: ticks of the whole match. 0x17206f: of this round. 0x172073:
  * whether the round's time was out when 0x124b89 was last asked. */
-extern int32_t dat_172067, dat_17206f, dat_172073;
+extern int32_t match_ticks, match_round_ticks, match_round_timed_out;
 /* 0x124aec: sets the round's time. */
-void sub_124aec(void);
+void match_round_time_reset(void);
 
 /* 0x113d7b */
-void sub_113d7b(void);
-void sub_13c3d9(void);
+void cd_volume_restore(void);
+void cd_resume(void);
 /* 0x124808: opens the screen that ends the challenge mode. */
-void sub_124808(void);
+void menu_challenge_complete_open(void);
 /* 0x124bba, 0x124cac: write the round's and the match's time and draw it at
  * y. */
-void sub_124bba(int y);
-void sub_124cac(int y);
+void menu_draw_round_time(int y);
+void menu_draw_match_time(int y);
 /* 0x124f09: draws the quit options. */
-void sub_124f09(void);
+void menu_quit_options_draw(void);
 /* 0x124fb0, 0x12500c: set five settings aside and put them back. */
-void sub_124fb0(void);
-void sub_12500c(void);
+void menu_quit_stash_panel_state(void);
+void menu_quit_restore_panel_state(void);
 /* 0x17223c */
-extern int32_t dat_17223c;
+extern int32_t replay_playing;
 
 /* 0x34369c: what is counted per worm during a match, up to the password line
  * at 0x34399c. Names are not given: the uses typed so far show widths only. */
@@ -1544,205 +1544,205 @@ typedef struct {
     int32_t turns;
 } worm_match_stats_t;
 STATIC_ASSERT(worm_match_stats_t_size, sizeof(worm_match_stats_t) == 0x30);
-extern worm_match_stats_t dat_34369c[16];
+extern worm_match_stats_t match_worm_stats[16];
 
 /* A point of the 960-wide landscape is solid if its pixel is not 128 or its
- * 2x2 cell has one of the bits in dat_33706a.cell_mask. */
+ * 2x2 cell has one of the bits in game_state.cell_mask. */
 #define SOLID(x, y)                                                       \
     ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
-     ((dat_2addb0[(y) * 960 + (x)] != 128) |                              \
-      (dat_196350[(y) / 2][(x) / 2] & dat_33706a.cell_mask)))
+     ((landscape_pixels[(y) * 960 + (x)] != 128) |                              \
+      (landscape_cells[(y) / 2][(x) / 2] & game_state.cell_mask)))
 
 /* 0x14a29d: writes a formatted string; its arguments go on the stack. */
-int sub_14a29d(char *buf, const char *format, ...);
+int rt_sprintf(char *buf, const char *format, ...);
 /* 0x1720ef: the number of the match's rounds; it lies before the line of
  * 0x124cac. */
-extern int32_t dat_1720ef;
+extern int32_t match_rounds_played;
 /* 0x161730, 0x161809, 0x16184f, 0x1618f8: lines of text the screens show. */
-extern char dat_161730[], dat_161809[], dat_16184f[], dat_1618f8[];
+extern char menu_text_saving_status[], menu_text_continue[], menu_text_continue_match[], menu_text_match_statistics[];
 
 /* 0x121926: whether the n characters are all spaces. */
-int sub_121926(const char *text, int n);
+int menu_name_is_blank(const char *text, int n);
 /* 0x12194a: whether a name that is not blank is taken by an entry other than
  * (team, entry). */
-int sub_12194a(const char *name, int team, int entry);
+int menu_name_taken(const char *name, int team, int entry);
 /* 0x121a9b */
-void sub_121a9b(void);
+void menu_team_names_from_lines(void);
 /* 0x121be1, 0x121c0d: show and erase the line at 0x161638. */
-void sub_121be1(void);
-void sub_121c0d(void);
+void menu_show_name_exists(void);
+void menu_hide_name_exists(void);
 /* 0x125fa7 */
-void sub_125fa7(void);
+void menu_artists_draw(void);
 /* 0x171d29: the line of the screen being typed into, from 1, or 0. */
-extern int32_t dat_171d29;
+extern int32_t menu_typing_line;
 
 /* 0x120cdd: moves the highlight to entry n. */
-void sub_120cdd(int n);
+void screen_move_highlight(int n);
 /* 0x12051a, 0x121ca1, 0x121df5, and the screens' ticks. */
-void sub_12051a(void);
-void sub_121ca1(void);
-void sub_121df5(void);
-void sub_1223c2(void);
-void sub_12145d(void);
-void sub_121fb1(void);
-void sub_122701(void);
-void sub_122b48(void);
-void sub_122d5e(void);
-void sub_123099(void);
-void sub_123212(void);
-void sub_123607(void);
-void sub_1236c3(void);
-void sub_1239dd(void);
-void sub_123e51(void);
-void sub_1241d5(void);
-void sub_12456b(void);
-void sub_124750(void);
-void sub_124896(void);
-void sub_124986(void);
-void sub_124e5a(void);
-void sub_1250c5(void);
-void sub_125636(void);
-void sub_1257b7(void);
-void sub_125d4e(void);
-void sub_125f6f(void);
-void sub_12602b(void);
+void pal_fade_out_all(void);
+void menu_draw_team_edit(void);
+void menu_clear_team(void);
+void menu_tick_weapon_options(void);
+void menu_tick_team_select(void);
+void menu_tick_clear_team(void);
+void menu_tick_audio_options(void);
+void menu_tick_video_options(void);
+void menu_tick_custom_files(void);
+void menu_tick_load_save(void);
+void menu_tick_status_confirm(void);
+void menu_tick_worm_rankings(void);
+void menu_tick_clear_league(void);
+void menu_game_options_tick(void);
+void menu_game_options2_tick(void);
+void menu_game_options3_tick(void);
+void menu_challenge_mission_tick(void);
+void menu_challenge_rankings_tick(void);
+void menu_challenge_complete_tick(void);
+void menu_worm_options_tick(void);
+void menu_round_drawn_tick(void);
+void menu_quit_options_tick(void);
+void menu_round_result_tick(void);
+void menu_match_result_tick(void);
+void menu_match_stats_tick(void);
+void menu_credits_tick(void);
+void menu_artists_tick(void);
 /* 0x171d31, 0x171dd8: lines of the screen of a team's names (and 0x171df1).
- * 0x171d6c: four lines of text, one per value of dat_171728. */
-extern char dat_171d31[], dat_171dd8[], dat_171df1[];
-extern char *dat_171d6c[4];
+ * 0x171d6c: four lines of text, one per value of menu_team_controls. */
+extern char menu_energy_line[], menu_sample_set_line[], menu_gravestone_line[];
+extern char *menu_control_names[4];
 /* 0x161687: a pattern of file names (inferred from 0x116cd4). */
-extern char dat_161687[];
+extern char menu_custom_sfx_glob[];
 
 /* 0x126256: one tick of typing into a line of the screen of a team's names.
  * 0x12605b: starts typing into line 1 to 5. 0x1261ba: stops typing unless the
  * name is taken, and returns whether it stopped. */
-void sub_126256(void);
-void sub_12605b(int line);
-int sub_1261ba(void);
+void menu_team_edit_type_key(void);
+void menu_team_edit_begin_typing(int line);
+int menu_team_edit_try_end_typing(void);
 
 /* 0x135992: a number from low to high (inferred: a random one). */
-int sub_135992(int low, int high);
+int ai_rng_range(int low, int high);
 /* 0x135974, 0x1359c6, 0x135aa3, 0x135ce5, 0x135d42, 0x135d8e, 0x135e51 */
-void sub_135974(unsigned seed);
-int sub_1359c6(int angle, int facing, int power, int hold);
-int sub_135aa3(int weapon, int fuse, int bounce);
-int sub_135ce5(int x, int y);
-int sub_135d42(int x, int y);
-int sub_135d8e(int worm, int range);
-int sub_135e51(int worm, int range);
+void ai_rng_seed(unsigned seed);
+int ai_key_aim_and_fire(int angle, int facing, int power, int hold);
+int ai_key_select_weapon(int weapon, int fuse, int bounce);
+int ai_open_sky_above(int x, int y);
+int ai_count_clear_rows_above(int x, int y);
+int ai_worm_clear_of_allies(int worm, int range);
+int ai_score_blast_at_worm(int worm, int range);
 /* 0x16dce3 */
-extern int32_t dat_16dce3;
-extern int32_t dat_16dceb, dat_16dce7;
+extern int32_t landscape_reuse_state;
+extern int32_t match_redo_round_flag, landscape_force_new;
 /* 0x171b90: a setting of the second page of the options. */
-extern int32_t dat_171b90;
+extern int32_t opt_stockpiling;
 /* The screens' openers that 0x126bac calls, and 0x122122. */
-void sub_120d73(void);
-void sub_120f49(void);
-void sub_121ead(void);
-void sub_12494c(void);
-void sub_123974(void);
-void sub_122366(void);
-void sub_122670(void);
-void sub_12364a(void);
-void sub_122b0e(void);
-void sub_1213e0(void);
-void sub_125f35(void);
-void sub_122f06(void);
-void sub_1231b4(void);
-void sub_121f16(void);
-void sub_1235c8(void);
-void sub_125cb4(void);
-void sub_122cf0(void);
-void sub_123deb(void);
-void sub_124187(void);
-void sub_1243ec(void);
-void sub_124711(void);
-void sub_125ff1(void);
-void sub_122122(void);
+void menu_open_main(void);
+void menu_open_exit_to_dos(void);
+void menu_open_team_edit(void);
+void menu_worm_options_open(void);
+void menu_open_game_options(void);
+void menu_open_weapon_options(void);
+void menu_open_audio_options(void);
+void menu_open_clear_league(void);
+void menu_open_video_options(void);
+void menu_open_team_select(void);
+void menu_credits_open(void);
+void menu_open_load_save(void);
+void menu_open_status_confirm(void);
+void menu_open_clear_team(void);
+void menu_open_worm_rankings(void);
+void menu_match_stats_open(void);
+void menu_open_custom_files(void);
+void menu_game_options2_open(void);
+void menu_game_options3_open(void);
+void menu_challenge_mission_open(void);
+void menu_challenge_rankings_open(void);
+void menu_artists_open(void);
+void match_cheat_worm_weapons(void);
 
 /* The count of a turn, which 0x127338 keeps: the worm whose turn is counted
  * (-1 before the first, -2 once the round is over), the tick from which the
  * next may start, and what 0x126f6c adds to that worm's direct_hit_turns. */
-extern int32_t dat_1721c0, dat_1721c4, dat_1721c8, dat_1721cc;
+extern int32_t turn_counted_worm, turn_next_tick, match_round_result, turn_direct_hits;
 /* How many sides share the first place (0x127483). */
-extern int32_t dat_172123;
+extern int32_t match_leader_count;
 /* The line of a team's names being edited has changed (0x125ff1's typing). */
-extern int32_t dat_1721b4;
+extern int32_t menu_name_changed;
 /* How many teams the screen lets be chosen. */
-extern int32_t dat_1719c4;
-void sub_11383f(void);
-void sub_124b79(void);
+extern int32_t menu_team_limit;
+void weapon_stock_keep_infinite(void);
+void match_clock_start(void);
 /* Sets up a round; starts what is counted per worm. */
-void sub_126def(void);
-void sub_126f12(void);
+void match_round_start(void);
+void match_stats_reset(void);
 
 /* Per side, in a match: how many worms it has lost, and what other sides lost
  * in its turns (0x127338). */
-extern int32_t dat_34365c[4], dat_34367c[4];
-/* Per side: the rounds of the match it has won (0x12789e); dat_1719b8 of them
+extern int32_t match_worms_lost[4], match_worms_killed[4];
+/* Per side: the rounds of the match it has won (0x12789e); opt_rounds_to_win of them
  * win the match. */
-extern int32_t dat_34366c[4];
+extern int32_t match_rounds_won[4];
 /* The settings of the options that more than one unit reads. */
-extern int32_t dat_1719ac, dat_1719b4, dat_1719b8;
+extern int32_t opt_action_replay, opt_round_time_shown, opt_rounds_to_win;
 /* Cleared by 0x127a63. */
-extern int32_t dat_172244, dat_172248;
+extern int32_t replay_recording, replay_pos;
 /* choosing_point as the menu of a round found it. */
-extern int32_t dat_17211f;
-/* The entry of dat_343cfc that is highlighted. */
-extern int32_t dat_171d15;
+extern int32_t menu_saved_choosing_point;
+/* The entry of menu_labels that is highlighted. */
+extern int32_t menu_highlighted;
 /* The 10-pixel font, in 320-wide lines: per sheet two rows of 32 glyphs of
  * 10x10 pixels. */
-extern uint8_t dat_34437c[];
+extern uint8_t menu_font[];
 /* Copies `rows` lines of 10 pixels between 320-wide pictures, leaving the
  * destination where the source is 0; nothing if `skip` is not 0 (inferred). */
-void sub_14a1db(const uint8_t *src, uint8_t *dst, int rows, int skip);
+void gfx_blit_glyph10(const uint8_t *src, uint8_t *dst, int rows, int skip);
 /* The glyph of a character. */
-int sub_1207ed(char c);
-void sub_1204f8(void);
-void sub_12174c(void);
-void sub_122299(void);
+int gfx_font_glyph(char c);
+void pal_fade_to_dim(void);
+void match_copy_team_sides(void);
+void menu_check_cheat_codes(void);
 /* 0x12789e passes it the winners' bits, which it does not read. */
-void sub_124dea(int unused);
-void sub_12503f(void);
-void sub_125572(int mask);
-void sub_12577d(int mask);
-void sub_1270df(void);
-void sub_12721c(void);
-int sub_127338(void);
-int sub_127483(void);
-void sub_127a8d(void);
-void sub_1276dd(int y);
-void sub_127e98(void);
-void sub_127ebd(void);
+void menu_round_drawn_open(int unused);
+void menu_quit_options_open(void);
+void menu_round_result_open(int mask);
+void menu_match_result_open(int mask);
+void match_start(void);
+void menu_demo_idle_tick(void);
+int turn_track_change(void);
+int match_find_winners(void);
+void menu_game_tick(void);
+void view_draw_round_timer(int y);
+void menu_pointer_reset(void);
+void menu_slide_tick(void);
 
-void sub_126a11(void);
-void sub_126bac(void);
-void sub_127a63(void);
-void sub_127ce5(void);
-void sub_127dac(void);
-void sub_127f59(void);
-void sub_127dff(void);
-void sub_128003(uint32_t seed);
-void sub_13b093(void);
+void menu_screen_tick(void);
+void menu_screen_open(void);
+void menu_replay_cancel(void);
+void menu_pointer_move(void);
+void menu_pointer_draw(void);
+void menu_slide_blit(void);
+void menu_credits_verify(void);
+void random_seed(uint32_t seed);
+void snd_shutdown(void);
 
 /* 0x30b9b0: per column of the landscape, a line of its surface
  * (docs/structures.md). */
-extern int32_t dat_30b9b0[960];
+extern int32_t landscape_surface[960];
 /* A 320-wide sheet of pictures. */
-extern uint8_t dat_1ea290[];
+extern uint8_t landscape_object_sheet[];
 /* More settings of the options that more than one unit reads: worms placed at
  * random, not 0; the number of the objects at 0x337182; and an option of
  * theirs. */
-extern int32_t dat_1719b0, dat_171a3c, dat_171b98;
+extern int32_t opt_random_placing, opt_max_mines, opt_dud_mines;
 /* The landscape's routines from 0x12808b on that another file calls. */
-void sub_12808b(const uint8_t *src, int sx, int sy, int width, int height,
+void gfx_blit_behind(const uint8_t *src, int sx, int sy, int width, int height,
                 uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
                 int unused, int mirrored);
-void sub_1286bc(int x, int y, uint8_t value);
-int sub_1286e9(int x, int y);
-void sub_128cbe(int *px, int *py, int below);
-int sub_128fcb(int x, int y);
-int sub_129062(int x);
+void landscape_set_pixel(int x, int y, uint8_t value);
+int landscape_get_pixel(int x, int y);
+void landscape_pick_spot(int *px, int *py, int below);
+int landscape_spot_taken(int x, int y);
+int landscape_column_top(int x);
 
 /* 0x16f686: PCX state, inferred: replace palette entries, bytes per row and
  * rows. */
@@ -1752,50 +1752,50 @@ typedef struct {
     int32_t rows;
 } pcx_state_t;
 STATIC_ASSERT(pcx_state_t_size, sizeof(pcx_state_t) == 0x0c);
-extern pcx_state_t dat_16f686;
+extern pcx_state_t file_pcx_state;
 /* Unpack a 960x400 PCX picture and its colours, or one of any size
  * (0x116c1f, 0x116c8f); a file's length, which exits without one
  * (0x11650a); and reading up to `length` bytes of a file as one item. */
-int sub_116c1f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size);
-int sub_116c8f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size);
-int sub_11650a(const char *name);
-int sub_116752(const char *name, void *dst, int length);
+int file_pcx_decode_landscape(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size);
+int file_pcx_decode(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size);
+int file_length_or_exit(const char *name);
+int file_load_raw(const char *name, void *dst, int length);
 /* The landscape's theme and what its file of settings says: the water, the
  * colours moved for a picture drawn to be (0x8888) and further numbers. */
-extern int32_t dat_16dd7b, dat_16dd7f, dat_16dd83, dat_16dd87, dat_16dd8b;
-extern int32_t dat_16dd8f;
+extern int32_t landscape_from_file, landscape_water_loaded, landscape_backdrop_loaded, landscape_file_backdrop, landscape_file_water;
+extern int32_t landscape_file_track;
 /* A file name that is being built. */
-extern char dat_1fcf90[];
+extern char file_name_buffer[];
 /* The value 0x110b94 saw last. */
-extern int32_t dat_3354cc;
+extern int32_t landscape_theme_loaded;
 /* Settings of the options that more than one unit reads. */
-extern int32_t dat_171b78, dat_171ba0;
-void sub_110b94(void);
-void sub_129eb7(void);
-/* 0x129753: loads the landscape of the name in dat_1fcf90 and places on it. */
-void sub_129753(void);
+extern int32_t opt_wind_strength, opt_same_landscape;
+void landscape_load_theme(void);
+void worm_cellmap_clear(void);
+/* 0x129753: loads the landscape of the name in file_name_buffer and places on it. */
+void landscape_load_file(void);
 
 /* The worms and the objects put on the landscape, its lowest lines cleared,
  * the first solid line of each column, and a picture of 320 lines' width
  * copied to the landscape's, with the colours it replaces put aside and
  * back. */
-void sub_1290fc(void);
-void sub_1292a8(void);
-void sub_129401(void);
-void sub_129419(void);
-void sub_129471(const uint8_t *src, uint8_t *dst);
-void sub_1294e1(const uint8_t *src, uint8_t *dst);
-void sub_129574(void);
+void landscape_place_worms(void);
+void landscape_place_mines(void);
+void landscape_clear_bottom(void);
+void landscape_find_surface(void);
+void landscape_convert_back(const uint8_t *src, uint8_t *dst);
+void landscape_convert_far(const uint8_t *src, uint8_t *dst);
+void landscape_restore_colours(void);
 /* 0x1295a1 and 0x1296fe, of the landscape's loading. */
-void sub_1295a1(void);
-void sub_1296fe(int first, int second, int third);
+void landscape_load_backdrops(void);
+void landscape_set_physics(int first, int second, int third);
 
 /* The landscape's whole making from a number, or from the file already
  * loaded; and two plays of the theme's sound, at a worm's place or at a
  * column in 1/512 pixel. */
-void sub_129a13(uint32_t seed);
-void sub_129e1b(int worm, int volume);
-void sub_129e61(int x, int volume);
+void landscape_generate(uint32_t seed);
+void snd_splash_at_worm(int worm, int volume);
+void snd_splash_at_x(int x, int volume);
 /* 0x1fce90: one entry per bit of the cell map: a 16x16 picture entered into
  * it by 0x129ee3, and where. The use of `used` is inferred. */
 typedef struct {
@@ -1804,334 +1804,334 @@ typedef struct {
     int32_t x, y;
 } mapped_t;
 STATIC_ASSERT(mapped_t_size, sizeof(mapped_t) == 0x10);
-extern mapped_t dat_1fce90[16];
-void sub_129ee3(int bit, const uint8_t *picture, int x, int y);
+extern mapped_t worm_cell_pictures[16];
+void worm_cellmap_add(int bit, const uint8_t *picture, int x, int y);
 /* Where a file is read to, and a pointer that 0x129dd7 sets to it. */
-extern uint8_t dat_176350[];
-extern uint8_t *dat_35b8f0;
+extern uint8_t landscape_file_data[];
+extern uint8_t *gfx_drawn_over_top;
 /* Cleared by 0x129dd7. */
-extern int32_t dat_172238;
+extern int32_t landscape_undo_count;
 /* A setting of the options. */
-extern int32_t dat_171ba4;
+extern int32_t opt_level_compat;
 
 /* The steps of making a landscape (landscape.c). */
-void sub_128258(int skip, int chance, int range, int first);
-void sub_128496(void);
-void sub_128517(const uint8_t *texture);
-void sub_128598(const uint8_t *strip, int mark);
-void sub_12862b(const uint8_t *strip, int mark);
-void sub_1286a7(void);
-void sub_12871f(void);
-void sub_128a7b(void);
-void sub_1299c9(void);
+void landscape_scatter_objects(int skip, int chance, int range, int first);
+void landscape_mark_runs(void);
+void landscape_fill_texture(const uint8_t *texture);
+void landscape_draw_edge(const uint8_t *strip, int mark);
+void landscape_draw_edge_over(const uint8_t *strip, int mark);
+void landscape_clear(void);
+void landscape_draw_outline(void);
+void landscape_add_bridge(void);
+void landscape_set_wind(void);
 
 /* 0x1116ed (main.c). */
-int sub_1116ed(int x, int y, int *out_x, int *out_y, int dx);
+int worm_ground_slope(int x, int y, int *out_x, int *out_y, int dx);
 /* The worms' pictures in the cell map, and the keeping of what a copy draws
  * over. */
-void sub_12a0c2(int bit);
-void sub_12a334(void);
-int sub_12a406(int worm, int *x, int *y, int old_x, int old_y, int *out1,
+void worm_cellmap_remove(int bit);
+void worm_cellmap_update_all(void);
+int worm_trace_line_for(int worm, int *x, int *y, int old_x, int old_y, int *out1,
                int *out0);
-void sub_12a58e(void);
-void sub_12a5b3(void);
-void sub_12a65c(const uint8_t *src, uint8_t *dst, int width, int height,
+void gfx_drawn_over_begin(void);
+void gfx_drawn_over_restore(void);
+void gfx_drawn_over_save(const uint8_t *src, uint8_t *dst, int width, int height,
                 int src_pitch, int dst_pitch);
-void sub_12a747(void);
+void input_replay_release_keys(void);
 
 /* The replay and the keys by scan code (unit_12a7e6.c), and 0x11041d. */
-void sub_11041d(void);
-void sub_110437(void);
-void sub_12a7e6(uint32_t keys);
-uint32_t sub_12a92b(void);
-void sub_12aa78(void);
-void sub_12ab9d(void);
-void sub_12acc2(void);
+void match_replay_save_state(void);
+void match_replay_restore_state(void);
+void input_replay_press_keys(uint32_t keys);
+uint32_t input_replay_keys_mask(void);
+void input_replay_record_tick(void);
+void input_replay_play_tick(void);
+void input_replay_tick(void);
 
 /* The routines of weapons.c from 0x12b02a. */
-int sub_12b02a(int *x, int *y, int old_x, int old_y, int *out1, int *out0);
-void sub_12b4d2(void);
-void sub_12b4f5(int x, int y);
-void sub_12b558(int x, int y);
-void sub_12b5c2(int x, int y);
-void sub_12b62c(void);
-void sub_12b6be(void);
-void sub_12b76b(void);
-void sub_12b991(void);
-void sub_12b9c7(void);
+int landscape_trace_line(int *x, int *y, int old_x, int old_y, int *out1, int *out0);
+void turn_take_time(void);
+void weapon_cluster_bomblets(int x, int y);
+void weapon_banana_bomblets(int x, int y);
+void weapon_banana2_bomblets(int x, int y);
+void weapon_airstrike_start(void);
+void weapon_draw_target_pointer(void);
+void weapon_draw_sight(void);
+void weapon_draw_homing_target(void);
+void weapon_impact_tick(void);
 /* 0x1658af: a sine table of 256 entries, 65536 to one (inferred). It is not
  * aligned. */
-extern int32_t dat_1658af[256];
+extern int32_t math_sines_256[256];
 /* 0x171a40: the first page of the game options has it as a setting
  * (frontend.c). */
-extern int32_t dat_171a40;
+extern int32_t opt_banzai;
 /* 0x172228 */
-extern int32_t dat_172228;
+extern int32_t weapon_airstrike_bombs;
 
 /* The routines of weapons.c from 0x12ba01. */
-void sub_12ba01(void);
-void sub_12bc9f(int x, int y, int *out_x, int *out_y);
-void sub_12c038(int x, int y, int *speed_x, int *speed_y, int slow);
-void sub_12c8b6(int x, int y);
-void sub_12c8fa(int x, int y);
-void sub_12c93e(int x, int y);
-void sub_12c977(int x, int y);
-void sub_12c9dc(int n);
+void weapon_impact_draw(void);
+void landscape_find_surface_offset(int x, int y, int *out_x, int *out_y);
+void weapon_bounce(int x, int y, int *speed_x, int *speed_y, int slow);
+void weapon_banana_explode(int x, int y);
+void weapon_banana2_explode(int x, int y);
+void weapon_cluster_explode(int x, int y);
+void weapon_dynamite_explode(int x, int y);
+void weapon_timed_shot_near_cry(int n);
 
 /* The routines of weapons.c from 0x12ca71. */
-void sub_12ca71(void);
-void sub_12d03b(void);
-void sub_12d608(void);
-void sub_12d7b6(void);
+void weapon_timed_shot_tick(void);
+void weapon_timed_shot_draw(void);
+void weapon_fire_bullet(void);
+void weapon_burst_tick(void);
 
 /* 0x11138d: shows worm n's energy (main.c). */
-void sub_11138d(int n);
+void worm_draw_energy_label(int n);
 /* 0x128183 */
-void sub_128183(const uint8_t *src, int sx, int sy, int width, int height,
+void landscape_blit_clipped(const uint8_t *src, int sx, int sy, int width, int height,
                 uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
                 int bottom);
 /* 0x171b74, 0x171b94: settings of the options' second and third pages.
- * 0x131c49 drops nothing with dat_171b74 0 and takes the times of its drops
+ * 0x131c49 drops nothing with opt_crate_drops 0 and takes the times of its drops
  * by it. */
-extern int32_t dat_171b74;
-extern int32_t dat_171b94;
+extern int32_t opt_crate_drops;
+extern int32_t opt_booby_traps;
 /* 0x172308: how many drops there have been, 40 at most; unsigned: 0x131c49
  * compares it with jae. 0x35b8fc: when the next is. */
-extern uint32_t dat_172308;
-extern int32_t dat_35b8fc;
+extern uint32_t crate_drop_count;
+extern int32_t crate_next_drop_time;
 /* 0x1723e4: what each of the 24 places of a drop holds, a weapon's number
  * from 0, and from 30 on other things; with 0x172504's names. */
-extern int32_t dat_1723e4[24];
+extern int32_t crate_kinds_net[24];
 
 /* The routines of weapons.c from 0x13182d that another file calls. */
-void sub_13182d(void);
-void sub_131958(void);
-void sub_131aa2(int n);
-int sub_131b8c(int x, int y);
-int sub_131bed(int x, int y);
+void weapon_girder_tick(void);
+void weapon_girder_draw(void);
+void crate_save_under(int n);
+int weapon_mine_near(int x, int y);
+int crate_near(int x, int y);
 
 /* 0x172218: what the line of 0x1327ba calls 0x12b4d2 for when it is let
  * go of; 0x12a0c2's routines clear it. */
-extern int32_t dat_172218;
+extern int32_t rope_let_go;
 /* 0x1326e5 */
-void sub_1326e5(int x, int y, int to_x, int to_y, int *step_x, int *step_y);
+void rope_line_step(int x, int y, int to_x, int to_y, int *step_x, int *step_y);
 /* 0x132993: lets go of the line. */
-void sub_132993(void);
+void rope_release(void);
 /* The line of 0x1327ba and 0x133007: its angle, 0x200000 to a turn
  * as the sine table's index times 512, and the angle before the last step (a
  * new line's first one too). */
-extern int32_t dat_172210;
-extern int32_t dat_35b8f4;
+extern int32_t rope_angle;
+extern int32_t rope_prev_angle;
 /* How fast the angle changes. */
-extern int32_t dat_17221c;
+extern int32_t rope_angle_speed;
 /* Set to 25 with a new line and counted down while the worm swings; at 0 the
  * arrows act and the line may be let go. */
-extern int32_t dat_172214;
+extern int32_t rope_grip_wait;
 /* Ticks until the swing may make its first sound again: set to 25 with it,
  * cleared with a new line. */
-extern int32_t dat_17268c;
+extern int32_t rope_swing_sound_wait;
 /* With it set the arrows across do not push; counted down by the tick. */
-extern int32_t dat_172690;
+extern int32_t rope_push_wait;
 /* 0x165caf: 4096 sines of a turn, 0x10000 for 1. It is not aligned. */
-extern int32_t dat_165caf[4096];
+extern int32_t math_sines_4096[4096];
 /* 0x1339da, 0x133b27, 0x133f4e: of the entry of walkers. */
-void sub_1339da(void);
-void sub_133b27(int x, int y, int dx, int land);
-void sub_133f4e(int x, int y);
+void weapon_sheep_start(void);
+void weapon_sheep_jump(int x, int y, int dx, int land);
+void weapon_sheep_walk(int x, int y);
 /* 0x1354cc: the whole square root of n, of -n below 0. */
-int sub_1354cc(int n);
+int ai_int_sqrt(int n);
 /* 0x1726d0: a worm's number, -1 for none; 0x1356bd and the routines after it
  * take its team, the number over 4. */
-extern int32_t dat_1726d0;
-/* 0x172694: how much of dat_17221c, in 1/65536, a tick keeps, by its size in
+extern int32_t ai_worm;
+/* 0x172694: how much of rope_angle_speed, in 1/65536, a tick keeps, by its size in
  * units of 256, up to 8. */
-extern int32_t dat_172694[9];
+extern int32_t rope_damping_factors[9];
 /* 0x1726b8: 3 times the way the worm faced when 0x1348c4 hung it; 0x133793
  * takes it from the line's far end across when bungee_state is 2 or more. */
-extern int32_t dat_1726b8;
+extern int32_t rope_bungee_side;
 /* 0x1726bc, 0x1726c0, 0x1726c8, which 0x1348c4 sets up for the hanging: how
  * fast the line grows, whether it has its full length, and, from 0x100 up to
  * 0x800, what divides the swaying of its end. */
-extern int32_t dat_1726bc, dat_1726c0, dat_1726c8;
+extern int32_t rope_bungee_growth, rope_bungee_full, rope_bungee_sway_div;
 /* 0x132ba8, 0x132db2, 0x132e09 */
-void sub_132ba8(void);
-void sub_132db2(void);
-int sub_132e09(void);
+void rope_keys(void);
+void rope_abort(void);
+int rope_end_hits_ground(void);
 
 /* 0x1726e0, 0x1726e4: the last number of 0x135992 and what it adds. */
-extern int32_t dat_1726e0, dat_1726e4;
+extern int32_t ai_rng_state, ai_rng_increment;
 /* 0x1726e8: counts 0x135aa3's calls. */
-extern int32_t dat_1726e8;
+extern int32_t ai_choose_calls;
 /* 0x35ba0c: below 50, 0x135aa3 does nothing. */
-extern int32_t dat_35ba0c;
+extern int32_t ai_tick_count;
 /* 0x35ba18: counts down the calls 0x1359c6 waits after turning. */
-extern int32_t dat_35ba18;
+extern int32_t ai_turn_wait;
 /* 0x35ba58: a weapon (inferred: the one the computer's worm is to use). */
-extern int32_t dat_35ba58;
+extern int32_t ai_weapon;
 
 /* 0x1360c6, 0x13615e, 0x1361b5, 0x136269, 0x1362ab, 0x13631d, 0x1364ac,
  * 0x1365b1 */
-int sub_1360c6(int x, int y, int range);
-int sub_13615e(int x, int y, int range);
-int sub_1361b5(int x, int y, int range);
-void sub_136269(void);
-int sub_1362ab(int *x, int *y, int *dx, int *dy);
-void sub_13631d(int *x, int *y);
-void sub_1364ac(void);
-int sub_1365b1(int weapon);
+int ai_ally_within_range(int x, int y, int range);
+int ai_self_within_range(int x, int y, int range);
+int ai_blast_spares_allies(int x, int y, int range);
+void ai_score_all_targets(void);
+int ai_fly_clear_of_start(int *x, int *y, int *dx, int *dy);
+void ai_spoil_aim_point(int *x, int *y);
+void ai_spoil_fuse(void);
+int ai_find_ballistic_shot(int weapon);
 /* 0x1726d8: 0, 1 or 2: how far 0x13631d and 0x1364ac spoil an aim (inferred:
  * a computer player's skill). */
-extern int32_t dat_1726d8;
+extern int32_t ai_skill;
 /* 0x35b900: 0x135e51's value of each worm, which 0x136269 fills in. */
-extern int32_t dat_35b900[16];
+extern int32_t ai_worm_values[16];
 /* 0x35ba1c to 0x35ba54: the shot 0x1365b1 found: the time it was thrown for
- * (0 for none), its squared miss in pixels, its target's value in dat_35b900,
+ * (0 for none), its squared miss in pixels, its target's value in ai_worm_values,
  * where it is thrown from in 1/512 pixel, its side (1 or -1), what each tick
  * adds to its velocity, its fuse or flight in ticks, its velocity, and the
  * target worm. 0x35ba50 is set to 1 with it. Meanings inferred. */
-extern int32_t dat_35ba1c, dat_35ba20, dat_35ba24, dat_35ba28, dat_35ba2c;
-extern int32_t dat_35ba30, dat_35ba34, dat_35ba38, dat_35ba3c, dat_35ba44;
-extern int32_t dat_35ba48, dat_35ba50, dat_35ba54;
+extern int32_t ai_shot_time, ai_shot_miss, ai_shot_value, ai_shot_x, ai_shot_y;
+extern int32_t ai_shot_side, ai_shot_accel_x, ai_shot_accel_y, ai_shot_fuse, ai_shot_speed_x;
+extern int32_t ai_shot_speed_y, ai_shot_found, ai_shot_target;
 
 /* 0x136c28, 0x1370f4, 0x137155, 0x1371bc, 0x137248, 0x13738c, 0x137437,
  * 0x137585, 0x137600, 0x13770f */
-int sub_136c28(void);
-int sub_1370f4(void);
-void sub_137155(void);
-void sub_1371bc(void);
-int sub_137248(int forced);
-void sub_13738c(void);
-int sub_137437(void);
-int sub_137585(void);
-int sub_137600(void);
-int sub_13770f(void);
+int ai_find_straight_shot(void);
+int ai_key_fire_shot(void);
+void ai_plan_wind_shot(void);
+void ai_plan_fused_shot(void);
+int ai_plan_straight_shot(int forced);
+void ai_shot_to_power_aim(void);
+int ai_pick_better_shot(void);
+int ai_has_close_weapon(void);
+int ai_close_weapon_fits(void);
+int ai_key_use_close_weapon(void);
 /* 0x135490, 0x13549c: initial values of 0x136c28's automatic arrays, by
- * dat_1726d8: the most energy of a target, and the squared miss, in pixels,
+ * ai_skill: the most energy of a target, and the squared miss, in pixels,
  * it must stay under. */
 typedef struct {
     int32_t value[3];
 } skill3_t;
-extern const skill3_t dat_135490, dat_13549c;
+extern const skill3_t ai_shot_energy_limits, ai_shot_miss_limits;
 /* 0x1726ec: calls of 0x1370f4 to let pass before it aims. */
-extern int32_t dat_1726ec;
+extern int32_t ai_aim_delay;
 /* 0x35ba04: whether the target of 0x136c28's shot has half the energy limit or
  * more; 0x35ba08: 0x137248's argument, which lifts the limits. */
-extern int32_t dat_35ba04, dat_35ba08;
+extern int32_t ai_target_strong, ai_limits_lifted;
 /* 0x35ba40, 0x35ba4c: the power and the aim 0x13738c works out from the
- * velocity in dat_35ba44 and dat_35ba48. */
-extern int32_t dat_35ba40, dat_35ba4c;
+ * velocity in ai_shot_speed_x and ai_shot_speed_y. */
+extern int32_t ai_shot_power, ai_shot_aim;
 /* 0x35b97c: energy of the worm 0x1378bf finds with 0x1357f1, -1 for none,
  * which 0x137600 and 0x13770f hold against a limit for each weapon. */
-extern int32_t dat_35b97c;
-/* 0x35b988 to 0x35ba00: what 0x1365b1 or 0x136c28 left in dat_35ba1c and the
+extern int32_t ai_target_energy;
+/* 0x35b988 to 0x35ba00: what 0x1365b1 or 0x136c28 left in ai_shot_time and the
  * rest, kept for weapon 0 (0x137155), 4 or 0x24 (0x1371bc) and 6 or 0x27
- * (0x137248): the time, the velocity, what a tick adds to it, dat_35ba50, the
+ * (0x137248): the time, the velocity, what a tick adds to it, ai_shot_found, the
  * target's value, the fuse, the squared miss and the side. 0x35b9c0 and
  * 0x35b994 say whether it is 0x24 and 0x27. */
-extern int32_t dat_35b9f8, dat_35b9e0, dat_35b9dc, dat_35b9e8, dat_35b9e4;
-extern int32_t dat_35b9d8, dat_35b9f0, dat_35b9f4, dat_35b9ec;
-extern int32_t dat_35ba00, dat_35b998, dat_35b99c, dat_35b98c, dat_35b990;
-extern int32_t dat_35b9c4, dat_35b9ac, dat_35b9c8, dat_35b9cc, dat_35b9fc;
-extern int32_t dat_35b9c0;
-extern int32_t dat_35b9b4, dat_35b9d4, dat_35b9d0, dat_35b9bc, dat_35b9b8;
-extern int32_t dat_35b9a0, dat_35b988, dat_35b9a4, dat_35b9b0, dat_35b9a8;
-extern int32_t dat_35b994;
+extern int32_t ai_w0_time, ai_w0_speed_x, ai_w0_speed_y, ai_w0_accel_x, ai_w0_accel_y;
+extern int32_t ai_w0_value, ai_w0_fuse, ai_w0_miss, ai_w0_side;
+extern int32_t ai_w4_time, ai_w4_speed_x, ai_w4_speed_y, ai_w4_accel_x, ai_w4_accel_y;
+extern int32_t ai_w4_found, ai_w4_value, ai_w4_fuse, ai_w4_miss, ai_w4_side;
+extern int32_t ai_w4_is_w36;
+extern int32_t ai_w6_time, ai_w6_speed_x, ai_w6_speed_y, ai_w6_accel_x, ai_w6_accel_y;
+extern int32_t ai_w6_found, ai_w6_value, ai_w6_fuse, ai_w6_miss, ai_w6_side;
+extern int32_t ai_w6_is_w39;
 /* 0x169caf: the angle, 0x400 for a quarter turn, by 2048 times the part of
  * the length that goes down, from -2048 to 2048. */
-extern int32_t dat_169caf[4097];
+extern int32_t math_arcsines[4097];
 
 /* 0x1378bf, 0x137c20, 0x137d29, 0x1383c2, 0x1383eb */
-int sub_1378bf(int dir);
-int sub_137c20(int target, int dir);
-void sub_137d29(int dir);
-void sub_1383c2(void);
-int sub_1383eb(void);
+int ai_plan_walk_to_enemy(int dir);
+int ai_key_walk_to(int target, int dir);
+void ai_plan_safe_walk(int dir);
+void ai_draw_safe_walk(void);
+int ai_key_safe_walk(void);
 /* 0x1726f0, 0x1726f4: where 0x137d29 last walked from when not drawing, in
  * 1/512 pixel; 0x1726f8: set while it draws its walk. */
-extern int32_t dat_1726f0, dat_1726f4, dat_1726f8;
+extern int32_t ai_walk_from_x, ai_walk_from_y, ai_walk_drawing;
 /* 0x35b954 to 0x35b96c, of 0x137d29's and 0x1383eb's walk: its side (1 or
  * -1), the y and x of the best place found, that place's score, the worm's
  * last x, and two counts down from 8. */
-extern int32_t dat_35b954, dat_35b958, dat_35b95c, dat_35b960, dat_35b964;
-extern int32_t dat_35b968, dat_35b96c;
+extern int32_t ai_walk_side, ai_walk_best_y, ai_walk_best_x, ai_walk_best_score, ai_walk_last_x;
+extern int32_t ai_walk_stand_count, ai_walk_rest_count;
 /* 0x35b970, 0x35b974, 0x35b980: 0x137c20's two counts and last x; 0x35b978,
  * 0x35b984: the x where 0x1378bf's walk ends and the one it aims at. */
-extern int32_t dat_35b970, dat_35b974, dat_35b978, dat_35b980, dat_35b984;
+extern int32_t ai_step_stuck_count, ai_step_rest_count, ai_walk_end_x, ai_step_last_x, ai_walk_target_x;
 /* 0x35ba10, 0x35ba14: the y and x that 0x1116ed gives these routines. */
-extern int32_t dat_35ba10, dat_35ba14;
+extern int32_t ai_slope_y, ai_slope_x;
 
 /* 0x135572, 0x135635: the squared distance from (x, y), in pixels, to the
  * nearest entry of mines, and to the nearest worm whose bit is in mask;
  * 0x7fffffff for none. */
-int sub_135572(int x, int y);
-int sub_135635(int x, int y, int mask);
+int ai_nearest_mine_dist2(int x, int y);
+int ai_nearest_worm_dist2(int x, int y, int mask);
 
 /* 0x13865e, 0x1388df, 0x13896e, 0x1389af, 0x138bee, 0x138d93, 0x138ecc,
  * 0x1394ad, 0x13950f */
-int sub_13865e(void);
-int sub_1388df(int x, int y);
-int sub_13896e(const uint8_t *pixels);
-int sub_1389af(int divisor);
-int sub_138bee(void);
-int sub_138d93(void);
-void sub_138ecc(void);
-void sub_1394ad(int i);
-void sub_13950f(int i);
+int ai_plan_air_drop(void);
+int ai_diagonal_solid(int x, int y);
+int ai_four_pixels_filled(const uint8_t *pixels);
+int ai_find_safe_spot(int divisor);
+int ai_plan_open_sky_target(void);
+int ai_key_fire_at_pointer(void);
+void ai_turn_step(void);
+void ai_seed_timed_shot(int i);
+void ai_seed_shot(int i);
 /* 0x13555c, 0x1395ad, 0x1395eb, 0x13962e, 0x139653 */
-void sub_13555c(void);
-void sub_1395ad(int i);
-int sub_1395eb(void);
-int sub_13962e(void);
-void sub_139653(void);
+void ai_release_keys(void);
+void ai_seed_shot_no_advance(int i);
+int ai_turn_tick_limit(void);
+int ai_team_is_computer(void);
+void ai_tick(void);
 /* 0x1354a8: the range of 0x13865e's 0x1360c6; 0x1354b4, 0x1354c0: what
  * 0x1389af's place must keep to, from worms and from mines, in squared
- * pixels; each an automatic array's initial values, by dat_1726d8. */
-extern const skill3_t dat_1354a8, dat_1354b4, dat_1354c0;
+ * pixels; each an automatic array's initial values, by ai_skill. */
+extern const skill3_t ai_drop_ranges, ai_place_apart_limits, ai_place_clear_limits;
 /* 0x1726d4: set while the computer plays the current worm. 0x1726dc: what
  * 0x138ecc is to do next. */
-extern int32_t dat_1726d4, dat_1726dc;
-/* 0x35b940: 0x13950f's copy of dat_35ba3c, which 0x13956d counts down.
- * 0x35b948: ticks 0x138d93 waits before it lets dat_3354e0 be 1. 0x35b94c,
+extern int32_t ai_playing, ai_state;
+/* 0x35b940: 0x13950f's copy of ai_shot_fuse, which 0x13956d counts down.
+ * 0x35b948: ticks 0x138d93 waits before it lets input_mouse_left be 1. 0x35b94c,
  * 0x35b950: the point the computer aims at, in pixels once it is set up. */
-extern int32_t dat_35b940, dat_35b948, dat_35b94c, dat_35b950;
+extern int32_t ai_flight_left, ai_fire_wait, ai_aim_x, ai_aim_y;
 /* 0x35b944: ticks the computer has played its worm; from 3000 on, 0x1395eb
  * has it choose weapon 0x3d and press space. */
-extern int32_t dat_35b944;
+extern int32_t ai_turn_ticks;
 
 /* 0x13976f, 0x1397b5, 0x1397d8, 0x1397f2, 0x13983c, 0x139873, 0x13989b,
  * 0x1398ba, 0x1398d8, 0x1398f7 */
-int sub_13976f(const uint8_t *s);
-int sub_1397b5(const uint8_t *s);
-void sub_1397d8(int colour, int red, int green, int blue);
-uint32_t sub_1397f2(int bytes);
-int sub_13983c(void);
-int sub_139873(uint32_t block);
-void sub_13989b(int voice, int reg, int value);
-void sub_1398ba(int voice, int reg, int value);
-int sub_1398d8(int voice, int reg);
-int sub_1398f7(int voice, int reg);
+int snd_parse_hex(const uint8_t *s);
+int snd_parse_decimal(const uint8_t *s);
+void pal_set_colour_rgb(int colour, int red, int green, int blue);
+uint32_t dpmi_dos_alloc(int bytes);
+int dpmi_dos_largest_block(void);
+int dpmi_dos_free(uint32_t block);
+void snd_gus_write_reg_word(int voice, int reg, int value);
+void snd_gus_write_reg_byte(int voice, int reg, int value);
+int snd_gus_read_reg_word(int voice, int reg);
+int snd_gus_read_reg_byte(int voice, int reg);
 /* 0x37bc28 to 0x37bc38: the ports at base + 0x104, + 0x105, + 0x107, + 0x103
  * and + 0x102 of the card (inferred: a Gravis UltraSound). */
-extern int32_t dat_37bc28, dat_37bc2c, dat_37bc30, dat_37bc34, dat_37bc38;
+extern int32_t snd_gus_data_low_port, snd_gus_data_high_port, snd_gus_dram_port, snd_gus_register_port, snd_gus_voice_port;
 
 /* 0x139915, 0x13995a, 0x139997, 0x139a2a, 0x139a7a, 0x139abc, 0x139b44,
  * 0x139d28, 0x139e85, 0x139ed2 */
-void sub_139915(int address, int value);
-int sub_13995a(int address);
-void sub_139997(const uint8_t *from, int bytes, int address, int unused);
-void sub_139a2a(int address, int bytes, uint8_t *to);
-void sub_139a7a(int voice, int rate);
-void sub_139abc(int voice, int left, int right);
-void sub_139b44(int voice, int begin, int end, int rate, int loop, int unused,
+void snd_gus_poke(int address, int value);
+int snd_gus_peek(int address);
+void snd_gus_upload(const uint8_t *from, int bytes, int address, int unused);
+void snd_gus_download(int address, int bytes, uint8_t *to);
+void snd_gus_set_voice_rate(int voice, int rate);
+void snd_gus_set_voice_volume(int voice, int left, int right);
+void snd_gus_start_voice(int voice, int begin, int end, int rate, int loop, int unused,
                 int left, int right);
-void sub_139d28(void);
-void sub_139e85(void);
-void sub_139ed2(void);
+void snd_gus_reset_voices(void);
+void snd_gus_reset(void);
+void snd_gus_shutdown(void);
 /* 0x17270c: the card's base port (inferred). 0x172714: the next byte of the
  * card's memory (inferred). 0x172764: what 0x139a7a divides a rate by.
  * 0x172768: the number of voices. 0x17276c: a bit for each voice that
  * 0x139b44 may start. */
-extern int32_t dat_17270c, dat_172714, dat_172764, dat_172768, dat_17276c;
+extern int32_t snd_gus_port, snd_gus_next_addr, snd_gus_rate_divisor, snd_gus_voices, snd_gus_start_mask;
 /* A bank of sound effects: where each of 256 sounds starts and ends, in bytes
  * from the end of the two tables, where the samples are. */
 typedef struct {
@@ -2142,139 +2142,139 @@ STATIC_ASSERT(sfxbank_t_size, sizeof(sfxbank_t) == 0x800);
 /* 0x37bc3c: the bank last played from or being built. 0x139b44 takes its
  * address from a sample's to get the address in the card's memory
  * (inferred). */
-extern sfxbank_t *dat_37bc3c;
+extern sfxbank_t *snd_current_bank;
 
 /* The Sound Blaster driver (0x13a185 on). 0x172770: what 0x13a2e1 returns, set
  * from 0x13a1c7 (inferred: a card answers). 0x172774: the highest DSP version
  * 0x13a0d5 returns. 0x172778: the output rate (inferred, from DSP command 0x41
  * in 0x13a500). 0x17277c: what 0x13ac38 divides a voice's rate by. 0x172780:
  * set while 0x13a900 fills a buffer. */
-extern int32_t dat_172770, dat_172774, dat_172778, dat_172780;
-extern uint32_t dat_17277c;
+extern int32_t snd_sb_present, snd_sb_dsp_limit, snd_sb_rate, snd_sb_filling;
+extern uint32_t snd_sb_rate_divisor;
 /* 0x35ba5c: for each of 256 volumes, the word each sample byte adds to the
  * mix. */
-extern int16_t dat_35ba5c[256 * 256];
+extern int16_t snd_volume_table[256 * 256];
 /* 0x37ba5c: the two output buffers. */
-extern uint8_t *dat_37ba5c[2];
+extern uint8_t *snd_output_buffers[2];
 /* 0x37bbac, 0x37bbb0: the interrupt masks 0x13aa0a found, of port 0x21 and of
  * the line's own controller. 0x37bbb8: 0xb6db, which 0x13a900 adds to
  * 0x37bbbc; 0x37bc00: counts its calls. */
-extern int32_t dat_37bbac, dat_37bbb0;
+extern int32_t snd_old_master_mask, snd_old_irq_mask;
 /* volatile: the counter 0x13aa0a clears and 0x13a900 advances. */
-extern volatile int32_t dat_37bc00;
+extern volatile int32_t snd_irq_count;
 /* volatile by the user's approval: 0x13aa0a's match needs both. */
-extern volatile int32_t dat_37bbb8, dat_37bbbc;
+extern volatile int32_t snd_irq_step, snd_irq_sum;
 /* 0x37bbc0, 0x37bbc4: the DMA controller's mode and flip-flop ports. 0x37bbc8,
  * 0x37bbd4: the command and mask ports of the interrupt line's controller.
  * 0x37bbcc: the line, then its vector. 0x37bbd0, 0x37bbd8: the DMA channel.
  * 0x37bbdc, 0x37bbec, 0x37bbe0: its page, address and count ports. 0x37bbf4:
  * the mask port; 0x37bbf0 masks the channel there. 0x37bbf8: its mode. */
-extern int32_t dat_37bbc0, dat_37bbc4, dat_37bbc8, dat_37bbcc, dat_37bbd0;
-extern int32_t dat_37bbd4, dat_37bbd8, dat_37bbdc, dat_37bbe0, dat_37bbec;
-extern int32_t dat_37bbf0, dat_37bbf4, dat_37bbf8;
+extern int32_t snd_dma_mode_port, snd_dma_flipflop_port, snd_pic_command_port, snd_irq_vector, snd_dma_channel;
+extern int32_t snd_pic_mask_port, snd_dma_unmask_value, snd_dma_page_port, snd_dma_count_port, snd_dma_address_port;
+extern int32_t snd_dma_mask_value, snd_dma_mask_port, snd_dma_mode;
 /* 0x37bbe4: the buffer to be played next; 0x37bbe8: its samples. */
-extern uint8_t *dat_37bbe4;
-extern int32_t dat_37bbe8;
+extern uint8_t *snd_next_buffer;
+extern int32_t snd_block_samples;
 /* 0x37bbfc: T of BLASTER. 0x37bc04: the DSP is of version 3 (0x13a207);
  * 0x37bc20: of version 4; 0x37bc08: of neither; 0x37bc1c: of 2 or later.
  * 0x37bc24: the version. */
-extern int32_t dat_37bbfc, dat_37bc04, dat_37bc08, dat_37bc1c, dat_37bc20;
-extern int32_t dat_37bc24;
+extern int32_t snd_blaster_type, snd_dsp_v3, snd_dsp_v1, snd_dsp_v2_or_later, snd_dsp_v4;
+extern int32_t snd_dsp_version;
 /* 0x37bc0c, 0x37bc10, 0x37bc14, 0x37bc18: the ports at base + 0xe, + 0xa,
  * + 0xc, and the base. */
-extern int32_t dat_37bc0c, dat_37bc10, dat_37bc14, dat_37bc18;
+extern int32_t snd_dsp_ack_port, snd_dsp_read_port, snd_dsp_write_port, snd_base_port;
 /* 0x37bc40: the interrupt's old handler. 0x37bc4c: which buffer is next. */
-extern void (__interrupt __far *dat_37bc40)(void);
-extern uint8_t dat_37bc4c;
+extern void (__interrupt __far *snd_old_irq_handler)(void);
+extern uint8_t snd_buffer_index;
 /* 0x37bb84: where each of the 8 voices has got to; 0 if it is not playing. */
-extern const uint8_t *dat_37bb84[8];
+extern const uint8_t *snd_voice_positions[8];
 
 /* 0x13a0d5, 0x13a138, 0x13a207, 0x13a594: the DSP's version, reset, set-up
  * and block start. 0x13c473 and 0x13c586, the mixers, are assembly that
  * writes into its own code. */
-int sub_13a0d5(void);
-int sub_13a138(void);
-void sub_13a207(void);
-void sub_13a594(void);
-void sub_13c473(int voice, int add, uint8_t *to, uint8_t *end);
-void sub_13c586(int voice, int add, uint8_t *to, uint8_t *end);
+int snd_sb_dsp_version(void);
+int snd_sb_dsp_reset_once(void);
+void snd_sb_init_dsp(void);
+void snd_sb_start_block(void);
+void snd_mix_voice_stereo(int voice, int add, uint8_t *to, uint8_t *end);
+void snd_mix_voice_mono(int voice, int add, uint8_t *to, uint8_t *end);
 /* 0x13a185, 0x13a1c7, 0x13a2a0, 0x13a2e1, 0x13a591, 0x13a728, 0x13a813,
  * 0x13a900, 0x13aa0a, 0x13ab64 */
-void sub_13a185(void);
-int sub_13a1c7(void);
-void sub_13a2a0(char key, const char *s, char *to);
-int sub_13a2e1(void);
-int sub_13a591(void);
-void sub_13a728(void);
-void sub_13a813(void);
-void __interrupt __far sub_13a900(void);
-void sub_13aa0a(void);
-void sub_13ab64(void);
+void snd_sb_mixer_set_bit1(void);
+int snd_sb_dsp_reset(void);
+void snd_blaster_field(char key, const char *s, char *to);
+int snd_sb_detect(void);
+int snd_return_zero(void);
+void snd_mix_buffer_stereo(void);
+void snd_mix_buffer_mono(void);
+void __interrupt __far snd_sb_isr(void);
+void snd_sb_hook_irq(void);
+void snd_build_volume_table(void);
 
 /* 0x172710: the KB of memory 0x139fe5 found on the card, 0x200 at most; 0 for
  * no card (inferred). */
-extern int32_t dat_172710;
+extern int32_t snd_gus_memory_kb;
 /* 0x139ef4, 0x139fe5 */
-int sub_139ef4(void);
-int sub_139fe5(void);
+int snd_gus_probe_memory(void);
+int snd_gus_detect(void);
 
 /* The sound driver's upper part. 0x1726fc: the four banks, one per side with a
  * Sound Blaster (inferred: each side's own voices). 0x172784: set when there
  * is a card; 0x172788: 0x300000, or 0x80000 for an UltraSound with less than
  * 0x400 KB. 0x172790: the voice 0x13b472 used last. 0x1727a4: set once the
  * banks are loaded. */
-extern sfxbank_t *dat_1726fc[4];
-extern int32_t dat_172784, dat_172788, dat_172790, dat_1727a4;
+extern sfxbank_t *snd_banks[4];
+extern int32_t snd_card_present, snd_sample_space, snd_next_voice, snd_banks_loaded;
 /* 0x1719d0: a setting that scales every sound's volume, in tenths.
- * 0x171dc0: a team, an index of dat_171a50 (0x120417). */
-extern int32_t dat_1719d0, dat_171dc0;
+ * 0x171dc0: a team, an index of menu_team_flags (0x120417). */
+extern int32_t opt_effects_volume, menu_first_team;
 /* 0x338bd8: a buffer for reading files. */
-extern uint8_t dat_338bd8[0xa000];
+extern uint8_t file_read_buffer[0xa000];
 /* 0x37bba4: the rate sounds are played at. 0x37bba8: the DOS memory of the
  * output buffers, as 0x1397f2 returns it. 0x37bbb4: the DSP's time constant. */
-extern int32_t dat_37bba4, dat_37bbb4;
-extern uint32_t dat_37bba8;
+extern int32_t snd_play_rate, snd_time_constant;
+extern uint32_t snd_dos_block;
 /* 0x37ba64 to 0x37bb64, per voice: the volume, the fraction of a sample
  * reached, where the sample loops to (0: it does not), where it ends, the step
  * of 16 fraction bits, the first side's volume, the pan, the second side's
  * volume and the rate. */
-extern int32_t dat_37ba64[8];
-extern uint32_t dat_37ba84[8];
-extern const uint8_t *dat_37baa4[8], *dat_37bac4[8];
-extern uint32_t dat_37bae4[8];
-extern int32_t dat_37bb04[8], dat_37bb24[8], dat_37bb44[8], dat_37bb64[8];
+extern int32_t snd_voice_volumes[8];
+extern uint32_t snd_voice_fractions[8];
+extern const uint8_t *snd_voice_loops[8], *snd_voice_ends[8];
+extern uint32_t snd_voice_steps[8];
+extern int32_t snd_voice_first_volumes[8], snd_voice_pans[8], snd_voice_second_volumes[8], snd_voice_rates[8];
 
 /* 0x13aa9a: stops the Sound Blaster's output. 0x13adca: starts it.
  * 0x13c470 and 0x13c672: the start of the mixers' code, which 0x13b7f1 locks,
  * and the routine that follows it. */
-void sub_13aa9a(void);
-void sub_13adca(void);
-void sub_13c470(void);
-void sub_13c672(void);
+void snd_sb_unhook_irq(void);
+void snd_sb_start_output(void);
+void snd_mixer_code_start(void);
+void snd_mixer_code_end(void);
 /* 0x1165c5: the length a file has unpacked. */
-int sub_1165c5(const char *name);
+int file_unpacked_length(const char *name);
 /* 0x13ac38, 0x13ac88, 0x13aceb, 0x13ad53, 0x13aed0, 0x13af91, 0x13af9f,
  * 0x13b093, 0x13b0d4, 0x13b13f, 0x13b1b7, 0x13b326, 0x13b51e, 0x13b5d4,
  * 0x13b6c0, 0x13b7f1, 0x13b94f */
-void sub_13ac38(int voice, int rate);
-void sub_13ac88(int voice, int volume);
-void sub_13aceb(int voice, int pan);
-void sub_13ad53(int voice, const uint8_t *begin, const uint8_t *end, int rate,
+void snd_voice_set_rate(int voice, int rate);
+void snd_voice_set_volume(int voice, int volume);
+void snd_voice_set_pan(int voice, int pan);
+void snd_voice_play(int voice, const uint8_t *begin, const uint8_t *end, int rate,
                 const uint8_t *loop, int volume, int pan);
-void sub_13aed0(int rate);
-void sub_13af91(int rate);
-void sub_13af9f(void);
-void sub_13b0d4(const void *start, uint32_t bytes);
-int sub_13b13f(const int8_t *from, uint8_t *to, uint32_t bytes, int rate,
+void snd_sb_set_output_rate(int rate);
+void snd_set_output_rate(int rate);
+void snd_start_mixer(void);
+void dpmi_lock_memory(const void *start, uint32_t bytes);
+int snd_resample_linear(const int8_t *from, uint8_t *to, uint32_t bytes, int rate,
                int new_rate);
-int sub_13b1b7(const char *name, int rate, int new_rate);
-void sub_13b326(void);
-void sub_13b51e(const uint8_t *from, uint8_t *to, int bytes, int rate,
+int snd_bank_load_resampled(const char *name, int rate, int new_rate);
+void snd_bank_build_from_dir(void);
+void snd_bank_resample(const uint8_t *from, uint8_t *to, int bytes, int rate,
                 int new_rate);
-void sub_13b5d4(void);
-void sub_13b6c0(int slot, const char *name);
-int sub_13b7f1(int rate);
-void sub_13b94f(void);
+void snd_reload_team_banks(void);
+void snd_bank_load_team(int slot, const char *name);
+int snd_init(int rate);
+void snd_free_banks(void);
 
 /* The registers of a real-mode interrupt, as DPMI function 0x300 takes
  * them. */
@@ -2338,45 +2338,45 @@ STATIC_ASSERT(cdseek_t_start, offsetof(cdseek_t, start) == 0x14);
  * 0x37bd78: the 2 bytes of 0x13c019's IOCTL. 0x37bd80, 0x37bd84: the play's
  * and the stop's requests. No other use was seen of 0x37bd2c, 0x37bd64,
  * 0x37bd74 and 0x37bd88 than 0x13c121's allocations. */
-extern uint8_t *dat_37bd30, *dat_37bd60, *dat_37bd6c, *dat_37bd70;
-extern cdreq_t *dat_37bd5c, *dat_37bd68;
-extern cdseek_t *dat_37bd7c;
-extern uint16_t dat_37bd57;
-extern int32_t dat_37bd8c;
-extern int32_t dat_37bd90;
-extern uint8_t *dat_37bd2c, *dat_37bd64, *dat_37bd74, *dat_37bd78, *dat_37bd88;
-extern cdplay_t *dat_37bd80;
-extern cdhead_t *dat_37bd84;
+extern uint8_t *cd_channel_block, *cd_head_block, *cd_disc_block, *cd_track_block;
+extern cdreq_t *cd_ioctl_request, *cd_disc_request;
+extern cdseek_t *cd_seek_request;
+extern uint16_t cd_status;
+extern int32_t cd_unit;
+extern int32_t cd_drive;
+extern uint8_t *cd_spare_block_a, *cd_spare_block_b, *cd_spare_block_c, *cd_lock_block, *cd_spare_block_d;
+extern cdplay_t *cd_play_request;
+extern cdhead_t *cd_stop_request;
 /* 0x13b968, 0x13ba01, 0x13ba27, 0x13ba82, 0x13ba92, 0x13bb2a, 0x13bbd4,
  * 0x13bc7d, 0x13bd68, 0x13be2c */
-void sub_13b968(void *request);
-void sub_13ba01(uint32_t address, uint8_t *minute, uint8_t *second,
+void cd_send_request(void *request);
+void cd_split_msf(uint32_t address, uint8_t *minute, uint8_t *second,
                 uint8_t *frame);
-int sub_13ba27(uint32_t address);
-uint32_t sub_13ba82(const void *address);
-uint32_t sub_13ba92(void);
-void sub_13bb2a(uint8_t *to);
-void sub_13bbd4(const uint8_t *from);
-void sub_13bc7d(void);
-void sub_13bd68(int16_t track);
-void sub_13be2c(uint32_t sector);
-void sub_13be93(uint32_t start, uint32_t end);
-void sub_13bef2(void);
-void sub_13bf2d(void);
-void sub_13bf45(uint32_t start, uint32_t end);
-int16_t sub_13bf70(void);
-void sub_13c019(uint8_t lock);
-int sub_13c087(void);
-void *sub_13c0cd(int size);
-int sub_13c237(void);
-int sub_13c23d(char letter);
-int sub_13c28d(int unit);
-int sub_13c2a4(int track);
-void sub_13c370(void);
-int sub_13c121(void);
-void sub_13c3ad(void);
-void sub_13c408(void);
-int sub_13c459(void);
+int cd_msf_to_frames(uint32_t address);
+uint32_t cd_real_mode_ptr(const void *address);
+uint32_t cd_head_position(void);
+void cd_read_audio_channels(uint8_t *to);
+void cd_write_audio_channels(const uint8_t *from);
+void cd_read_disc_info(void);
+void cd_read_track_info(int16_t track);
+void cd_seek(uint32_t sector);
+void cd_play_frames(uint32_t start, uint32_t end);
+void cd_stop_audio(void);
+void cd_stop_until_idle(void);
+void cd_seek_and_play(uint32_t start, uint32_t end);
+int16_t cd_find_drives(void);
+void cd_lock_door(uint8_t lock);
+int cd_wait_disc_info(void);
+void *cd_alloc_dos_memory(int size);
+int cd_is_playing(void);
+int cd_select_drive_letter(char letter);
+int cd_set_unit(int unit);
+int cd_play_track(int track);
+void cd_replay_track(void);
+int cd_init(void);
+void cd_pause(void);
+void cd_stop(void);
+int cd_get_volume(void);
 
 /* The serial port's driver, from 0x13c675. A frame of the network game, as it
  * is sent: only the low byte of number goes, and of each of bits the bits
@@ -2401,19 +2401,19 @@ STATIC_ASSERT(netframe_t_size, sizeof(netframe_t) == 0xd);
 STATIC_ASSERT(netframe_t_bits, offsetof(netframe_t, bits) == 0xb);
 /* 0x37fb28: a frame for each machine. The serial driver and 0x13d9c1 use the
  * second (0x37fb35) as the last frame taken. */
-extern netframe_t dat_37fb28[16];
+extern netframe_t net_frames[16];
 /* 0x13c675, 0x13c6e0, 0x13c7c4, 0x13c883, 0x13c962, 0x13c9fb, 0x13cd7d,
  * 0x13d03c, 0x13d062 */
-void sub_13c675(void);
-void sub_13c6e0(void);
-void sub_13c7c4(int irq);
-void sub_13c883(void);
-int sub_13c962(const netframe_t *frame);
-int sub_13c9fb(netframe_t *frame);
-int sub_13cd7d(int port, int bits, int stop_bits, uint32_t parity,
+void net_serial_receive(void);
+void net_serial_transmit(void);
+void net_serial_hook_irq(int irq);
+void net_serial_unhook_irq(void);
+int net_frame_pack(const netframe_t *frame);
+int net_frame_unpack(netframe_t *frame);
+int net_serial_open(int port, int bits, int stop_bits, uint32_t parity,
                uint32_t baud, uint32_t clock, int irq, int fifo);
-void sub_13d03c(void);
-void sub_13d062(void);
+void net_serial_close(void);
+void net_serial_dump_regs(void);
 
 /* The network game's buffers, from 0x13d102: an IPX event control block, the
  * packet's header (IPX's) and a frame. 0x13dc31 makes 32 of them in DOS
@@ -2441,107 +2441,107 @@ typedef struct {
 STATIC_ASSERT(netbuffer_t_size, sizeof(netbuffer_t) == 0x55);
 STATIC_ASSERT(netbuffer_t_source, offsetof(netbuffer_t, source) == 0x3c);
 STATIC_ASSERT(netbuffer_t_frame, offsetof(netbuffer_t, frame) == 0x48);
-extern netbuffer_t *dat_37faa8[32];
+extern netbuffer_t *net_ipx_buffers[32];
 /* 0x13d4d3, 0x13d509, 0x13d526, 0x13d566, 0x13d5b0, 0x13d603, 0x13d640,
  * 0x13d68f; and 0x13d17a, 0x13d19d, 0x13d337 */
-void sub_13d17a(void);
-void sub_13d19d(uint32_t keys);
-uint32_t sub_13d337(void);
-void sub_13d4d3(int a, int b, int c);
-void sub_13d509(void);
-int sub_13d526(void);
-int sub_13d566(void);
-void sub_13d5b0(int number, dpmiregs_t *real);
-int sub_13d603(int buffer, int machine);
-int sub_13d640(int a, int b);
-void sub_13d68f(void);
+void input_clear_keys(void);
+void net_keys_unpack(uint32_t keys);
+uint32_t net_keys_pack(void);
+void net_wait_start(int a, int b, int c);
+void net_wait_end(void);
+int net_time_seconds(void);
+int net_time_hundredths(void);
+void dpmi_real_int(int number, dpmiregs_t *real);
+int net_ipx_is_sender(int buffer, int machine);
+int net_address_compare(int a, int b);
+void net_sort_machines(void);
 /* 0x13d74d, 0x13d8f9, 0x13d9c1, 0x13d9f9, 0x13da2b, 0x13daf9, 0x13dc31,
  * 0x13dc89, 0x13dc93, 0x13dd67, 0x13ddf7, 0x13de2a, 0x13de64; and 0x13cc00,
  * which takes a frame from the serial port (not in C) */
-int sub_13cc00(netframe_t *frame);
-void sub_13d74d(int machine, netframe_t frame);
-void sub_13d8f9(int buffer);
-void sub_13d9c1(void);
-int sub_13d9f9(void);
-void sub_13da2b(void);
-int sub_13daf9(void);
-void sub_13dc31(void);
-int sub_13dc89(void);
-void sub_13dc93(void);
-void sub_13dd67(void);
-void sub_13ddf7(void);
-void sub_13de2a(void);
-char *sub_13de64(const char *text, const char *key);
+int net_serial_recv_frame(netframe_t *frame);
+void net_ipx_send_frame(int machine, netframe_t frame);
+void net_ipx_listen(int buffer);
+void net_serial_poll_frames(void);
+int net_serial_poll_search(void);
+void net_ipx_poll_frames(void);
+int net_ipx_poll_search(void);
+void net_ipx_alloc_buffers(void);
+int net_ipx_free_buffers(void);
+void net_ipx_get_address(void);
+void net_ipx_open_socket(void);
+void net_ipx_close_socket(void);
+void net_clear_frames(void);
+char *net_info_get_value(const char *text, const char *key);
 /* 0x13ded3, 0x13df69, 0x13e1ca, 0x13e283, 0x13e2fd, 0x13e372, 0x13e555,
  * 0x13e7b1, 0x13ea65, 0x13ed16; and of the serial port's, not in C: 0x13c8d3,
  * which puts a byte in the ring to send, 0x13c926, which takes one received or
  * returns -1, and 0x13caee, which sends a frame */
-int sub_13c8d3(uint8_t byte);
-int sub_13c926(void);
-void sub_13caee(const netframe_t *frame);
-void sub_13e555(void);
-void sub_13e7b1(void);
-void sub_13ea65(void);
-void sub_13ed16(void);
+int net_serial_put_byte(uint8_t byte);
+int net_serial_get_byte(void);
+void net_serial_send_frame(const netframe_t *frame);
+void net_modem_dial(void);
+void net_serial_find_machine(void);
+void net_start(void);
+void net_stop(void);
 /* 0x13ee11, 0x13ee5d, 0x13ee81, 0x13eeca, 0x13ef86, 0x13efc4, 0x13efe5,
  * 0x13f201, 0x13f225, 0x13f38f */
-uint32_t sub_13ee11(void);
-void sub_13ee5d(void);
-void sub_13ee81(void);
-void sub_13eeca(void);
-void sub_13ef86(int machine, int slot, int team);
-int sub_13efc4(int machine, int slot);
-void sub_13efe5(void);
-int sub_13f201(char c);
-void sub_13f225(void);
-void sub_13f38f(const char *text);
+uint32_t net_least_frame_number(void);
+void net_check_abort_keys(void);
+void game_abort_exit(void);
+void net_wait_for_others(void);
+void net_set_team_slot(int machine, int slot, int team);
+int net_get_team_slot(int machine, int slot);
+void net_assign_teams(void);
+int msg_char_allowed(char c);
+void msg_net_receive(void);
+void msg_strip_draw(const char *text);
 /* 0x13f3e3 */
-void sub_13f3e3(void);
+void msg_net_compose(void);
 /* 0x1163b7 takes the oldest of the keys queued, 0 for none; 0x1163e2 queues
  * one. */
-uint8_t sub_1163b7(void);
-void sub_1163e2(uint8_t key);
+uint8_t input_get_kbd_key(void);
+void input_put_kbd_key(uint8_t key);
 /* 0x116379: hands a key to its entry of the table at 0x16f62c. */
-void sub_116379(uint8_t key);
+void input_put_key(uint8_t key);
 /* 0x13f8b9, 0x13fcba, 0x13fd6a */
-void sub_13f8b9(void);
-void sub_13fcba(void);
-int sub_13fd6a(int value);
+void net_tick(void);
+void net_apply_frame(void);
+int net_seed_or(int value);
 /* 0x14a122: copies an 8x8 picture from a source 480 bytes wide to one 640
  * wide (not in C). */
-void sub_14a122(const uint8_t *src, uint8_t *dst);
+void gfx_copy_glyph8(const uint8_t *src, uint8_t *dst);
 /* 0x26def0: the 8-wide font, from the space on. */
-extern uint8_t dat_26def0[];
+extern uint8_t gfx_font8[];
 /* 0x37bda0: the strip a net message scrolls through, 640 bytes a row; the text
  * is drawn at 0x37d6a0, 10 rows down. 0x172929: the part of it shown, 0 for
  * none. */
-extern uint8_t dat_37bda0[];
-extern uint8_t *dat_172929;
-void sub_13ded3(void);
-int sub_13df69(void);
-int sub_13e1ca(void);
-void sub_13e283(void);
-void sub_13e2fd(int machine);
-void sub_13e372(void);
+extern uint8_t net_talk_strip[];
+extern uint8_t *net_strip_shown;
+void net_print_settings(void);
+int net_read_netinfo(void);
+int net_config_checksum(void);
+void net_compare_config(void);
+void net_print_machine(int machine);
+void net_ipx_find_machines(void);
 
 /* The network game's machines. 0x37fccc: how many there are. 0x37fbf8: their
  * addresses, a network's 4 bytes and a node's 6. 0x37f148: each one's place in
  * the order of the addresses. 0x37fcfc: which is first in it. 0x1727e8: the
  * socket. */
-extern int32_t dat_37fccc, dat_37fcfc;
-extern uint8_t dat_37fbf8[16][10];
-extern int32_t dat_37f148[16];
-extern int32_t dat_1727e8;
+extern int32_t net_machine_count, net_first_machine;
+extern uint8_t net_addresses[16][10];
+extern int32_t net_machine_places[16];
+extern int32_t net_socket;
 /* 0x161b12 */
-extern char dat_161b12[];
+extern char net_text_newline[];
 /* 0x37fcf4: set if machine 0 is first. 0x37f108: the machines in the order of
  * their addresses. */
-extern int32_t dat_37fcf4;
-extern int32_t dat_37f108[16];
+extern int32_t net_machine0_first;
+extern int32_t net_machine_order[16];
 /* 0x1727b8, 0x1727bc: where the next byte to send goes and the next one the
  * UART is given from, in the ring at 0x37f1a8. volatile: network.c. */
-extern volatile int32_t dat_1727b8, dat_1727bc;
+extern volatile int32_t net_tx_head, net_tx_tail;
 /* 0x171f73: the file of settings, or 0. */
-extern char *dat_171f73;
+extern char *file_settings_path;
 
 #endif

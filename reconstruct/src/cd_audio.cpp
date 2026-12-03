@@ -21,64 +21,64 @@ extern "C" {
 #pragma intrinsic(memcpy)
 
 /* 0x37bc70: the registers of the real-mode interrupt. */
-extern dpmiregs_t dat_37bc70;
-extern union REGS dat_37bca4;
-extern struct SREGS dat_37bcc0;
+extern dpmiregs_t cd_request_regs;
+extern union REGS cd_request_int_regs;
+extern struct SREGS cd_request_sregs;
 
 /* 0x37bd36, 0x37bd38, 0x37bd3c: the track 0x13bd68 asked about last, its first
  * frame and its control bits. */
-extern uint16_t dat_37bd36;
-extern int32_t dat_37bd38;
-extern uint8_t dat_37bd3c;
+extern uint16_t cd_info_track;
+extern int32_t cd_info_track_start;
+extern uint8_t cd_info_track_control;
 /* 0x37bd3d to 0x37bd42: the disc's first and last tracks, the minute, second
  * and frame where its lead-out starts, and that in frames. 0x37bd4d: the 6
  * bytes of the driver's answer they come from. */
-extern uint8_t dat_37bd3d, dat_37bd3e, dat_37bd3f, dat_37bd40, dat_37bd41;
-extern int32_t dat_37bd42;
-extern uint8_t dat_37bd4d[6];
+extern uint8_t cd_first_track, cd_last_track, cd_leadout_minute, cd_leadout_second, cd_leadout_frame;
+extern int32_t cd_leadout_start;
+extern uint8_t cd_disc_answer[6];
 /* 0x37bccc, 0x37bd00, 0x37bd1c: the same as 0x37bc70, 0x37bca4 and 0x37bcc0,
  * for 0x13bf70. */
-extern dpmiregs_t dat_37bccc;
-extern union REGS dat_37bd00;
-extern struct SREGS dat_37bd1c;
+extern dpmiregs_t cd_detect_regs;
+extern union REGS cd_detect_int_regs;
+extern struct SREGS cd_detect_sregs;
 /* 0x37bd28: set when 0x13c121 has made the requests and buffers. */
-extern int32_t dat_37bd28;
+extern int32_t cd_buffers_made;
 /* 0x37bd34, 0x37bd35: how many CD drives there are and the first one's. */
-extern uint8_t dat_37bd34, dat_37bd35;
+extern uint8_t cd_drive_count, cd_first_drive;
 /* 0x37bd94, 0x37bd98: set while a track plays, and while it is paused
  * (inferred). 0x37bd9c: the frame where playing ends. */
-extern int32_t dat_37bd94, dat_37bd98;
-extern int32_t dat_37bd9c;
+extern int32_t cd_playing, cd_paused;
+extern int32_t cd_play_end;
 /* 0x1727a8, 0x1727ac: where the head was at the pause, and where the track
  * starts. */
-extern uint32_t dat_1727a8;
-extern int32_t dat_1727ac;
+extern uint32_t cd_pause_position;
+extern int32_t cd_track_start;
 
 /* 0x13b968: gives the request at request, in DOS memory, to the driver of
- * drive dat_37bd90, again until the driver marks it done. */
-void sub_13b968(void *request)
+ * drive cd_drive, again until the driver marks it done. */
+void cd_send_request(void *request)
 {
     dpmiregs_t __far *registers;
 
-    dat_37bc70.eax = 0x1510;
-    dat_37bc70.ecx = dat_37bd90;
-    dat_37bca4.w.ax = 0x300;
-    dat_37bca4.w.cx = 0;
-    dat_37bc70.ebx = (uint32_t)request & 0xf;
-    dat_37bc70.es = (int)request >> 4;
-    dat_37bca4.h.bl = 0x2f;
-    dat_37bca4.h.bh = 0;
-    registers = &dat_37bc70;
-    dat_37bcc0.es = FP_SEG(registers);
-    dat_37bca4.x.edi = FP_OFF(registers);
+    cd_request_regs.eax = 0x1510;
+    cd_request_regs.ecx = cd_drive;
+    cd_request_int_regs.w.ax = 0x300;
+    cd_request_int_regs.w.cx = 0;
+    cd_request_regs.ebx = (uint32_t)request & 0xf;
+    cd_request_regs.es = (int)request >> 4;
+    cd_request_int_regs.h.bl = 0x2f;
+    cd_request_int_regs.h.bh = 0;
+    registers = &cd_request_regs;
+    cd_request_sregs.es = FP_SEG(registers);
+    cd_request_int_regs.x.edi = FP_OFF(registers);
     do {
-        int386x(0x31, &dat_37bca4, &dat_37bca4, &dat_37bcc0);
+        int386x(0x31, &cd_request_int_regs, &cd_request_int_regs, &cd_request_sregs);
     } while (!(((cdreq_t *)request)->status & 0x100));
 }
 
 /* 0x13ba01: splits an address of the disc, a minute, second and frame in bits
  * 16, 8 and 0 on. */
-void sub_13ba01(uint32_t address, uint8_t *minute, uint8_t *second,
+void cd_split_msf(uint32_t address, uint8_t *minute, uint8_t *second,
                 uint8_t *frame)
 {
     *frame = address;
@@ -89,12 +89,12 @@ void sub_13ba01(uint32_t address, uint8_t *minute, uint8_t *second,
 /* 0x13ba27: such an address in frames, less the 150 ahead of the first.
  * The products are written as the original's shifts and adds; the pins put
  * minute in EDX, the running sum in EAX and the second's products in EBX. */
-int sub_13ba27(uint32_t address)
+int cd_msf_to_frames(uint32_t address)
 {
     uint8_t minute, second, frame;
     int sum, m, s, s5, s5b;
 
-    sub_13ba01(address, &minute, &second, &frame);
+    cd_split_msf(address, &minute, &second, &frame);
     m = asm_pass_edx(minute);
     sum = (m << 5) - m;
     sum = (sum << 2) + m;
@@ -110,222 +110,222 @@ int sub_13ba27(uint32_t address)
 }
 
 /* 0x13ba82: the real-mode segment and offset of an address below 1 MB. */
-uint32_t sub_13ba82(const void *address)
+uint32_t cd_real_mode_ptr(const void *address)
 {
     return (((int)address >> 4) << 16) + ((int)address & 0xf);
 }
 
 /* 0x13ba92: asks where the drive's head is (IOCTL input, code 1) and returns
  * the answer's address. */
-uint32_t sub_13ba92(void)
+uint32_t cd_head_position(void)
 {
-    dat_37bd5c->length = 0x1e;
-    dat_37bd5c->unit = dat_37bd8c;
-    dat_37bd5c->command = 3;
-    dat_37bd5c->media = dat_37bd5c->sector = dat_37bd5c->volume = 0;
-    dat_37bd5c->address = sub_13ba82(dat_37bd60);
-    dat_37bd5c->bytes = 6;
-    dat_37bd60[0] = 1;
-    dat_37bd60[1] = 0;
-    sub_13b968(dat_37bd5c);
-    dat_37bd57 = dat_37bd5c->status;
-    return *(uint32_t *)(dat_37bd60 + 2);
+    cd_ioctl_request->length = 0x1e;
+    cd_ioctl_request->unit = cd_unit;
+    cd_ioctl_request->command = 3;
+    cd_ioctl_request->media = cd_ioctl_request->sector = cd_ioctl_request->volume = 0;
+    cd_ioctl_request->address = cd_real_mode_ptr(cd_head_block);
+    cd_ioctl_request->bytes = 6;
+    cd_head_block[0] = 1;
+    cd_head_block[1] = 0;
+    cd_send_request(cd_ioctl_request);
+    cd_status = cd_ioctl_request->status;
+    return *(uint32_t *)(cd_head_block + 2);
 }
 
 /* 0x13bb2a: reads the audio channels' settings (IOCTL input, code 4), 9 bytes,
  * to to. */
-void sub_13bb2a(uint8_t *to)
+void cd_read_audio_channels(uint8_t *to)
 {
-    dat_37bd30[0] = 4;
-    dat_37bd5c->length = 0x1e;
-    dat_37bd5c->unit = dat_37bd8c;
-    dat_37bd5c->command = 3;
-    dat_37bd5c->media = dat_37bd5c->sector = dat_37bd5c->volume = 0;
-    dat_37bd5c->address = sub_13ba82(dat_37bd30);
-    dat_37bd5c->bytes = 9;
-    sub_13b968(dat_37bd5c);
-    dat_37bd57 = dat_37bd5c->status;
-    memcpy(to, dat_37bd30, 9);
+    cd_channel_block[0] = 4;
+    cd_ioctl_request->length = 0x1e;
+    cd_ioctl_request->unit = cd_unit;
+    cd_ioctl_request->command = 3;
+    cd_ioctl_request->media = cd_ioctl_request->sector = cd_ioctl_request->volume = 0;
+    cd_ioctl_request->address = cd_real_mode_ptr(cd_channel_block);
+    cd_ioctl_request->bytes = 9;
+    cd_send_request(cd_ioctl_request);
+    cd_status = cd_ioctl_request->status;
+    memcpy(to, cd_channel_block, 9);
 }
 
 /* 0x13bbd4: sets the audio channels from the 9 bytes at from (IOCTL output,
  * code 3). */
-void sub_13bbd4(const uint8_t *from)
+void cd_write_audio_channels(const uint8_t *from)
 {
-    memcpy(dat_37bd30, from, 9);
-    dat_37bd30[0] = 3;
-    dat_37bd5c->length = 0x1e;
-    dat_37bd5c->unit = dat_37bd8c;
-    dat_37bd5c->command = 0xc;
-    dat_37bd5c->media = dat_37bd5c->sector = dat_37bd5c->volume = 0;
-    dat_37bd5c->address = sub_13ba82(dat_37bd30);
-    dat_37bd5c->bytes = 9;
-    sub_13b968(dat_37bd5c);
-    dat_37bd57 = dat_37bd5c->status;
+    memcpy(cd_channel_block, from, 9);
+    cd_channel_block[0] = 3;
+    cd_ioctl_request->length = 0x1e;
+    cd_ioctl_request->unit = cd_unit;
+    cd_ioctl_request->command = 0xc;
+    cd_ioctl_request->media = cd_ioctl_request->sector = cd_ioctl_request->volume = 0;
+    cd_ioctl_request->address = cd_real_mode_ptr(cd_channel_block);
+    cd_ioctl_request->bytes = 9;
+    cd_send_request(cd_ioctl_request);
+    cd_status = cd_ioctl_request->status;
 }
 
 /* 0x13bc7d: asks for the disc's tracks and lead-out (IOCTL input, code
  * 0xa). */
-void sub_13bc7d(void)
+void cd_read_disc_info(void)
 {
-    dat_37bd68->length = 0x1a;
-    dat_37bd68->unit = dat_37bd8c;
-    dat_37bd68->command = 3;
-    dat_37bd68->media = 0;
-    dat_37bd68->sector = 0;
-    dat_37bd68->volume = 0;
-    dat_37bd68->address = sub_13ba82(dat_37bd6c);
-    dat_37bd68->bytes = 7;
-    dat_37bd6c[0] = 0xa;
-    sub_13b968(dat_37bd68);
-    memcpy(dat_37bd4d, dat_37bd6c + 1, 6);
-    dat_37bd3d = dat_37bd6c[1];
-    dat_37bd3e = dat_37bd6c[2];
-    sub_13ba01(*(uint32_t *)(dat_37bd6c + 3), &dat_37bd3f, &dat_37bd40,
-               &dat_37bd41);
-    dat_37bd42 = sub_13ba27(*(uint32_t *)(dat_37bd6c + 3));
-    dat_37bd57 = dat_37bd68->status;
+    cd_disc_request->length = 0x1a;
+    cd_disc_request->unit = cd_unit;
+    cd_disc_request->command = 3;
+    cd_disc_request->media = 0;
+    cd_disc_request->sector = 0;
+    cd_disc_request->volume = 0;
+    cd_disc_request->address = cd_real_mode_ptr(cd_disc_block);
+    cd_disc_request->bytes = 7;
+    cd_disc_block[0] = 0xa;
+    cd_send_request(cd_disc_request);
+    memcpy(cd_disc_answer, cd_disc_block + 1, 6);
+    cd_first_track = cd_disc_block[1];
+    cd_last_track = cd_disc_block[2];
+    cd_split_msf(*(uint32_t *)(cd_disc_block + 3), &cd_leadout_minute, &cd_leadout_second,
+               &cd_leadout_frame);
+    cd_leadout_start = cd_msf_to_frames(*(uint32_t *)(cd_disc_block + 3));
+    cd_status = cd_disc_request->status;
 }
 
 /* 0x13bd68: asks where track starts and for its control bits (IOCTL input,
  * code 0xb). It uses the request of 0x13ba92. 0x13c2a4 sign-extends track from
  * 16 bits for each call. */
-void sub_13bd68(int16_t track)
+void cd_read_track_info(int16_t track)
 {
-    dat_37bd5c->length = 0x1e;
-    dat_37bd5c->unit = dat_37bd8c;
-    dat_37bd5c->command = 3;
-    dat_37bd5c->media = 0;
-    dat_37bd5c->media = dat_37bd5c->sector = dat_37bd5c->volume = 0;
-    dat_37bd5c->address = sub_13ba82(dat_37bd70);
-    dat_37bd5c->bytes = 7;
-    dat_37bd70[0] = 0xb;
-    dat_37bd70[1] = track;
-    sub_13b968(dat_37bd5c);
-    dat_37bd57 = dat_37bd5c->status;
-    dat_37bd38 = sub_13ba27(*(uint32_t *)(dat_37bd70 + 2));
-    dat_37bd36 = track;
-    dat_37bd3c = dat_37bd70[6] & 0xd0;
+    cd_ioctl_request->length = 0x1e;
+    cd_ioctl_request->unit = cd_unit;
+    cd_ioctl_request->command = 3;
+    cd_ioctl_request->media = 0;
+    cd_ioctl_request->media = cd_ioctl_request->sector = cd_ioctl_request->volume = 0;
+    cd_ioctl_request->address = cd_real_mode_ptr(cd_track_block);
+    cd_ioctl_request->bytes = 7;
+    cd_track_block[0] = 0xb;
+    cd_track_block[1] = track;
+    cd_send_request(cd_ioctl_request);
+    cd_status = cd_ioctl_request->status;
+    cd_info_track_start = cd_msf_to_frames(*(uint32_t *)(cd_track_block + 2));
+    cd_info_track = track;
+    cd_info_track_control = cd_track_block[6] & 0xd0;
 }
 
 /* 0x13be2c: moves the head to sector (command 0x83). */
-void sub_13be2c(uint32_t sector)
+void cd_seek(uint32_t sector)
 {
-    dat_37bd7c->length = 0x18;
-    dat_37bd7c->unit = dat_37bd8c;
-    dat_37bd7c->command = 0x83;
-    dat_37bd7c->mode = 0;
-    dat_37bd7c->address = 0;
-    dat_37bd7c->sectors = 0;
-    dat_37bd7c->start = sector;
-    sub_13b968(dat_37bd7c);
-    dat_37bd57 = dat_37bd7c->status;
+    cd_seek_request->length = 0x18;
+    cd_seek_request->unit = cd_unit;
+    cd_seek_request->command = 0x83;
+    cd_seek_request->mode = 0;
+    cd_seek_request->address = 0;
+    cd_seek_request->sectors = 0;
+    cd_seek_request->start = sector;
+    cd_send_request(cd_seek_request);
+    cd_status = cd_seek_request->status;
 }
 
 /* 0x13be93: plays from frame start up to end (command 0x84). */
-void sub_13be93(uint32_t start, uint32_t end)
+void cd_play_frames(uint32_t start, uint32_t end)
 {
-    dat_37bd80->head.length = 0x16;
-    dat_37bd80->head.unit = dat_37bd8c;
-    dat_37bd80->head.command = 0x84;
-    dat_37bd80->mode = 0;
-    dat_37bd80->start = start;
-    dat_37bd80->sectors = end - start;
-    sub_13b968(dat_37bd80);
-    dat_37bd57 = dat_37bd80->head.status;
+    cd_play_request->head.length = 0x16;
+    cd_play_request->head.unit = cd_unit;
+    cd_play_request->head.command = 0x84;
+    cd_play_request->mode = 0;
+    cd_play_request->start = start;
+    cd_play_request->sectors = end - start;
+    cd_send_request(cd_play_request);
+    cd_status = cd_play_request->head.status;
 }
 
 /* 0x13bef2: stops the drive's audio (command 0x85). */
-void sub_13bef2(void)
+void cd_stop_audio(void)
 {
-    dat_37bd84->length = 0xd;
-    dat_37bd84->unit = dat_37bd8c;
-    dat_37bd84->command = 0x85;
-    sub_13b968(dat_37bd84);
-    dat_37bd57 = dat_37bd84->status;
+    cd_stop_request->length = 0xd;
+    cd_stop_request->unit = cd_unit;
+    cd_stop_request->command = 0x85;
+    cd_send_request(cd_stop_request);
+    cd_status = cd_stop_request->status;
 }
 
 /* 0x13bf2d: stops until the status no longer has the busy bit. */
-void sub_13bf2d(void)
+void cd_stop_until_idle(void)
 {
     do {
-        sub_13bef2();
-    } while (dat_37bd57 & 0x200);
+        cd_stop_audio();
+    } while (cd_status & 0x200);
 }
 
 /* 0x13bf45: seeks to start and plays up to end, until the status has the busy
  * bit. */
-void sub_13bf45(uint32_t start, uint32_t end)
+void cd_seek_and_play(uint32_t start, uint32_t end)
 {
     do {
-        sub_13be2c(start);
-        sub_13be93(start, end);
-    } while (!(dat_37bd57 & 0x200));
+        cd_seek(start);
+        cd_play_frames(start, end);
+    } while (!(cd_status & 0x200));
 }
 
 /* 0x13bf70: asks MSCDEX for the CD drives (0x1500): 0 if there are none, else
  * takes the first, reads its disc and returns 1. */
-int16_t sub_13bf70(void)
+int16_t cd_find_drives(void)
 {
     dpmiregs_t __far *registers;
 
-    dat_37bccc.eax = 0x1500;
-    dat_37bccc.ebx = 0;
-    dat_37bd00.w.ax = 0x300;
-    dat_37bd00.w.cx = 0;
-    dat_37bd00.h.bl = 0x2f;
-    dat_37bd00.h.bh = 0;
-    registers = &dat_37bccc;
-    dat_37bd1c.es = FP_SEG(registers);
-    dat_37bd00.x.edi = FP_OFF(registers);
-    int386x(0x31, &dat_37bd00, &dat_37bd00, &dat_37bd1c);
-    if (!(dat_37bccc.ebx & 0xffff)) {
+    cd_detect_regs.eax = 0x1500;
+    cd_detect_regs.ebx = 0;
+    cd_detect_int_regs.w.ax = 0x300;
+    cd_detect_int_regs.w.cx = 0;
+    cd_detect_int_regs.h.bl = 0x2f;
+    cd_detect_int_regs.h.bh = 0;
+    registers = &cd_detect_regs;
+    cd_detect_sregs.es = FP_SEG(registers);
+    cd_detect_int_regs.x.edi = FP_OFF(registers);
+    int386x(0x31, &cd_detect_int_regs, &cd_detect_int_regs, &cd_detect_sregs);
+    if (!(cd_detect_regs.ebx & 0xffff)) {
         return 0;
     }
-    dat_37bd34 = dat_37bccc.ebx;
-    dat_37bd35 = dat_37bccc.ecx;
-    dat_37bd90 = dat_37bd35;
-    sub_13bc7d();
+    cd_drive_count = cd_detect_regs.ebx;
+    cd_first_drive = cd_detect_regs.ecx;
+    cd_drive = cd_first_drive;
+    cd_read_disc_info();
     return 1;
 }
 
 /* 0x13c019: locks the drive's door, or unlocks it (IOCTL output, code 1). */
-void sub_13c019(uint8_t lock)
+void cd_lock_door(uint8_t lock)
 {
-    dat_37bd5c->length = 0x1e;
-    dat_37bd5c->unit = dat_37bd8c;
-    dat_37bd5c->command = 0xc;
-    dat_37bd5c->media = 0;
-    dat_37bd5c->address = sub_13ba82(dat_37bd78);
-    dat_37bd5c->bytes = 2;
-    dat_37bd78[0] = 1;
-    dat_37bd78[1] = lock;
-    sub_13b968(dat_37bd5c);
-    dat_37bd57 = dat_37bd5c->status;
+    cd_ioctl_request->length = 0x1e;
+    cd_ioctl_request->unit = cd_unit;
+    cd_ioctl_request->command = 0xc;
+    cd_ioctl_request->media = 0;
+    cd_ioctl_request->address = cd_real_mode_ptr(cd_lock_block);
+    cd_ioctl_request->bytes = 2;
+    cd_lock_block[0] = 1;
+    cd_lock_block[1] = lock;
+    cd_send_request(cd_ioctl_request);
+    cd_status = cd_ioctl_request->status;
 }
 
 /* 0x13c087: reads the disc, up to 500 times while the status is 0x8102 (drive
  * not ready): 0 if it stayed so. A last track past 30 is taken as 35. */
-int sub_13c087(void)
+int cd_wait_disc_info(void)
 {
     int tries;
 
     tries = 0;
     do {
-        sub_13bc7d();
+        cd_read_disc_info();
         tries++;
-    } while (dat_37bd57 == 0x8102 && tries < 500);
+    } while (cd_status == 0x8102 && tries < 500);
     if (tries == 500) {
         return 0;
     }
-    if (dat_37bd3e > 30) {
-        dat_37bd3e = 35;
+    if (cd_last_track > 30) {
+        cd_last_track = 35;
     }
     return 1;
 }
 
 /* 0x13c0cd: size bytes of DOS memory, cleared (DPMI function 0x100), or 0. */
-void *sub_13c0cd(int size)
+void *cd_alloc_dos_memory(int size)
 {
     union REGS regs;
     void *memory;
@@ -342,42 +342,42 @@ void *sub_13c0cd(int size)
 }
 
 /* 0x13c121: makes the requests and buffers, once, and looks for a drive. */
-int sub_13c121(void)
+int cd_init(void)
 {
-    if (!dat_37bd28) {
-        dat_37bd5c = (cdreq_t *)sub_13c0cd(0x1e);
-        dat_37bd60 = (uint8_t *)sub_13c0cd(6);
-        dat_37bd64 = (uint8_t *)sub_13c0cd(0xb);
-        dat_37bd68 = (cdreq_t *)sub_13c0cd(0x1a);
-        dat_37bd6c = (uint8_t *)sub_13c0cd(7);
-        dat_37bd70 = (uint8_t *)sub_13c0cd(7);
-        dat_37bd74 = (uint8_t *)sub_13c0cd(5);
-        dat_37bd78 = (uint8_t *)sub_13c0cd(2);
-        dat_37bd7c = (cdseek_t *)sub_13c0cd(0x18);
-        dat_37bd80 = (cdplay_t *)sub_13c0cd(0x16);
-        dat_37bd84 = (cdhead_t *)sub_13c0cd(0xd);
-        dat_37bd88 = (uint8_t *)sub_13c0cd(1);
-        dat_37bd2c = (uint8_t *)sub_13c0cd(0xb);
-        dat_37bd30 = (uint8_t *)sub_13c0cd(9);
-        dat_37bd28 = 1;
+    if (!cd_buffers_made) {
+        cd_ioctl_request = (cdreq_t *)cd_alloc_dos_memory(0x1e);
+        cd_head_block = (uint8_t *)cd_alloc_dos_memory(6);
+        cd_spare_block_b = (uint8_t *)cd_alloc_dos_memory(0xb);
+        cd_disc_request = (cdreq_t *)cd_alloc_dos_memory(0x1a);
+        cd_disc_block = (uint8_t *)cd_alloc_dos_memory(7);
+        cd_track_block = (uint8_t *)cd_alloc_dos_memory(7);
+        cd_spare_block_c = (uint8_t *)cd_alloc_dos_memory(5);
+        cd_lock_block = (uint8_t *)cd_alloc_dos_memory(2);
+        cd_seek_request = (cdseek_t *)cd_alloc_dos_memory(0x18);
+        cd_play_request = (cdplay_t *)cd_alloc_dos_memory(0x16);
+        cd_stop_request = (cdhead_t *)cd_alloc_dos_memory(0xd);
+        cd_spare_block_d = (uint8_t *)cd_alloc_dos_memory(1);
+        cd_spare_block_a = (uint8_t *)cd_alloc_dos_memory(0xb);
+        cd_channel_block = (uint8_t *)cd_alloc_dos_memory(9);
+        cd_buffers_made = 1;
     }
-    if (!sub_13bf70()) {
+    if (!cd_find_drives()) {
         return 0;
     }
-    dat_37bd94 = 0;
-    dat_37bd98 = 0;
-    sub_13bf2d();
+    cd_playing = 0;
+    cd_paused = 0;
+    cd_stop_until_idle();
     return 1;
 }
 
 /* 0x13c237 */
-int sub_13c237(void)
+int cd_is_playing(void)
 {
-    return dat_37bd94;
+    return cd_playing;
 }
 
 /* 0x13c23d: takes the drive of a letter, if it is one of the CD drives. */
-int sub_13c23d(char letter)
+int cd_select_drive_letter(char letter)
 {
     int drive;
 
@@ -388,97 +388,97 @@ int sub_13c23d(char letter)
     } else {
         return 0;
     }
-    if (drive < dat_37bd35 || drive >= dat_37bd35 + dat_37bd34) {
+    if (drive < cd_first_drive || drive >= cd_first_drive + cd_drive_count) {
         return 0;
     }
-    dat_37bd90 = drive;
+    cd_drive = drive;
     return 1;
 }
 
 /* 0x13c28d: sets the driver's unit, 0 to 9. */
-int sub_13c28d(int unit)
+int cd_set_unit(int unit)
 {
     if (unit < 0 || unit >= 10) {
         return 0;
     }
-    dat_37bd8c = unit;
+    cd_unit = unit;
     return 1;
 }
 
 /* 0x13c2a4: plays track, if the disc has it and its control bits are not 0x40
  * (a data track): returns 1, else 0. */
-int sub_13c2a4(int track)
+int cd_play_track(int track)
 {
-    sub_13bf2d();
-    dat_37bd94 = 0;
-    dat_37bd98 = 0;
-    if (!sub_13c087()) {
+    cd_stop_until_idle();
+    cd_playing = 0;
+    cd_paused = 0;
+    if (!cd_wait_disc_info()) {
         return 0;
     }
-    if (track < dat_37bd3d || track > dat_37bd3e) {
+    if (track < cd_first_track || track > cd_last_track) {
         return 0;
     }
-    sub_13bd68(track);
-    if (dat_37bd3c == 0x40) {
+    cd_read_track_info(track);
+    if (cd_info_track_control == 0x40) {
         return 0;
     }
-    dat_1727ac = dat_37bd38;
-    if (track + 1 > dat_37bd3e) {
-        dat_37bd9c = dat_37bd42;
+    cd_track_start = cd_info_track_start;
+    if (track + 1 > cd_last_track) {
+        cd_play_end = cd_leadout_start;
     } else {
-        sub_13bd68(track + 1);
-        dat_37bd9c = dat_37bd38;
-        sub_13bd68(track);
+        cd_read_track_info(track + 1);
+        cd_play_end = cd_info_track_start;
+        cd_read_track_info(track);
     }
-    sub_13bd68(track);
-    sub_13c019(1);
-    sub_13bf45(dat_1727ac, dat_37bd9c);
-    dat_37bd94 = 1;
+    cd_read_track_info(track);
+    cd_lock_door(1);
+    cd_seek_and_play(cd_track_start, cd_play_end);
+    cd_playing = 1;
     return 1;
 }
 
 /* 0x13c370: plays the last track again from its start, if there has been
  * one (0x1727ac is not negative). */
-void sub_13c370(void)
+void cd_replay_track(void)
 {
-    if (dat_1727ac >= 0) {
-        sub_13c019(1);
-        sub_13bf45(dat_1727ac, dat_37bd9c);
-        dat_37bd98 = 0;
-        dat_37bd94 = 1;
+    if (cd_track_start >= 0) {
+        cd_lock_door(1);
+        cd_seek_and_play(cd_track_start, cd_play_end);
+        cd_paused = 0;
+        cd_playing = 1;
     }
 }
 
 /* 0x13c3ad: pauses. */
-void sub_13c3ad(void)
+void cd_pause(void)
 {
-    if (dat_37bd94 && !dat_37bd98) {
-        dat_1727a8 = sub_13ba92();
-        sub_13bf2d();
+    if (cd_playing && !cd_paused) {
+        cd_pause_position = cd_head_position();
+        cd_stop_until_idle();
     }
-    dat_37bd98 = 1;
+    cd_paused = 1;
 }
 
 /* 0x13c3d9: resumes. */
-void sub_13c3d9(void)
+void cd_resume(void)
 {
-    if (dat_37bd94 && dat_37bd98) {
-        sub_13bf45(dat_1727a8, dat_37bd9c);
+    if (cd_playing && cd_paused) {
+        cd_seek_and_play(cd_pause_position, cd_play_end);
     }
-    dat_37bd98 = 0;
+    cd_paused = 0;
 }
 
 /* 0x13c408: stops and unlocks the door. */
-void sub_13c408(void)
+void cd_stop(void)
 {
-    sub_13bf2d();
-    sub_13c019(0);
-    dat_37bd94 = 0;
-    dat_37bd98 = 0;
+    cd_stop_until_idle();
+    cd_lock_door(0);
+    cd_playing = 0;
+    cd_paused = 0;
 }
 
 /* 0x13c425: sets the volume of the first two channels, 0 to 255. */
-void sub_13c425(int volume)
+void cd_set_volume(int volume)
 {
     uint8_t settings[9];
 
@@ -488,18 +488,18 @@ void sub_13c425(int volume)
     if (volume > 255) {
         volume = 255;
     }
-    sub_13bb2a(settings);
+    cd_read_audio_channels(settings);
     settings[2] = volume;
     settings[4] = volume;
-    sub_13bbd4(settings);
+    cd_write_audio_channels(settings);
 }
 
 /* 0x13c459: the first channel's volume. */
-int sub_13c459(void)
+int cd_get_volume(void)
 {
     uint8_t settings[9];
 
-    sub_13bb2a(settings);
+    cd_read_audio_channels(settings);
     return settings[2];
 }
 

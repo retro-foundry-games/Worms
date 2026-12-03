@@ -24,7 +24,7 @@
 /* 0x1354cc: the whole square root of n, of -n below 0: bit by bit from bit 14
  * down, from 0x8000, each bit added or taken away by whether the square so far
  * is below n, until it is n. */
-int sub_1354cc(int n)
+int ai_int_sqrt(int n)
 {
     int root, square, bit;
 
@@ -49,24 +49,24 @@ int sub_1354cc(int n)
     return root;
 }
 
-/* 0x13555c: calls 0x12a747 and clears dat_3354e0 and dat_3354dc. */
-void sub_13555c(void)
+/* 0x13555c: calls 0x12a747 and clears input_mouse_left and input_mouse_right. */
+void ai_release_keys(void)
 {
-    sub_12a747();
-    dat_3354e0 = 0;
-    dat_3354dc = 0;
+    input_replay_release_keys();
+    input_mouse_left = 0;
+    input_mouse_right = 0;
 }
 
 /* 0x135572: to the nearest entry of mines from (x, y); 0x7fffffff if
  * there is none. */
-int sub_135572(int x, int y)
+int ai_nearest_mine_dist2(int x, int y)
 {
     int i, dx, dy, d, nearest = 0x7fffffff;
 
     for (i = 0; i < 24; i++) {
-        if (dat_33706a.mines[i].x != 0) {
-            dx = x - dat_33706a.mines[i].x / 512;
-            dy = y - dat_33706a.mines[i].y / 512;
+        if (game_state.mines[i].x != 0) {
+            dx = x - game_state.mines[i].x / 512;
+            dy = y - game_state.mines[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < nearest)
                 nearest = d;
@@ -76,14 +76,14 @@ int sub_135572(int x, int y)
 }
 
 /* 0x1355d6: as 0x135572, to the entries of crates. */
-int sub_1355d6(int x, int y)
+int ai_nearest_crate_dist2(int x, int y)
 {
     int i, dx, dy, d, nearest = 0x7fffffff;
 
     for (i = 0; i < 5; i++) {
-        if (dat_33706a.crates[i].x != 0) {
-            dx = x - dat_33706a.crates[i].x / 512;
-            dy = y - dat_33706a.crates[i].y / 512;
+        if (game_state.crates[i].x != 0) {
+            dx = x - game_state.crates[i].x / 512;
+            dy = y - game_state.crates[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < nearest)
                 nearest = d;
@@ -94,15 +94,15 @@ int sub_1355d6(int x, int y)
 
 /* 0x135635: as 0x135572, to the worms whose bit is set in mask and whose x is
  * not 0. */
-int sub_135635(int x, int y, int mask)
+int ai_nearest_worm_dist2(int x, int y, int mask)
 {
     int i, dx, dy, d, nearest = 0x7fffffff;
 
     i = 0;
     while (i < 16) {
-        if ((mask & (1 << i)) && dat_33706a.worms[i].x != 0) {
-            dx = x - dat_33706a.worms[i].x / 512;
-            dy = y - dat_33706a.worms[i].y / 512;
+        if ((mask & (1 << i)) && game_state.worms[i].x != 0) {
+            dx = x - game_state.worms[i].x / 512;
+            dy = y - game_state.worms[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < nearest)
                 nearest = d;
@@ -112,16 +112,16 @@ int sub_135635(int x, int y, int mask)
     return nearest;
 }
 
-/* 0x1356bd: as 0x135635, to the worms of every team but dat_1726d0's, a team
+/* 0x1356bd: as 0x135635, to the worms of every team but ai_worm's, a team
  * being a worm's number over 4. No caller was found. */
-int sub_1356bd(int x, int y)
+int ai_nearest_enemy_dist2(int x, int y)
 {
     int i, dx, dy, d, nearest = 0x7fffffff;
 
     for (i = 0; i < 16; i++) {
-        if (i / 4 != dat_1726d0 / 4 && dat_33706a.worms[i].x != 0) {
-            dx = x - dat_33706a.worms[i].x / 512;
-            dy = y - dat_33706a.worms[i].y / 512;
+        if (i / 4 != ai_worm / 4 && game_state.worms[i].x != 0) {
+            dx = x - game_state.worms[i].x / 512;
+            dy = y - game_state.worms[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < nearest)
                 nearest = d;
@@ -130,16 +130,16 @@ int sub_1356bd(int x, int y)
     return nearest;
 }
 
-/* 0x13575a: as 0x1356bd, to the worms of dat_1726d0's own team. No caller was
+/* 0x13575a: as 0x1356bd, to the worms of ai_worm's own team. No caller was
  * found. */
-int sub_13575a(int x, int y)
+int ai_nearest_ally_dist2(int x, int y)
 {
     int i, dx, dy, d, nearest = 0x7fffffff;
 
     for (i = 0; i < 16; i++) {
-        if (i / 4 == dat_1726d0 / 4 && dat_33706a.worms[i].x != 0) {
-            dx = x - dat_33706a.worms[i].x / 512;
-            dy = y - dat_33706a.worms[i].y / 512;
+        if (i / 4 == ai_worm / 4 && game_state.worms[i].x != 0) {
+            dx = x - game_state.worms[i].x / 512;
+            dy = y - game_state.worms[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < nearest)
                 nearest = d;
@@ -148,38 +148,38 @@ int sub_13575a(int x, int y)
     return nearest;
 }
 
-/* 0x1357f1: energy of the first worm of a team but dat_1726d0's whose
+/* 0x1357f1: energy of the first worm of a team but ai_worm's whose
  * squared distance from (x, y) is below range; 0 if none. */
-int sub_1357f1(int x, int y, int range)
+int ai_enemy_energy_in_range(int x, int y, int range)
 {
     int i, dx, dy, d;
 
     i = 0;
     for (; i < 16; i++) {
-        if (i / 4 != dat_1726d0 / 4 && dat_33706a.worms[i].x != 0) {
-            dx = x - dat_33706a.worms[i].x / 512;
-            dy = y - dat_33706a.worms[i].y / 512;
+        if (i / 4 != ai_worm / 4 && game_state.worms[i].x != 0) {
+            dx = x - game_state.worms[i].x / 512;
+            dy = y - game_state.worms[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < range)
-                return dat_33706a.worms[i].energy;
+                return game_state.worms[i].energy;
         }
     }
     return 0;
 }
 
-/* 0x135887: as 0x1357f1, of dat_1726d0's own team. No caller was found. */
-int sub_135887(int x, int y, int range)
+/* 0x135887: as 0x1357f1, of ai_worm's own team. No caller was found. */
+int ai_ally_energy_in_range(int x, int y, int range)
 {
     int i, dx, dy, d;
 
     i = 0;
     for (; i < 16; i++) {
-        if (i / 4 == dat_1726d0 / 4 && dat_33706a.worms[i].x != 0) {
-            dx = x - dat_33706a.worms[i].x / 512;
-            dy = y - dat_33706a.worms[i].y / 512;
+        if (i / 4 == ai_worm / 4 && game_state.worms[i].x != 0) {
+            dx = x - game_state.worms[i].x / 512;
+            dy = y - game_state.worms[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < range)
-                return dat_33706a.worms[i].energy;
+                return game_state.worms[i].energy;
         }
     }
     return 0;
@@ -188,14 +188,14 @@ int sub_135887(int x, int y, int range)
 /* 0x13591b: the nearest from (x, y) of 0x135635's worms for mask, 0x135572's
  * entries, the landscape's left and right edges at 0 and 960 and the line
  * 382. */
-int sub_13591b(int x, int y, int mask)
+int ai_nearest_hazard_dist2(int x, int y, int mask)
 {
     int d, dx, dy, nearest = 0x7fffffff;
 
-    d = sub_135635(x, y, mask);
+    d = ai_nearest_worm_dist2(x, y, mask);
     if (d < nearest)
         nearest = d;
-    d = sub_135572(x, y);
+    d = ai_nearest_mine_dist2(x, y);
     if (d < nearest)
         nearest = d;
     if (x * x < nearest)
@@ -213,57 +213,57 @@ int sub_13591b(int x, int y, int mask)
 
 /* 0x135974: seeds 0x135992's numbers from the two halves of seed. No caller
  * was found. */
-void sub_135974(unsigned seed)
+void ai_rng_seed(unsigned seed)
 {
-    dat_1726e0 = seed & 0xffff;
-    dat_1726e4 = (seed >> 16) & 0xffff;
+    ai_rng_state = seed & 0xffff;
+    ai_rng_increment = (seed >> 16) & 0xffff;
 }
 
-/* 0x135992: a number from low to high: the next of dat_1726e0, from 0 to
+/* 0x135992: a number from low to high: the next of ai_rng_state, from 0 to
  * 0xffff, scaled to the range. */
-int sub_135992(int low, int high)
+int ai_rng_range(int low, int high)
 {
-    dat_1726e0 = (dat_1726e0 * 0x6255 + 0x3619 + dat_1726e4) & 0xffff;
-    return low + ((high - low + 1) * dat_1726e0 >> 16);
+    ai_rng_state = (ai_rng_state * 0x6255 + 0x3619 + ai_rng_increment) & 0xffff;
+    return low + ((high - low + 1) * ai_rng_state >> 16);
 }
 
 /* 0x1359c6: a step of aiming and firing by the keys (inferred): unless hold is
  * set, presses left or right until the worm faces facing, then up or down
  * until the aim is angle, then space until the power gets to power. 1 once it
  * has, or at once with the space for weapons 6 and 0x27. */
-int sub_1359c6(int angle, int facing, int power, int hold)
+int ai_key_aim_and_fire(int angle, int facing, int power, int hold)
 {
     if (!hold) {
-        if (dat_35ba58 == 6 || dat_35ba58 == 0x27)
+        if (ai_weapon == 6 || ai_weapon == 0x27)
             power = 17;
         if (power < 17)
             power = 17;
         if (power > 150)
             power = 149;
-        if (dat_33706a.worms[dat_1726d0].facing != facing) {
+        if (game_state.worms[ai_worm].facing != facing) {
             if (facing < 0)
-                dat_342bd8[0x4b] = 1;
+                input_keys[0x4b] = 1;
             else
-                dat_342bd8[0x4d] = 1;
-            dat_35ba18 = 3;
+                input_keys[0x4d] = 1;
+            ai_turn_wait = 3;
         }
-        dat_35ba18 &= 3;
-        if (dat_35ba18 == 0) {
-            if (angle == dat_33706a.aim_angle) {
-                if (power <= dat_33706a.shot_power)
+        ai_turn_wait &= 3;
+        if (ai_turn_wait == 0) {
+            if (angle == game_state.aim_angle) {
+                if (power <= game_state.shot_power)
                     return 1;
-                dat_342bd8[0x39] = 1;
-                if (dat_35ba58 == 6 || dat_35ba58 == 0x27)
+                input_keys[0x39] = 1;
+                if (ai_weapon == 6 || ai_weapon == 0x27)
                     return 1;
             } else {
-                if (angle > dat_33706a.aim_angle)
-                    dat_342bd8[0x48] = 1;
-                if (angle < dat_33706a.aim_angle)
-                    dat_342bd8[0x50] = 1;
+                if (angle > game_state.aim_angle)
+                    input_keys[0x48] = 1;
+                if (angle < game_state.aim_angle)
+                    input_keys[0x50] = 1;
             }
         }
-        if (dat_35ba18 != 0)
-            dat_35ba18--;
+        if (ai_turn_wait != 0)
+            ai_turn_wait--;
     }
     return 0;
 }
@@ -272,12 +272,12 @@ int sub_1359c6(int angle, int facing, int power, int hold)
  * current worm holds it, for weapons 4 and 0x24 with fuse and bounce set as
  * asked. Else, every 16th call, presses the function key of the weapon's row
  * and, for 4 and 0x24, a number key for the fuse and - or = for the bounce.
- * Nothing below 50 in dat_35ba0c. */
-int sub_135aa3(int weapon, int fuse, int bounce)
+ * Nothing below 50 in ai_tick_count. */
+int ai_key_select_weapon(int weapon, int fuse, int bounce)
 {
     int rem;
 
-    if (dat_35ba0c >= 50) {
+    if (ai_tick_count >= 50) {
         rem = fuse % 50;
         fuse -= rem;
         if (rem > 25)
@@ -286,79 +286,79 @@ int sub_135aa3(int weapon, int fuse, int bounce)
             fuse = 50;
         if (fuse > 250)
             fuse = 250;
-        if ((fuse == dat_33706a.fuse_ticks && bounce == dat_33706a.bounce)
+        if ((fuse == game_state.fuse_ticks && bounce == game_state.bounce)
             || (weapon != 0x24 && weapon != 4)) {
-            if (weapon == dat_33706a.worms[dat_1726d0].weapon
+            if (weapon == game_state.worms[ai_worm].weapon
                 || (weapon == 0x24
-                    && dat_33706a.worms[dat_1726d0].weapon == 0x36)
+                    && game_state.worms[ai_worm].weapon == 0x36)
                 || (weapon == 0x27
-                    && dat_33706a.worms[dat_1726d0].weapon == 0x2f)
+                    && game_state.worms[ai_worm].weapon == 0x2f)
                 || (weapon == 0x33
-                    && dat_33706a.worms[dat_1726d0].weapon == 0x3e)) {
-                dat_1726e8 = 0;
+                    && game_state.worms[ai_worm].weapon == 0x3e)) {
+                ai_choose_calls = 0;
                 return 1;
             }
         }
-        dat_1726e8++;
-        if ((dat_1726e8 & 0xf) == 0) {
+        ai_choose_calls++;
+        if ((ai_choose_calls & 0xf) == 0) {
             switch (weapon) {
             case 0:
             case 0x2b:
-                dat_342bd8[0x3b] = 1;
+                input_keys[0x3b] = 1;
                 break;
             case 4:
             case 0x24:
-                dat_342bd8[0x3c] = 1;
+                input_keys[0x3c] = 1;
                 break;
             case 6:
             case 0x27:
-                dat_342bd8[0x3d] = 1;
+                input_keys[0x3d] = 1;
                 break;
             case 0x19:
             case 0x22:
-                dat_342bd8[0x3e] = 1;
+                input_keys[0x3e] = 1;
                 break;
             case 0xb:
             case 0x33:
-                dat_342bd8[0x3f] = 1;
+                input_keys[0x3f] = 1;
                 break;
             case 0x16:
             case 0x26:
-                dat_342bd8[0x40] = 1;
+                input_keys[0x40] = 1;
                 break;
             case 0x10:
             case 0x14:
-                dat_342bd8[0x41] = 1;
+                input_keys[0x41] = 1;
                 break;
             case 0x3d:
-                dat_342bd8[0x43] = 1;
+                input_keys[0x43] = 1;
                 break;
             }
             if (weapon == 4 || weapon == 0x24) {
-                if (fuse != dat_33706a.fuse_ticks) {
+                if (fuse != game_state.fuse_ticks) {
                     switch (fuse) {
                     case 50:
-                        dat_342bd8[2] = 1;
+                        input_keys[2] = 1;
                         break;
                     case 100:
-                        dat_342bd8[3] = 1;
+                        input_keys[3] = 1;
                         break;
                     case 150:
-                        dat_342bd8[4] = 1;
+                        input_keys[4] = 1;
                         break;
                     case 200:
-                        dat_342bd8[5] = 1;
+                        input_keys[5] = 1;
                         break;
                     case 250:
-                        dat_342bd8[6] = 1;
+                        input_keys[6] = 1;
                         break;
                     }
                 }
-                if (bounce != dat_33706a.bounce) {
+                if (bounce != game_state.bounce) {
                     if (bounce)
-                        dat_342bd8[0xc] = 1;
+                        input_keys[0xc] = 1;
                     else
-                        dat_342bd8[0xd] = 1;
+                        input_keys[0xd] = 1;
                 }
             }
         }
@@ -369,7 +369,7 @@ int sub_135aa3(int weapon, int fuse, int bounce)
 /* 0x135ce5: whether the 16 pixels of each row from y up, around x taken down
  * to a multiple of 4, are all 128 as far as row 1, so that the walk up gets
  * to row 0; 0 within 8 of the landscape's sides. */
-int sub_135ce5(int x, int y)
+int ai_open_sky_above(int x, int y)
 {
     uint32_t *row;
 
@@ -378,7 +378,7 @@ int sub_135ce5(int x, int y)
         return 0;
     if (x > 952)
         return 0;
-    row = (uint32_t *)(dat_2addb0 + x + y * 960);
+    row = (uint32_t *)(landscape_pixels + x + y * 960);
     while (row[-1] == 0x80808080 && row[0] == 0x80808080
            && row[-2] == 0x80808080 && row[1] == 0x80808080 && y > 0) {
         y--;
@@ -393,7 +393,7 @@ int sub_135ce5(int x, int y)
  * around x taken down to a multiple of 4 are all 128. The count is never set to
  * 0, here as in the original: it starts as whatever EBX holds, which at the one
  * caller, 0x137efb, is the score it is working out. */
-int sub_135d42(int x, int y)
+int ai_count_clear_rows_above(int x, int y)
 {
     int n;
     uint32_t *row;
@@ -403,7 +403,7 @@ int sub_135d42(int x, int y)
         return 0;
     if (x > 952)
         return 0;
-    row = (uint32_t *)(dat_2addb0 + x + y * 960);
+    row = (uint32_t *)(landscape_pixels + x + y * 960);
     while (row[-1] == 0x80808080 && row[0] == 0x80808080 && y > 0) {
         y--;
         n++;
@@ -412,23 +412,23 @@ int sub_135d42(int x, int y)
     return n;
 }
 
-/* 0x135d8e: whether worm is of another team than dat_1726d0's, and every worm
- * of dat_1726d0's team whose x is not 0 is range or more from it, in squared
+/* 0x135d8e: whether worm is of another team than ai_worm's, and every worm
+ * of ai_worm's team whose x is not 0 is range or more from it, in squared
  * pixels. */
-int sub_135d8e(int worm, int range)
+int ai_worm_clear_of_allies(int worm, int range)
 {
     int i, dx, dy, x, y, team;
 
-    if (worm / 4 == dat_1726d0 / 4)
+    if (worm / 4 == ai_worm / 4)
         return 0;
-    x = dat_33706a.worms[worm].x;
-    y = dat_33706a.worms[worm].y;
-    team = dat_1726d0 / 4;
+    x = game_state.worms[worm].x;
+    y = game_state.worms[worm].y;
+    team = ai_worm / 4;
     i = 0;
     for (; i < 16; i++) {
-        if (i / 4 == team && dat_33706a.worms[i].x != 0) {
-            dx = (x - dat_33706a.worms[i].x) / 512;
-            dy = (y - dat_33706a.worms[i].y) / 512;
+        if (i / 4 == team && game_state.worms[i].x != 0) {
+            dx = (x - game_state.worms[i].x) / 512;
+            dy = (y - game_state.worms[i].y) / 512;
             if (dx * dx + dy * dy < range)
                 return 0;
         }
@@ -437,42 +437,42 @@ int sub_135d8e(int worm, int range)
 }
 
 /* 0x135e51: what a blast at worm, of squared radius range, is worth
- * (inferred); 0 for a worm of dat_1726d0's team. Of the worms in range, those
+ * (inferred); 0 for a worm of ai_worm's team. Of the worms in range, those
  * of other teams add 2 to the low byte, 3 below 50 of energy and 4 below
- * 25, and 1 each to the second byte; those of dat_1726d0's team take as much
+ * 25, and 1 each to the second byte; those of ai_worm's team take as much
  * from the top byte, which starts at 16. Each entry of mines and crate in
  * range adds 1 to the low byte, and 1 more within a quarter of range. The
  * third byte is how near the current worm is, 0 to 3. */
-int sub_135e51(int worm, int range)
+int ai_score_blast_at_worm(int worm, int range)
 {
     int i, y, x;
     int dx, dy, d, cx, cy, c;
     int team, hits, own, enemies, close;
 
-    if (worm / 4 == dat_1726d0 / 4)
+    if (worm / 4 == ai_worm / 4)
         return 0;
-    x = dat_33706a.worms[worm].x;
-    y = dat_33706a.worms[worm].y;
-    team = dat_1726d0 / 4;
+    x = game_state.worms[worm].x;
+    y = game_state.worms[worm].y;
+    team = ai_worm / 4;
     own = 16;
     enemies = 0;
     hits = 0;
     for (i = 0; i < 16; i++) {
-        if (dat_33706a.worms[i].x != 0) {
-            dx = (x - dat_33706a.worms[i].x) / 512;
-            dy = (y - dat_33706a.worms[i].y) / 512;
+        if (game_state.worms[i].x != 0) {
+            dx = (x - game_state.worms[i].x) / 512;
+            dy = (y - game_state.worms[i].y) / 512;
             if (dx * dx + dy * dy < range) {
                 if (i / 4 == team) {
                     own -= 2;
-                    if (dat_33706a.worms[i].energy < 25)
+                    if (game_state.worms[i].energy < 25)
                         own--;
-                    if (dat_33706a.worms[i].energy < 50)
+                    if (game_state.worms[i].energy < 50)
                         own--;
                 } else {
                     hits += 2;
-                    if (dat_33706a.worms[i].energy < 25)
+                    if (game_state.worms[i].energy < 25)
                         hits++;
-                    if (dat_33706a.worms[i].energy < 50)
+                    if (game_state.worms[i].energy < 50)
                         hits++;
                     enemies++;
                 }
@@ -480,9 +480,9 @@ int sub_135e51(int worm, int range)
         }
     }
     for (i = 0; i < 24; i++) {
-        if (dat_33706a.mines[i].x != 0) {
-            dx = (x - dat_33706a.mines[i].x) / 512;
-            dy = (y - dat_33706a.mines[i].y) / 512;
+        if (game_state.mines[i].x != 0) {
+            dx = (x - game_state.mines[i].x) / 512;
+            dy = (y - game_state.mines[i].y) / 512;
             d = dx * dx + dy * dy;
             if (d < range)
                 hits++;
@@ -492,9 +492,9 @@ int sub_135e51(int worm, int range)
     }
     i = 0;
     while (i < 5) {
-        if (dat_33706a.crates[i].x != 0) {
-            dx = (x - dat_33706a.crates[i].x) / 512;
-            dy = (y - dat_33706a.crates[i].y) / 512;
+        if (game_state.crates[i].x != 0) {
+            dx = (x - game_state.crates[i].x) / 512;
+            dy = (y - game_state.crates[i].y) / 512;
             d = dx * dx + dy * dy;
             if (d < range)
                 hits++;
@@ -503,8 +503,8 @@ int sub_135e51(int worm, int range)
         }
         i++;
     }
-    cx = (x - dat_33706a.worms[dat_1726d0].x) / 512;
-    cy = (y - dat_33706a.worms[dat_1726d0].y) / 512;
+    cx = (x - game_state.worms[ai_worm].x) / 512;
+    cy = (y - game_state.worms[ai_worm].y) / 512;
     c = cx * cx + cy * cy;
     close = 0;
     if (c < 0x10000)
@@ -516,18 +516,18 @@ int sub_135e51(int worm, int range)
     return (own << 24) | (close << 16) | (enemies << 8) | hits;
 }
 
-/* 0x1360c6: whether a worm of dat_1726d0's team whose x is not 0 is below
+/* 0x1360c6: whether a worm of ai_worm's team whose x is not 0 is below
  * range from (x, y), in squared pixels. */
-int sub_1360c6(int x, int y, int range)
+int ai_ally_within_range(int x, int y, int range)
 {
     int i, team, dx, dy;
 
-    team = dat_1726d0 / 4;
+    team = ai_worm / 4;
     i = 0;
     for (; i < 16; i++) {
-        if (dat_33706a.worms[i].x != 0 && i / 4 == team) {
-            dx = (x - dat_33706a.worms[i].x) / 512;
-            dy = (y - dat_33706a.worms[i].y) / 512;
+        if (game_state.worms[i].x != 0 && i / 4 == team) {
+            dx = (x - game_state.worms[i].x) / 512;
+            dy = (y - game_state.worms[i].y) / 512;
             if (dx * dx + dy * dy < range)
                 return 1;
         }
@@ -535,31 +535,31 @@ int sub_1360c6(int x, int y, int range)
     return 0;
 }
 
-/* 0x13615e: whether dat_1726d0's worm is below range from (x, y), in squared
+/* 0x13615e: whether ai_worm's worm is below range from (x, y), in squared
  * pixels. No caller was found. */
-int sub_13615e(int x, int y, int range)
+int ai_self_within_range(int x, int y, int range)
 {
     int dx, dy;
 
-    dx = (x - dat_33706a.worms[dat_1726d0].x) / 512;
-    dy = (y - dat_33706a.worms[dat_1726d0].y) / 512;
+    dx = (x - game_state.worms[ai_worm].x) / 512;
+    dy = (y - game_state.worms[ai_worm].y) / 512;
     return dx * dx + dy * dy < range;
 }
 
 /* 0x1361b5: of the worms below range from (x, y), in squared pixels, each
- * counting for how far below it is: whether those of dat_1726d0's team count
+ * counting for how far below it is: whether those of ai_worm's team count
  * for no more than the others. */
-int sub_1361b5(int x, int y, int range)
+int ai_blast_spares_allies(int x, int y, int range)
 {
     int i, dx, dy, d, team, others, own;
 
-    team = dat_1726d0 / 4;
+    team = ai_worm / 4;
     own = 0;
     others = 0;
     for (i = 0; i < 16; i++) {
-        if (dat_33706a.worms[i].x != 0) {
-            dx = (x - dat_33706a.worms[i].x) / 512;
-            dy = (y - dat_33706a.worms[i].y) / 512;
+        if (game_state.worms[i].x != 0) {
+            dx = (x - game_state.worms[i].x) / 512;
+            dy = (y - game_state.worms[i].y) / 512;
             d = dx * dx + dy * dy;
             if (d < range) {
                 if (i / 4 == team)
@@ -572,24 +572,24 @@ int sub_1361b5(int x, int y, int range)
     return own <= others;
 }
 
-/* 0x136269: fills dat_35b900 with 0x135e51's values within 40 pixels of each
+/* 0x136269: fills ai_worm_values with 0x135e51's values within 40 pixels of each
  * worm, 0 for one whose x is 0. */
-void sub_136269(void)
+void ai_score_all_targets(void)
 {
     int i;
 
     for (i = 0; i < 16; i++) {
-        if (dat_33706a.worms[i].x != 0)
-            dat_35b900[i] = sub_135e51(i, 1600);
+        if (game_state.worms[i].x != 0)
+            ai_worm_values[i] = ai_score_blast_at_worm(i, 1600);
         else
-            dat_35b900[i] = 0;
+            ai_worm_values[i] = 0;
     }
 }
 
 /* 0x1362ab: moves (x, y), in 1/512 pixel, by (dx, dy) a tick, each tick
- * adding dat_35ba34 and dat_35ba38 to those, until it is 2 pixels or more from
- * (dat_35ba28, dat_35ba2c); the number of ticks. */
-int sub_1362ab(int *x, int *y, int *dx, int *dy)
+ * adding ai_shot_accel_x and ai_shot_accel_y to those, until it is 2 pixels or more from
+ * (ai_shot_x, ai_shot_y); the number of ticks. */
+int ai_fly_clear_of_start(int *x, int *y, int *dx, int *dy)
 {
     int ticks, d, px, py;
 
@@ -598,31 +598,31 @@ int sub_1362ab(int *x, int *y, int *dx, int *dy)
     while (d < 4) {
         *x += *dx;
         *y += *dy;
-        *dx += dat_35ba34;
-        *dy += dat_35ba38;
-        px = (*x - dat_35ba28) / 512;
-        py = (*y - dat_35ba2c) / 512;
+        *dx += ai_shot_accel_x;
+        *dy += ai_shot_accel_y;
+        px = (*x - ai_shot_x) / 512;
+        py = (*y - ai_shot_y) / 512;
         d = px * px + py * py;
         ticks++;
     }
     return ticks;
 }
 
-/* 0x13631d: unless dat_1726d8 is 0, moves the point (x, y), in 1/512 pixel, up
- * to 32 times dat_1726d8 pixels to one side, within 4 to 956, then up while it
+/* 0x13631d: unless ai_skill is 0, moves the point (x, y), in 1/512 pixel, up
+ * to 32 times ai_skill pixels to one side, within 4 to 956, then up while it
  * is solid, then down to a solid one, as far as row 399. */
-void sub_13631d(int *x, int *y)
+void ai_spoil_aim_point(int *x, int *y)
 {
     int px, py;
 
-    if (dat_1726d8 == 0)
+    if (ai_skill == 0)
         return;
     px = *x / 512;
     py = *y / 512;
-    if (sub_135992(0, 1))
-        px -= sub_135992(0, dat_1726d8 * 32);
+    if (ai_rng_range(0, 1))
+        px -= ai_rng_range(0, ai_skill * 32);
     else
-        px += sub_135992(0, dat_1726d8 * 32);
+        px += ai_rng_range(0, ai_skill * 32);
     if (px < 4)
         px = 4;
     if (px > 956)
@@ -635,41 +635,41 @@ void sub_13631d(int *x, int *y)
     *y = py * 512;
 }
 
-/* 0x1364ac: unless dat_1726d8 is 0, spoils the fuse of a shot with weapon 4 or
- * 0x24: towards 150 by up to 25 (dat_1726d8 1) or 50 (2), then up to the next
+/* 0x1364ac: unless ai_skill is 0, spoils the fuse of a shot with weapon 4 or
+ * 0x24: towards 150 by up to 25 (ai_skill 1) or 50 (2), then up to the next
  * multiple of as much if it is not one. */
-void sub_1364ac(void)
+void ai_spoil_fuse(void)
 {
     int rem;
 
-    if (dat_1726d8 && (dat_35ba58 == 4 || dat_35ba58 == 0x24) && dat_35ba1c) {
-        if (dat_1726d8 == 1) {
-            if (dat_35ba3c > 150)
-                dat_35ba3c -= sub_135992(0, 25);
+    if (ai_skill && (ai_weapon == 4 || ai_weapon == 0x24) && ai_shot_time) {
+        if (ai_skill == 1) {
+            if (ai_shot_fuse > 150)
+                ai_shot_fuse -= ai_rng_range(0, 25);
             else
-                dat_35ba3c += sub_135992(0, 25);
-            rem = dat_35ba3c % 25;
+                ai_shot_fuse += ai_rng_range(0, 25);
+            rem = ai_shot_fuse % 25;
             if (rem) {
-                dat_35ba3c -= rem;
-                dat_35ba3c += 25;
+                ai_shot_fuse -= rem;
+                ai_shot_fuse += 25;
             }
         }
-        if (dat_1726d8 == 2) {
-            if (dat_35ba3c > 150)
-                dat_35ba3c -= sub_135992(0, 50);
+        if (ai_skill == 2) {
+            if (ai_shot_fuse > 150)
+                ai_shot_fuse -= ai_rng_range(0, 50);
             else
-                dat_35ba3c += sub_135992(0, 50);
-            rem = dat_35ba3c % 50;
+                ai_shot_fuse += ai_rng_range(0, 50);
+            rem = ai_shot_fuse % 50;
             if (rem) {
-                dat_35ba3c -= rem;
-                dat_35ba3c += 50;
+                ai_shot_fuse -= rem;
+                ai_shot_fuse += 50;
             }
         }
     }
 }
 
 /* 0x1365b1: looks for a shot with weapon 0, 4 or 0x24 (4 becomes 0x24 and back
- * by what the team has of them) from (dat_35ba28, dat_35ba2c) at each worm of
+ * by what the team has of them) from (ai_shot_x, ai_shot_y) at each worm of
  * another team: for each time of 10 to 250 in tens, the throw that would be at
  * the target then, flown over the landscape with 0x12b02a, weapon 0 with the
  * wind. The one that comes nearest is kept, or of two as near the one at the
@@ -678,45 +678,45 @@ void sub_1364ac(void)
  * (the original has time at [esp] and margin at [esp+0x2c]), the order some
  * operands are loaded in and the layout of the flight loop; it ends in a jump
  * to the epilogue at 0x138449, in a later routine. */
-int sub_1365b1(int weapon)
+int ai_find_ballistic_shot(int weapon)
 {
     int time, i, team, tx, ty, vx, vy, power, margin, energy;
     int x, y, dx, dy, ix, iy, old_x, old_y, ticks, hit, d, ex, ey;
     int out0, out1;
 
-    dat_35ba58 = weapon;
-    dat_35ba20 = 0x7fffffff;
-    dat_35ba1c = 0;
-    dat_35ba24 = 0;
-    if (weapon == 4 && dat_33706a.stock[dat_1726d0 / 4 * 22 + 2] == 0)
-        dat_35ba58 = 0x24;
-    if (dat_35ba58 == 0x24
-        && dat_33706a.stock[dat_1726d0 / 4 * 22 + 3] == 0)
+    ai_weapon = weapon;
+    ai_shot_miss = 0x7fffffff;
+    ai_shot_time = 0;
+    ai_shot_value = 0;
+    if (weapon == 4 && game_state.stock[ai_worm / 4 * 22 + 2] == 0)
+        ai_weapon = 0x24;
+    if (ai_weapon == 0x24
+        && game_state.stock[ai_worm / 4 * 22 + 3] == 0)
         return 0;
-    if (dat_35ba58 == 0
-        && dat_33706a.stock[dat_1726d0 / 4 * 22] == 0)
+    if (ai_weapon == 0
+        && game_state.stock[ai_worm / 4 * 22] == 0)
         return 0;
-    if (dat_35ba58 == 0) {
-        dat_35ba34 = (dat_33706a.wind * 10 / 16 << 9) / 75;
+    if (ai_weapon == 0) {
+        ai_shot_accel_x = (game_state.wind * 10 / 16 << 9) / 75;
         margin = 16;
     } else {
-        dat_35ba34 = 0;
+        ai_shot_accel_x = 0;
         margin = 8;
     }
-    dat_35ba38 = dat_33706a.gravity;
-    dat_33706a.cell_mask = (1 << dat_1726d0) ^ 0xffff;
+    ai_shot_accel_y = game_state.gravity;
+    game_state.cell_mask = (1 << ai_worm) ^ 0xffff;
     for (time = 10; time <= 250; time += 10) {
-        if (dat_35ba58 == 0
+        if (ai_weapon == 0
             || (time >= 40 && (time % 50 <= 10 || time % 50 >= 40))) {
             for (i = 0; i < 16; i++) {
-                if (i / 4 != dat_1726d0 / 4
-                    && dat_33706a.worms[i].x != 0) {
-                    tx = dat_33706a.worms[i].x;
-                    ty = dat_33706a.worms[i].y;
-                    sub_13631d(&tx, &ty);
-                    ex = (tx - dat_35ba28) / 512;
+                if (i / 4 != ai_worm / 4
+                    && game_state.worms[i].x != 0) {
+                    tx = game_state.worms[i].x;
+                    ty = game_state.worms[i].y;
+                    ai_spoil_aim_point(&tx, &ty);
+                    ex = (tx - ai_shot_x) / 512;
                     if (ex * ex < 0x900) {
-                        if (tx < dat_35ba28)
+                        if (tx < ai_shot_x)
                             tx += 0x200;
                         else
                             tx -= 0x200;
@@ -725,38 +725,38 @@ int sub_1365b1(int weapon)
                         tx += 0x200;
                     if (tx > 0x76000)
                         tx -= 0x200;
-                    vx = ((tx - dat_35ba28) * 2 - dat_35ba34 * time * time)
+                    vx = ((tx - ai_shot_x) * 2 - ai_shot_accel_x * time * time)
                          / (time * 2);
-                    vy = ((ty - dat_35ba2c) * 2 - dat_35ba38 * time * time)
+                    vy = ((ty - ai_shot_y) * 2 - ai_shot_accel_y * time * time)
                          / (time * 2);
-                    power = (sub_1354cc(vx * vx + vy * vy) << 3) / 349 + 15;
+                    power = (ai_int_sqrt(vx * vx + vy * vy) << 3) / 349 + 15;
                     if (power > 17 && power < 142) {
                         dx = vx;
                         dy = vy;
                         hit = 0;
-                        x = dat_35ba28;
-                        y = dat_35ba2c;
-                        dat_33706a.cell_mask ^= 1 << i;
+                        x = ai_shot_x;
+                        y = ai_shot_y;
+                        game_state.cell_mask ^= 1 << i;
                         old_x = x;
                         old_y = y;
-                        ticks = sub_1362ab(&x, &y, &dx, &dy);
+                        ticks = ai_fly_clear_of_start(&x, &y, &dx, &dy);
                         while (ticks < time && !hit) {
                             old_x = x;
                             old_y = y;
                             x += dx;
                             y += dy;
-                            dx += dat_35ba34;
-                            dy += dat_35ba38;
+                            dx += ai_shot_accel_x;
+                            dy += ai_shot_accel_y;
                             ix = x / 512;
                             iy = y / 512;
                             if (iy > margin)
-                                hit = sub_12b02a(&ix, &iy, old_x / 512,
+                                hit = landscape_trace_line(&ix, &iy, old_x / 512,
                                                  old_y / 512, &out1, &out0);
                             if (x < 0x800 || x > 0x77800 || dy >= 0x4000)
                                 hit = 2;
                             ticks++;
                         }
-                        dat_33706a.cell_mask ^= 1 << i;
+                        game_state.cell_mask ^= 1 << i;
                         if (hit) {
                             x = old_x;
                             y = old_y;
@@ -765,30 +765,30 @@ int sub_1365b1(int weapon)
                         ey = (ty - y) / 512;
                         d = ex * ex + ey * ey;
                         if (hit < 2
-                            && (d < 0x400 || sub_1361b5(x, y, 0x1000))) {
-                            if (d < dat_35ba20
-                                || (d <= dat_35ba20 + 0x40
-                                    && dat_35ba24 < dat_35b900[i])) {
-                                if (dat_35ba58 == 0
+                            && (d < 0x400 || ai_blast_spares_allies(x, y, 0x1000))) {
+                            if (d < ai_shot_miss
+                                || (d <= ai_shot_miss + 0x40
+                                    && ai_shot_value < ai_worm_values[i])) {
+                                if (ai_weapon == 0
                                     || (ticks >= 40
                                         && (ticks % 50 <= 10
                                             || ticks % 50 >= 40))) {
-                                    dat_35ba54 = i;
-                                    dat_35ba24 = dat_35b900[i];
-                                    dat_35ba20 = d;
-                                    dat_35ba44 = vx;
-                                    dat_35ba48 = vy;
+                                    ai_shot_target = i;
+                                    ai_shot_value = ai_worm_values[i];
+                                    ai_shot_miss = d;
+                                    ai_shot_speed_x = vx;
+                                    ai_shot_speed_y = vy;
                                     if (hit)
-                                        dat_35ba3c = ticks;
+                                        ai_shot_fuse = ticks;
                                     else
-                                        dat_35ba3c = time;
-                                    dat_35ba50 = 1;
+                                        ai_shot_fuse = time;
+                                    ai_shot_found = 1;
                                     if (vx < 0)
-                                        dat_35ba30 = -1;
+                                        ai_shot_side = -1;
                                     else
-                                        dat_35ba30 = 1;
-                                    dat_35ba1c = time;
-                                    energy = dat_33706a.worms[i].energy;
+                                        ai_shot_side = 1;
+                                    ai_shot_time = time;
+                                    energy = game_state.worms[i].energy;
                                 }
                             }
                         }
@@ -797,66 +797,66 @@ int sub_1365b1(int weapon)
             }
         }
     }
-    dat_33706a.cell_mask = 0xffff;
-    if (((dat_35ba20 < 0x1000 && dat_35ba20 >= 0x100)
-         || (energy > 50 && dat_35ba20 < 0x1000))
-        && dat_33706a.stock[dat_1726d0 / 4 * 22 + 3] != 0
-        && dat_35ba58 == 4 && sub_135d8e(dat_35ba54, 0x4000))
-        dat_35ba58 = 0x24;
-    sub_1364ac();
-    return dat_35ba1c;
+    game_state.cell_mask = 0xffff;
+    if (((ai_shot_miss < 0x1000 && ai_shot_miss >= 0x100)
+         || (energy > 50 && ai_shot_miss < 0x1000))
+        && game_state.stock[ai_worm / 4 * 22 + 3] != 0
+        && ai_weapon == 4 && ai_worm_clear_of_allies(ai_shot_target, 0x4000))
+        ai_weapon = 0x24;
+    ai_spoil_fuse();
+    return ai_shot_time;
 }
 
 /* 0x136c28: looks for a shot with weapon 6, a straight line at each worm of
- * another team from (dat_35ba28, dat_35ba2c) to 2 pixels above it, flown over
+ * another team from (ai_shot_x, ai_shot_y) to 2 pixels above it, flown over
  * the landscape with 0x12b02a. A target must be further than 32 pixels and
- * nearer than 128 times 5, 3 or 1 by dat_1726d8, with no worm of dat_1726d0's
+ * nearer than 128 times 5, 3 or 1 by ai_skill, with no worm of ai_worm's
  * team within 24 pixels of where the shot ends, and within the limits of
- * dat_135490 and dat_13549c; dat_35ba08, or a team with none of weapons 0, 4
- * and 0x24, lifts the limits, dat_35ba08 the distances too. The one that ends
- * nearest is kept. Returns its flight in ticks, 0 for none, or at dat_1726d8 2
- * without dat_35ba08 half the time at random. time and end_time are not set
+ * ai_shot_energy_limits and ai_shot_miss_limits; ai_limits_lifted, or a team with none of weapons 0, 4
+ * and 0x24, lifts the limits, ai_limits_lifted the distances too. The one that ends
+ * nearest is kept. Returns its flight in ticks, 0 for none, or at ai_skill 2
+ * without ai_limits_lifted half the time at random. time and end_time are not set
  * when both parts of the velocity are 0, here as in the original. */
-int sub_136c28(void)
+int ai_find_straight_shot(void)
 {
-    skill3_t limit_energy = dat_135490;
-    skill3_t limit_miss = dat_13549c;
+    skill3_t limit_energy = ai_shot_energy_limits;
+    skill3_t limit_miss = ai_shot_miss_limits;
     int i, tx, ty, dx, dy, out1, out0, vy, time, end_time, ix, iy, hit;
     int ex, ey, d, max_energy, max_miss, half, none, vx, length;
 
-    dat_35ba20 = 0x7fffffff;
-    dat_35ba1c = 0;
-    dat_35ba24 = 0;
-    dat_35ba58 = 6;
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 4] == 0
-        && dat_33706a.stock[dat_1726d0 / 4 * 22 + 5] == 0)
+    ai_shot_miss = 0x7fffffff;
+    ai_shot_time = 0;
+    ai_shot_value = 0;
+    ai_weapon = 6;
+    if (game_state.stock[ai_worm / 4 * 22 + 4] == 0
+        && game_state.stock[ai_worm / 4 * 22 + 5] == 0)
         return 0;
-    dat_35ba34 = 0;
-    dat_35ba38 = 0;
-    none = dat_33706a.stock[dat_1726d0 / 4 * 22] == 0
-           && dat_33706a.stock[dat_1726d0 / 4 * 22 + 2] == 0
-           && dat_33706a.stock[dat_1726d0 / 4 * 22 + 3] == 0;
-    if (dat_35ba08 != 0 || none) {
+    ai_shot_accel_x = 0;
+    ai_shot_accel_y = 0;
+    none = game_state.stock[ai_worm / 4 * 22] == 0
+           && game_state.stock[ai_worm / 4 * 22 + 2] == 0
+           && game_state.stock[ai_worm / 4 * 22 + 3] == 0;
+    if (ai_limits_lifted != 0 || none) {
         max_energy = 1000;
         max_miss = 0x100000;
     } else {
-        max_energy = limit_energy.value[dat_1726d8];
-        max_miss = limit_miss.value[dat_1726d8];
+        max_energy = limit_energy.value[ai_skill];
+        max_miss = limit_miss.value[ai_skill];
     }
-    dat_33706a.cell_mask = (1 << dat_1726d0) ^ 0xffff;
+    game_state.cell_mask = (1 << ai_worm) ^ 0xffff;
     half = max_energy / 2;
     i = 0;
     while (i < 16) {
-        if (i / 4 != dat_1726d0 / 4
-            && dat_33706a.worms[i].x != 0) {
-            tx = dat_33706a.worms[i].x;
-            ty = dat_33706a.worms[i].y - 0x400;
-            sub_13631d(&tx, &ty);
-            dx = (tx - dat_35ba28) / 512;
-            dy = (ty - dat_35ba2c) / 512;
-            length = sub_1354cc(dx * dx + dy * dy);
-            if ((length > 32 && length < (5 - dat_1726d8 * 2) << 7)
-                || dat_35ba08 != 0) {
+        if (i / 4 != ai_worm / 4
+            && game_state.worms[i].x != 0) {
+            tx = game_state.worms[i].x;
+            ty = game_state.worms[i].y - 0x400;
+            ai_spoil_aim_point(&tx, &ty);
+            dx = (tx - ai_shot_x) / 512;
+            dy = (ty - ai_shot_y) / 512;
+            length = ai_int_sqrt(dx * dx + dy * dy);
+            if ((length > 32 && length < (5 - ai_skill * 2) << 7)
+                || ai_limits_lifted != 0) {
                 vx = dx * 12000 / length;
                 vy = dy * 12000 / length;
                 if (vx != 0)
@@ -865,295 +865,295 @@ int sub_136c28(void)
                     time = (dy << 9) / vy;
                 if (time == 0)
                     time = 50;
-                dat_33706a.cell_mask ^= 1 << i;
+                game_state.cell_mask ^= 1 << i;
                 ix = tx / 512;
                 iy = ty / 512;
-                hit = sub_12b02a(&ix, &iy, dat_35ba28 / 512,
-                                 dat_35ba2c / 512, &out1, &out0);
-                dat_33706a.cell_mask ^= 1 << i;
+                hit = landscape_trace_line(&ix, &iy, ai_shot_x / 512,
+                                 ai_shot_y / 512, &out1, &out0);
+                game_state.cell_mask ^= 1 << i;
                 ex = tx / 512 - out1;
                 ey = ty / 512 - out0;
                 if (vx != 0)
-                    end_time = ((out1 << 9) - dat_35ba28) / vx;
+                    end_time = ((out1 << 9) - ai_shot_x) / vx;
                 else if (vy != 0)
-                    end_time = ((out0 << 9) - dat_35ba2c) / vy;
+                    end_time = ((out0 << 9) - ai_shot_y) / vy;
                 d = ex * ex + ey * ey;
                 if (d < max_miss
-                    && dat_33706a.worms[i].energy <= max_energy
-                    && !sub_1360c6(out1 << 9, out0 << 9, 0x240)) {
-                    if (d < dat_35ba20
-                        || (d == dat_35ba20
-                            && dat_35b900[i] > dat_35ba24)) {
-                        dat_35ba20 = d;
-                        dat_35ba24 = dat_35b900[i];
-                        dat_35ba44 = vx;
-                        dat_35ba48 = vy;
+                    && game_state.worms[i].energy <= max_energy
+                    && !ai_ally_within_range(out1 << 9, out0 << 9, 0x240)) {
+                    if (d < ai_shot_miss
+                        || (d == ai_shot_miss
+                            && ai_worm_values[i] > ai_shot_value)) {
+                        ai_shot_miss = d;
+                        ai_shot_value = ai_worm_values[i];
+                        ai_shot_speed_x = vx;
+                        ai_shot_speed_y = vy;
                         if (hit)
-                            dat_35ba3c = end_time;
+                            ai_shot_fuse = end_time;
                         else
-                            dat_35ba3c = time;
-                        dat_35ba50 = 1;
+                            ai_shot_fuse = time;
+                        ai_shot_found = 1;
                         if (vx < 0)
-                            dat_35ba30 = -1;
+                            ai_shot_side = -1;
                         else
-                            dat_35ba30 = 1;
-                        dat_35ba1c = time;
-                        if (dat_33706a.worms[i].energy < half)
-                            dat_35ba04 = 0;
+                            ai_shot_side = 1;
+                        ai_shot_time = time;
+                        if (game_state.worms[i].energy < half)
+                            ai_target_strong = 0;
                         else
-                            dat_35ba04 = 1;
+                            ai_target_strong = 1;
                     }
                 }
             }
         }
         i++;
     }
-    dat_33706a.cell_mask = 0xffff;
-    if (dat_1726d8 == 2 && dat_35ba08 == 0 && sub_135992(0, 1))
-        dat_35ba1c = 0;
-    return dat_35ba1c;
+    game_state.cell_mask = 0xffff;
+    if (ai_skill == 2 && ai_limits_lifted == 0 && ai_rng_range(0, 1))
+        ai_shot_time = 0;
+    return ai_shot_time;
 }
 
-/* 0x1370f4: a step of firing the shot in dat_35ba58 and the rest by the keys:
- * 0x135aa3 until the weapon is chosen, then dat_1726ec calls of nothing, then
+/* 0x1370f4: a step of firing the shot in ai_weapon and the rest by the keys:
+ * 0x135aa3 until the weapon is chosen, then ai_aim_delay calls of nothing, then
  * 0x1359c6; 1 once that is done. */
-int sub_1370f4(void)
+int ai_key_fire_shot(void)
 {
-    if (sub_135aa3(dat_35ba58, dat_35ba3c, dat_35ba50)) {
-        if (dat_1726ec != 0) {
-            dat_1726ec--;
+    if (ai_key_select_weapon(ai_weapon, ai_shot_fuse, ai_shot_found)) {
+        if (ai_aim_delay != 0) {
+            ai_aim_delay--;
             return 0;
         }
-        if (sub_1359c6(dat_35ba4c, dat_35ba30, dat_35ba40, 0))
+        if (ai_key_aim_and_fire(ai_shot_aim, ai_shot_side, ai_shot_power, 0))
             return 1;
     }
     return 0;
 }
 
 /* 0x137155: looks for a shot with weapon 0 and keeps it. */
-void sub_137155(void)
+void ai_plan_wind_shot(void)
 {
-    dat_35ba58 = 0;
-    dat_35b9f8 = sub_1365b1(0);
-    dat_35b9e0 = dat_35ba44;
-    dat_35b9dc = dat_35ba48;
-    dat_35b9e8 = dat_35ba34;
-    dat_35b9e4 = dat_35ba38;
-    dat_35b9d8 = dat_35ba24;
-    dat_35b9f0 = dat_35ba3c;
-    dat_35b9f4 = dat_35ba20;
-    dat_35b9ec = dat_35ba30;
+    ai_weapon = 0;
+    ai_w0_time = ai_find_ballistic_shot(0);
+    ai_w0_speed_x = ai_shot_speed_x;
+    ai_w0_speed_y = ai_shot_speed_y;
+    ai_w0_accel_x = ai_shot_accel_x;
+    ai_w0_accel_y = ai_shot_accel_y;
+    ai_w0_value = ai_shot_value;
+    ai_w0_fuse = ai_shot_fuse;
+    ai_w0_miss = ai_shot_miss;
+    ai_w0_side = ai_shot_side;
 }
 
 /* 0x1371bc: looks for a shot with weapon 4 and keeps it. */
-void sub_1371bc(void)
+void ai_plan_fused_shot(void)
 {
-    dat_35ba58 = 4;
-    dat_35ba00 = sub_1365b1(4);
-    dat_35b998 = dat_35ba44;
-    dat_35b99c = dat_35ba48;
-    dat_35b98c = dat_35ba34;
-    dat_35b990 = dat_35ba38;
-    dat_35b9c4 = dat_35ba50;
-    dat_35b9ac = dat_35ba24;
-    dat_35b9c8 = dat_35ba3c;
-    dat_35b9cc = dat_35ba20;
-    dat_35b9fc = dat_35ba30;
-    dat_35b9c0 = dat_35ba58 == 0x24;
+    ai_weapon = 4;
+    ai_w4_time = ai_find_ballistic_shot(4);
+    ai_w4_speed_x = ai_shot_speed_x;
+    ai_w4_speed_y = ai_shot_speed_y;
+    ai_w4_accel_x = ai_shot_accel_x;
+    ai_w4_accel_y = ai_shot_accel_y;
+    ai_w4_found = ai_shot_found;
+    ai_w4_value = ai_shot_value;
+    ai_w4_fuse = ai_shot_fuse;
+    ai_w4_miss = ai_shot_miss;
+    ai_w4_side = ai_shot_side;
+    ai_w4_is_w36 = ai_weapon == 0x24;
 }
 
 /* 0x137248: looks for a shot with weapon 6 and keeps it, 0x136c28's time its
- * result; forced goes to dat_35ba08. If there is one, makes it weapon 0x27 if
+ * result; forced goes to ai_limits_lifted. If there is one, makes it weapon 0x27 if
  * the team has none of weapon 6 left, or at random if it has both and the
  * target has less than half the limit; never 0x27 if forced. */
-int sub_137248(int forced)
+int ai_plan_straight_shot(int forced)
 {
-    dat_35ba08 = forced;
-    dat_35ba58 = 6;
-    dat_35b9b4 = sub_136c28();
-    if (dat_35b9b4 != 0) {
-        dat_35b9d4 = dat_35ba44;
-        dat_35b9d0 = dat_35ba48;
-        dat_35b9bc = dat_35ba34;
-        dat_35b9b8 = dat_35ba38;
-        dat_35b9a0 = dat_35ba50;
-        dat_35b988 = dat_35ba24;
-        dat_35b9a4 = dat_35ba3c;
-        dat_35b9b0 = dat_35ba20;
-        dat_35b9a8 = dat_35ba30;
-        dat_35b994 = dat_33706a.stock[dat_1726d0 / 4 * 22 + 4] == 0;
-        if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 4] != 0
-            && dat_33706a.stock[dat_1726d0 / 4 * 22 + 5] != 0) {
-            if (dat_35ba04 != 0)
-                dat_35b994 = 0;
+    ai_limits_lifted = forced;
+    ai_weapon = 6;
+    ai_w6_time = ai_find_straight_shot();
+    if (ai_w6_time != 0) {
+        ai_w6_speed_x = ai_shot_speed_x;
+        ai_w6_speed_y = ai_shot_speed_y;
+        ai_w6_accel_x = ai_shot_accel_x;
+        ai_w6_accel_y = ai_shot_accel_y;
+        ai_w6_found = ai_shot_found;
+        ai_w6_value = ai_shot_value;
+        ai_w6_fuse = ai_shot_fuse;
+        ai_w6_miss = ai_shot_miss;
+        ai_w6_side = ai_shot_side;
+        ai_w6_is_w39 = game_state.stock[ai_worm / 4 * 22 + 4] == 0;
+        if (game_state.stock[ai_worm / 4 * 22 + 4] != 0
+            && game_state.stock[ai_worm / 4 * 22 + 5] != 0) {
+            if (ai_target_strong != 0)
+                ai_w6_is_w39 = 0;
             else
-                dat_35b994 = sub_135992(0, 1);
+                ai_w6_is_w39 = ai_rng_range(0, 1);
         }
-        if (dat_35b994 != 0)
-            dat_35ba58 = 0x27;
+        if (ai_w6_is_w39 != 0)
+            ai_weapon = 0x27;
         else
-            dat_35ba58 = 6;
-        if (dat_35ba08 != 0)
-            dat_35ba58 = 6;
+            ai_weapon = 6;
+        if (ai_limits_lifted != 0)
+            ai_weapon = 6;
     }
-    return dat_35b9b4;
+    return ai_w6_time;
 }
 
 /* 0x13738c: if there is a shot, the power and the aim that give its velocity:
- * the aim from the table at dat_169caf by the sine, or 64 straight down and
+ * the aim from the table at math_arcsines by the sine, or 64 straight down and
  * -64 straight up. */
-void sub_13738c(void)
+void ai_shot_to_power_aim(void)
 {
     int length, up, entry;
 
-    if (dat_35ba1c > 0) {
-        length = sub_1354cc(dat_35ba44 * dat_35ba44
-                            + dat_35ba48 * dat_35ba48);
-        dat_35ba40 = (length << 3) / 349 + 15;
-        up = -dat_35ba48;
-        if (dat_35ba44 != 0) {
+    if (ai_shot_time > 0) {
+        length = ai_int_sqrt(ai_shot_speed_x * ai_shot_speed_x
+                            + ai_shot_speed_y * ai_shot_speed_y);
+        ai_shot_power = (length << 3) / 349 + 15;
+        up = -ai_shot_speed_y;
+        if (ai_shot_speed_x != 0) {
             entry = (up << 11) / length + 0x800;
-            dat_35ba4c = (dat_169caf[entry] << 6) / 1024;
+            ai_shot_aim = (math_arcsines[entry] << 6) / 1024;
         }
         else if (up < 0)
-            dat_35ba4c = -64;
+            ai_shot_aim = -64;
         else
-            dat_35ba4c = 64;
+            ai_shot_aim = 64;
     }
 }
 
 /* 0x137437: puts back the better of the kept shots with weapon 0 and with 4 or
  * 0x24: the smaller miss, or if the misses are equal or both 0x40 or less,
  * the target of more value, at random if as much. Returns its time. */
-int sub_137437(void)
+int ai_pick_better_shot(void)
 {
     int weapon;
 
-    dat_35ba1c = 0;
-    if (dat_35b9f4 == dat_35b9cc
-        || (dat_35b9f4 <= 0x40 && dat_35b9cc <= 0x40)) {
-        if (dat_35b9d8 > dat_35b9ac)
+    ai_shot_time = 0;
+    if (ai_w0_miss == ai_w4_miss
+        || (ai_w0_miss <= 0x40 && ai_w4_miss <= 0x40)) {
+        if (ai_w0_value > ai_w4_value)
             weapon = 0;
         else
             weapon = 4;
-        if (dat_35b9d8 == dat_35b9ac) {
-            if (sub_135992(0, 1))
+        if (ai_w0_value == ai_w4_value) {
+            if (ai_rng_range(0, 1))
                 weapon = 0;
             else
                 weapon = 4;
         }
     } else {
-        if (dat_35b9f4 < dat_35b9cc)
+        if (ai_w0_miss < ai_w4_miss)
             weapon = 0;
         else
             weapon = 4;
     }
     switch (weapon) {
     case 0:
-        dat_35ba44 = dat_35b9e0;
-        dat_35ba48 = dat_35b9dc;
-        dat_35ba34 = dat_35b9e8;
-        dat_35ba38 = dat_35b9e4;
-        dat_35ba3c = dat_35b9f0;
-        dat_35ba1c = dat_35b9f8;
-        dat_35ba20 = dat_35b9f4;
-        dat_35ba58 = 0;
-        dat_35ba30 = dat_35b9ec;
+        ai_shot_speed_x = ai_w0_speed_x;
+        ai_shot_speed_y = ai_w0_speed_y;
+        ai_shot_accel_x = ai_w0_accel_x;
+        ai_shot_accel_y = ai_w0_accel_y;
+        ai_shot_fuse = ai_w0_fuse;
+        ai_shot_time = ai_w0_time;
+        ai_shot_miss = ai_w0_miss;
+        ai_weapon = 0;
+        ai_shot_side = ai_w0_side;
         break;
     case 4:
-        if (dat_35b9c0 != 0)
-            dat_35ba58 = 0x24;
+        if (ai_w4_is_w36 != 0)
+            ai_weapon = 0x24;
         else
-            dat_35ba58 = 4;
-        dat_35ba44 = dat_35b998;
-        dat_35ba48 = dat_35b99c;
-        dat_35ba34 = dat_35b98c;
-        dat_35ba38 = dat_35b990;
-        dat_35ba3c = dat_35b9c8;
-        dat_35ba50 = dat_35b9c4;
-        dat_35ba1c = dat_35ba00;
-        dat_35ba20 = dat_35b9cc;
-        dat_35ba30 = dat_35b9fc;
+            ai_weapon = 4;
+        ai_shot_speed_x = ai_w4_speed_x;
+        ai_shot_speed_y = ai_w4_speed_y;
+        ai_shot_accel_x = ai_w4_accel_x;
+        ai_shot_accel_y = ai_w4_accel_y;
+        ai_shot_fuse = ai_w4_fuse;
+        ai_shot_found = ai_w4_found;
+        ai_shot_time = ai_w4_time;
+        ai_shot_miss = ai_w4_miss;
+        ai_shot_side = ai_w4_side;
         break;
     }
-    return dat_35ba1c;
+    return ai_shot_time;
 }
 
 /* 0x137585: whether the team has any of weapons 0x19, 0x22 or 0xb, or of
  * weapon 0x33 with its entry 19 at 0 (inferred: 0x137600 tries the same
  * four). */
-int sub_137585(void)
+int ai_has_close_weapon(void)
 {
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 6] != 0)
+    if (game_state.stock[ai_worm / 4 * 22 + 6] != 0)
         return 1;
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 7] != 0)
+    if (game_state.stock[ai_worm / 4 * 22 + 7] != 0)
         return 1;
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 19] == 0
-        && dat_33706a.stock[dat_1726d0 / 4 * 22 + 9] != 0)
+    if (game_state.stock[ai_worm / 4 * 22 + 19] == 0
+        && game_state.stock[ai_worm / 4 * 22 + 9] != 0)
         return 1;
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 8] != 0)
+    if (game_state.stock[ai_worm / 4 * 22 + 8] != 0)
         return 1;
     return 0;
 }
 
-/* 0x137600: whether dat_35b97c is below the limit of one of 0x137585's
+/* 0x137600: whether ai_target_energy is below the limit of one of 0x137585's
  * weapons that the team has: 20, 30, 50 and 70 more than 40 times
- * dat_1726d8. */
-int sub_137600(void)
+ * ai_skill. */
+int ai_close_weapon_fits(void)
 {
-    int limit = dat_1726d8 * 40;
+    int limit = ai_skill * 40;
 
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 6] != 0
-        && limit + 20 > dat_35b97c)
+    if (game_state.stock[ai_worm / 4 * 22 + 6] != 0
+        && limit + 20 > ai_target_energy)
         return 1;
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 7] != 0
-        && limit + 30 > dat_35b97c)
+    if (game_state.stock[ai_worm / 4 * 22 + 7] != 0
+        && limit + 30 > ai_target_energy)
         return 1;
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 19] == 0
-        && dat_33706a.stock[dat_1726d0 / 4 * 22 + 9] != 0
-        && limit + 50 > dat_35b97c)
+    if (game_state.stock[ai_worm / 4 * 22 + 19] == 0
+        && game_state.stock[ai_worm / 4 * 22 + 9] != 0
+        && limit + 50 > ai_target_energy)
         return 1;
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 8] != 0
-        && limit + 70 > dat_35b97c)
+    if (game_state.stock[ai_worm / 4 * 22 + 8] != 0
+        && limit + 70 > ai_target_energy)
         return 1;
     return 0;
 }
 
 /* 0x13770f: a step of using the first of 0x137600's weapons that qualifies:
  * once 0x135aa3 has chosen it, presses space and returns 1. */
-int sub_13770f(void)
+int ai_key_use_close_weapon(void)
 {
-    int limit = dat_1726d8 * 40;
+    int limit = ai_skill * 40;
 
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 6] != 0
-        && limit + 20 > dat_35b97c) {
-        if (sub_135aa3(0x19, 50, 1)) {
-            dat_342bd8[0x39] = 1;
+    if (game_state.stock[ai_worm / 4 * 22 + 6] != 0
+        && limit + 20 > ai_target_energy) {
+        if (ai_key_select_weapon(0x19, 50, 1)) {
+            input_keys[0x39] = 1;
             return 1;
         }
         return 0;
     }
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 7] != 0
-        && limit + 30 > dat_35b97c) {
-        if (sub_135aa3(0x22, 50, 1)) {
-            dat_342bd8[0x39] = 1;
+    if (game_state.stock[ai_worm / 4 * 22 + 7] != 0
+        && limit + 30 > ai_target_energy) {
+        if (ai_key_select_weapon(0x22, 50, 1)) {
+            input_keys[0x39] = 1;
             return 1;
         }
         return 0;
     }
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 19] == 0
-        && dat_33706a.stock[dat_1726d0 / 4 * 22 + 9] != 0
-        && limit + 50 > dat_35b97c) {
-        if (sub_135aa3(0x33, 50, 1)) {
-            dat_342bd8[0x39] = 1;
+    if (game_state.stock[ai_worm / 4 * 22 + 19] == 0
+        && game_state.stock[ai_worm / 4 * 22 + 9] != 0
+        && limit + 50 > ai_target_energy) {
+        if (ai_key_select_weapon(0x33, 50, 1)) {
+            input_keys[0x39] = 1;
             return 1;
         }
         return 0;
     }
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 8] != 0
-        && limit + 70 > dat_35b97c) {
-        if (sub_135aa3(0xb, 50, 1)) {
-            dat_342bd8[0x39] = 1;
+    if (game_state.stock[ai_worm / 4 * 22 + 8] != 0
+        && limit + 70 > ai_target_energy) {
+        if (ai_key_select_weapon(0xb, 50, 1)) {
+            input_keys[0x39] = 1;
             return 1;
         }
         return 0;
@@ -1162,38 +1162,38 @@ int sub_13770f(void)
 }
 
 /* 0x1378bf: if the team has one of 0x137585's weapons, walks the ground in
- * thought from dat_1726d0's worm towards dir, over up to 3/4 of turn_ticks
+ * thought from ai_worm's worm towards dir, over up to 3/4 of turn_ticks
  * pixels: it stops within 32 pixels of an entry of mines, at a drop or
  * climb of more than 32, under something solid, or where 0x1116ed's slope is
  * too steep. The first worm of another team it comes within 8 pixels of turns
- * it round, to aim at where it did so, up to 8 times dat_1726d8 pixels on the
- * new way. 1 if the walk ends further than 64 less 16 times dat_1726d8 pixels
+ * it round, to aim at where it did so, up to 8 times ai_skill pixels on the
+ * new way. 1 if the walk ends further than 64 less 16 times ai_skill pixels
  * from that aim and 0x137600 holds. */
-int sub_1378bf(int dir)
+int ai_plan_walk_to_enemy(int dir)
 {
     int y, count, state, old_y, top_y, energy, slope, d, x;
 
-    if (!sub_137585())
+    if (!ai_has_close_weapon())
         return 0;
-    x = dat_33706a.worms[dat_1726d0].x / 512;
-    y = dat_33706a.worms[dat_1726d0].y / 512;
-    count = dat_33706a.turn_ticks * 3 / 4;
-    dat_35b980 = x;
-    dat_35b984 = x;
-    dat_35b970 = 8;
-    dat_35b974 = 8;
-    dat_35b97c = -1;
-    dat_33706a.cell_mask = (1 << dat_1726d0) ^ 0xffff;
+    x = game_state.worms[ai_worm].x / 512;
+    y = game_state.worms[ai_worm].y / 512;
+    count = game_state.turn_ticks * 3 / 4;
+    ai_step_last_x = x;
+    ai_walk_target_x = x;
+    ai_step_stuck_count = 8;
+    ai_step_rest_count = 8;
+    ai_target_energy = -1;
+    game_state.cell_mask = (1 << ai_worm) ^ 0xffff;
     state = 1;
     while (state != 0 && x > 0 && x < 960 && y < 378
-           && sub_135572(x, y - 8) > 0x400 && count > 0) {
+           && ai_nearest_mine_dist2(x, y - 8) > 0x400 && count > 0) {
         if (state == 1) {
-            energy = sub_1357f1(x, y, 0x40);
+            energy = ai_enemy_energy_in_range(x, y, 0x40);
             if (energy != 0) {
-                dat_35b984 = x;
+                ai_walk_target_x = x;
                 dir = -dir;
-                dat_35b97c = energy;
-                dat_35b984 += sub_135992(0, dat_1726d8 * 8) * dir;
+                ai_target_energy = energy;
+                ai_walk_target_x += ai_rng_range(0, ai_skill * 8) * dir;
                 state = 2;
             }
         }
@@ -1210,69 +1210,69 @@ int sub_1378bf(int dir)
             state = 0;
         if (SOLID(x, y - 8))
             state = 0;
-        slope = sub_1116ed(x, y, &dat_35ba14, &dat_35ba10, dir);
+        slope = worm_ground_slope(x, y, &ai_slope_x, &ai_slope_y, dir);
         if (slope <= -0x20000 || slope > 0x20000)
             state = 0;
         count--;
     }
-    dat_33706a.cell_mask = 0xffff;
-    if (dat_35b97c >= 0) {
-        dat_35b978 = x;
-        d = dat_35b984 - x;
+    game_state.cell_mask = 0xffff;
+    if (ai_target_energy >= 0) {
+        ai_walk_end_x = x;
+        d = ai_walk_target_x - x;
         if (d < 0)
             d = -d;
-        if (d > 64 - dat_1726d8 * 16 && sub_137600())
+        if (d > 64 - ai_skill * 16 && ai_close_weapon_fits())
             return 1;
     }
     return 0;
 }
 
-/* 0x137c20: a step of walking dat_1726d0's worm to target by the keys,
+/* 0x137c20: a step of walking ai_worm's worm to target by the keys,
  * rightwards if dir is above 0: presses the key while short of it, and counts
- * dat_35b970 down while the worm does not get further, to 0 at the target.
+ * ai_step_stuck_count down while the worm does not get further, to 0 at the target.
  * Once it is 0, returns 1 after the worm has rested, speed_x, speed_y,
- * walk_step and jump_phase all 0, for dat_35b974's count, and sets both counts
+ * walk_step and jump_phase all 0, for ai_step_rest_count's count, and sets both counts
  * to 8 again. */
-int sub_137c20(int target, int dir)
+int ai_key_walk_to(int target, int dir)
 {
     int x;
 
-    if (dat_35b970 <= 0) {
-        if (dat_33706a.worms[dat_1726d0].jump_phase == 0
-            && dat_33706a.worms[dat_1726d0].speed_x == 0
-            && dat_33706a.worms[dat_1726d0].speed_y == 0
-            && dat_33706a.worms[dat_1726d0].walk_step == 0) {
-            if (dat_35b974-- <= 0) {
-                dat_35b970 = 8;
-                dat_35b974 = 8;
+    if (ai_step_stuck_count <= 0) {
+        if (game_state.worms[ai_worm].jump_phase == 0
+            && game_state.worms[ai_worm].speed_x == 0
+            && game_state.worms[ai_worm].speed_y == 0
+            && game_state.worms[ai_worm].walk_step == 0) {
+            if (ai_step_rest_count-- <= 0) {
+                ai_step_stuck_count = 8;
+                ai_step_rest_count = 8;
                 return 1;
             }
         } else {
-            dat_35b974 = 8;
+            ai_step_rest_count = 8;
             return 0;
         }
     } else {
-        x = dat_33706a.worms[dat_1726d0].x / 512;
+        x = game_state.worms[ai_worm].x / 512;
         if (dir > 0) {
-            if (x <= dat_35b980)
-                dat_35b970--;
+            if (x <= ai_step_last_x)
+                ai_step_stuck_count--;
             else
-                dat_35b970 = 8;
+                ai_step_stuck_count = 8;
             if (x < target)
-                dat_342bd8[0x4d] = 1;
+                input_keys[0x4d] = 1;
             else
-                dat_35b970 = 0;
+                ai_step_stuck_count = 0;
         } else {
-            if (x >= dat_35b980)
-                dat_35b970--;
+            if (x >= ai_step_last_x)
+                ai_step_stuck_count--;
             else
-                dat_35b970 = 8;
+                ai_step_stuck_count = 8;
             if (x > target)
-                dat_342bd8[0x4b] = 1;
+                input_keys[0x4b] = 1;
             else
-                dat_35b970 = 0;
+                ai_step_stuck_count = 0;
         }
-        dat_35b980 = x;
+        ai_step_last_x = x;
     }
     return 0;
 }
@@ -1281,42 +1281,42 @@ int sub_137c20(int target, int dir)
  * the tests 8 and 16 above the walker. */
 #define SOLID_MASK_FIRST(x, y)                                            \
     ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
-     ((dat_2addb0[(y) * 960 + (x)] != 128) |                              \
-      (dat_33706a.cell_mask & dat_196350[(y) / 2][(x) / 2])))
+     ((landscape_pixels[(y) * 960 + (x)] != 128) |                              \
+      (game_state.cell_mask & landscape_cells[(y) / 2][(x) / 2])))
 
-/* 0x137d29: walks the ground in thought from dat_1726d0's worm towards dir,
+/* 0x137d29: walks the ground in thought from ai_worm's worm towards dir,
  * as 0x1378bf does, with a jump where the ground 16 pixels ahead is too steep
  * to walk up. Of the places walked to before the first jump the one of most
  * 0x13591b is kept, with 0x10000000 more if 0x135ce5 holds above it and
  * 0x1000000 more if 0x135d42 is above 32 (its count starts as the score:
- * see 0x135d42); the best starts at 0 near a crate. With dat_1726f8 set it
+ * see 0x135d42); the best starts at 0 near a crate. With ai_walk_drawing set it
  * walks from where it last did, up to 1024 pixels, keeps nothing and plots
- * the way on the screen, 0xff short of dat_35b95c and 0xfe from it on. On
+ * the way on the screen, 0xff short of ai_walk_best_x and 0xfe from it on. On
  * landing it takes off each part of the position, which is in 1/512 pixel,
  * the pixel's number over 512, here as in the original. t is the height
  * before the fall and then the plot's column, u the slope and then the plot's
  * row. */
-void sub_137d29(int dir)
+void ai_plan_safe_walk(int dir)
 {
     int x, y, py, vy, vx, jumping, px, count, state, t, top_y, score, u, colour;
 
-    x = dat_33706a.worms[dat_1726d0].x;
-    y = dat_33706a.worms[dat_1726d0].y;
-    if (dat_1726f8 == 0 && dir < 0) {
-        dat_35b964 = x / 512;
-        dat_35b95c = x / 512;
-        dat_35b960 = 0;
-        dat_35b968 = 8;
-        dat_35b96c = 8;
+    x = game_state.worms[ai_worm].x;
+    y = game_state.worms[ai_worm].y;
+    if (ai_walk_drawing == 0 && dir < 0) {
+        ai_walk_last_x = x / 512;
+        ai_walk_best_x = x / 512;
+        ai_walk_best_score = 0;
+        ai_walk_stand_count = 8;
+        ai_walk_rest_count = 8;
     }
-    count = dat_33706a.turn_ticks * 3 / 4;
-    if (dat_1726f8 != 0) {
+    count = game_state.turn_ticks * 3 / 4;
+    if (ai_walk_drawing != 0) {
         count = 1024;
-        x = dat_1726f0;
-        y = dat_1726f4;
+        x = ai_walk_from_x;
+        y = ai_walk_from_y;
     } else {
-        dat_1726f0 = x;
-        dat_1726f4 = y;
+        ai_walk_from_x = x;
+        ai_walk_from_y = y;
     }
     px = x;
     x /= 512;
@@ -1324,25 +1324,25 @@ void sub_137d29(int dir)
     y /= 512;
     px -= x << 9;
     py -= y << 9;
-    dat_33706a.cell_mask = (1 << dat_1726d0) ^ 0xffff;
+    game_state.cell_mask = (1 << ai_worm) ^ 0xffff;
     jumping = 0;
     state = 1;
     while (state != 0 && x > 0 && x < 960 && y < 378
-           && sub_135572(x, y - 8) > 0x400 && count > 0) {
+           && ai_nearest_mine_dist2(x, y - 8) > 0x400 && count > 0) {
         if (jumping == 0) {
-            if (dat_1726f8 == 0) {
-                if (sub_1355d6(x, y) < 0x40)
-                    dat_35b960 = 0;
-                score = sub_13591b(x, y, dat_33706a.cell_mask);
-                if (sub_135ce5(x, y - 8))
+            if (ai_walk_drawing == 0) {
+                if (ai_nearest_crate_dist2(x, y) < 0x40)
+                    ai_walk_best_score = 0;
+                score = ai_nearest_hazard_dist2(x, y, game_state.cell_mask);
+                if (ai_open_sky_above(x, y - 8))
                     score += 0x10000000;
-                if (sub_135d42(x, y - 8) > 32)
+                if (ai_count_clear_rows_above(x, y - 8) > 32)
                     score += 0x1000000;
-                if (score > dat_35b960) {
-                    dat_35b95c = x;
-                    dat_35b958 = y;
-                    dat_35b960 = score;
-                    dat_35b954 = dir;
+                if (score > ai_walk_best_score) {
+                    ai_walk_best_x = x;
+                    ai_walk_best_y = y;
+                    ai_walk_best_score = score;
+                    ai_walk_side = dir;
                 }
             }
             x += dir;
@@ -1359,7 +1359,7 @@ void sub_137d29(int dir)
             if (SOLID_MASK_FIRST(x, y - 8))
                 state = 0;
             if (state != 0
-                && sub_1116ed(x + (dir << 4), y, &dat_35ba14, &dat_35ba10,
+                && worm_ground_slope(x + (dir << 4), y, &ai_slope_x, &ai_slope_y,
                               dir) <= -0x20000) {
                 px += x << 9;
                 py += y << 9;
@@ -1369,7 +1369,7 @@ void sub_137d29(int dir)
             }
         } else {
             py += vy;
-            vy += dat_33706a.gravity;
+            vy += game_state.gravity;
             px += vx;
             x = px / 512;
             y = py / 512;
@@ -1383,137 +1383,137 @@ void sub_137d29(int dir)
                 state = 0;
         }
         if (jumping == 0) {
-            u = sub_1116ed(x, y, &dat_35ba14, &dat_35ba10, dir);
+            u = worm_ground_slope(x, y, &ai_slope_x, &ai_slope_y, dir);
             if (u <= -0x20000 || u > 0x100000)
                 state = 0;
         }
         count--;
-        if (dat_1726f8 != 0) {
-            t = x - dat_33706a.view_qx / 4;
-            u = y - dat_33706a.view_qy / 4;
+        if (ai_walk_drawing != 0) {
+            t = x - game_state.view_qx / 4;
+            u = y - game_state.view_qy / 4;
             colour = 0xff;
-            if (dir < 0 && x <= dat_35b95c)
+            if (dir < 0 && x <= ai_walk_best_x)
                 colour = 0xfe;
-            if (dir > 0 && x >= dat_35b95c)
+            if (dir > 0 && x >= ai_walk_best_x)
                 colour = 0xfe;
             if (t >= 0 && t < 320 && u >= 0 && u < 168)
-                dat_25b2f0[u * 320 + t] = colour;
+                gfx_screen_buffer[u * 320 + t] = colour;
         }
     }
-    dat_33706a.cell_mask = 0xffff;
+    game_state.cell_mask = 0xffff;
 }
 
 /* 0x1383c2: draws 0x137d29's walk both ways. No caller was found. */
-void sub_1383c2(void)
+void ai_draw_safe_walk(void)
 {
-    dat_1726f8 = 1;
-    sub_137d29(-1);
-    sub_137d29(1);
-    dat_1726f8 = 0;
+    ai_walk_drawing = 1;
+    ai_plan_safe_walk(-1);
+    ai_plan_safe_walk(1);
+    ai_walk_drawing = 0;
 }
 
-/* 0x1383eb: a step of walking dat_1726d0's worm by the keys to the place
+/* 0x1383eb: a step of walking ai_worm's worm by the keys to the place
  * 0x137d29 kept: presses right or left, and the key of scan code 0x1c (to
  * jump, inferred) when still over 32 pixels short and the ground 16 pixels
- * ahead is too steep. dat_35b968 counts down while the worm stands on solid
+ * ahead is too steep. ai_walk_stand_count counts down while the worm stands on solid
  * ground and gets no further, to 0 at the place. Once it is 0, returns 1
- * after the worm has rested for dat_35b96c's count, as 0x137c20 does, but
+ * after the worm has rested for ai_walk_rest_count's count, as 0x137c20 does, but
  * sets neither count again. It holds the unit's epilogue. */
-int sub_1383eb(void)
+int ai_key_safe_walk(void)
 {
     int x, y;
 
-    if (dat_35b968 <= 0) {
-        if (dat_33706a.worms[dat_1726d0].jump_phase == 0
-            && dat_33706a.worms[dat_1726d0].speed_x == 0
-            && dat_33706a.worms[dat_1726d0].speed_y == 0
-            && dat_33706a.worms[dat_1726d0].walk_step == 0) {
-            if (dat_35b96c-- <= 0)
+    if (ai_walk_stand_count <= 0) {
+        if (game_state.worms[ai_worm].jump_phase == 0
+            && game_state.worms[ai_worm].speed_x == 0
+            && game_state.worms[ai_worm].speed_y == 0
+            && game_state.worms[ai_worm].walk_step == 0) {
+            if (ai_walk_rest_count-- <= 0)
                 return 1;
             return 0;
         } else {
-            dat_35b96c = 8;
+            ai_walk_rest_count = 8;
             return 0;
         }
     } else {
-        x = dat_33706a.worms[dat_1726d0].x / 512;
-        y = dat_33706a.worms[dat_1726d0].y / 512;
-        if (dat_33706a.worms[dat_1726d0].jump_phase != 0) {
-            if (dat_35b954 > 0) {
-                if (dat_33706a.worms[dat_1726d0].speed_x < 0)
-                    dat_35b968 = 0;
+        x = game_state.worms[ai_worm].x / 512;
+        y = game_state.worms[ai_worm].y / 512;
+        if (game_state.worms[ai_worm].jump_phase != 0) {
+            if (ai_walk_side > 0) {
+                if (game_state.worms[ai_worm].speed_x < 0)
+                    ai_walk_stand_count = 0;
             } else {
-                if (dat_33706a.worms[dat_1726d0].speed_x > 0)
-                    dat_35b968 = 0;
+                if (game_state.worms[ai_worm].speed_x > 0)
+                    ai_walk_stand_count = 0;
             }
-            dat_35b964 = x;
+            ai_walk_last_x = x;
             return 0;
-        } else if (dat_35b954 > 0) {
-            if (x <= dat_35b964) {
+        } else if (ai_walk_side > 0) {
+            if (x <= ai_walk_last_x) {
                 if (SOLID(x, y + 1))
-                    dat_35b968--;
+                    ai_walk_stand_count--;
             } else {
-                dat_35b968 = 8;
+                ai_walk_stand_count = 8;
             }
-            if (x < dat_35b95c) {
-                dat_342bd8[0x4d] = 1;
-                if (dat_35b95c - x > 32
-                    && sub_1116ed(x + 16, y, &dat_35ba14, &dat_35ba10, 1)
+            if (x < ai_walk_best_x) {
+                input_keys[0x4d] = 1;
+                if (ai_walk_best_x - x > 32
+                    && worm_ground_slope(x + 16, y, &ai_slope_x, &ai_slope_y, 1)
                        <= -0x20000)
-                    dat_342bd8[0x1c] = 1;
+                    input_keys[0x1c] = 1;
             } else {
-                dat_35b968 = 0;
+                ai_walk_stand_count = 0;
             }
         } else {
-            if (x >= dat_35b964) {
+            if (x >= ai_walk_last_x) {
                 if (SOLID(x, y + 1))
-                    dat_35b968--;
+                    ai_walk_stand_count--;
             } else {
-                dat_35b968 = 8;
+                ai_walk_stand_count = 8;
             }
-            if (x > dat_35b95c) {
-                dat_342bd8[0x4b] = 1;
-                if (x - dat_35b95c > 32
-                    && sub_1116ed(x - 16, y, &dat_35ba14, &dat_35ba10, -1)
+            if (x > ai_walk_best_x) {
+                input_keys[0x4b] = 1;
+                if (x - ai_walk_best_x > 32
+                    && worm_ground_slope(x - 16, y, &ai_slope_x, &ai_slope_y, -1)
                        <= -0x20000)
-                    dat_342bd8[0x1c] = 1;
+                    input_keys[0x1c] = 1;
             } else {
-                dat_35b968 = 0;
+                ai_walk_stand_count = 0;
             }
         }
-        dat_35b964 = x;
+        ai_walk_last_x = x;
     }
     return 0;
 }
 
 /* 0x13865e: once weapon 0x26's delay is over, if the team has one: of other
  * teams' worms with nothing above them (0x135ce5, 8 pixels up) and no worm of
- * the team within the skill's range (0x1360c6), the one whose dat_35b900 value,
+ * the team within the skill's range (0x1360c6), the one whose ai_worm_values value,
  * its low half, is highest. At 0x200 or more, sets up a drop onto its aim, in
  * 1/512 pixel: from 0x5000 above the landscape's top, 0x100 a tick sideways,
  * from half the fall's ticks times 0x100 to the right of the aim, or from the
  * left if the point 0x6000 left of that start is not below 0x3c000.
- * (dat_35b94c, dat_35b950) become, in pixels, the point 0x6000 from the start
+ * (ai_aim_x, ai_aim_y) become, in pixels, the point 0x6000 from the start
  * towards the aim and the aim's y. Returns 1. It ends in a jump to the
  * epilogue at 0x138449. */
-int sub_13865e(void)
+int ai_plan_air_drop(void)
 {
-    skill3_t range = dat_1354a8;
+    skill3_t range = ai_drop_ranges;
     int i, x, y, value, half;
     int best = 0, target = -1;
 
-    if (dat_171b6c * dat_16dcd3 > dat_33706a.turns_played
-        || dat_33706a.stock[dat_1726d0 / 4 * 22 + 10] == 0)
+    if (opt_airstrike_delay * match_team_count > game_state.turns_played
+        || game_state.stock[ai_worm / 4 * 22 + 10] == 0)
         return 0;
     i = 0;
     for (; i < 16; i++) {
-        if (dat_33706a.worms[i].x != 0
-            && i / 4 != dat_1726d0 / 4) {
-            x = dat_33706a.worms[i].x / 512;
-            y = dat_33706a.worms[i].y / 512;
-            if (sub_135ce5(x, y - 8)
-                && !sub_1360c6(x << 9, y << 9, range.value[dat_1726d8])) {
-                value = dat_35b900[i] & 0xffff;
+        if (game_state.worms[i].x != 0
+            && i / 4 != ai_worm / 4) {
+            x = game_state.worms[i].x / 512;
+            y = game_state.worms[i].y / 512;
+            if (ai_open_sky_above(x, y - 8)
+                && !ai_ally_within_range(x << 9, y << 9, range.value[ai_skill])) {
+                value = ai_worm_values[i] & 0xffff;
                 if (value > best) {
                     best = value;
                     target = i;
@@ -1522,33 +1522,33 @@ int sub_13865e(void)
         }
     }
     if (best >= 0x200) {
-        dat_35ba58 = 0x26;
-        dat_35b94c = dat_33706a.worms[target].x;
-        dat_35b950 = dat_33706a.worms[target].y;
-        sub_13631d(&dat_35b94c, &dat_35b950);
-        dat_35ba38 = dat_33706a.gravity;
-        dat_35b948 = 50;
-        dat_35ba48 = 1;
-        dat_35ba2c = -0x5000;
-        dat_35ba1c = (sub_1354cc((dat_35b950 + 0x5000) * (dat_35ba38 * 2) + 1)
-                      - dat_35ba48) / dat_35ba38;
-        dat_35ba3c = dat_35ba1c;
-        half = (dat_35ba1c << 9) / 2;
-        dat_35ba34 = 0;
-        x = dat_35b94c + half - 0x6000;
+        ai_weapon = 0x26;
+        ai_aim_x = game_state.worms[target].x;
+        ai_aim_y = game_state.worms[target].y;
+        ai_spoil_aim_point(&ai_aim_x, &ai_aim_y);
+        ai_shot_accel_y = game_state.gravity;
+        ai_fire_wait = 50;
+        ai_shot_speed_y = 1;
+        ai_shot_y = -0x5000;
+        ai_shot_time = (ai_int_sqrt((ai_aim_y + 0x5000) * (ai_shot_accel_y * 2) + 1)
+                      - ai_shot_speed_y) / ai_shot_accel_y;
+        ai_shot_fuse = ai_shot_time;
+        half = (ai_shot_time << 9) / 2;
+        ai_shot_accel_x = 0;
+        x = ai_aim_x + half - 0x6000;
         if (x < 0x3c000) {
-            dat_35b94c = x;
-            dat_35ba28 = x + 0x6000;
-            dat_35ba44 = -0x100;
+            ai_aim_x = x;
+            ai_shot_x = x + 0x6000;
+            ai_shot_speed_x = -0x100;
         } else {
-            value = dat_35b94c;
+            value = ai_aim_x;
             value -= half;
-            dat_35b94c = value + 0x6000;
-            dat_35ba28 = value;
-            dat_35ba44 = 0x100;
+            ai_aim_x = value + 0x6000;
+            ai_shot_x = value;
+            ai_shot_speed_x = 0x100;
         }
-        dat_35b94c /= 512;
-        dat_35b950 /= 512;
+        ai_aim_x /= 512;
+        ai_aim_y /= 512;
         return 1;
     }
     return 0;
@@ -1557,7 +1557,7 @@ int sub_13865e(void)
 /* 0x1388df: whether any of the 8 pixels on the diagonal from (x - 2, y - 2)
  * down and to the right is solid. The two starts are leas and the zero of
  * `hit` an xor (asm.h). */
-int sub_1388df(int x, int y)
+int ai_diagonal_solid(int x, int y)
 {
     int px, py, i, hit;
 
@@ -1574,7 +1574,7 @@ int sub_1388df(int x, int y)
 
 /* 0x13896e: whether none of the 4 pixels at pixels is 128. No caller was
  * found. */
-int sub_13896e(const uint8_t *pixels)
+int ai_four_pixels_filled(const uint8_t *pixels)
 {
     return pixels[0] != 128 && pixels[1] != 128 && pixels[2] != 128
            && pixels[3] != 128;
@@ -1590,29 +1590,29 @@ int sub_13896e(const uint8_t *pixels)
  * further than apart over divisor, makes (its x - 2, its y - 2), in pixels,
  * the aim and returns 1. Both distances are squared. best_x and best_y are set
  * whenever best is above 0. */
-int sub_1389af(int divisor)
+int ai_find_safe_spot(int divisor)
 {
-    skill3_t apart = dat_1354b4;
-    skill3_t clear = dat_1354c0;
+    skill3_t apart = ai_place_apart_limits;
+    skill3_t clear = ai_place_clear_limits;
     int x, y, d, best_x, best_y;
     int best;
     uint8_t *q;
 
-    if (dat_171b68 * dat_16dcd3 > dat_33706a.turns_played)
+    if (opt_teleport_delay * match_team_count > game_state.turns_played)
         return 0;
-    if (dat_33706a.stock[dat_1726d0 / 4 * 22 + 11] == 0)
+    if (game_state.stock[ai_worm / 4 * 22 + 11] == 0)
         return 0;
-    if (sub_135635(dat_33706a.worms[dat_1726d0].x / 512,
-                   dat_33706a.worms[dat_1726d0].y / 512,
-                   (1 << dat_1726d0) ^ 0xffff)
-            >= apart.value[dat_1726d8] / 2
+    if (ai_nearest_worm_dist2(game_state.worms[ai_worm].x / 512,
+                   game_state.worms[ai_worm].y / 512,
+                   (1 << ai_worm) ^ 0xffff)
+            >= apart.value[ai_skill] / 2
         && divisor == 1)
         return 0;
     best = 0;
     x = 64;
     for (; x < 896; x += 4) {
         y = 48;
-        q = dat_2addb0 + x + 48 * 960;
+        q = landscape_pixels + x + 48 * 960;
         while ((*(uint32_t *)q & 0x80808080)
                && y < 366) {
             y++;
@@ -1622,12 +1622,12 @@ int sub_1389af(int divisor)
             y -= 32;
             if (y < 16)
                 y = 16;
-            q = dat_2addb0 + x + y * 960;
+            q = landscape_pixels + x + y * 960;
             if (*(uint32_t *)q == 0x80808080
-                && !sub_1388df(x - 2, y - 2)) {
-                d = sub_135635(x, y, 0xffff);
+                && !ai_diagonal_solid(x - 2, y - 2)) {
+                d = ai_nearest_worm_dist2(x, y, 0xffff);
                 if (d > best) {
-                    if (sub_135572(x, y) > clear.value[dat_1726d8]) {
+                    if (ai_nearest_mine_dist2(x, y) > clear.value[ai_skill]) {
                         best_y = y;
                         best = d;
                         best_x = x + 2;
@@ -1636,13 +1636,13 @@ int sub_1389af(int divisor)
             }
         }
     }
-    if (best > apart.value[dat_1726d8] / divisor) {
-        dat_35ba58 = 0x16;
-        dat_35b94c = (best_x - 4) << 9;
-        dat_35b950 = (best_y - 2) << 9;
-        dat_35b948 = 50;
-        dat_35b94c /= 512;
-        dat_35b950 /= 512;
+    if (best > apart.value[ai_skill] / divisor) {
+        ai_weapon = 0x16;
+        ai_aim_x = (best_x - 4) << 9;
+        ai_aim_y = (best_y - 2) << 9;
+        ai_fire_wait = 50;
+        ai_aim_x /= 512;
+        ai_aim_y /= 512;
         return 1;
     }
     return 0;
@@ -1650,74 +1650,74 @@ int sub_1389af(int divisor)
 
 /* 0x138bee: once weapon 0x2b's delay is over, if the team has one and nothing
  * is above its worm (0x135ce5, 5 pixels up): of other teams' worms with
- * nothing above them, 16 pixels up, the one of most dat_35b900, the later of
+ * nothing above them, 16 pixels up, the one of most ai_worm_values, the later of
  * equals. If there is one, makes it the aim, spoilt by 0x13631d, and returns
  * 1. Its three early ends are the code at 0x138657, in the end of
  * 0x1383eb. */
-int sub_138bee(void)
+int ai_plan_open_sky_target(void)
 {
     int i;
     int best = 0, target = -1;
 
-    if (dat_171b70 * dat_16dcd3 > dat_33706a.turns_played
-        || dat_33706a.stock[dat_1726d0 / 4 * 22 + 1] == 0)
+    if (opt_homing_delay * match_team_count > game_state.turns_played
+        || game_state.stock[ai_worm / 4 * 22 + 1] == 0)
         return 0;
-    if (!sub_135ce5(dat_33706a.worms[dat_1726d0].x / 512,
-                    dat_33706a.worms[dat_1726d0].y / 512 - 5))
+    if (!ai_open_sky_above(game_state.worms[ai_worm].x / 512,
+                    game_state.worms[ai_worm].y / 512 - 5))
         return 0;
     i = 0;
     while (i < 16) {
-        if (dat_33706a.worms[i].x != 0
-            && i / 4 != dat_1726d0 / 4) {
-            if (sub_135ce5(dat_33706a.worms[i].x / 512,
-                           dat_33706a.worms[i].y / 512 - 16)
-                && dat_35b900[i] >= best) {
+        if (game_state.worms[i].x != 0
+            && i / 4 != ai_worm / 4) {
+            if (ai_open_sky_above(game_state.worms[i].x / 512,
+                           game_state.worms[i].y / 512 - 16)
+                && ai_worm_values[i] >= best) {
                 target = i;
-                best = dat_35b900[i];
+                best = ai_worm_values[i];
             }
         }
         i++;
     }
     if (target >= 0) {
-        dat_35ba58 = 0x2b;
-        dat_35b94c = dat_33706a.worms[target].x;
-        dat_35b950 = dat_33706a.worms[target].y;
-        sub_13631d(&dat_35b94c, &dat_35b950);
-        dat_35b94c /= 512;
-        dat_35b950 /= 512;
-        dat_35b948 = 50;
+        ai_weapon = 0x2b;
+        ai_aim_x = game_state.worms[target].x;
+        ai_aim_y = game_state.worms[target].y;
+        ai_spoil_aim_point(&ai_aim_x, &ai_aim_y);
+        ai_aim_x /= 512;
+        ai_aim_y /= 512;
+        ai_fire_wait = 50;
         return 1;
     }
     return 0;
 }
 
-/* 0x138d93: once 0x135aa3 has chosen weapon dat_35ba58, with a fuse of 50 and
+/* 0x138d93: once 0x135aa3 has chosen weapon ai_weapon, with a fuse of 50 and
  * bounce 1: puts 4 times the aim in pointer_qx and pointer_qy, copies
- * dat_335504 to dat_3354f4 and dat_335508 to dat_3354f0, and counts
- * dat_35b948 down with dat_3354e0 0; once the count is 0, sets dat_3354e0 and
+ * input_mouse_prev_x to input_mouse_x and input_mouse_prev_y to input_mouse_y, and counts
+ * ai_fire_wait down with input_mouse_left 0; once the count is 0, sets input_mouse_left and
  * returns 1. */
-int sub_138d93(void)
+int ai_key_fire_at_pointer(void)
 {
-    if (!sub_135aa3(dat_35ba58, 50, 1))
+    if (!ai_key_select_weapon(ai_weapon, 50, 1))
         return 0;
-    dat_33706a.pointer_qx = dat_35b94c << 2;
-    dat_33706a.pointer_qy = dat_35b950 << 2;
-    dat_3354f4 = dat_335504;
-    dat_3354f0 = dat_335508;
-    if (dat_35b948) {
-        dat_3354e0 = 0;
-        dat_35b948--;
+    game_state.pointer_qx = ai_aim_x << 2;
+    game_state.pointer_qy = ai_aim_y << 2;
+    input_mouse_x = input_mouse_prev_x;
+    input_mouse_y = input_mouse_prev_y;
+    if (ai_fire_wait) {
+        input_mouse_left = 0;
+        ai_fire_wait--;
         return 0;
     }
-    dat_3354e0 = 1;
+    input_mouse_left = 1;
     return 1;
 }
 
-/* 0x138ecc: a tick of the computer's turn, by its state dat_1726dc; each step
+/* 0x138ecc: a tick of the computer's turn, by its state ai_state; each step
  * moves it on once it is done, and 0 does nothing. From 1, 0x1378bf plans a
  * walk leftwards (1), then rightwards (2); where it gives 1, states 900 to 910
- * leftwards or 950 to 960 rightwards walk to dat_35b984, ask 0x13770f, walk on
- * to dat_35b978 and end at 0; one who ends more than 2 pixels off dat_35b984,
+ * leftwards or 950 to 960 rightwards walk to ai_walk_target_x, ask 0x13770f, walk on
+ * to ai_walk_end_x and end at 0; one who ends more than 2 pixels off ai_walk_target_x,
  * or whom neither walk suits, goes to 5. 5 and 7 plan 0x137d29's walk each way
  * and 8 walks it (0x1383eb). Then 0x1389af (9) and 0x13865e (10), whose aim
  * 110 fires (0x138d93). Then 0x137248 (11), which looks for a shot with weapon
@@ -1734,233 +1734,233 @@ int sub_138d93(void)
  * outside the function and leaves the reference to the table of words
  * unchecked; compared apart, the 30 words and the other 30 entries are the
  * original's. */
-void sub_138ecc(void)
+void ai_turn_step(void)
 {
-    switch (dat_1726dc) {
+    switch (ai_state) {
     case 1:
-        if (sub_1378bf(-1))
-            dat_1726dc = 900;
+        if (ai_plan_walk_to_enemy(-1))
+            ai_state = 900;
         else
-            dat_1726dc = 2;
+            ai_state = 2;
         break;
     case 2:
-        if (sub_1378bf(1))
-            dat_1726dc = 950;
+        if (ai_plan_walk_to_enemy(1))
+            ai_state = 950;
         else
-            dat_1726dc = 5;
+            ai_state = 5;
         break;
     case 5:
-        sub_137d29(-1);
-        dat_1726dc = 7;
+        ai_plan_safe_walk(-1);
+        ai_state = 7;
         break;
     case 7:
-        sub_137d29(1);
-        dat_1726dc = 8;
+        ai_plan_safe_walk(1);
+        ai_state = 8;
         break;
     case 8:
-        if (sub_1383eb()) {
-            dat_1726ec = 8;
-            dat_35ba28 = dat_33706a.worms[dat_1726d0].x - 0x200;
-            dat_35ba2c = dat_33706a.worms[dat_1726d0].y - 0xc00;
-            dat_1726dc = 9;
+        if (ai_key_safe_walk()) {
+            ai_aim_delay = 8;
+            ai_shot_x = game_state.worms[ai_worm].x - 0x200;
+            ai_shot_y = game_state.worms[ai_worm].y - 0xc00;
+            ai_state = 9;
         }
         break;
     case 9:
-        if (sub_1389af(1)) {
-            dat_1726ec = 8;
-            dat_35ba28 = dat_33706a.worms[dat_1726d0].x - 0x200;
-            dat_35ba2c = dat_33706a.worms[dat_1726d0].y - 0xc00;
-            dat_1726dc = 110;
+        if (ai_find_safe_spot(1)) {
+            ai_aim_delay = 8;
+            ai_shot_x = game_state.worms[ai_worm].x - 0x200;
+            ai_shot_y = game_state.worms[ai_worm].y - 0xc00;
+            ai_state = 110;
         } else {
-            dat_1726dc = 10;
+            ai_state = 10;
         }
         break;
     case 10:
-        if (sub_13865e())
-            dat_1726dc = 110;
+        if (ai_plan_air_drop())
+            ai_state = 110;
         else
-            dat_1726dc = 11;
+            ai_state = 11;
         break;
     case 11:
-        if (sub_137248(0)) {
-            sub_13738c();
-            if (dat_35ba58 != 6)
-                dat_1726dc = 100;
+        if (ai_plan_straight_shot(0)) {
+            ai_shot_to_power_aim();
+            if (ai_weapon != 6)
+                ai_state = 100;
             else
-                dat_1726dc = 200;
+                ai_state = 200;
         } else {
-            dat_1726dc = 90;
+            ai_state = 90;
         }
         break;
     case 90:
-        sub_137155();
-        dat_1726dc = 91;
+        ai_plan_wind_shot();
+        ai_state = 91;
         break;
     case 91:
-        sub_1371bc();
-        dat_1726dc = 92;
+        ai_plan_fused_shot();
+        ai_state = 92;
         break;
     case 92:
-        if (dat_35b9cc > 0x400 && dat_35b9f4 > 0x400) {
-            if (sub_138bee()) {
-                dat_1726ec = 8;
-                dat_35ba28 = dat_33706a.worms[dat_1726d0].x
+        if (ai_w4_miss > 0x400 && ai_w0_miss > 0x400) {
+            if (ai_plan_open_sky_target()) {
+                ai_aim_delay = 8;
+                ai_shot_x = game_state.worms[ai_worm].x
                              - 0x200;
-                dat_35ba2c = dat_33706a.worms[dat_1726d0].y
+                ai_shot_y = game_state.worms[ai_worm].y
                              - 0xc00;
-                dat_1726dc = 700;
+                ai_state = 700;
                 break;
             }
-            if (sub_1389af(2)) {
-                dat_1726ec = 8;
-                dat_35ba28 = dat_33706a.worms[dat_1726d0].x
+            if (ai_find_safe_spot(2)) {
+                ai_aim_delay = 8;
+                ai_shot_x = game_state.worms[ai_worm].x
                              - 0x200;
-                dat_35ba2c = dat_33706a.worms[dat_1726d0].y
+                ai_shot_y = game_state.worms[ai_worm].y
                              - 0xc00;
-                dat_1726dc = 110;
+                ai_state = 110;
                 break;
             }
         }
-        if (sub_137437()) {
-            sub_13738c();
-            dat_1726dc = 100;
+        if (ai_pick_better_shot()) {
+            ai_shot_to_power_aim();
+            ai_state = 100;
         } else {
-            dat_1726dc = 800;
+            ai_state = 800;
         }
         break;
     case 100:
-        if (sub_1370f4())
-            dat_1726dc = 0;
+        if (ai_key_fire_shot())
+            ai_state = 0;
         break;
     case 110:
-        if (sub_138d93())
-            dat_1726dc = 0;
+        if (ai_key_fire_at_pointer())
+            ai_state = 0;
         break;
     case 200:
-        if (sub_1370f4())
-            dat_1726dc = 205;
+        if (ai_key_fire_shot())
+            ai_state = 205;
         break;
     case 205:
-        if (dat_33706a.settle_ticks == 0 && dat_33706a.turn_actions_left != 0)
-            dat_1726dc = 210;
+        if (game_state.settle_ticks == 0 && game_state.turn_actions_left != 0)
+            ai_state = 210;
         break;
     case 210:
-        sub_137d29(-1);
-        dat_1726dc = 220;
+        ai_plan_safe_walk(-1);
+        ai_state = 220;
         break;
     case 220:
-        sub_137d29(1);
-        dat_1726dc = 230;
+        ai_plan_safe_walk(1);
+        ai_state = 230;
         break;
     case 230:
-        if (sub_1383eb()) {
-            dat_1726ec = 8;
-            dat_35ba28 = dat_33706a.worms[dat_1726d0].x - 0x200;
-            dat_35ba2c = dat_33706a.worms[dat_1726d0].y - 0xc00;
-            dat_1726dc = 240;
+        if (ai_key_safe_walk()) {
+            ai_aim_delay = 8;
+            ai_shot_x = game_state.worms[ai_worm].x - 0x200;
+            ai_shot_y = game_state.worms[ai_worm].y - 0xc00;
+            ai_state = 240;
         }
         break;
     case 240:
-        if (sub_137248(1)) {
-            sub_13738c();
-            dat_35ba58 = 6;
-            dat_1726dc = 100;
+        if (ai_plan_straight_shot(1)) {
+            ai_shot_to_power_aim();
+            ai_weapon = 6;
+            ai_state = 100;
         } else {
-            dat_35ba44 = 0;
-            dat_35ba48 = -0x2ee0;
-            dat_1726dc = 400;
+            ai_shot_speed_x = 0;
+            ai_shot_speed_y = -0x2ee0;
+            ai_state = 400;
         }
         break;
     case 400:
-        if (sub_1359c6(64, 1, 150, 0))
-            dat_1726dc = 0;
+        if (ai_key_aim_and_fire(64, 1, 150, 0))
+            ai_state = 0;
         break;
     case 500:
-        if (sub_135aa3(0x3d, 50, 1))
-            dat_342bd8[0x39] = 1;
+        if (ai_key_select_weapon(0x3d, 50, 1))
+            input_keys[0x39] = 1;
         break;
     case 700:
-        if (sub_138d93())
-            dat_1726dc = 710;
+        if (ai_key_fire_at_pointer())
+            ai_state = 710;
         break;
     case 710:
-        if (sub_1359c6(64, 1, 150, 0))
-            dat_1726dc = 0;
+        if (ai_key_aim_and_fire(64, 1, 150, 0))
+            ai_state = 0;
         break;
     case 800:
-        dat_1726dc = 500;
+        ai_state = 500;
         break;
     case 900:
-        if (sub_137c20(dat_35b984, -1))
-            dat_1726dc = 905;
+        if (ai_key_walk_to(ai_walk_target_x, -1))
+            ai_state = 905;
         break;
     case 905:
-        if (abs(dat_33706a.worms[dat_1726d0].x / 512
-                - dat_35b984) > 2)
-            dat_1726dc = 5;
-        else if (sub_13770f())
-            dat_1726dc = 910;
+        if (abs(game_state.worms[ai_worm].x / 512
+                - ai_walk_target_x) > 2)
+            ai_state = 5;
+        else if (ai_key_use_close_weapon())
+            ai_state = 910;
         break;
     case 910:
-        if (sub_137c20(dat_35b978, 1))
-            dat_1726dc = 0;
+        if (ai_key_walk_to(ai_walk_end_x, 1))
+            ai_state = 0;
         break;
     case 950:
-        if (sub_137c20(dat_35b984, 1))
-            dat_1726dc = 955;
+        if (ai_key_walk_to(ai_walk_target_x, 1))
+            ai_state = 955;
         break;
     case 955:
-        if (abs(dat_33706a.worms[dat_1726d0].x / 512
-                - dat_35b984) > 2)
-            dat_1726dc = 5;
-        else if (sub_13770f())
-            dat_1726dc = 960;
+        if (abs(game_state.worms[ai_worm].x / 512
+                - ai_walk_target_x) > 2)
+            ai_state = 5;
+        else if (ai_key_use_close_weapon())
+            ai_state = 960;
         break;
     case 960:
-        if (sub_137c20(dat_35b978, -1))
-            dat_1726dc = 0;
+        if (ai_key_walk_to(ai_walk_end_x, -1))
+            ai_state = 0;
         break;
     }
 }
 
 /* 0x1394ad: sets up entry i of timed_shots from the shot the computer found:
  * where it starts, its velocity, moved on by 0x1362ab, and in kind_or_fuse the
- * ticks left of its dat_35ba3c. */
-void sub_1394ad(int i)
+ * ticks left of its ai_shot_fuse. */
+void ai_seed_timed_shot(int i)
 {
-    dat_33706a.timed_shots[i].x = dat_35ba28;
-    dat_33706a.timed_shots[i].y = dat_35ba2c;
-    dat_33706a.timed_shots[i].speed_x = dat_35ba44;
-    dat_33706a.timed_shots[i].speed_y = dat_35ba48;
-    dat_33706a.timed_shots[i].kind_or_fuse =
-        dat_35ba3c - sub_1362ab(&dat_33706a.timed_shots[i].x,
-                                &dat_33706a.timed_shots[i].y,
-                                &dat_33706a.timed_shots[i].speed_x,
-                                &dat_33706a.timed_shots[i].speed_y);
+    game_state.timed_shots[i].x = ai_shot_x;
+    game_state.timed_shots[i].y = ai_shot_y;
+    game_state.timed_shots[i].speed_x = ai_shot_speed_x;
+    game_state.timed_shots[i].speed_y = ai_shot_speed_y;
+    game_state.timed_shots[i].kind_or_fuse =
+        ai_shot_fuse - ai_fly_clear_of_start(&game_state.timed_shots[i].x,
+                                &game_state.timed_shots[i].y,
+                                &game_state.timed_shots[i].speed_x,
+                                &game_state.timed_shots[i].speed_y);
 }
 
 /* 0x13950f: as 0x1394ad, for entry i of shots, but leaves its ticks in
- * dat_35b940. */
-void sub_13950f(int i)
+ * ai_flight_left. */
+void ai_seed_shot(int i)
 {
-    dat_33706a.shots[i].x = dat_35ba28;
-    dat_33706a.shots[i].y = dat_35ba2c;
-    dat_33706a.shots[i].speed_x = dat_35ba44;
-    dat_33706a.shots[i].speed_y = dat_35ba48;
-    sub_1362ab(&dat_33706a.shots[i].x,
-               &dat_33706a.shots[i].y,
-               &dat_33706a.shots[i].speed_x,
-               &dat_33706a.shots[i].speed_y);
-    dat_35b940 = dat_35ba3c;
+    game_state.shots[i].x = ai_shot_x;
+    game_state.shots[i].y = ai_shot_y;
+    game_state.shots[i].speed_x = ai_shot_speed_x;
+    game_state.shots[i].speed_y = ai_shot_speed_y;
+    ai_fly_clear_of_start(&game_state.shots[i].x,
+               &game_state.shots[i].y,
+               &game_state.shots[i].speed_x,
+               &game_state.shots[i].speed_y);
+    ai_flight_left = ai_shot_fuse;
 }
 
 /* 0x13956d: while the computer plays at skill 0 with weapon 0, counts
- * dat_35b940 down; once it is below 0, gives (*x, *y) as the pixel hit,
+ * ai_flight_left down; once it is below 0, gives (*x, *y) as the pixel hit,
  * (*hit_x, *hit_y), and returns 1. */
-int sub_13956d(int *x, int *y, int *hit_x, int *hit_y)
+int ai_shot_timer_expired(int *x, int *y, int *hit_x, int *hit_y)
 {
-    if (dat_1726d4 != 0 && dat_35ba58 == 0 && dat_1726d8 == 0
-        && --dat_35b940 < 0) {
+    if (ai_playing != 0 && ai_weapon == 0 && ai_skill == 0
+        && --ai_flight_left < 0) {
         *hit_x = *x;
         *hit_y = *y;
         return 1;
@@ -1969,64 +1969,64 @@ int sub_13956d(int *x, int *y, int *hit_x, int *hit_y)
 }
 
 /* 0x1395ad: 0x13950f's four stores alone. */
-void sub_1395ad(int i)
+void ai_seed_shot_no_advance(int i)
 {
-    dat_33706a.shots[i].x = dat_35ba28;
-    dat_33706a.shots[i].y = dat_35ba2c;
-    dat_33706a.shots[i].speed_x = dat_35ba44;
-    dat_33706a.shots[i].speed_y = dat_35ba48;
+    game_state.shots[i].x = ai_shot_x;
+    game_state.shots[i].y = ai_shot_y;
+    game_state.shots[i].speed_x = ai_shot_speed_x;
+    game_state.shots[i].speed_y = ai_shot_speed_y;
 }
 
-/* 0x1395eb: counts the ticks of the computer's turn in dat_35b944 and returns
+/* 0x1395eb: counts the ticks of the computer's turn in ai_turn_ticks and returns
  * 1 below 3000. From then on, chooses weapon 0x3d and then presses space, and
  * returns 0. */
-int sub_1395eb(void)
+int ai_turn_tick_limit(void)
 {
-    dat_35b944++;
-    if (dat_35b944 < 3000)
+    ai_turn_ticks++;
+    if (ai_turn_ticks < 3000)
         return 1;
-    if (sub_135aa3(0x3d, 50, 1))
-        dat_342bd8[0x39] = 1;
+    if (ai_key_select_weapon(0x3d, 50, 1))
+        input_keys[0x39] = 1;
     return 0;
 }
 
-/* 0x13962e: whether dat_171d4c of the current worm's team is below 3
+/* 0x13962e: whether match_side_controls of the current worm's team is below 3
  * (inferred: the computer plays that team, at that skill). */
-int sub_13962e(void)
+int ai_team_is_computer(void)
 {
-    return dat_171d4c[dat_33706a.current_worm / 4] < 3;
+    return match_side_controls[game_state.current_worm / 4] < 3;
 }
 
-/* 0x139653: the computer player's tick, while the game is not held (dat_17223c,
- * dat_16dcc3, controls_locked) and turn_actions_left is not 0. Ends its turn
+/* 0x139653: the computer player's tick, while the game is not held (replay_playing,
+ * menu_overlay_open, controls_locked) and turn_actions_left is not 0. Ends its turn
  * when the current worm is no longer the one it plays. While it plays, steps
  * 0x138ecc until 0x1395eb gives 0; else, for a team 0x13962e holds for, starts
- * a turn: takes the skill and the worm, fills dat_35b900 and starts at state 1.
+ * a turn: takes the skill and the worm, fills ai_worm_values and starts at state 1.
  * Each tick of a turn first lets go of what the computer holds down
  * (0x13555c). */
-void sub_139653(void)
+void ai_tick(void)
 {
-    if (dat_17223c == 0 && dat_16dcc3 == 0 && dat_33706a.controls_locked == 0
-        && dat_33706a.turn_actions_left != 0) {
-        if (dat_1726d4 != 0 && dat_33706a.current_worm != dat_1726d0) {
-            sub_13555c();
-            dat_1726d4 = 0;
+    if (replay_playing == 0 && menu_overlay_open == 0 && game_state.controls_locked == 0
+        && game_state.turn_actions_left != 0) {
+        if (ai_playing != 0 && game_state.current_worm != ai_worm) {
+            ai_release_keys();
+            ai_playing = 0;
         }
-        if (dat_1726d4 != 0) {
-            dat_35ba0c++;
-            sub_13555c();
-            if (sub_1395eb())
-                sub_138ecc();
-        } else if (dat_171d4c[dat_33706a.current_worm / 4] < 3) {
-            sub_13555c();
-            dat_1726d4 = 1;
-            dat_1726d8 = dat_171d4c[dat_33706a.current_worm / 4];
-            dat_1726d0 = dat_33706a.current_worm;
-            dat_35ba1c = 0;
-            sub_136269();
-            dat_1726dc = 1;
-            dat_35b944 = 0;
-            dat_35ba0c = 0;
+        if (ai_playing != 0) {
+            ai_tick_count++;
+            ai_release_keys();
+            if (ai_turn_tick_limit())
+                ai_turn_step();
+        } else if (match_side_controls[game_state.current_worm / 4] < 3) {
+            ai_release_keys();
+            ai_playing = 1;
+            ai_skill = match_side_controls[game_state.current_worm / 4];
+            ai_worm = game_state.current_worm;
+            ai_shot_time = 0;
+            ai_score_all_targets();
+            ai_state = 1;
+            ai_turn_ticks = 0;
+            ai_tick_count = 0;
         }
     }
 }

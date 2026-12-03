@@ -12,26 +12,26 @@
 
 /* 0x128003: sets the two halves of the random numbers' state (0x128021 steps
  * it) from one 32-bit number. */
-void sub_128003(uint32_t seed)
+void random_seed(uint32_t seed)
 {
-    dat_33706a.random_state = seed & 0xffff;
-    dat_33706a.random_addend = (seed >> 16) & 0xffff;
+    game_state.random_state = seed & 0xffff;
+    game_state.random_addend = (seed >> 16) & 0xffff;
 }
 
 
 /* 0x128021: the next random number from low to high: steps the 16 bits of
  * random_state and scales them to the range. */
-int sub_128021(int low, int high)
+int random_range(int low, int high)
 {
-    dat_33706a.random_state =
-        (dat_33706a.random_state * 0x6255 + 0x3619 + dat_33706a.random_addend)
+    game_state.random_state =
+        (game_state.random_state * 0x6255 + 0x3619 + game_state.random_addend)
         & 0xffff;
-    return low + ((uint32_t)((high - low + 1) * dat_33706a.random_state) >> 16);
+    return low + ((uint32_t)((high - low + 1) * game_state.random_state) >> 16);
 }
 
 /* 0x128055: a number from the first 16 characters of a string: for each, the
  * sum is turned left by 3 bits and the character exclusive-ored in. */
-int sub_128055(const char *text)
+int rng_hash_code(const char *text)
 {
     uint32_t sum, i;
     const char *p;
@@ -54,7 +54,7 @@ int sub_128055(const char *text)
  * `mirrored` set it reads each line backwards; a negative sx stands for -sx,
  * not mirrored. At most 960 columns and 400 lines of it; the destination is
  * not clipped. The last argument but one is not read. */
-void sub_12808b(const uint8_t *src, int sx, int sy, int width, int height,
+void gfx_blit_behind(const uint8_t *src, int sx, int sy, int width, int height,
                 uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
                 int unused, int mirrored)
 {

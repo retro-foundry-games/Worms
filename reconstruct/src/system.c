@@ -39,48 +39,48 @@ typedef struct {
 STATIC_ASSERT(pcx_t_size, sizeof(pcx_t) == 0x80);
 
 /* The text of the checksum failure. */
-extern char dat_16058c[];
+extern char file_crc_error_fmt[];
 /* "rb", the two messages and the packed files' mark. */
-extern char dat_1605b5[], dat_1605b8[], dat_1605cf[], dat_1605e6[];
+extern char file_mode_read[], file_missing_f01_fmt[], file_missing_f02_fmt[], file_packed_mark[];
 /* "rb", "wb" and the messages. */
-extern char dat_1605eb[], dat_160602[], dat_160623[], dat_160626[];
-extern char dat_160638[];
+extern char file_missing_f00_fmt[], file_depack_too_small_fmt[], file_mode_write[], file_not_saved_fmt[];
+extern char input_no_mouse_text[];
 
 /* The timer interrupt's own: its count, and two accumulators in 1/65536 with
  * their increments. Set up before it is installed. volatile as the original's
  * accesses show (docs/bytematching.md, Rules). */
-extern volatile uint32_t dat_3435e8;
-extern volatile uint32_t dat_3435ec, dat_3435f0, dat_3435f8, dat_3435fc;
+extern volatile uint32_t input_timer_count;
+extern volatile uint32_t input_timer_frac, input_chain_frac, input_timer_step, input_chain_step;
 /* The key buffers' read and write positions; the keyboard interrupt uses the
- * second buffer's, dat_3435d8 and dat_3435dc. */
-extern volatile int32_t dat_3435d8, dat_3435dc;
+ * second buffer's, input_typed_read and input_typed_write. */
+extern volatile int32_t input_typed_read, input_typed_write;
 /* The first buffer's positions are volatile as the original's accesses show,
  * though no interrupt uses them (docs/bytematching.md, Rules). */
-extern volatile int32_t dat_3435e0, dat_3435f4;
-extern uint8_t dat_338bb8[16], dat_338bc8[16];
+extern volatile int32_t input_remote_read, input_remote_write;
+extern uint8_t input_remote_keys[16], input_typed_keys[16];
 /* The timer interrupt installed, and the one it replaced. */
-extern void (__interrupt __far *dat_343606)(void);
-extern void (__interrupt __far *dat_34360c)(void);
+extern void (__interrupt __far *input_timer_handler)(void);
+extern void (__interrupt __far *input_timer_old_handler)(void);
 /* The keyboard interrupt installed, and the one it replaced. */
-extern void (__interrupt __far *dat_343600)(void);
-extern void (__interrupt __far *dat_343612)(void);
-void sub_1161e6(int divisor);
+extern void (__interrupt __far *input_keyboard_handler)(void);
+extern void (__interrupt __far *input_keyboard_old_handler)(void);
+void input_set_timer_rate(int divisor);
 /* By scan code (0x00 to 0x58), what the keyboard interrupt queues for a key
  * pressed. The interrupt indexes it with any code below 0x80, as the original
  * does, reading the variables that follow for the codes past 0x58. */
-extern uint8_t dat_16f62c[89];
+extern uint8_t input_scan_keys[89];
 
-void __interrupt __far sub_116210(void);
-void __interrupt __far sub_116420(void);
-void sub_116339(void);
-int sub_11614b(const uint8_t *src, uint8_t *dst);
-void sub_1167f6(int x, int y);
-void sub_116b3b(const uint8_t *data, uint8_t *palette, int size);
-void sub_116bbf(const uint8_t *data, uint8_t *dst);
+void __interrupt __far input_timer_isr(void);
+void __interrupt __far input_keyboard_isr(void);
+void input_flush_kbd_keys(void);
+int file_unpack(const uint8_t *src, uint8_t *dst);
+void input_mouse_set_pos(int x, int y);
+void file_pcx_palette(const uint8_t *data, uint8_t *palette, int size);
+void file_pcx_decode_rows(const uint8_t *data, uint8_t *dst);
 
 /* 0x1160a9: reads a code of 1 to 4 bytes: bit 7 of the first goes to bit 31,
  * bits 5-6 count the further bytes, and the value is one more than stored. */
-uint32_t sub_1160a9(const uint8_t **src)
+uint32_t file_unpack_read_count(const uint8_t **src)
 {
     uint32_t value;
     uint32_t flag;
@@ -104,7 +104,7 @@ uint32_t sub_1160a9(const uint8_t **src)
 }
 
 /* 0x1160ed: the same without the flag: two bits of count, six of value. */
-uint32_t sub_1160ed(const uint8_t **src)
+uint32_t file_unpack_read_distance(const uint8_t **src)
 {
     uint32_t value;
     int count;
@@ -122,7 +122,7 @@ uint32_t sub_1160ed(const uint8_t **src)
 }
 
 /* 0x116122: the checksum: each byte xored into the sum rotated left once. */
-uint32_t sub_116122(const uint8_t *p, int length)
+uint32_t file_checksum(const uint8_t *p, int length)
 {
     uint32_t sum;
     const uint8_t *q;
@@ -136,7 +136,7 @@ uint32_t sub_116122(const uint8_t *p, int length)
 /* 0x11614b: unpacks into dst and returns the length; exits if the checksum is
  * wrong. A code with the flag copies that many bytes from the distance that
  * follows it; one without, that many bytes from the source. */
-int sub_11614b(const uint8_t *src, uint8_t *dst)
+int file_unpack(const uint8_t *src, uint8_t *dst)
 {
     uint32_t crc;
     uint32_t sum;
@@ -155,9 +155,9 @@ int sub_11614b(const uint8_t *src, uint8_t *dst)
     out = dst;
     end = dst + length;
     while (out < end) {
-        code = sub_1160a9(&src);
+        code = file_unpack_read_count(&src);
         if (code & 0x80000000) {
-            from = out - sub_1160ed(&src);
+            from = out - file_unpack_read_distance(&src);
             code &= 0x7fffffff;
             while (code--)
                 *out++ = *from++;
@@ -168,17 +168,17 @@ int sub_11614b(const uint8_t *src, uint8_t *dst)
             }
         }
     }
-    sum = sub_116122(end - length, length);
+    sum = file_checksum(end - length, length);
     if (sum != crc) {
-        sub_14a2e3(dat_16058c, crc, sum);
-        sub_14a306(1);
+        rt_printf(file_crc_error_fmt, crc, sum);
+        rt_exit(1);
     }
     return length;
 }
 
 /* 0x1161e6: sets timer 0 to a square wave of the divisor given, with
  * interrupts disabled and then as the caller had them. */
-void sub_1161e6(int divisor)
+void input_set_timer_rate(int divisor)
 {
     asm_pushf_cli();
     outp(0x43, 0x36);
@@ -187,122 +187,122 @@ void sub_1161e6(int divisor)
     asm_popf();
 }
 
-/* 0x116210: the timer interrupt. Advances the tick counter by dat_3435f8 and
- * passes on to the old handler at the rate dat_3435fc gives. */
-void __interrupt __far sub_116210(void)
+/* 0x116210: the timer interrupt. Advances the tick counter by input_timer_step and
+ * passes on to the old handler at the rate input_chain_step gives. */
+void __interrupt __far input_timer_isr(void)
 {
-    dat_3435e8++;
-    dat_3435ec += dat_3435f8;
-    dat_3435e4 += dat_3435ec >> 16;
-    dat_3435ec &= 0xffff;
-    dat_3435f0 += dat_3435fc;
-    if (dat_3435f0 & 0xffff0000) {
-        dat_3435f0 &= 0xffff;
-        _chain_intr(dat_34360c);
+    input_timer_count++;
+    input_timer_frac += input_timer_step;
+    input_timer_ticks += input_timer_frac >> 16;
+    input_timer_frac &= 0xffff;
+    input_chain_frac += input_chain_step;
+    if (input_chain_frac & 0xffff0000) {
+        input_chain_frac &= 0xffff;
+        _chain_intr(input_timer_old_handler);
     } else {
         asm_out_20(0x20);
     }
 }
 
 /* 0x11628d: installs the timer interrupt. */
-void sub_11628d(void)
+void input_install_timer(void)
 {
-    dat_3435f8 = 0xb1c7;
-    dat_3435ec = 0;
-    dat_3435fc = 0x4111;
-    dat_3435f0 = 0;
-    dat_343606 = sub_116210;
-    dat_3435e8 = 0;
-    dat_3435e4 = 0;
-    dat_34360c = _dos_getvect(8);
-    _dos_setvect(8, dat_343606);
-    sub_1161e6(0x40a2);
+    input_timer_step = 0xb1c7;
+    input_timer_frac = 0;
+    input_chain_step = 0x4111;
+    input_chain_frac = 0;
+    input_timer_handler = input_timer_isr;
+    input_timer_count = 0;
+    input_timer_ticks = 0;
+    input_timer_old_handler = _dos_getvect(8);
+    _dos_setvect(8, input_timer_handler);
+    input_set_timer_rate(0x40a2);
 }
 
 /* 0x11630c: takes it out again. */
-void sub_11630c(void)
+void input_remove_timer(void)
 {
-    _dos_setvect(8, dat_34360c);
-    sub_1161e6(0);
+    _dos_setvect(8, input_timer_old_handler);
+    input_set_timer_rate(0);
 }
 
 /* 0x11632f: empties both key buffers. The original runs on into 0x116339. */
-void sub_11632f(void)
+void input_flush_keys(void)
 {
-    dat_3435f4 = dat_3435e0;
-    sub_116339();
+    input_remote_write = input_remote_read;
+    input_flush_kbd_keys();
 }
 
 /* 0x116339: empties the second key buffer. */
-void sub_116339(void)
+void input_flush_kbd_keys(void)
 {
-    dat_3435d8 = 0;
-    dat_3435dc = dat_3435d8;
+    input_typed_read = 0;
+    input_typed_write = input_typed_read;
 }
 
 /* 0x11634e: takes the next key of the first buffer, 0 if there is none. */
-uint8_t sub_11634e(void)
+uint8_t input_get_key(void)
 {
     uint8_t key;
 
     key = 0;
-    if (dat_3435e0 != dat_3435f4)
-        key = dat_338bb8[dat_3435e0++];
-    dat_3435e0 &= 15;
+    if (input_remote_read != input_remote_write)
+        key = input_remote_keys[input_remote_read++];
+    input_remote_read &= 15;
     return key;
 }
 
 /* 0x116379: adds a key to the first buffer; when full the newest is lost. */
-void sub_116379(uint8_t key)
+void input_put_key(uint8_t key)
 {
     if (key != 0) {
-        dat_338bb8[dat_3435f4++] = key;
-        dat_3435f4 &= 15;
-        if (dat_3435f4 == dat_3435e0)
-            dat_3435f4 = (dat_3435f4 - 1) & 15;
+        input_remote_keys[input_remote_write++] = key;
+        input_remote_write &= 15;
+        if (input_remote_write == input_remote_read)
+            input_remote_write = (input_remote_write - 1) & 15;
     }
 }
 
 /* 0x1163b7: takes the next key of the second buffer, 0 if there is none. */
-uint8_t sub_1163b7(void)
+uint8_t input_get_kbd_key(void)
 {
     uint8_t key;
 
     key = 0;
-    if (dat_3435d8 != dat_3435dc)
-        key = dat_338bc8[dat_3435d8++];
-    dat_3435d8 &= 15;
+    if (input_typed_read != input_typed_write)
+        key = input_typed_keys[input_typed_read++];
+    input_typed_read &= 15;
     return key;
 }
 
 /* 0x1163e2: adds a key to the second buffer. */
-void sub_1163e2(uint8_t key)
+void input_put_kbd_key(uint8_t key)
 {
     if (key != 0) {
-        dat_338bc8[dat_3435dc++] = key;
-        dat_3435dc &= 15;
-        if (dat_3435dc == dat_3435d8)
-            dat_3435dc = (dat_3435dc - 1) & 15;
+        input_typed_keys[input_typed_write++] = key;
+        input_typed_write &= 15;
+        if (input_typed_write == input_typed_read)
+            input_typed_write = (input_typed_write - 1) & 15;
     }
 }
 
 /* 0x116420: the keyboard interrupt. Reads the scan code and acknowledges it,
- * and while dat_16f6c8 is below 3 sets or clears the key's byte of dat_342cd8,
- * queuing on a press the key's entry of dat_16f62c. The flags are saved with
+ * and while replay_state is below 3 sets or clears the key's byte of input_keys_held,
+ * queuing on a press the key's entry of input_scan_keys. The flags are saved with
  * pushfd ahead of the cli and restored at the end. */
-void __interrupt __far sub_116420(void)
+void __interrupt __far input_keyboard_isr(void)
 {
     int code, key;
 
     asm_pushf_cli();
     code = asm_kbd_read();
-    if (dat_16f6c8 < 3) {
+    if (replay_state < 3) {
         key = code & 0x7f;
         if (code >> 7) {
-            dat_342cd8[key] = 0;
+            input_keys_held[key] = 0;
         } else {
-            dat_342cd8[key] = 1;
-            sub_1163e2(dat_16f62c[key]);
+            input_keys_held[key] = 1;
+            input_put_kbd_key(input_scan_keys[key]);
         }
     }
     asm_out_20(0x20);
@@ -311,35 +311,35 @@ void __interrupt __far sub_116420(void)
 
 /* 0x116485: installs the keyboard interrupt. Ours loads the handler's address
  * before the two stores of 0, the original after the call. */
-void sub_116485(void)
+void input_install_keyboard(void)
 {
     int i;
 
     for (i = 0; i < 256; i++)
-        dat_342cd8[i] = 0;
-    dat_3435f4 = 0;
-    dat_3435e0 = 0;
-    sub_116339();
-    dat_343600 = sub_116420;
-    dat_343612 = _dos_getvect(9);
-    _dos_setvect(9, dat_343600);
+        input_keys_held[i] = 0;
+    input_remote_write = 0;
+    input_remote_read = 0;
+    input_flush_kbd_keys();
+    input_keyboard_handler = input_keyboard_isr;
+    input_keyboard_old_handler = _dos_getvect(9);
+    _dos_setvect(9, input_keyboard_handler);
 }
 
 /* 0x1164ee: takes it out again. */
-void sub_1164ee(void)
+void input_remove_keyboard(void)
 {
-    _dos_setvect(9, dat_343612);
+    _dos_setvect(9, input_keyboard_old_handler);
 }
 
 /* 0x11650a: a file's length; exits if there is no such file. */
-int sub_11650a(const char *name)
+int file_length_or_exit(const char *name)
 {
     FILE *file;
     int length;
 
-    file = fopen(name, dat_1605b5);
+    file = fopen(name, file_mode_read);
     if (file == NULL) {
-        printf(dat_1605b8, name);
+        printf(file_missing_f01_fmt, name);
         exit(1);
     }
     fseek(file, 0, SEEK_END);
@@ -349,12 +349,12 @@ int sub_11650a(const char *name)
 }
 
 /* 0x11655b: a file's length, 0 if there is no such file. */
-int sub_11655b(const char *name)
+int file_length(const char *name)
 {
     FILE *file;
     int length;
 
-    file = fopen(name, dat_1605b5);
+    file = fopen(name, file_mode_read);
     if (file == NULL)
         return 0;
     fseek(file, 0, SEEK_END);
@@ -364,39 +364,39 @@ int sub_11655b(const char *name)
 }
 
 /* 0x116590: whether a file can be opened. */
-int sub_116590(const char *name)
+int file_can_open(const char *name)
 {
     FILE *file;
 
-    sub_13d102();
-    file = fopen(name, dat_1605b5);
+    input_tick_save();
+    file = fopen(name, file_mode_read);
     if (file == NULL) {
-        sub_13d13e();
+        input_tick_restore();
         return 0;
     }
     fclose(file);
-    sub_13d13e();
+    input_tick_restore();
     return 1;
 }
 
 /* 0x1165c5: the length a file has unpacked: its own, unless it starts with the
  * packed files' mark. */
-int sub_1165c5(const char *name)
+int file_unpacked_length(const char *name)
 {
     char mark[5];
     int length;
     FILE *file;
 
-    length = sub_11650a(name);
-    file = fopen(name, dat_1605b5);
+    length = file_length_or_exit(name);
+    file = fopen(name, file_mode_read);
     if (file == NULL) {
-        printf(dat_1605cf, name);
+        printf(file_missing_f02_fmt, name);
         exit(1);
     }
     fseek(file, 0, SEEK_SET);
     fread(mark, 4, 1, file);
     mark[4] = 0;
-    if (stricmp(mark, dat_1605e6) == 0) {
+    if (stricmp(mark, file_packed_mark) == 0) {
         fseek(file, 8, SEEK_SET);
         fread(&length, 4, 1, file);
     }
@@ -406,71 +406,71 @@ int sub_1165c5(const char *name)
 
 /* 0x11666b: loads a file, unpacking it if it is packed. What it returns is
  * fread's count of the one item asked for. */
-int sub_11666b(const char *name, void *dst)
+int file_load(const char *name, void *dst)
 {
     FILE *file;
     unsigned int unpacked;
     unsigned int length;
 
-    sub_13d102();
-    unpacked = sub_1165c5(name);
-    length = sub_11650a(name);
+    input_tick_save();
+    unpacked = file_unpacked_length(name);
+    length = file_length_or_exit(name);
     if (unpacked == length) {
-        file = fopen(name, dat_1605b5);
+        file = fopen(name, file_mode_read);
         if (file == NULL) {
-            printf(dat_1605eb, name);
+            printf(file_missing_f00_fmt, name);
             exit(1);
         }
         length = fread(dst, length, 1, file);
         fclose(file);
     } else {
-        file = fopen(name, dat_1605b5);
+        file = fopen(name, file_mode_read);
         if (file == NULL) {
-            printf(dat_1605eb, name);
+            printf(file_missing_f00_fmt, name);
             exit(1);
         }
-        if (length > sizeof(dat_338bd8)) {
-            printf(dat_160602, name);
+        if (length > sizeof(file_read_buffer)) {
+            printf(file_depack_too_small_fmt, name);
             exit(1);
         }
-        length = fread(dat_338bd8, length, 1, file);
+        length = fread(file_read_buffer, length, 1, file);
         fclose(file);
-        sub_11614b(dat_338bd8, dst);
+        file_unpack(file_read_buffer, dst);
     }
-    sub_13d13e();
+    input_tick_restore();
     return length;
 }
 
 /* 0x116752: reads up to `length` bytes of a file as one item; 0 if there is no
  * such file. */
-int sub_116752(const char *name, void *dst, int length)
+int file_load_raw(const char *name, void *dst, int length)
 {
     FILE *file;
     int count;
 
-    sub_13d102();
-    file = fopen(name, dat_1605b5);
+    input_tick_save();
+    file = fopen(name, file_mode_read);
     if (file == NULL) {
-        sub_13d13e();
+        input_tick_restore();
         return 0;
     }
     count = fread(dst, length, 1, file);
     fclose(file);
-    sub_13d13e();
+    input_tick_restore();
     return count;
 }
 
 /* 0x1167a4: writes a file; exits if it cannot be opened. */
-int sub_1167a4(const char *name, const void *data, int length)
+int file_save(const char *name, const void *data, int length)
 {
     int size;
     FILE *file;
     int count;
 
     size = length;
-    file = fopen(name, dat_160623);
+    file = fopen(name, file_mode_write);
     if (file == NULL) {
-        printf(dat_160626, name);
+        printf(file_not_saved_fmt, name);
         exit(1);
     }
     count = fwrite(data, size, 1, file);
@@ -479,7 +479,7 @@ int sub_1167a4(const char *name, const void *data, int length)
 }
 
 /* 0x1167f6: puts the mouse pointer at (x, y). */
-void sub_1167f6(int x, int y)
+void input_mouse_set_pos(int x, int y)
 {
     union REGS regs;
 
@@ -490,7 +490,7 @@ void sub_1167f6(int x, int y)
 }
 
 /* 0x116820: exits without a mouse driver. */
-void sub_116820(void)
+void input_mouse_require(void)
 {
     union REGS regs;
 
@@ -500,47 +500,47 @@ void sub_116820(void)
     int386(0x33, &regs, &regs);
     present = regs.w.ax;
     if (present == 0) {
-        sub_116a7f(3);
-        printf(dat_160638);
+        gfx_set_bios_mode(3);
+        printf(input_no_mouse_text);
         exit(2);
     }
 }
 
 /* 0x11686a: reads the mouse, then puts its pointer back in the middle, so that
  * the next reading is the movement. */
-void sub_11686a(void)
+void input_mouse_poll(void)
 {
     union REGS regs;
     int32_t value;
 
     regs.w.ax = 3;
     int386(0x33, &regs, &regs);
-    value = dat_3354f4;
-    dat_335504 = value;
-    value = dat_3354f0;
-    dat_335508 = value;
-    value = dat_3354e0;
-    dat_3354e8 = value;
-    value = dat_3354dc;
-    dat_335500 = value;
-    dat_3354f4 = regs.w.cx;
-    dat_3354f0 = regs.w.dx;
-    dat_3354e0 = regs.w.bx & 1;
-    dat_3354dc = regs.w.bx & 2;
-    sub_1167f6(0x200, 0x200);
-    dat_335504 = 0x200;
-    dat_335508 = 0x200;
+    value = input_mouse_x;
+    input_mouse_prev_x = value;
+    value = input_mouse_y;
+    input_mouse_prev_y = value;
+    value = input_mouse_left;
+    input_mouse_left_prev = value;
+    value = input_mouse_right;
+    input_mouse_right_prev = value;
+    input_mouse_x = regs.w.cx;
+    input_mouse_y = regs.w.dx;
+    input_mouse_left = regs.w.bx & 1;
+    input_mouse_right = regs.w.bx & 2;
+    input_mouse_set_pos(0x200, 0x200);
+    input_mouse_prev_x = 0x200;
+    input_mouse_prev_y = 0x200;
 }
 
 /* 0x11690c: waits for the vertical retrace. */
-void sub_11690c(void)
+void gfx_wait_vretrace(void)
 {
     while (!(inp(0x3da) & 8))
         ;
 }
 
 /* 0x11691b: unchains the video memory and clears it. */
-void sub_11691b(void)
+void gfx_set_mode_x(void)
 {
     int i;
 
@@ -559,14 +559,14 @@ void sub_11691b(void)
 }
 
 /* 0x1169a1: shows the page being drawn on and moves on to the next of four. */
-void sub_1169a1(void)
+void gfx_flip_page(void)
 {
-    outpw(0x3d4, dat_335514 + 0x0c);
-    dat_335514 = (dat_335514 + 0x4000) & 0xffff;
+    outpw(0x3d4, gfx_page_offset + 0x0c);
+    gfx_page_offset = (gfx_page_offset + 0x4000) & 0xffff;
 }
 
 /* 0x1169c7: sets the mouse up: its rate and its range, 0 to 0x400 each way. */
-void sub_1169c7(void)
+void input_mouse_init(void)
 {
     union REGS regs;
 
@@ -581,19 +581,19 @@ void sub_1169c7(void)
     regs.w.cx = 0;
     regs.w.dx = 0x400;
     int386(0x33, &regs, &regs);
-    dat_3354f4 = 0x200;
-    dat_335504 = 0x200;
-    dat_3354f0 = 0x200;
-    dat_335508 = 0x200;
-    dat_3354e0 = 0;
-    dat_3354e8 = 0;
-    dat_3354dc = 0;
-    dat_335500 = 0;
-    sub_1167f6(0x200, 0x200);
+    input_mouse_x = 0x200;
+    input_mouse_prev_x = 0x200;
+    input_mouse_y = 0x200;
+    input_mouse_prev_y = 0x200;
+    input_mouse_left = 0;
+    input_mouse_left_prev = 0;
+    input_mouse_right = 0;
+    input_mouse_right_prev = 0;
+    input_mouse_set_pos(0x200, 0x200);
 }
 
 /* 0x116a7f: sets a BIOS video mode. */
-void sub_116a7f(int mode)
+void gfx_set_bios_mode(int mode)
 {
     union REGS regs;
 
@@ -602,34 +602,34 @@ void sub_116a7f(int mode)
     int386(0x10, &regs, &regs);
 }
 
-/* 0x116aa0: switches between the two video modes dat_335510 chooses, with the
+/* 0x116aa0: switches between the two video modes gfx_planar_mode chooses, with the
  * screen faded out. */
-void sub_116aa0(void)
+void gfx_toggle_video_mode(void)
 {
     int saved;
 
-    saved = dat_171cdc;
-    sub_13d102();
-    dat_171cdc = 0x100;
-    sub_120718(0);
-    dat_335510 ^= 1;
-    sub_112857();
-    sub_112904();
-    sub_1152d1();
-    dat_16dcbf = 0;
-    sub_1129b6();
-    sub_1152d1();
-    dat_171cdc = 0x100;
-    sub_120718(255);
-    dat_171cdc = saved;
-    sub_1169c7();
-    sub_11686a();
-    sub_116086();
-    sub_13d13e();
+    saved = pal_fade_colours;
+    input_tick_save();
+    pal_fade_colours = 0x100;
+    pal_fade_wait(0);
+    gfx_planar_mode ^= 1;
+    view_draw_bottom_panel();
+    view_reset_power_wind_bars();
+    view_draw_frame();
+    gfx_video_mode_set = 0;
+    gfx_present_buffer_set_mode();
+    view_draw_frame();
+    pal_fade_colours = 0x100;
+    pal_fade_wait(255);
+    pal_fade_colours = saved;
+    input_mouse_init();
+    input_mouse_poll();
+    input_mouse_drop_motion();
+    input_tick_restore();
 }
 
 /* 0x116b1e: the sum of the bytes. */
-int sub_116b1e(const uint8_t *p, int length)
+int file_byte_sum(const uint8_t *p, int length)
 {
     int sum;
     int i;
@@ -642,7 +642,7 @@ int sub_116b1e(const uint8_t *p, int length)
 
 /* 0x116b3b: takes the 256 colours from the end of a PCX file of `size` bytes,
  * four bytes each. */
-void sub_116b3b(const uint8_t *data, uint8_t *palette, int size)
+void file_pcx_palette(const uint8_t *data, uint8_t *palette, int size)
 {
     const uint8_t *p;
     const uint8_t *end;
@@ -662,27 +662,27 @@ void sub_116b3b(const uint8_t *data, uint8_t *palette, int size)
         p += 3;
     } while (p != data + 0x300);
     palette -= 0x400;
-    if (dat_16f686.keep_palette == 0) {
+    if (file_pcx_state.keep_palette == 0) {
         for (i = 0; i < 0x40; i += 4)
-            *(uint32_t *)(palette + i) = *(uint32_t *)&dat_1fd130[i];
+            *(uint32_t *)(palette + i) = *(uint32_t *)&pal_fixed_colours[i];
         for (i = 0x2c0; i < 0x400; i += 4)
-            *(uint32_t *)(palette + i) = *(uint32_t *)&dat_1fd130[i];
+            *(uint32_t *)(palette + i) = *(uint32_t *)&pal_fixed_colours[i];
     }
 }
 
 /* 0x116bbf: unpacks a PCX file's run-length coded rows into dst. */
-void sub_116bbf(const uint8_t *data, uint8_t *dst)
+void file_pcx_decode_rows(const uint8_t *data, uint8_t *dst)
 {
     int rows;
     int x;
     int count;
     uint8_t value;
 
-    rows = dat_16f686.rows;
+    rows = file_pcx_state.rows;
     data += sizeof(pcx_t);
     while (rows-- > 0) {
         x = 0;
-        while (x < dat_16f686.bytes_per_line) {
+        while (x < file_pcx_state.bytes_per_line) {
             if (*data > 0xc0) {
                 count = *data - 0xc0;
                 value = data[1];
@@ -700,7 +700,7 @@ void sub_116bbf(const uint8_t *data, uint8_t *dst)
 
 /* 0x116c1f: unpacks a 960x400 PCX picture and its colours; anything else is
  * left alone. Returns 1 either way. */
-int sub_116c1f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
+int file_pcx_decode_landscape(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
 {
     const pcx_t *head;
     int w;
@@ -708,21 +708,21 @@ int sub_116c1f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
     head = (const pcx_t *)data;
     w = head->bytes_per_line[0];
     w |= head->bytes_per_line[1] << 8;
-    dat_16f686.bytes_per_line = w;
+    file_pcx_state.bytes_per_line = w;
     w = head->ymax[0];
     w |= head->ymax[1] << 8;
-    dat_16f686.rows = w;
-    if (head->manufacturer == 10 && head->version == 5 && dat_16f686.bytes_per_line == 960
-        && dat_16f686.rows == 399) {
-        sub_116b3b(data, palette, size);
-        sub_116bbf(data, dst);
+    file_pcx_state.rows = w;
+    if (head->manufacturer == 10 && head->version == 5 && file_pcx_state.bytes_per_line == 960
+        && file_pcx_state.rows == 399) {
+        file_pcx_palette(data, palette, size);
+        file_pcx_decode_rows(data, dst);
     }
     return 1;
 }
 
 /* 0x116c8f: the same for a picture of any size. It ends by jumping into
  * 0x116c1f. */
-int sub_116c8f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
+int file_pcx_decode(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
 {
     const pcx_t *head;
     int w;
@@ -730,21 +730,21 @@ int sub_116c8f(const uint8_t *data, uint8_t *dst, uint8_t *palette, int size)
     head = (const pcx_t *)data;
     w = head->bytes_per_line[0];
     w |= head->bytes_per_line[1] << 8;
-    dat_16f686.bytes_per_line = w;
+    file_pcx_state.bytes_per_line = w;
     w = head->ymax[0];
     w |= head->ymax[1] << 8;
-    dat_16f686.rows = w;
+    file_pcx_state.rows = w;
     if (head->manufacturer == 10 && head->version == 5) {
-        sub_116b3b(data, palette, size);
-        sub_116bbf(data, dst);
+        file_pcx_palette(data, palette, size);
+        file_pcx_decode_rows(data, dst);
     }
     return 1;
 }
 
 /* 0x116cd4: lists up to 256 files matching `pattern`, their names without the
- * extension in dat_342dd8. dat_16f692 counts them, and reaches 257 if there
+ * extension in landscape_names. file_list_count counts them, and reaches 257 if there
  * are more. */
-void sub_116cd4(const char *pattern)
+void file_list_matching(const char *pattern)
 {
     struct find_t found;
     char *name;
@@ -753,16 +753,16 @@ void sub_116cd4(const char *pattern)
     int i;
     unsigned int error;
 
-    name = dat_342dd8[0];
+    name = landscape_names[0];
     p = name;
-    end = p + sizeof(dat_342dd8);
+    end = p + sizeof(landscape_names);
     do
         *p++ = ' ';
     while (p != end);
-    dat_16f692 = 0;
+    file_list_count = 0;
     error = _dos_findfirst(pattern, 0, &found);
     while (error == 0) {
-        if (dat_16f692++ >= 256)
+        if (file_list_count++ >= 256)
             break;
         for (i = 0; i < 8 && found.name[i] != '.'; i++)
             name[i] = found.name[i];

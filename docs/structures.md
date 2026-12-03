@@ -27,14 +27,14 @@ width" means none by displacement.
 | It is one object in the source | inferred | it is copied whole and its parts tile it exactly. The copy alone would also fit adjacent objects copied by size |
 | It is packed | confirmed as layout | one 16-bit field at 0x3388ce; the 32-bit fields before it lie at 2 mod 4, those after it at 0 mod 4 |
 
-0x12acc2 acts on `dat_16f6c8`. On 1 it calls 0x11041d, saves `dat_3435e4`,
-zeroes the stream index `dat_172248` and sets `dat_172244` to the tick counter
-0x338b84. On 2 it bounds the length `dat_17224c` to 0x3e80, calls 0x110437,
-restores `dat_3435e4`, rewinds the index and sets `dat_17223c`. While
-`dat_17223c` is set it calls 0x12ab9d, which feeds values from the uint32
-stream `dat_186350` back at the recorded ticks; while `dat_172244` is set,
+0x12acc2 acts on `replay_state`. On 1 it calls 0x11041d, saves `input_timer_ticks`,
+zeroes the stream index `replay_pos` and sets `replay_recording` to the tick counter
+0x338b84. On 2 it bounds the length `replay_length` to 0x3e80, calls 0x110437,
+restores `input_timer_ticks`, rewinds the index and sets `replay_playing`. While
+`replay_playing` is set it calls 0x12ab9d, which feeds values from the uint32
+stream `input_replay_record` back at the recorded ticks; while `replay_recording` is set,
 0x12aa78 appends to that stream when 0x3354f4, 0x3354f0 or 0x3354e0 change.
-Hence: `dat_172244` recording since, `dat_17223c` replaying (inferred).
+Hence: `replay_recording` recording since, `replay_playing` replaying (inferred).
 
 ## Layout
 
@@ -50,7 +50,7 @@ the next one's lowest displacement is.
 | 0x0fc8 | 0x338032 | 36 x 9 | confirmed | inferred: 0x113934 clears 8 from the first (0x113a2c) |
 | 0x110c | 0x338176 | 36 x 2 | confirmed | confirmed as a base of its own: 0x12c9dc adds its argument times 36 to 0x338176, 0x12ba66 a variable that is 0. Only entry 0 is seen in use; the count is inferred from where 0x1154 starts |
 | 0x1154 | 0x3381be | 36 x 5 | confirmed | confirmed: 0x12f422, 0x131b10 and 0x113934's clearing (0x113a5a) all index from 0x3381be, 0x12f515 ends at 5 |
-| 0x1208 | 0x338272 | int32 [88], 22 per team | confirmed: 88 and 4 | confirmed: 0x1137fb fills four rows, 21 from `dat_1719e4` and the 22nd from `dat_171ba8` |
+| 0x1208 | 0x338272 | int32 [88], 22 per team | confirmed: 88 and 4 | confirmed: 0x1137fb fills four rows, 21 from `match_weapon_stocks` and the 22nd from `match_extra_stock` |
 | 0x1368 | 0x3383d2 | 32 x 32 | confirmed | confirmed: searches at 0x130eeb, 0x130f56 (0x400) |
 | 0x1768 | 0x3387d2 | 44 x 1 | confirmed: indexed by 44 | inferred: only one fits. The loops at 0x1158c5 use index 0 only |
 | 0x1794 | 0x3387fe | 24 x 8 | confirmed | confirmed: 0x12b35a (0xc0) |
@@ -83,7 +83,7 @@ displacement indexed by 172 is 0x337542, and 16 elements from there end at
 | One per worm, 4 consecutive per team | inferred | 16 elements; 0x118436 sums `energy` over 4 consecutive ones, and when the sum is 0 shows an elimination message |
 | `energy` (+0x64) is the energy | inferred | that sum |
 | `x`, `y` (+0x18, +0x1c) are the position in 1/512 pixel | inferred | drawn at value / 512 less a constant (0x1110f9) |
-| `name_length` (+0x54) is the name's length | inferred | set by the loop over the 16-byte names at `dat_16df3a` (0x11147f's unit) |
+| `name_length` (+0x54) is the name's length | inferred | set by the loop over the 16-byte names at `worm_names` (0x11147f's unit) |
 | `anim_frame` (+0) has flags | inferred | `test byte, 0xf` at 0x11eeb8 |
 
 The names of the other records and of all fields are readings of their uses
@@ -105,9 +105,9 @@ The names of the other records and of all fields are readings of their uses
 
 ## Outside the state
 
-- `dat_16dcff`, 12 bytes x 4: per team, two values the energy bars are drawn
+- `match_team_tallies`, 12 bytes x 4: per team, two values the energy bars are drawn
   from (`bar_shown` moves towards `bar_total`, 0x1121b2) and a third dword.
-  `dat_16dcef` is an `int32_t[4]` before it. The grouping is inferred: the
+  `match_team_energies` is an `int32_t[4]` before it. The grouping is inferred: the
   instructions address these by constant address only.
 - Structures only one unit uses stay in that unit until a second one needs
   them: `bar_t` (12 bytes, 0x174f00) and `message_t` (0x174f48).
@@ -132,9 +132,9 @@ The names of the other records and of all fields are readings of their uses
   0x342cd8, which the keyboard handler writes (confirmed: the copy at 0x116054;
   that the indices are scan codes is inferred from 0xf, Tab, switching on what
   0x38, Alt, and 0x32, M, do). One array in `worms.h`: a single key is
-  `dat_342bd8[scan code]`.
-- 0x37fb28: 13-byte records indexed by `dat_37fcfc`; the first dword is a tick
-  the main loop may run to while `dat_1727f8` is set (stride and that member
+  `input_keys[scan code]`.
+- 0x37fb28: 13-byte records indexed by `net_first_machine`; the first dword is a tick
+  the main loop may run to while `net_game` is set (stride and that member
   confirmed; a recording being played back is inferred).
 - 0x174b00: `int32_t[256]`, the squares (confirmed: 0x115a95).
 - 0x16f628: a `char *`, what `getenv("WORMSCD")` returns (inferred from the
@@ -157,10 +157,10 @@ The names of the other records and of all fields are readings of their uses
 
 ## Turns (0x118053-0x11a431)
 
-- 0x1cfb50: 20-byte entries `{sprite, x, y, width, height}`, `dat_3354d8` of
+- 0x1cfb50: 20-byte entries `{sprite, x, y, width, height}`, `view_sprite_count` of
   them, drawn last first by 0x1180c2 (confirmed).
 - 0x16f6a0: `int32_t[4]`, indexed by team (confirmed: 0x11849f writes
-  `[worm / 4]`, 0x11941c reads `[dat_16f6b0]`). `main.c` declares four
+  `[worm / 4]`, 0x11941c reads `[match_last_team]`). `main.c` declares four
   separate globals there; they should become this array in `worms.h` when that
   unit is next edited.
 - 0x16e1dc: 24-byte records indexed by a worm's `animation` (stride confirmed;
@@ -204,7 +204,7 @@ pitches are inferred).
   189/190 with 97). So loose globals and members do not compile alike under
   Watcom 10.0a. This supports, but does not prove, that the original reached
   these through one object.
-- 0x112282, which sums `energy` and writes `dat_16dcff`, went from 241 bytes
+- 0x112282, which sums `energy` and writes `match_team_tallies`, went from 241 bytes
   to 312 against the original's 310; it does not match yet.
 - No function that matched, or was unverified, changed status.
 
@@ -236,11 +236,11 @@ pitches are inferred).
 
 ## Remarks and damage (0x11f7e4-0x11fd16)
 
-- 0x11f7e4 takes `dat_17222c - 1` for the worm just hurt and sets `full_damage_hit`,
+- 0x11f7e4 takes `worm_hurt_most - 1` for the worm just hurt and sets `full_damage_hit`,
   `hurt_self`, `hurt_own_team`, `first_blood`, `hurt_enemy` and `same_victim_again`,
-  with the victims in `dat_16f6f0`, `dat_16f6f8` and `last_victim`. 0x11f943
+  with the victims in `worm_remark_victim`, `worm_remark_last_victim` and `last_victim`. 0x11f943
   picks one sound by these and by `long_shot_hit`, `first_worm_out`, `worm_left_landscape`,
-  `near_miss_own`, `near_miss_other` (with `dat_16f6f4`) and `revenge_hit`.
+  `near_miss_own`, `near_miss_other` (with `worm_remark_near_miss`) and `revenge_hit`.
 - 0x11fc4a takes each worm's `pending_damage` off `energy` and sets `damage_display` to
   0x9600; 0x11fd16 counts that down by 0x170 a tick and 0x1200d1 draws
   `damage_display / 512` as the height of what rises over the worm (confirmed
@@ -267,20 +267,20 @@ pitches are inferred).
   320x168 view at 0x34a3bc: x, y, width, height, text. 0x120969 stores one,
   0x120b1c returns the one that holds a point (from entry 1), 0x120bd1 copies
   its rectangle back from the picture at 0x1dcf50. 0x3590ac is the last entry
-  in use. `dat_343c7c[32]` counts highlights per entry; a highlighted line is
+  in use. `menu_label_highlights[32]` counts highlights per entry; a highlighted line is
   drawn from the font's second sheet (0x171d11). The arrays follow each other:
-  `dat_343c3c[16]`, `dat_343c7c[32]`, the entries, the faded palette at
+  `menu_team_order[16]`, `menu_label_highlights[32]`, the entries, the faded palette at
   0x343f7c and the font at 0x34437c.
 - 0x1709e0: 16 records of 0xaa bytes (`team_t`): five names of 18 bytes
   (the team's, 8 shown; four worms', 16), copied by 0x12174c into
-  `dat_16e03b` and `dat_16df3a`; then four arrays of five int32_t at 0x5a,
+  `team_names` and `worm_names`; then four arrays of five int32_t at 0x5a,
   0x6e, 0x82 and 0x96, one element per name (0x121a9b, 0x121df5). The one at
   0x82 holds whether the name is not blank (its first element: whether the
   team can be chosen). `dat_170a62` is that word.
 - 0x1717c8: 16 records of six int32_t, one per team; 0x121069 prints the ones
   at 0, 4, 0xc, 0x10 and the difference of the last two, 0x121194 sorts by
   0x14 and 0. 0x171728 and 0x171778 hold an int32_t per team (0x121df5 sets 3
-  and 100); 0x171728 selects one of the four lines of `dat_171d6c`.
+  and 100); 0x171728 selects one of the four lines of `menu_control_names`.
 - 0x171d7c: 16 `char *`, the table's lines. 0x171dc4: five `char *`, the
   lines in which a team's names are edited, from their 14th character.
 
@@ -303,14 +303,14 @@ pitches are inferred).
   switches' lines. 0x122519 writes a value at the 23rd character of a line.
 - The values: 0x1719cc, 0x1719d0 and 0x1719d4 step through 0 to 10;
   0x171ee0 through 0 to 68 (a sound's number, 59 played as 3); 0x171ee4
-  through 0 to 16, an index into `int32_t dat_171ee8[17]` at 0x171ee8, whose
+  through 0 to 16, an index into `int32_t menu_track_numbers[17]` at 0x171ee8, whose
   elements are 0x110096's first argument (0x171f28 is element 16, not a symbol
-  of its own); 0x16f704 through the `dat_16f692` names of `dat_342dd8`.
+  of its own); 0x16f704 through the `file_list_count` names of `landscape_names`.
 - 0x122a31's switches are 0x1719dc, 0x335510 and 0x171bac.
 
 ## The custom files' list and load/save (0x122c34-0x122ebd)
 
-- 0x122c34 lists 8 of `dat_342dd8`'s names from `dat_16f704`.
+- 0x122c34 lists 8 of `landscape_names`'s names from `file_list_pos`.
 - 0x171f3c: `char[11]`, the name of the kind of file listed, filled by
   `sprintf` from 0x1616da or 0x1616e5; 0x171f47: int32_t after it, 1 for the
   first kind. 0x171f4b: five `char *`, the lines of the load and save screen.
@@ -319,9 +319,9 @@ pitches are inferred).
 
 - 0x1709e0-0x171cb7: 0x12d8 bytes that 0x122fdf writes to the file named by
   `char *` 0x171f73, 0x123037 loads, and 0x123037 and 0x12307c first set to
-  the copy at 0x16f708 (`mov ecx,0x4b6; rep movsd`). So `dat_1709e0`,
-  0x171728, 0x171778, `dat_1717c8`, 0x1719a8, 0x1719cc-0x1719e4 and
-  `dat_171a50` are members of one object. They are still separate symbols;
+  the copy at 0x16f708 (`mov ecx,0x4b6; rep movsd`). So `menu_teams`,
+  0x171728, 0x171778, `menu_league_records`, 0x1719a8, 0x1719cc-0x1719e4 and
+  `menu_team_flags` are members of one object. They are still separate symbols;
   `saved_t` in `worms.h` has only the rankings at its end typed. Typing the
   rest means changing every unit that names one of them and rematching.
   0x12300b writes 0x12d8 bytes from 0x357dbc, the block's second copy, to the
@@ -330,13 +330,13 @@ pitches are inferred).
 
 ## The ranking (0x12334b-0x1235c8)
 
-- `dat_1709e0`, 0x171728, 0x171778 and `dat_1717c8` have 20 elements, not 16:
-  0x12334b runs team to 20 over `dat_1709e0` (`cmp [esp+0xc], 0x140000`), and
+- `menu_teams`, 0x171728, 0x171778 and `menu_league_records` have 20 elements, not 16:
+  0x12334b runs team to 20 over `menu_teams` (`cmp [esp+0xc], 0x140000`), and
   20 elements make each array end where the next global starts (0x171728,
   0x171778, 0x1717c8, 0x1719a8). The loops that print and clear counts run to
   16. `team_t`'s matches divides kills in the ranking's score.
 - 0x3439bc: 80 records of {worm (team << 16 | name 1 to 4), score}, sorted
-  whole (two `movsd` per copy); it ends at `dat_343c3c`.
+  whole (two `movsd` per copy); it ends at `menu_team_order`.
 - 0x171f83: eight `char *`, the ranking's lines: name at 0, team at 17, points
   at 25. 0x171f7f: int32_t, ticks until the screen closes. 0x171f7b: the
   action pending, its countdown in the high half.
@@ -352,7 +352,7 @@ pitches are inferred).
   instruction names its setting by a constant address, so nothing shows the
   runs to be arrays.
 - 0x338940 (`round_running`) gates the round's tick (0x124a85); 0x33893c
-  (`turn_ticks`) takes 50 times `dat_1719c0`.
+  (`turn_ticks`) takes 50 times `opt_turn_seconds`.
 
 ## The rankings of the challenge mode (0x124426-0x1247b3)
 
@@ -390,36 +390,36 @@ pitches are inferred).
 ## Typing a team's names (0x125ff1-0x126bac)
 
 - 0x171d29: the line being typed into, 1 to 5, or 0. 0x359098: a `char *` to
-  its name, `dat_171dc4[n - 1] + 13`; 0x359094: 8 for line 1, else 16;
+  its name, `menu_team_name_lines[n - 1] + 13`; 0x359094: 8 for line 1, else 16;
   0x171d2d: the cursor's index. 0x1721b4 is set when a key changed the line
   (nothing found clears it); 0x1721b0 counts down ticks without keys.
 - 0x171a50, 14 bytes per team: an int32_t at 0, the number of the team's flag
   (0 to 7, 0x126646; 0x1263bd draws the 13x14 picture 16 pixels times it into
   0x200c30), then at 4 the 8 characters that 0x1266ac copies from a name of
-  `dat_342dd8`. The last 2 bytes are not seen used. It is `team_flag_voice_t` in
+  `landscape_names`. The last 2 bytes are not seen used. It is `team_flag_voice_t` in
   `worms.h`, packed, its number of records not shown.
-- 0x171d31 holds at +7 the three digits of the team's `dat_171778`, 75 to 500
+- 0x171d31 holds at +7 the three digits of the team's `menu_team_energies`, 75 to 500
   in steps of 25.
 - 0x342bf9 and 0x342c0a are the keys of scan codes 0x21 and 0x32 in
-  `dat_342bd8`, 0x342c02 and 0x342c0e the shift keys.
-- The front end's tick, 0x126a11, switches on `dat_171d1d`, the screen, 1 to
+  `input_keys`, 0x342c02 and 0x342c0e the shift keys.
+- The front end's tick, 0x126a11, switches on `menu_screen`, the screen, 1 to
   46, through the table at 0x126959.
 
 ## The count of turns and the end of a round (0x126f6c-0x127616)
 
 - 0x34365c, 0x34366c, 0x34367c, 0x34368c: four `int32_t[4]`, one element per
-  side, ending where `dat_34369c` starts; all are indexed by a side (0x127338,
+  side, ending where `match_worm_stats` starts; all are indexed by a side (0x127338,
   0x12789e) and 0x1270df clears the first three in one loop. Per side: worms
-  lost (0x127338), rounds of the match won (0x12789e; `dat_1719b8` of them win
+  lost (0x127338), rounds of the match won (0x12789e; `opt_rounds_to_win` of them win
   it), what other sides lost in its turns (0x127338, 0x127483) and the worms it
   had after the last turn. 0x126def clears two elements of 0x34366c, which
-  `frontend.c` declares as `dat_34366c` and `dat_343670`: they are
-  `dat_34366c[0]` and `[1]`.
-- Of a record of `dat_34369c`, 0x126f6c counts: +0 the energy as last seen, +4
+  `frontend.c` declares as `match_rounds_won` and `dat_343670`: they are
+  `match_rounds_won[0]` and `[1]`.
+- Of a record of `match_worm_stats`, 0x126f6c counts: +0 the energy as last seen, +4
   other sides' worms finished off in its turns (+0x1c the most in one), +8
   times it lost energy, +0xc times another side's worm lost energy in its turn
   (+0x24 how much), +0x10 and +0x28 incremented when it has none left (+0x18
-  then 2), +0x14 the sum of `dat_1721cc` over its turns, +0x20 energy it lost,
+  then 2), +0x14 the sum of `turn_direct_hits` over its turns, +0x20 energy it lost,
   +0x2c its turns.
 - 0x1721c0: the worm whose turn is counted, -1 before the first turn, -2 once
   the round is over; 0x1721c4: the earliest tick for the next count.
@@ -429,8 +429,8 @@ pitches are inferred).
   bytes, those of 0x1276dd's two characters.
 - 0x163f60: nine lines of 41 bytes, credits; 0x127dff compares the sum of
   their checksums (0x127ddc) with 0x685d4392 and exits if it differs.
-- `dat_1642f9`, `dat_164322` and `dat_16434b` are 41-byte lines whose column 26
-  0x113137 writes; 0x22c7f0 and 0x22c800 are rows of `dat_201db0`
+- `landscape_code_prompt_line`, `landscape_code_shown_line` and `landscape_code_saved_line` are 41-byte lines whose column 26
+  0x113137 writes; 0x22c7f0 and 0x22c800 are rows of `gfx_sprite_sheet`
   (`[545] + 256` and `[545] + 272`).
 
 ## The clipped copies (0x12808b-0x128258)
@@ -537,27 +537,27 @@ pitches are inferred).
   count that 0x12df80 steps down and kind 34 ends at 0.
 - 0x1d0f50, 1024 records of 18 bytes (`particle_t`): x, y and the two parts of
   the speed as dwords, then two bytes, each stored alone: a colour, from one of
-  the set's four dwords of `dat_1fd0b0` (`int32_t[8 * 4]`,
+  the set's four dwords of `weapon_particle_colours` (`int32_t[8 * 4]`,
   read at `set * 4 + n`), and a count that 0x12fa63
   increments with `inc byte` and zero-extends. 0x113934 clears all x. 0x12def3
   fills the first 42; 0x12e692 and 0x13020c work in sets of 128, one for each
-  of the eight dwords of `dat_1fd090`.
+  of the eight dwords of `weapon_particle_sets`.
 - Blasts (unit_12e620.c): 0x12e78f and 0x12ec91 walk the 16 worm records,
   `speed_x`/`speed_y` the speed they throw a worm with, `facing` 1 or -1 by
   the sign of `speed_x`, `thrown` set to 1, `jump_phase` cleared; 0x11f494
   adds the energy lost to `pending_damage`, and the loss that counts towards
-  `dat_17222c` is at most `energy`. In 0x12ec91 the test for a worm just
+  `worm_hurt_most` is at most `energy`. In 0x12ec91 the test for a worm just
   beyond the radius stands inside the one for a worm within it (the `jge` at
   0x12ed80 goes past both), so it never records a near miss; 0x12e78f does.
 
 ## What blasts leave (0x12f20d-0x1303cb)
 
 - 0x35a9b0, 128 records of 24 bytes (`debris_t`), in eight sets of 16 with a
-  dword each in `dat_35b5b0`, which ends the array: x and y in 1/512 pixel (0
+  dword each in `weapon_debris_sets`, which ends the array: x and y in 1/512 pixel (0
   as x: not in use), two parts of the speed, an age that 0x12f760 raises by 4
-  and ends at 128, and `dat_172258`, turned over for each record made, which
+  and ends at 128, and `weapon_flame_serial`, turned over for each record made, which
   nothing seen reads. 0x12feca stores what 0x12f760 returns into
-  `dat_1fd090[i]`, the particles' flags, not into `dat_35b5b0[i]`.
+  `weapon_particle_sets[i]`, the particles' flags, not into `weapon_debris_sets[i]`.
 - `blasts[n]` (0x3387fe), as 0x12feca steps it: `x`/`y` the
   position in 1/512 pixel, `age` an age (2: pushes and blast; 5: the mark,
   particles and pieces; 10: ends), `radius` the size in pixels, `damage` the
@@ -569,15 +569,15 @@ pitches are inferred).
   `drop_delay` and `parachute_ticks` waits before it moves and before it falls faster,
   `content` a number from 0 to 23, and `under_offset` an offset into the
   landscape, not a picture as in the other arrays of 36 bytes: where the 13 by
-  12 under it was saved from (0x131aa2, kept in `dat_35b5d0[5][12][13]` at
+  12 under it was saved from (0x131aa2, kept in `crate_under_pixels[5][12][13]` at
   0x35b5d0), 0 while it is not drawn there. `settle_count` is set to 4 on landing
   and 0x131f32 steps it by 4 to 0x100. 0x12f422 takes an entry away with a
   blast. 0x131c49's search for a free one reads one past those it may use, with
   5 of them past the array.
 - The shapes 0x12f526 clears out of the landscape are parts of sheets 545 and
-  573 of `dat_201db0`; the pieces' pictures are in sheet 753 of it and of
-  `dat_26edf0`.
-- 0x12f62b indexes `dat_1fd0b0` by its set to store, and not to compare with the
+  573 of `gfx_sprite_sheet`; the pieces' pictures are in sheet 753 of it and of
+  `gfx_sprite_sheet_mirrored`.
+- 0x12f62b indexes `weapon_particle_colours` by its set to store, and not to compare with the
   colour it found last.
 - `bomblets[n]`, as 0x130989 and 0x130da9 use it: `x`/`y` the
   position in 1/512 pixel, `speed_x`/`speed_y` the speed, `weapon` a
@@ -591,9 +591,9 @@ pitches are inferred).
 - `death_debris[n]` (0x130edd, 0x130fef, 0x131253): position, the one before,
   speed and picture as above; `is_flag` 0 for the entry drawn 2 by 2 from sheet
   359, 1 for the one drawn as the flag of the worm's team, whose `picture_offset` is
-  16 times `dat_171a50[].flag`. The flags' pictures are at 0x1ffd30, below
-  `dat_201db0`. 0x130edd's searches may read entry 32, which is `walkers`.
-- 0x16e854: records of 16 bytes, a column, a line (sheet) of `dat_201db0`, a
+  16 times `menu_team_flags[].flag`. The flags' pictures are at 0x1ffd30, below
+  `gfx_sprite_sheet`. 0x130edd's searches may read entry 32, which is `walkers`.
+- 0x16e854: records of 16 bytes, a column, a line (sheet) of `gfx_sprite_sheet`, a
   width and a height: the pictures of a blast's flash (0x1303cb), indexed by
   the age, 10 further on below size 45.
 - 0x13131b tests a picture of sheet 736 against the landscape and the whole of
@@ -602,7 +602,7 @@ pitches are inferred).
 ## The pieces, the drops and the rope (0x131533-0x133007)
 
 - 0x17225c: four records of 40 bytes, ten dwords each, to 0x1722fc: a piece's
-  column and line in the sheets from 736 of `dat_201db0` on, its width and
+  column and line in the sheets from 736 of `gfx_sprite_sheet` on, its width and
   height, and three pairs of offsets: the second of two from the first
   (+0x10), one alone (+0x18) and the first of two (+0x20) from the pointer.
   `girder_shape % 4` chooses the piece and `girder_shape >= 4` two of it (girders,
@@ -610,11 +610,11 @@ pitches are inferred).
 - The places of a drop: four pairs of 24 dwords, names (pointers) and what they
   give: 0x172384 with 0x1723e4, 0x172444 with 0x1724a4, 0x172504 with 0x172564,
   0x1725c4 with 0x172624. A content is a weapon's number or 0, 30 to 34
-  (0x131f32). 0x131f32 chooses a pair by `dat_171b94`, `dat_1727f8` and
-  `dat_1727fc`; 0x132537, drawing, by `dat_171b94` alone between 0x1723e4 and
+  (0x131f32). 0x131f32 chooses a pair by `opt_booby_traps`, `net_game` and
+  `net_serial`; 0x132537, drawing, by `opt_booby_traps` alone between 0x1723e4 and
   0x1724a4.
 - The times between drops: 0x17230c, 0x172334 and 0x17235c, 40 bytes apart,
-  chosen by `dat_171b74` and indexed by `dat_172308`, which goes to 40. The
+  chosen by `opt_crate_drops` and indexed by `crate_drop_count`, which goes to 40. The
   data from 10 to 100, 8 to 71 and 5 to 50 reads as three tables of 10, so a
   late drop reads past its own (inferred from the values and the spacing).
 - The rope (inferred), in the state: `line_x`/`line_y` one end,
@@ -629,7 +629,7 @@ pitches are inferred).
 ## The rope's tick, the entry that walks and the fall's chute (0x133007-0x135490)
 
 - 0x165caf: 4096 dwords, a sine of a turn with 0x10000 for 1 (values 0, 100,
-  201, ...); it ends where 0x169caf starts. `dat_172210 / 512` indexes it, the
+  201, ...); it ends where 0x169caf starts. `rope_angle / 512` indexes it, the
   index 0x400 further on for the other coordinate.
 - 0x172694: 9 dwords, 65534 down to 65450, how much of the swing's speed a
   tick keeps by that speed. 0x1726b8, after it, is a variable of its own.
@@ -638,8 +638,8 @@ pitches are inferred).
   chooses flying over walking (set to 10 by a jump, cleared on landing; what
   counts it down is not read here), +18/+1c the place before the tick, +20 the
   ticks left of 500, +24 the offset of its frame, +28 its picture (a pointer:
-  0x23cf20 or 0x2a9f60, which are `dat_201db0[756] + 112` and
-  `dat_26edf0[756] + 112`, plus `frame / 16 * 16`; drawn 16 by 6).
+  0x23cf20 or 0x2a9f60, which are `gfx_sprite_sheet[756] + 112` and
+  `gfx_sprite_sheet_mirrored[756] + 112`, plus `frame / 16 * 16`; drawn 16 by 6).
   0x133007's neighbours index it by a local that is 0. A sheep (inferred).
 - `bungee_state` 2 (0x1348c4, after a fall of more than 40 pixels): the line of
   `line_x`... hangs the worm, `line_length` growing by 0x1726bc to
@@ -651,7 +651,7 @@ pitches are inferred).
 ## The computer player (0x135974-0x13974d)
 
 What it does is inferred: it works the game by setting the keys
-(`dat_342bd8`): arrows, space (0x39), F1-F7 and F9 for the weapon's row, 1-5
+(`input_keys`): arrows, space (0x39), F1-F7 and F9 for the weapon's row, 1-5
 for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
 
 - 0x1726d8 is 0, 1 or 2: it indexes 0x136c28's two three-entry arrays (copied
@@ -660,7 +660,7 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
 - `stock[team * 22 + n]` by weapon number: n 0 for weapon 0, 2 for 4, 3
   for 0x24, 4 for 6, 5 for 0x27, 6 for 0x19, 7 for 0x22, 8 for 0xb, 9 for 0x33
   (n 19 must be 0 for 0x33): which entry each weapon is checked against.
-- `dat_35b900[16]` (0x35b900-0x35b940): 0x135e51's packed value of each worm.
+- `ai_worm_values[16]` (0x35b900-0x35b940): 0x135e51's packed value of each worm.
 - 0x35b954-0x35b984 are the two walkers' dwords, 0x35b988-0x35ba00 three kept
   shots (weapons 0, 4 or 0x24, 6 or 0x27), their fields interleaved, so they
   are separate dwords and not three records, and 0x35ba04-0x35ba58 the shot
@@ -670,13 +670,13 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
   EBX, so that is what the count starts as.
 - 0x1365b1 reads its local `energy` and 0x136c28 its `time` and `end_time` on
   paths that do not set them.
-- 0x139653 runs it once a tick. `dat_171d4c[team]` below 3 (0x13962e) makes
+- 0x139653 runs it once a tick. `match_side_controls[team]` below 3 (0x13962e) makes
   the current worm's turn the computer's and is the skill copied to 0x1726d8.
   0x1726d4 says a turn is being played, 0x35b944 counts its ticks (from 3000 on
   0x1395eb has it choose weapon 0x3d and press space), 0x1726dc is the state of
   0x138ecc's switch (0 to 960, 30 cases and a default).
 - 0x13865e, 0x1389af and 0x138bee ask first whether a weapon's delay is over
-  (`dat_171b6c`, `dat_171b68`, `dat_171b70` times `dat_16dcd3` against
+  (`opt_airstrike_delay`, `opt_teleport_delay`, `opt_homing_delay` times `match_team_count` against
   `turns_played`) and whether `stock[team * 22 + n]` is not 0, n 10, 11 and
   1; they set the weapon in 0x35ba58 to 0x26, 0x16 and 0x2b.
 - 0x1354a8, 0x1354b4 and 0x1354c0 are three-entry arrays by 0x1726d8, as
@@ -750,7 +750,7 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
   `completion` again after testing it with nothing stored between (0x13d7a8,
   0x13da2b, 0x13daf9).
 - **0x37fb28** is declared once, as `netframe_t[16]`: 0x115e1e's loop reads
-  the tick to run to from the first dword of the entry `dat_37fcfc`, the
+  the tick to run to from the first dword of the entry `net_first_machine`, the
   frame's number.
 - **Addresses.** 0x37fbf8 is 16 entries of 10 bytes, network and node; entry 0
   is this machine's (0x13dc93). 0x37f108 orders the machines by address,
@@ -776,7 +776,7 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
   machines are four dwords at 0x17281c, and 0x37efa0 is 16 dwords, a machine's
   chosen teams.
 - 0x13efe5 can write past the four at 0x17281c: it advances the index for
-  every bit of dat_3590a4, 16 of them, and does not stop at four.
+  every bit of menu_teams_chosen_mask, 16 of them, and does not stop at four.
 - **A message** is built at 0x172830 (41 bytes) and sent as the 44 bytes at
   0x37fc98, one a tick through the queue of keys (0x1163e2): two of 0xf0 plus
   the team it is for, 39 characters with bit 7 set (0x37fc9a to 0x37fcc0) and
@@ -789,24 +789,24 @@ for the fuse, `-` and `=` for the bounce, and scan code 0x1c (to jump).
 ## The missions and the rankings (0x13fd79-0x1402c9)
 
 - **The saved block** (0x12d8 bytes at 0x1709e0) has a second copy at
-  0x357dbc (`dat_357dbc`), which 0x13fd79 writes and 0x13fd91 reads back, both
+  0x357dbc (`challenge_settings_backup`), which 0x13fd79 writes and 0x13fd91 reads back, both
   whole. Its last 11 records of 0x18 bytes, at offset 0x11d0 (0x171bb0 and
   0x358f8c), are the rankings of the challenge mode: ten that are shown and one
   that takes a new entry before 0x14013c sorts all 11. The block ends with
   them exactly. A record's score is at 0x10 and the mission reached, from 1, at
   0x14; the sort moves those and the first 8 bytes of the name only.
 - **The team a mission brings** is team 19 of the 20: 0x13fe80 copies from the
-  mission record the five names (`dat_1709e0[19].name`, from offset 0x44), the
-  flag and its 8 characters (`dat_171a50[19]`, offsets 0x38 and 0x3c), and the
-  dwords of `dat_171728[19]` (0xa6) and `dat_171778[19]` (0x9e). Its offset
-  0xa2 goes to `dat_171778` of the first side's team, `dat_171d3c[0]`.
+  mission record the five names (`menu_teams[19].name`, from offset 0x44), the
+  flag and its 8 characters (`menu_team_flags[19]`, offsets 0x38 and 0x3c), and the
+  dwords of `menu_team_controls[19]` (0xa6) and `menu_team_energies[19]` (0x9e). Its offset
+  0xa2 goes to `menu_team_energies` of the first side's team, `match_side_teams[0]`.
 - **How many names count** is the mission's 0x30 for the first side's team and
   0x34 for team 19: 0x13fda5 sets `named[i]` for i up to that number and
   blanks the 16 characters of the names above it.
 - The mission's 11 dwords at 0xaa are options (0x171b6c, 0x171b70, 0x171b68,
   0x171b74, 0x171b78, 0x171b7c, 0x171b8c, 0x171b90, 0x171b94, 0x171b98,
   0x171b9c, in that order). Of the 18 at 0xda, 17 are entries of the starting
-  stocks `dat_1719e4` in an order of their own and the 16th is 0x171a3c; the
+  stocks `match_weapon_stocks` in an order of their own and the 16th is 0x171a3c; the
   fourth is stored twice. Stocks 5, 6, 7 and 17 are set to -1. 0x13fe04 turns
   weapons on for all 16 worms (`alt_weapon_3`, `alt_weapon_9`, `alt_weapon_5`) by stocks
   20, 19 and 18.

@@ -31,71 +31,71 @@
 #pragma intrinsic(inp, outp)
 #pragma intrinsic(strcat)
 
-extern int32_t dat_171ce8, dat_171cec;
+extern int32_t pal_fade_dirty, pal_fade_stepped;
 
 /* The characters of glyphs 0x2e onwards; no terminator. */
-extern char dat_171d00[17];
+extern char menu_font_chars[17];
 /* The palette that the 32-step fades work from. */
-extern uint8_t dat_343f7c[0x400];
+extern uint8_t pal_fade_source[0x400];
 
-/* Per entry of dat_343cfc: while it is not 0, 0x120c75 and 0x120d09 draw the
+/* Per entry of menu_labels: while it is not 0, 0x120c75 and 0x120d09 draw the
  * line from the font's second sheet. */
-extern int32_t dat_343c7c[32];
+extern int32_t menu_label_highlights[32];
 
 
 /* Whether the line at the bottom of the view is shown. */
-extern int32_t dat_35909c;
+extern int32_t menu_bottom_line_shown;
 
 /* Lines of text the screens show. */
-extern char dat_161514[], dat_161526[], dat_16153b[],
-    dat_161545[], dat_161550[], dat_16155c[], dat_161569[], dat_161571[],
-    dat_16158e[], dat_1615a1[], dat_1615ae[], dat_1615c2[],
-    dat_1615da[], dat_1615f3[], dat_161616[], dat_16162e[], dat_161633[],
-    dat_161638[], dat_16164c[], dat_161656[], dat_16165c[];
+extern char menu_text_copyright[], menu_text_team17[], menu_text_play_game[],
+    menu_text_team_entry[], menu_text_exit_to_dos[], menu_text_worm_options[], menu_text_credits[], menu_text_worm_rankings[],
+    menu_text_challenge_rankings[], menu_text_main_spaces[], menu_text_exit_to_dos_ask[], menu_text_select_team[],
+    menu_text_select_teams[], menu_text_league_header[], menu_text_start[], menu_text_up_padded[], menu_text_down[],
+    menu_text_name_exists[], menu_text_last[], menu_text_clear[], menu_text_clear_team_ask[];
 
 
 /* The lines that are changed while the cheat is on, and what each of three of
- * the lines of dat_171e0a reads with the cheat on and off. */
-extern char dat_171e52[11], dat_171e5d[11], dat_171e68[11], dat_171e73[11],
-    dat_171e7e[11], dat_171e89[11];
+ * the lines of menu_weapon_lines reads with the cheat on and off. */
+extern char menu_text_minigun[11], menu_text_uzi[11], menu_text_banana[11], menu_text_cluster[11],
+    menu_text_sheep[11], menu_text_mines[11];
 /* The stocks 20, 18 and 19, in that order, kept while the cheat is off. */
-extern int32_t dat_171e94, dat_171e98, dat_171e9c;
+extern int32_t menu_kept_banana_stock, menu_kept_minigun_stock, menu_kept_sheep_stock;
 /* How much of each code has been typed, and the two codes. */
-extern int32_t dat_171ea0, dat_171ea4;
-extern uint8_t dat_171ea8[6], dat_171eae[6];
-extern char dat_161668[];
+extern int32_t menu_code_on_typed, menu_code_off_typed;
+extern uint8_t menu_code_on[6], menu_code_off[6];
+extern char menu_text_weapon_options[];
 
 /* The lines of the audio options, and of the screen with three switches. */
-extern char *dat_171ec4[7];
-extern char *dat_171f30[3];
+extern char *menu_audio_lines[7];
+extern char *menu_video_lines[3];
 /* On the audio screen: two more volumes (inferred), a sound effect and a
  * track, both numbers that the screen steps through. */
-extern int32_t dat_171ee0, dat_171ee4;
-extern char dat_161678[], dat_16169d[];
+extern int32_t menu_test_effect, menu_test_music;
+extern char menu_text_audio_options[], menu_text_video_options[];
 
 
 /* On the list of custom files, the name of the kind that is listed, and 1 for
  * the first kind or 0 for the second. The lines of the screen for loading and
  * saving. */
-extern char dat_171f3c[11];
-extern int32_t dat_171f47;
-extern char *dat_171f4b[5];
-extern char dat_1616ac[], dat_1616c1[], dat_1616c4[], dat_1616da[],
-    dat_1616e5[], dat_1616f0[], dat_161703[];
+extern char menu_file_kind_text[11];
+extern int32_t menu_file_kind_first;
+extern char *menu_status_lines[5];
+extern char menu_text_display_custom[], menu_text_up[], menu_custom_gfx_glob[], menu_text_landscape_files[],
+    menu_text_speechpack_files[], menu_text_load_save_options[], menu_file_mode_read[];
 
-/* dat_335510 as it was when the settings were last saved. */
-extern int32_t dat_1719e0;
+/* gfx_planar_mode as it was when the settings were last saved. */
+extern int32_t file_saved_double_buffer;
 /* Which of the three things the screen that asks was asked to do. The action
  * that is about to be done: 1 saves and 2 loads, in the low half, once the high
  * half, a countdown, is used up (0x1231b4 clears it). And ticks until the
  * screen closes after an action. */
-extern int32_t dat_171f77, dat_171f7b, dat_171f7f;
-extern char dat_161706[], dat_161713[], dat_161720[];
+extern int32_t menu_asked_action, menu_pending_action, menu_close_wait;
+extern char menu_text_save_status_ask[], menu_text_load_status_ask[], menu_text_default_status_ask[];
 
 /* The eight lines of the ranking. */
-extern char *dat_171f83[8];
+extern char *menu_ranking_lines[8];
 
-/* The ranking: per worm of dat_1709e0, which it is (team in the high half,
+/* The ranking: per worm of menu_teams, which it is (team in the high half,
  * name number in the low) and its score, kills of it in the low half and
  * in the high half kills as a percentage of matches (inferred). */
 typedef struct {
@@ -103,46 +103,46 @@ typedef struct {
     int32_t score;
 } rank_t;
 STATIC_ASSERT(rank_t_size, sizeof(rank_t) == 8);
-extern rank_t dat_3439bc[80];
+extern rank_t menu_worm_ranking[80];
 
-extern char dat_16173e[], dat_16174d[], dat_16175c[];
+extern char menu_text_loading_status[], menu_text_worm_rankings_title[], menu_text_rankings_header[];
 
 /* The first page of the game options: its settings (meanings inferred from
  * their values; worms.h has some), and its eleven lines. */
-extern char *dat_171fa3[11];
-extern char dat_161798[], dat_16177b[];
+extern char *menu_game_lines_1[11];
+extern char menu_text_game_options[], menu_text_clear_league_ask[];
 
 /* The second page's eleven lines (worms.h has its settings). */
-extern char *dat_171fcf[11];
-extern char dat_1617a6[];
+extern char *menu_game_lines_2[11];
+extern char menu_text_game_options_2[];
 
 /* The third page's five lines (worms.h has its settings). */
-extern char *dat_171ffb[5];
-extern char dat_1617bb[], dat_1617d0[], dat_1617e2[], dat_1617ec[];
+extern char *menu_game_lines_3[5];
+extern char menu_text_game_options_3[], menu_password_line_blank[], menu_password_label[], menu_text_play[];
 /* The line with the password, "PASSWORD:" with what is typed from its 10th
  * character, up to 8. */
-extern char dat_34399c[];
+extern char menu_password_line[];
 /* Whether a password is being typed, and how many characters it has. */
-extern int32_t dat_17200f, dat_172013;
-extern char dat_1617f1[];
+extern int32_t menu_password_typing, menu_password_length;
+extern char menu_text_challenge_rankings_title[];
 
 /* The lines of the ten records of the rankings that are shown. */
-extern char *dat_172017[10];
+extern char *menu_record_lines[10];
 
 
 /* Ten lines of the screen of the challenge mode, and the five of the worm
  * options. */
-extern char *dat_17203f[10], *dat_171f5f[5];
-extern char dat_161812[];
+extern char *menu_congrats_lines[10], *menu_options_lines[5];
+extern char menu_text_worm_options_title[];
 
 /* Three lines with a time in them: the round's, the round's again for the
  * challenge mode, and the match's with the number of rounds, which is
- * dat_1720ef. */
-extern char dat_17209a[], dat_1720d8[], dat_1720f3[];
+ * match_rounds_played. */
+extern char menu_round_time_line[], menu_challenge_time_line[], menu_match_time_line[];
 /* The values 0x124fb0 sets aside. */
-extern int32_t dat_17210b, dat_17210f, dat_172113, dat_172117, dat_17211b;
-extern char dat_161820[], dat_16182c[], dat_16183d[], dat_16185e[],
-    dat_16186c[], dat_16187c[], dat_161888[], dat_161899[];
+extern int32_t panel_saved_y, panel_saved_speed, panel_saved_open, panel_saved_visible, panel_saved_flip;
+extern char menu_text_round_drawn[], menu_text_after_time_out[], menu_text_sudden_death[], menu_text_quit_options[],
+    menu_text_draw_round[], menu_text_resume_game[], menu_text_resume_challenge[], menu_text_exit_to_main[];
 
 /* The line each of the three results puts the winners' names into, as an
  * automatic array starts: Watcom keeps such initial values at the start of the
@@ -155,144 +155,144 @@ typedef struct {
 } line28_t;
 STATIC_ASSERT(line24_t_size, sizeof(line24_t) == 24);
 STATIC_ASSERT(line28_t_size, sizeof(line28_t) == 28);
-extern const line24_t dat_1203b1, dat_1203c9;
-extern const line28_t dat_1203e1;
+extern const line24_t menu_round_winner_template, menu_match_winner_template;
+extern const line28_t menu_challenge_winner_template;
 
 /* Lines with a number in them: the round's, with and without "(AFTER TIME
  * OUT)", the challenge's, the same two, and the score. */
-extern char dat_172077[], dat_172091[], dat_1720ad[], dat_1720cb[],
-    dat_17212f[];
+extern char menu_round_timeout_line[], menu_round_line[], menu_challenge_timeout_line[], menu_challenge_line[],
+    menu_score_line[];
 /* A line that takes the next password from its 19th character. */
-extern char *dat_17212b;
-extern char dat_1618ab[], dat_1618be[], dat_1618cf[], dat_1618eb[];
+extern char *menu_next_password_line;
+extern char menu_text_continue_challenge[], menu_text_display_rankings[], menu_text_result_after_time_out[], menu_text_match_result[];
 
 /* The text that takes an award's number, as an automatic array starts. */
 typedef struct {
     char text[7];
 } text7_t;
 STATIC_ASSERT(text7_t_size, sizeof(text7_t) == 7);
-extern const text7_t dat_1203fd;
+extern const text7_t menu_kills_template;
 
 /* On the screen of the statistics: ticks until it closes after saving, ticks of
  * the countdown that saves, and a flag that takes "EXIT" out of use
  * (inferred; nothing found sets it). */
-extern int32_t dat_172150, dat_172154, dat_17214c;
+extern int32_t menu_stats_close_wait, menu_stats_save_wait, menu_stats_exit_off;
 /* The credits' lines and the lines naming the artists of the custom levels:
  * each character of the credits' is moved up by the line's number plus 1. */
-extern char *dat_172158[11];
-extern char *dat_172184[11];
-extern char dat_161909[], dat_16191c[], dat_161927[], dat_161935[],
-    dat_161943[], dat_16194f[], dat_161953[], dat_161961[];
+extern char *menu_staff_lines[11];
+extern char *menu_artist_lines[11];
+extern char menu_text_worm_of_match[], menu_text_best_shot[], menu_text_most_violent[], menu_text_most_useless[],
+    menu_text_save_status[], menu_exit_line_fmt[], menu_text_game_credits[], menu_text_custom_artists[];
 
 /* The line being typed into: where its name starts and how long the name may
- * be. dat_171d2d: where the cursor is. */
-extern char *dat_359098;
-extern int32_t dat_359094;
-extern int32_t dat_171d2d;
+ * be. menu_cursor: where the cursor is. */
+extern char *menu_name_text;
+extern int32_t menu_name_max_length;
+extern int32_t menu_cursor;
 /* Ticks for which no key is taken (inferred). */
-extern int32_t dat_1721b0;
+extern int32_t menu_key_wait;
 
 /* The pictures of the flags: 13x14 pixels each, side by side every 16 pixels
  * of 320-wide lines. */
-extern uint8_t dat_200c30[];
+extern uint8_t menu_flag_pictures[];
 
 
 
 /* Per side: how many worms it had after the last turn. */
-extern int32_t dat_34368c[4];
-/* 4 less dat_172123, or 0 once the match is decided (0x127483). */
-extern int32_t dat_172127;
+extern int32_t match_worms_alive[4];
+/* 4 less match_leader_count, or 0 once the match is decided (0x127483). */
+extern int32_t match_sides_behind;
 /* Seconds of 50 ticks without a press before a demonstration starts
  * (inferred), the tick that wait began at, and a flag that holds it off. */
-extern int32_t dat_171cb8, dat_1721d8, dat_171ccc;
-/* What 0x127a8d keeps of dat_33706a.controls_locked and unlock_wait while
- * dat_16dcc3 is set. */
-extern int32_t dat_1721d0, dat_1721d4;
-/* Cleared with dat_171d15. */
-extern int32_t dat_171d19;
+extern int32_t menu_demo_delay, menu_idle_since, menu_input_seen;
+/* What 0x127a8d keeps of game_state.controls_locked and unlock_wait while
+ * menu_overlay_open is set. */
+extern int32_t menu_saved_controls_locked, menu_saved_unlock_wait;
+/* Cleared with menu_highlighted. */
+extern int32_t menu_cleared_word;
 
 /* The initial values of 0x127338's counts. */
 typedef struct {
     int32_t n[4];
 } counts4_t;
 STATIC_ASSERT(counts4_t_size, sizeof(counts4_t) == 16);
-extern const counts4_t dat_120404;
+extern const counts4_t match_zero_counts;
 /* The two characters the time left is drawn from, and a terminator: the
  * initial value of 0x1276dd's. */
 typedef struct {
     char text[3];
 } text3_t;
 STATIC_ASSERT(text3_t_size, sizeof(text3_t) == 3);
-extern const text3_t dat_120414;
+extern const text3_t view_clock_text_init;
 
-void sub_120417(void);
-void sub_120426(void);
-void sub_1204e4(int target);
-void sub_12074d(void);
-void sub_1207aa(void);
-void sub_121069(void);
-void sub_121194(void);
-int sub_121904(const char *a, const char *b, int n);
-void sub_12204e(int n);
-void sub_1220a0(void);
-void sub_1222e1(int on);
-void sub_122519(int line);
-void sub_12261c(void);
-void sub_122a31(int line);
-void sub_122aa6(void);
-void sub_122c34(void);
-void sub_122ebd(void);
-int sub_122fdf(void);
-void sub_12307c(void);
-void sub_123146(void);
-void sub_12334b(void);
-void sub_12356b(void);
-void sub_123755(int line);
-void sub_1238e2(void);
-void sub_123c02(char **lines, int on, int line);
-void sub_123c31(char **lines, int value, int line);
-void sub_123c75(char **lines, int level, int line);
-void sub_123d01(int line);
-void sub_123d95(void);
-void sub_124011(int line);
-void sub_124127(void);
-void sub_124300(void);
-void sub_124426(void);
-int sub_124456(void);
-void sub_124499(void);
-void sub_12460d(void);
-void sub_1246b4(void);
-void sub_1247b3(void);
-void sub_1248fe(void);
-void sub_124d7a(void);
-int sub_1252b5(int mask, int y);
-void sub_125370(int mask);
-void sub_1256e5(int mask);
-void sub_125821(void);
-void sub_125c57(void);
-void sub_125e33(int n);
-void sub_125edd(void);
-void sub_126189(void);
-void sub_1261f9(void);
-void sub_1263bd(void);
-void sub_126423(void);
-void sub_126783(void);
-void sub_126905(void);
-void sub_126cee(void);
-void sub_126f6c(int worm);
-int sub_1275e1(int team);
-void sub_127616(int winners);
-int sub_12789e(void);
+void gfx_wait_in_retrace(void);
+void gfx_wait_out_of_retrace(void);
+void pal_fade_start(int target);
+void pal_fade_out_steps(void);
+void pal_fade_in_steps(void);
+void menu_league_fill_lines(void);
+void menu_league_sort(void);
+int menu_names_equal(const char *a, const char *b, int n);
+void menu_weapon_line_stock(int n);
+void menu_draw_weapon_options(void);
+void menu_set_cheat(int on);
+void menu_audio_line_value(int line);
+void menu_draw_audio_options(void);
+void menu_video_line_value(int line);
+void menu_draw_video_options(void);
+void menu_draw_custom_files(void);
+void menu_draw_load_save(void);
+int file_save_status(void);
+void file_default_status(void);
+void menu_draw_status_confirm(void);
+void menu_rank_worms(void);
+void menu_draw_worm_rankings(void);
+void menu_game_option_value(int line);
+void menu_draw_game_options(void);
+void menu_option_write_on_off(char **lines, int on, int line);
+void menu_option_write_digit(char **lines, int value, int line);
+void menu_option_write_level(char **lines, int level, int line);
+void menu_game_options2_format_line(int line);
+void menu_game_options2_draw(void);
+void menu_game_options3_format_line(int line);
+void menu_game_options3_draw(void);
+void menu_challenge_mission_draw(void);
+void menu_password_begin(void);
+int menu_password_find_mission(void);
+void menu_password_type_key(void);
+void menu_challenge_rankings_format(void);
+void menu_challenge_rankings_draw(void);
+void menu_challenge_complete_draw(void);
+void menu_worm_options_draw(void);
+void menu_round_drawn_draw(void);
+int menu_draw_winning_teams(int mask, int y);
+void menu_round_result_draw(int mask);
+void menu_match_result_draw(int mask);
+void menu_match_awards_draw(void);
+void menu_match_stats_draw(void);
+void menu_credits_decipher_line(int n);
+void menu_credits_draw(void);
+void menu_team_edit_end_typing(void);
+void menu_team_edit_next_line(void);
+void menu_team_edit_draw_flag(void);
+void menu_team_edit_tick(void);
+void menu_main_tick(void);
+void menu_exit_dos_tick(void);
+void match_set_worm_energy(void);
+void match_stats_count_turn(int worm);
+int match_count_gone_worms(int team);
+void match_record_league(int winners);
+int match_check_round_over(void);
 
 /* 0x120417: waits for a vertical retrace to be under way. */
-void sub_120417(void)
+void gfx_wait_in_retrace(void)
 {
     while ((inp(0x3da) & 8) == 0)
         ;
 }
 
 /* 0x120426: waits for the display to be out of a vertical retrace. */
-void sub_120426(void)
+void gfx_wait_out_of_retrace(void)
 {
     while ((inp(0x3da) & 8) != 0)
         ;
@@ -300,14 +300,14 @@ void sub_120426(void)
 
 /* 0x120435: waits for the next vertical retrace to begin: it ends in a jump
  * back to 0x120417. */
-void sub_120435(void)
+void gfx_wait_retrace(void)
 {
-    sub_120426();
-    sub_120417();
+    gfx_wait_out_of_retrace();
+    gfx_wait_in_retrace();
 }
 
 /* 0x12043c: sets one colour of the VGA's palette. No caller was found. */
-void sub_12043c(uint8_t index, uint8_t red, uint8_t green, uint8_t blue)
+void pal_set_colour(uint8_t index, uint8_t red, uint8_t green, uint8_t blue)
 {
     outp(0x3c8, index);
     outp(0x3c9, red);
@@ -318,11 +318,11 @@ void sub_12043c(uint8_t index, uint8_t red, uint8_t green, uint8_t blue)
 /* 0x120453: at the next retrace, loads the VGA's palette from 256 entries of
  * 4 bytes, the fourth unused and the others scaled down to 6 bits, or makes it
  * black for a null pointer. */
-void sub_120453(const uint8_t *palette)
+void pal_load_vga(const uint8_t *palette)
 {
     int i;
 
-    sub_120435();
+    gfx_wait_retrace();
     outp(0x3c8, 0);
     if (palette == 0) {
         for (i = 0; i < 768;) {
@@ -338,7 +338,7 @@ void sub_120453(const uint8_t *palette)
 }
 
 /* 0x1204a0: sets the VGA's overscan colour to 0 through the BIOS. */
-void sub_1204a0(void)
+void pal_overscan_black(void)
 {
     union REGS regs;
 
@@ -347,120 +347,120 @@ void sub_1204a0(void)
     int386(0x10, &regs, &regs);
 }
 
-/* 0x1204c9: whether the fade to black has reached level 0: dat_171cd4 is 0 and
- * dat_171ce4 is not (what they stand for is inferred, docs/structures.md). */
-int sub_1204c9(void)
+/* 0x1204c9: whether the fade to black has reached level 0: pal_fade_level is 0 and
+ * pal_fade_out_started is not (what they stand for is inferred, docs/structures.md). */
+int pal_is_faded_out(void)
 {
-    if (dat_171cd4 == 0 && dat_171ce4 != 0)
+    if (pal_fade_level == 0 && pal_fade_out_started != 0)
         return 1;
     return 0;
 }
 
-/* 0x1204e4: starts a fade towards `target`: the level, dat_171cd4, goes there
+/* 0x1204e4: starts a fade towards `target`: the level, pal_fade_level, goes there
  * from where it is. */
-void sub_1204e4(int target)
+void pal_fade_start(int target)
 {
     int time;
 
-    time = dat_33706a.tick_count;
-    dat_171cd8 = target;
-    dat_171ce0 = time;
+    time = game_state.tick_count;
+    pal_fade_goal = target;
+    pal_fade_last_tick = time;
 }
 
 /* 0x1204f8 */
-void sub_1204f8(void)
+void pal_fade_to_dim(void)
 {
-    dat_171ce0 = dat_33706a.tick_count;
-    dat_171cd8 = 80;
+    pal_fade_last_tick = game_state.tick_count;
+    pal_fade_goal = 80;
 }
 
 /* 0x120510 */
-void sub_120510(void)
+void pal_fade_out(void)
 {
-    dat_171ce0 = dat_33706a.tick_count;
-    dat_171cd8 = 0;
+    pal_fade_last_tick = game_state.tick_count;
+    pal_fade_goal = 0;
 }
 
-/* 0x12051a: makes the palette as shown, dat_3575bc, the one to fade, and
+/* 0x12051a: makes the palette as shown, pal_shown, the one to fade, and
  * starts all of it fading to black from the full level. */
-void sub_12051a(void)
+void pal_fade_out_all(void)
 {
     int i;
 
     for (i = 0; i < 0x400; i++)
-        dat_3350b0[i] = dat_3575bc[i];
-    dat_171cd4 = 255;
-    dat_171ce0 = dat_33706a.tick_count;
-    dat_171cdc = 256;
-    dat_171cd8 = 0;
-    dat_171ce4 = 1;
+        pal_base[i] = pal_shown[i];
+    pal_fade_level = 255;
+    pal_fade_last_tick = game_state.tick_count;
+    pal_fade_colours = 256;
+    pal_fade_goal = 0;
+    pal_fade_out_started = 1;
 }
 
 /* 0x12056c */
-void sub_12056c(void)
+void pal_fade_in(void)
 {
-    dat_171ce0 = dat_33706a.tick_count;
-    dat_171cd8 = 255;
+    pal_fade_last_tick = game_state.tick_count;
+    pal_fade_goal = 255;
 }
 
-/* 0x120579: starts a fade from the palette at dat_3350b0 to `palette`. */
-void sub_120579(uint8_t *palette)
+/* 0x120579: starts a fade from the palette at pal_base to `palette`. */
+void pal_fade_to_palette(uint8_t *palette)
 {
-    dat_171cd0 = palette;
-    dat_171cd4 = 0;
-    sub_1204e4(255);
+    pal_fade_palette = palette;
+    pal_fade_level = 0;
+    pal_fade_start(255);
 }
 
 /* 0x120593: loads the palette into the VGA if a fade step has changed it. */
-void sub_120593(void)
+void pal_upload_if_changed(void)
 {
-    if (dat_171ce8 != 0) {
-        dat_171ce8 = 0;
-        sub_120453(dat_3575bc);
+    if (pal_fade_dirty != 0) {
+        pal_fade_dirty = 0;
+        pal_load_vga(pal_shown);
     }
 }
 
 /* 0x1205b1: one step of a fade, by the time since the last one: moves the
- * level towards its target and computes dat_3575bc from the first dat_171cdc
- * colours of dat_3350b0, either scaled by the level out of 255 or moved that
- * far towards the palette at dat_171cd0. At the target, a fade to a palette
- * makes what is shown the one at dat_3350b0. */
-void sub_1205b1(void)
+ * level towards its target and computes pal_shown from the first pal_fade_colours
+ * colours of pal_base, either scaled by the level out of 255 or moved that
+ * far towards the palette at pal_fade_palette. At the target, a fade to a palette
+ * makes what is shown the one at pal_base. */
+void pal_fade_step(void)
 {
     int step, i;
 
-    dat_171cec = 0;
-    step = (int)(dat_33706a.tick_count - dat_171ce0) * 288 / 50;
-    if (step != 0 && dat_171cd4 != dat_171cd8) {
-        dat_171ce0 = dat_33706a.tick_count;
-        if (dat_171cd4 != dat_171cd8) {
-            if (dat_171cd4 > dat_171cd8) {
-                dat_171cd4 -= step;
-                if (dat_171cd4 < dat_171cd8)
-                    dat_171cd4 = dat_171cd8;
+    pal_fade_stepped = 0;
+    step = (int)(game_state.tick_count - pal_fade_last_tick) * 288 / 50;
+    if (step != 0 && pal_fade_level != pal_fade_goal) {
+        pal_fade_last_tick = game_state.tick_count;
+        if (pal_fade_level != pal_fade_goal) {
+            if (pal_fade_level > pal_fade_goal) {
+                pal_fade_level -= step;
+                if (pal_fade_level < pal_fade_goal)
+                    pal_fade_level = pal_fade_goal;
             } else {
-                dat_171cd4 += step;
-                if (dat_171cd4 > dat_171cd8)
-                    dat_171cd4 = dat_171cd8;
+                pal_fade_level += step;
+                if (pal_fade_level > pal_fade_goal)
+                    pal_fade_level = pal_fade_goal;
             }
-            if (dat_171cd0 == 0) {
-                for (i = 0; i < dat_171cdc * 4; i++)
-                    dat_3575bc[i] = dat_3350b0[i] * dat_171cd4 / 255;
+            if (pal_fade_palette == 0) {
+                for (i = 0; i < pal_fade_colours * 4; i++)
+                    pal_shown[i] = pal_base[i] * pal_fade_level / 255;
             } else {
-                for (i = 0; i < dat_171cdc * 4; i++)
-                    dat_3575bc[i] = (dat_171cd0[i] - dat_3350b0[i])
-                                    * dat_171cd4 / 255 + dat_3350b0[i];
+                for (i = 0; i < pal_fade_colours * 4; i++)
+                    pal_shown[i] = (pal_fade_palette[i] - pal_base[i])
+                                    * pal_fade_level / 255 + pal_base[i];
             }
-            dat_171cec = 1;
-            dat_171ce8 = 1;
+            pal_fade_stepped = 1;
+            pal_fade_dirty = 1;
         }
-        if (dat_171cd4 == dat_171cd8) {
-            if (dat_171cd0 != 0) {
+        if (pal_fade_level == pal_fade_goal) {
+            if (pal_fade_palette != 0) {
                 for (i = 0; i < 0x400; i++)
-                    dat_3350b0[i] = dat_3575bc[i];
+                    pal_base[i] = pal_shown[i];
             }
-            dat_171cdc = 0xb0;
-            dat_171cd0 = 0;
+            pal_fade_colours = 0xb0;
+            pal_fade_palette = 0;
         }
     }
 }
@@ -468,50 +468,50 @@ void sub_1205b1(void)
 /* 0x120718: fades towards `target` and returns when the level is there, taking
  * one off the time of the last step each round, so that the fade moves however
  * fast the loop is. */
-void sub_120718(int target)
+void pal_fade_wait(int target)
 {
     int time;
 
-    time = dat_33706a.tick_count;
-    dat_171cd8 = target;
-    dat_171ce0 = time;
-    while (dat_171cd4 != dat_171cd8) {
-        sub_1205b1();
-        sub_120593();
-        dat_171ce0--;
+    time = game_state.tick_count;
+    pal_fade_goal = target;
+    pal_fade_last_tick = time;
+    while (pal_fade_level != pal_fade_goal) {
+        pal_fade_step();
+        pal_upload_if_changed();
+        pal_fade_last_tick--;
     }
 }
 
 /* 0x12074d: fades the palette as shown to black in 32 steps. */
-void sub_12074d(void)
+void pal_fade_out_steps(void)
 {
     int i, level;
 
     for (i = 0; i < 0x400; i++)
-        dat_343f7c[i] = dat_3575bc[i];
+        pal_fade_source[i] = pal_shown[i];
     for (level = 0; level < 32; level++) {
         for (i = 0; i < 0x400; i++)
-            dat_3575bc[i] = dat_343f7c[i] * (31 - level) / 31;
-        sub_120453(dat_3575bc);
+            pal_shown[i] = pal_fade_source[i] * (31 - level) / 31;
+        pal_load_vga(pal_shown);
     }
 }
 
 /* 0x1207aa: fades from black to the palette 0x12074d kept, in 32 steps. */
-void sub_1207aa(void)
+void pal_fade_in_steps(void)
 {
     int i, level;
 
     for (level = 0; level < 32; level++) {
         for (i = 0; i < 0x400; i++)
-            dat_3575bc[i] = dat_343f7c[i] * level / 31;
-        sub_120453(dat_3575bc);
+            pal_shown[i] = pal_fade_source[i] * level / 31;
+        pal_load_vga(pal_shown);
     }
 }
 
 /* 0x1207ed: the font's glyph for a character: 0 for a space, the capitals from
  * 1, the digits 1 to 9 from 0x22 and 0 after them, then the characters of the
  * table at 0x171d00, and 0x3f for any other. */
-int sub_1207ed(char c)
+int gfx_font_glyph(char c)
 {
     int i;
 
@@ -523,30 +523,30 @@ int sub_1207ed(char c)
         return 0x2b;
     if (c >= '1' && c <= '9')
         return c - 0xf;
-    for (i = 0; i < sizeof(dat_171d00) && c != dat_171d00[i]; i++)
+    for (i = 0; i < sizeof(menu_font_chars) && c != menu_font_chars[i]; i++)
         ;
     return i + 0x2e;
 }
 
 /* 0x120842: draws a string into a 320-wide buffer, 10 pixels a character, from
- * the font's sheet dat_171d11. A '_' is a '-' drawn 4 lines lower. */
-void sub_120842(uint8_t *dst, char *text)
+ * the font's sheet menu_font_sheet. A '_' is a '-' drawn 4 lines lower. */
+void gfx_draw_text(uint8_t *dst, char *text)
 {
     int sheet;
     int glyph, drop;
 
-    sheet = dat_171d11;
+    sheet = menu_font_sheet;
     for (; *text != 0; text++) {
         if (*text != ' ') {
             if (*text == '_') {
-                glyph = sub_1207ed('-');
+                glyph = gfx_font_glyph('-');
                 drop = 4 * 320;
             } else {
-                glyph = sub_1207ed(*text);
+                glyph = gfx_font_glyph(*text);
                 drop = 0;
             }
             if (glyph < 64)
-                sub_14a1db(dat_34437c + glyph / 32 * (10 * 320)
+                gfx_blit_glyph10(menu_font + glyph / 32 * (10 * 320)
                                + glyph % 32 * 10 + sheet * (20 * 320),
                            dst + drop, 10, 0);
         }
@@ -555,69 +555,69 @@ void sub_120842(uint8_t *dst, char *text)
 }
 
 /* 0x1208f1: draws a string centred in the view, at line y. */
-void sub_1208f1(int y, char *text)
+void screen_draw_text_centred(int y, char *text)
 {
-    sub_120842(dat_34a3bc + y * 320 + 160 - strlen(text) * 10 / 2, text);
+    gfx_draw_text(menu_text_view + y * 320 + 160 - strlen(text) * 10 / 2, text);
 }
 
 /* 0x12092c: draws a string centred on (x, y) of the view. */
-void sub_12092c(int x, int y, char *text)
+void screen_draw_text_at(int x, int y, char *text)
 {
-    sub_120842(dat_34a3bc + y * 320 + x - strlen(text) * 10 / 2, text);
+    gfx_draw_text(menu_text_view + y * 320 + x - strlen(text) * 10 / 2, text);
 }
 
 /* 0x120969: makes entry n of the table at 0x343cfc the string, centred at
  * column x with its top at line y. A negative x or y keeps the centre or the
  * line that the entry had. */
-void sub_120969(int n, int x, int y, char *text)
+void screen_set_label(int n, int x, int y, char *text)
 {
     if (n < 32) {
         if (x < 0)
-            x = dat_343cfc[n].x + strlen(dat_343cfc[n].text) * 10 / 2;
+            x = menu_labels[n].x + strlen(menu_labels[n].text) * 10 / 2;
         if (y < 0)
-            y = dat_343cfc[n].y;
-        dat_343cfc[n].x = x - strlen(text) * 10 / 2;
-        dat_343cfc[n].y = y;
-        dat_343cfc[n].width = strlen(text) * 10;
-        dat_343cfc[n].height = 10;
-        dat_343cfc[n].text = text;
+            y = menu_labels[n].y;
+        menu_labels[n].x = x - strlen(text) * 10 / 2;
+        menu_labels[n].y = y;
+        menu_labels[n].width = strlen(text) * 10;
+        menu_labels[n].height = 10;
+        menu_labels[n].text = text;
     }
 }
 
 /* 0x120a30: adds a line, centred in the view at line y: draws it and puts it
  * in the next entry of the table. Entry 31 is reused once the table is full. */
-void sub_120a30(int y, char *text)
+void screen_add_label_centred(int y, char *text)
 {
-    sub_120842(dat_34a3bc + y * 320 + 160 - strlen(text) * 10 / 2, text);
-    dat_3590ac &= 31;
-    if (dat_3590ac < 31)
-        dat_3590ac++;
-    sub_120969(dat_3590ac, 160, y, text);
+    gfx_draw_text(menu_text_view + y * 320 + 160 - strlen(text) * 10 / 2, text);
+    menu_last_label &= 31;
+    if (menu_last_label < 31)
+        menu_last_label++;
+    screen_set_label(menu_last_label, 160, y, text);
 }
 
 /* 0x120aa3: the same, centred at column x. */
-void sub_120aa3(int x, int y, char *text)
+void screen_add_label_at(int x, int y, char *text)
 {
-    sub_120842(dat_34a3bc + y * 320 + x - strlen(text) * 10 / 2, text);
-    dat_3590ac &= 31;
-    if (dat_3590ac < 31)
-        dat_3590ac++;
-    sub_120969(dat_3590ac, x, y, text);
+    gfx_draw_text(menu_text_view + y * 320 + x - strlen(text) * 10 / 2, text);
+    menu_last_label &= 31;
+    if (menu_last_label < 31)
+        menu_last_label++;
+    screen_set_label(menu_last_label, x, y, text);
 }
 
-/* 0x120b1c: the entry whose rectangle has (x, y) inside it, or 0. dat_3354c8
+/* 0x120b1c: the entry whose rectangle has (x, y) inside it, or 0. menu_pointer_on_label
  * says whether there is one. */
-int sub_120b1c(int x, int y)
+int screen_label_at_point(int x, int y)
 {
     int i;
 
-    dat_3354c8 = 0;
-    for (i = 1; i <= dat_3590ac; i++) {
-        if (x > dat_343cfc[i].x
-            && x < dat_343cfc[i].x + dat_343cfc[i].width
-            && y > dat_343cfc[i].y
-            && y < dat_343cfc[i].y + dat_343cfc[i].height) {
-            dat_3354c8 = 1;
+    menu_pointer_on_label = 0;
+    for (i = 1; i <= menu_last_label; i++) {
+        if (x > menu_labels[i].x
+            && x < menu_labels[i].x + menu_labels[i].width
+            && y > menu_labels[i].y
+            && y < menu_labels[i].y + menu_labels[i].height) {
+            menu_pointer_on_label = 1;
             return i;
         }
     }
@@ -625,28 +625,28 @@ int sub_120b1c(int x, int y)
 }
 
 /* 0x120b92: draws entry n where it is. */
-void sub_120b92(int n)
+void screen_draw_label(int n)
 {
     if (n != 0)
-        sub_120842(dat_34a3bc + dat_343cfc[n].y * 320 + dat_343cfc[n].x,
-                   dat_343cfc[n].text);
+        gfx_draw_text(menu_text_view + menu_labels[n].y * 320 + menu_labels[n].x,
+                   menu_labels[n].text);
 }
 
 /* 0x120bd1: erases entry n: copies its rectangle, widened to whole 4-byte
  * words, from the picture at 0x1dcf50. */
-void sub_120bd1(int n)
+void screen_erase_label(int n)
 {
     uint8_t *src, *dst;
     int x, row, skew, width;
 
     if (n != 0) {
-        src = dat_1dcf50 + dat_343cfc[n].y * 320 + dat_343cfc[n].x;
-        dst = dat_34a3bc + dat_343cfc[n].y * 320 + dat_343cfc[n].x;
+        src = menu_background + menu_labels[n].y * 320 + menu_labels[n].x;
+        dst = menu_text_view + menu_labels[n].y * 320 + menu_labels[n].x;
         skew = (uintptr_t)dst & 3;
         dst -= skew;
         src -= skew;
-        width = skew + dat_343cfc[n].width;
-        for (row = 0; row < dat_343cfc[n].height; row++) {
+        width = skew + menu_labels[n].width;
+        for (row = 0; row < menu_labels[n].height; row++) {
             for (x = 0; x < width; x += 4)
                 *(uint32_t *)(dst + x) = *(uint32_t *)(src + x);
             src += 320;
@@ -657,164 +657,164 @@ void sub_120bd1(int n)
 
 /* 0x120c75: raises or lowers entry n's count and redraws it, from the second
  * sheet while the count is not 0. */
-void sub_120c75(int n, int add)
+void screen_label_highlight(int n, int add)
 {
     if (n != 0) {
         if (add != 0)
-            dat_343c7c[n]++;
+            menu_label_highlights[n]++;
         else
-            dat_343c7c[n]--;
-        if (dat_343c7c[n] != 0) {
-            dat_171d11 = 1;
-            sub_120b92(n);
-            dat_171d11 = 0;
+            menu_label_highlights[n]--;
+        if (menu_label_highlights[n] != 0) {
+            menu_font_sheet = 1;
+            screen_draw_label(n);
+            menu_font_sheet = 0;
         } else {
-            sub_120b92(n);
+            screen_draw_label(n);
         }
     }
 }
 
 /* 0x120cc6: clears the counts. */
-void sub_120cc6(void)
+void screen_clear_highlights(void)
 {
     int i;
 
     for (i = 0; i < 32;)
-        dat_343c7c[i++] = 0;
+        menu_label_highlights[i++] = 0;
 }
 
 /* 0x120cdd: moves the highlight from the entry at 0x171d15 to entry n. */
-void sub_120cdd(int n)
+void screen_move_highlight(int n)
 {
-    if (n != dat_171d15) {
-        sub_120c75(dat_171d15, 0);
-        sub_120c75(n, 1);
-        dat_171d15 = n;
+    if (n != menu_highlighted) {
+        screen_label_highlight(menu_highlighted, 0);
+        screen_label_highlight(n, 1);
+        menu_highlighted = n;
     }
 }
 
 /* 0x120d09: erases entry n and draws it again, from the sheet its count
  * selects. */
-void sub_120d09(int n)
+void screen_redraw_label(int n)
 {
     if (n != 0) {
-        if (dat_343c7c[n] != 0) {
-            dat_171d11 = 1;
-            sub_120bd1(n);
-            sub_120b92(n);
-            dat_171d11 = 0;
+        if (menu_label_highlights[n] != 0) {
+            menu_font_sheet = 1;
+            screen_erase_label(n);
+            screen_draw_label(n);
+            menu_font_sheet = 0;
         } else {
-            sub_120bd1(n);
-            sub_120b92(n);
+            screen_erase_label(n);
+            screen_draw_label(n);
         }
     }
 }
 
 /* 0x120d4b: whether two or more of the 16 records have a first field that is
  * not 0. */
-int sub_120d4b(void)
+int menu_enough_teams(void)
 {
     int i, count;
 
     count = 0;
     for (i = 0; i < 16; i++) {
-        if (dat_1709e0[i].named[0] != 0)
+        if (menu_teams[i].named[0] != 0)
             count++;
     }
     return count >= 2;
 }
 
 /* 0x120d73: draws a screen and starts music track 16. */
-void sub_120d73(void)
+void menu_open_main(void)
 {
-    if (dat_16f6fc != 0) {
-        sub_13fd91();
-        dat_16f6fc = 0;
-        dat_1745f2 = 0;
+    if (challenge_mode != 0) {
+        challenge_restore_settings();
+        challenge_mode = 0;
+        challenge_settings_kept = 0;
     }
-    dat_171cbc = 0;
-    dat_16f390 = 0;
-    dat_33706a.zoom_change = 1;
-    dat_16dd3f = 0;
-    dat_33706a.typing_code = 0;
-    dat_342cd8[0x39] = 0;
-    dat_342bd8[0x39] = 0;
-    sub_112904();
-    dat_33706a.wind_change_pending = 1;
-    dat_33706a.round_running = 0;
-    dat_17278c = 0;
-    sub_127cb1();
-    dat_3590ac = 0;
-    sub_12092c(160, 0, dat_161514);
-    sub_12092c(160, 12, dat_161526);
-    if (sub_120d4b()) {
-        dat_171cc4 = 160;
-        dat_171cc8 = 54;
-        sub_120a30(48, dat_16153b);
+    menu_sample_set_browsed = 0;
+    game_paused = 0;
+    game_state.zoom_change = 1;
+    menu_pointer_frozen = 0;
+    game_state.typing_code = 0;
+    input_keys_held[0x39] = 0;
+    input_keys[0x39] = 0;
+    view_reset_power_wind_bars();
+    game_state.wind_change_pending = 1;
+    game_state.round_running = 0;
+    demo_running = 0;
+    menu_draw_background();
+    menu_last_label = 0;
+    screen_draw_text_at(160, 0, menu_text_copyright);
+    screen_draw_text_at(160, 12, menu_text_team17);
+    if (menu_enough_teams()) {
+        menu_pointer_x = 160;
+        menu_pointer_y = 54;
+        screen_add_label_centred(48, menu_text_play_game);
     } else {
-        dat_171cc4 = 160;
-        dat_171cc8 = 66;
-        sub_120a30(48, dat_160b55);
+        menu_pointer_x = 160;
+        menu_pointer_y = 66;
+        screen_add_label_centred(48, menu_text_blank);
     }
-    sub_120a30(60, dat_161545);
-    sub_120a30(150, dat_161550);
-    sub_120a30(72, dat_16155c);
-    if (dat_1727f8 != 0)
-        sub_120a30(96, dat_161569);
+    screen_add_label_centred(60, menu_text_team_entry);
+    screen_add_label_centred(150, menu_text_exit_to_dos);
+    screen_add_label_centred(72, menu_text_worm_options);
+    if (net_game != 0)
+        screen_add_label_centred(96, menu_text_credits);
     else
-        sub_120a30(120, dat_161569);
-    sub_120a30(84, dat_161571);
-    if (dat_1727f8 == 0) {
-        sub_120a30(96, dat_16157f);
-        sub_120a30(108, dat_16158e);
+        screen_add_label_centred(120, menu_text_credits);
+    screen_add_label_centred(84, menu_text_worm_rankings);
+    if (net_game == 0) {
+        screen_add_label_centred(96, menu_text_challenge_mode);
+        screen_add_label_centred(108, menu_text_challenge_rankings);
     }
-    sub_12092c(160, 24, dat_1615a1);
-    dat_171d1d = 1;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
-    sub_13d102();
-    sub_110096(16, 255);
-    sub_13d13e();
+    screen_draw_text_at(160, 24, menu_text_main_spaces);
+    menu_screen = 1;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
+    input_tick_save();
+    cd_change_track(16, 255);
+    input_tick_restore();
 }
 
 /* 0x120f49: draws a screen with two choices. It ends in 0x122366's code at
  * 0x1223b8. */
-void sub_120f49(void)
+void menu_open_exit_to_dos(void)
 {
-    sub_127cb1();
-    dat_3590ac = 0;
-    sub_1208f1(78, dat_1615ae);
-    sub_120aa3(144, 90, dat_1615bb);
-    sub_120aa3(176, 90, dat_1615bf);
-    dat_171cc4 = 176;
-    dat_171cc8 = 96;
-    dat_171d1d = 2;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_draw_background();
+    menu_last_label = 0;
+    screen_draw_text_centred(78, menu_text_exit_to_dos_ask);
+    screen_add_label_at(144, 90, menu_text_yes);
+    screen_add_label_at(176, 90, menu_text_no);
+    menu_pointer_x = 176;
+    menu_pointer_y = 96;
+    menu_screen = 2;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x120fde: clears the teams' counts. */
-void sub_120fde(void)
+void menu_clear_league_stats(void)
 {
     int i;
 
     for (i = 0; i < 16; i++) {
-        dat_1717c8[i].played = 0;
-        dat_1717c8[i].won = 0;
-        dat_1717c8[i].lost = 0;
-        dat_1717c8[i].worms_killed = 0;
-        dat_1717c8[i].worms_lost = 0;
-        dat_1717c8[i].points = 0;
+        menu_league_records[i].played = 0;
+        menu_league_records[i].won = 0;
+        menu_league_records[i].lost = 0;
+        menu_league_records[i].worms_killed = 0;
+        menu_league_records[i].worms_lost = 0;
+        menu_league_records[i].points = 0;
     }
 }
 
 /* 0x121013: writes the magnitude of `value` in decimal into the `width`
  * characters at dst, right aligned and filled with spaces. */
-void sub_121013(char *dst, int value, int width)
+void menu_format_number(char *dst, int value, int width)
 {
     int digit;
 
@@ -835,29 +835,29 @@ void sub_121013(char *dst, int value, int width)
 /* 0x121069: fills in the table's 16 lines: the name's first 8 characters, four
  * of the counts, and the difference of the last two, with its sign just before
  * the first digit. It has the epilogue at 0x12118d that others jump to. */
-void sub_121069(void)
+void menu_league_fill_lines(void)
 {
     int i, j, difference, sign;
 
     i = 0;
     while (i < 16) {
         for (j = 0; j < 8; j++)
-            dat_171d7c[i][j] = dat_1709e0[i].name[0][j];
-        sub_121013(dat_171d7c[i] + 9, dat_1717c8[i].played, 4);
-        sub_121013(dat_171d7c[i] + 13, dat_1717c8[i].won, 4);
-        sub_121013(dat_171d7c[i] + 17, dat_1717c8[i].worms_killed, 4);
-        sub_121013(dat_171d7c[i] + 21, dat_1717c8[i].worms_lost, 4);
-        difference = dat_1717c8[i].worms_killed - dat_1717c8[i].worms_lost;
-        sub_121013(dat_171d7c[i] + 25, difference, 4);
+            menu_league_lines[i][j] = menu_teams[i].name[0][j];
+        menu_format_number(menu_league_lines[i] + 9, menu_league_records[i].played, 4);
+        menu_format_number(menu_league_lines[i] + 13, menu_league_records[i].won, 4);
+        menu_format_number(menu_league_lines[i] + 17, menu_league_records[i].worms_killed, 4);
+        menu_format_number(menu_league_lines[i] + 21, menu_league_records[i].worms_lost, 4);
+        difference = menu_league_records[i].worms_killed - menu_league_records[i].worms_lost;
+        menu_format_number(menu_league_lines[i] + 25, difference, 4);
         sign = 25;
-        if (dat_171d7c[i][sign + 1] == ' ')
+        if (menu_league_lines[i][sign + 1] == ' ')
             sign++;
-        if (dat_171d7c[i][sign + 1] == ' ')
+        if (menu_league_lines[i][sign + 1] == ' ')
             sign++;
         if (difference > 0)
-            dat_171d7c[i][sign] = '+';
+            menu_league_lines[i][sign] = '+';
         if (difference < 0)
-            dat_171d7c[i][sign] = '-';
+            menu_league_lines[i][sign] = '-';
         i++;
     }
 }
@@ -865,254 +865,254 @@ void sub_121069(void)
 /* 0x121194: sorts the teams: those whose played is not 0 first, by points
  * from the highest and then played from the lowest; and a team moves down
  * past one with a higher named[0] (0x1709e0). At most 255 passes are made. */
-void sub_121194(void)
+void menu_league_sort(void)
 {
     int i, again, passes, swap;
 
     for (i = 0; i < 16; i++)
-        dat_343c3c[i] = i;
+        menu_team_order[i] = i;
     again = 1;
     passes = 0;
     while (again != 0 && ++passes < 256) {
         again = 0;
         for (i = 0; i < 15; i++) {
-            if ((dat_1717c8[dat_343c3c[i]].points
-                     < dat_1717c8[dat_343c3c[i + 1]].points
-                 && dat_1717c8[dat_343c3c[i + 1]].played != 0)
-                || (dat_1717c8[dat_343c3c[i]].played == 0
-                    && dat_1717c8[dat_343c3c[i + 1]].played != 0)
-                || (dat_1717c8[dat_343c3c[i]].points
-                        == dat_1717c8[dat_343c3c[i + 1]].points
-                    && dat_1717c8[dat_343c3c[i]].played
-                           > dat_1717c8[dat_343c3c[i + 1]].played
-                    && dat_1717c8[dat_343c3c[i + 1]].played != 0)
-                || dat_1709e0[dat_343c3c[i]].named[0]
-                       < dat_1709e0[dat_343c3c[i + 1]].named[0]) {
-                swap = dat_343c3c[i];
+            if ((menu_league_records[menu_team_order[i]].points
+                     < menu_league_records[menu_team_order[i + 1]].points
+                 && menu_league_records[menu_team_order[i + 1]].played != 0)
+                || (menu_league_records[menu_team_order[i]].played == 0
+                    && menu_league_records[menu_team_order[i + 1]].played != 0)
+                || (menu_league_records[menu_team_order[i]].points
+                        == menu_league_records[menu_team_order[i + 1]].points
+                    && menu_league_records[menu_team_order[i]].played
+                           > menu_league_records[menu_team_order[i + 1]].played
+                    && menu_league_records[menu_team_order[i + 1]].played != 0)
+                || menu_teams[menu_team_order[i]].named[0]
+                       < menu_teams[menu_team_order[i + 1]].named[0]) {
+                swap = menu_team_order[i];
                 again = 1;
-                dat_343c3c[i] = dat_343c3c[i + 1];
-                dat_343c3c[i + 1] = swap;
+                menu_team_order[i] = menu_team_order[i + 1];
+                menu_team_order[i + 1] = swap;
             }
         }
     }
 }
 
 /* 0x12128d: draws the page of the table. A team whose named[0] is 0 is shown
- * as the line at 0x160b55, and one with its bit in dat_3590a4 is highlighted.
+ * as the line at 0x160b55, and one with its bit in menu_teams_chosen_mask is highlighted.
  * It ends in a jump to the last call in 0x122aa6. */
-void sub_12128d(void)
+void menu_draw_team_select(void)
 {
     int i, y, team;
     char *text;
 
-    sub_127cb1();
-    dat_3590ac = 0;
-    if (dat_16f6fc != 0)
-        sub_1208f1(0, dat_1615c2);
+    menu_draw_background();
+    menu_last_label = 0;
+    if (challenge_mode != 0)
+        screen_draw_text_centred(0, menu_text_select_team);
     else
-        sub_1208f1(0, dat_1615da);
-    sub_1208f1(24, dat_1615f3);
+        screen_draw_text_centred(0, menu_text_select_teams);
+    screen_draw_text_centred(24, menu_text_league_header);
     y = 42;
     i = 0;
     while (i < 8) {
-        team = dat_343c3c[dat_3590a8 * 8 + i];
-        text = dat_171d7c[team];
-        if (dat_1709e0[team].named[0] == 0)
-            sub_120aa3(160, y, dat_160b55);
+        team = menu_team_order[menu_teams_page * 8 + i];
+        text = menu_league_lines[team];
+        if (menu_teams[team].named[0] == 0)
+            screen_add_label_at(160, y, menu_text_blank);
         else
-            sub_120aa3(160, y, text);
+            screen_add_label_at(160, y, text);
         y += 12;
         i++;
-        if (dat_3590a4 & (1 << team))
-            sub_120c75(i, 1);
+        if (menu_teams_chosen_mask & (1 << team))
+            screen_label_highlight(i, 1);
     }
-    sub_120aa3(280, 150, dat_161611);
-    sub_120aa3(200, 150, dat_161616);
-    if (dat_16f6fc != 0) {
-        if (dat_3590a0 < 1)
-            sub_120bd1(10);
+    screen_add_label_at(280, 150, menu_text_exit);
+    screen_add_label_at(200, 150, menu_text_start);
+    if (challenge_mode != 0) {
+        if (menu_teams_chosen < 1)
+            screen_erase_label(10);
     } else {
-        if (dat_3590a0 < 2)
-            sub_120bd1(10);
+        if (menu_teams_chosen < 2)
+            screen_erase_label(10);
     }
-    if (dat_16f6fc != 0) {
-        sub_120aa3(120, 150, dat_160b55);
+    if (challenge_mode != 0) {
+        screen_add_label_at(120, 150, menu_text_blank);
     } else {
-        switch (dat_1719a8) {
+        switch (match_friendly) {
         case 0:
-            sub_120aa3(120, 150, dat_16161c);
+            screen_add_label_at(120, 150, menu_text_league);
             break;
         case 1:
-            sub_120aa3(120, 150, dat_161625);
+            screen_add_label_at(120, 150, menu_text_friendly);
             break;
         }
     }
-    if (dat_3590a8 != 0)
-        sub_120aa3(40, 150, dat_16162e);
+    if (menu_teams_page != 0)
+        screen_add_label_at(40, 150, menu_text_up_padded);
     else
-        sub_120aa3(40, 150, dat_161633);
+        screen_add_label_at(40, 150, menu_text_down);
 }
 
 /* 0x1213e0: opens the table's screen at its first page. */
-void sub_1213e0(void)
+void menu_open_team_select(void)
 {
-    dat_3590a8 = 0;
-    dat_3590a4 = 0;
-    dat_3590a0 = 0;
-    dat_171cc4 = 280;
-    dat_171cc8 = 156;
-    sub_121194();
-    sub_121069();
-    sub_12128d();
-    sub_120cc6();
-    dat_171d1d = 10;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_teams_page = 0;
+    menu_teams_chosen_mask = 0;
+    menu_teams_chosen = 0;
+    menu_pointer_x = 280;
+    menu_pointer_y = 156;
+    menu_league_sort();
+    menu_league_fill_lines();
+    menu_draw_team_select();
+    screen_clear_highlights();
+    menu_screen = 10;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x12145d: one tick of the table's screen with a button held: chooses and
  * drops teams, leaves by lines 9 and 10 of the screen, changes line 11 and
  * turns the page by line 12. All but the leaving waits 35 ticks between
  * presses. */
-void sub_12145d(void)
+void menu_tick_team_select(void)
 {
     int direction, elapsed, i, team, mask, chosen;
 
-    if (dat_16f6fc != 0)
-        dat_1719c4 = 1;
+    if (challenge_mode != 0)
+        menu_team_limit = 1;
     else
-        dat_1719c4 = 4;
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if (dat_3354e0 != 0)
+        menu_team_limit = 4;
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if (input_mouse_left != 0)
             direction = 1;
         else
             direction = -1;
-        elapsed = dat_33706a.tick_count - dat_171d25;
+        elapsed = game_state.tick_count - menu_repeat_tick;
         if (elapsed > 35) {
-            dat_171d25 = dat_33706a.tick_count;
+            menu_repeat_tick = game_state.tick_count;
             for (i = 0; i < 8; i++) {
-                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
-                    team = dat_343c3c[dat_3590a8 * 8 + i];
-                    if (dat_1709e0[team].named[0] != 0) {
-                        if (dat_3590a4 == 0)
-                            dat_171dc0 = team;
-                        if (dat_171728[dat_171dc0] == 3 || dat_16f6fc == 0) {
+                if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
+                    team = menu_team_order[menu_teams_page * 8 + i];
+                    if (menu_teams[team].named[0] != 0) {
+                        if (menu_teams_chosen_mask == 0)
+                            menu_first_team = team;
+                        if (menu_team_controls[menu_first_team] == 3 || challenge_mode == 0) {
                             mask = 1 << team;
-                            chosen = dat_3590a4 ^ mask;
-                            if (dat_3590a4 & mask) {
-                                dat_3590a4 = chosen;
-                                dat_3590a0--;
-                                sub_120c75(i + 1, 0);
-                            } else if (dat_3590a0 < dat_1719c4) {
-                                dat_3590a0++;
-                                dat_3590a4 = chosen;
-                                sub_120c75(i + 1, 1);
+                            chosen = menu_teams_chosen_mask ^ mask;
+                            if (menu_teams_chosen_mask & mask) {
+                                menu_teams_chosen_mask = chosen;
+                                menu_teams_chosen--;
+                                screen_label_highlight(i + 1, 0);
+                            } else if (menu_teams_chosen < menu_team_limit) {
+                                menu_teams_chosen++;
+                                menu_teams_chosen_mask = chosen;
+                                screen_label_highlight(i + 1, 1);
                             }
-                            if (dat_3590a0 > 1
-                                || (dat_16f6fc != 0 && dat_3590a0 >= 1))
-                                sub_120b92(10);
+                            if (menu_teams_chosen > 1
+                                || (challenge_mode != 0 && menu_teams_chosen >= 1))
+                                screen_draw_label(10);
                             else
-                                sub_120bd1(10);
+                                screen_erase_label(10);
                         }
                     }
                 }
             }
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 9) {
-            dat_171cf8 = 0;
-            dat_171d1d = 1;
-            dat_16f6fc = 0;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 9) {
+            menu_screen_shown = 0;
+            menu_screen = 1;
+            challenge_mode = 0;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 10) {
-            if (dat_16f6fc != 0 && dat_3590a0 >= 1) {
-                dat_171cf8 = 0;
-                dat_171d1d = 43;
-                sub_13b472(26, 0x80, 255, 0);
-            } else if (dat_3590a0 > 1) {
-                dat_17278c = 0;
-                dat_171cf8 = 0;
-                dat_171d1d = -1;
-                sub_120510();
-                sub_13b472(26, 0x80, 255, 0);
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 10) {
+            if (challenge_mode != 0 && menu_teams_chosen >= 1) {
+                menu_screen_shown = 0;
+                menu_screen = 43;
+                snd_play(26, 0x80, 255, 0);
+            } else if (menu_teams_chosen > 1) {
+                demo_running = 0;
+                menu_screen_shown = 0;
+                menu_screen = -1;
+                pal_fade_out();
+                snd_play(26, 0x80, 255, 0);
             }
         }
-        if (elapsed > 35 && sub_120b1c(dat_171cc4, dat_171cc8) == 11
-            && dat_16f6fc == 0) {
-            dat_1719a8 += direction;
-            if (dat_1719a8 > 1)
-                dat_1719a8 = 0;
-            if (dat_1719a8 < 0)
-                dat_1719a8 = 1;
-            switch (dat_1719a8) {
+        if (elapsed > 35 && screen_label_at_point(menu_pointer_x, menu_pointer_y) == 11
+            && challenge_mode == 0) {
+            match_friendly += direction;
+            if (match_friendly > 1)
+                match_friendly = 0;
+            if (match_friendly < 0)
+                match_friendly = 1;
+            switch (match_friendly) {
             case 0:
-                dat_343cfc[11].text = dat_16161c;
+                menu_labels[11].text = menu_text_league;
                 break;
             case 1:
-                dat_343cfc[11].text = dat_161625;
+                menu_labels[11].text = menu_text_friendly;
                 break;
             }
-            sub_120d09(11);
+            screen_redraw_label(11);
         }
-        if (elapsed > 35 && sub_120b1c(dat_171cc4, dat_171cc8) == 12) {
-            dat_3590a8 ^= 1;
-            sub_12128d();
+        if (elapsed > 35 && screen_label_at_point(menu_pointer_x, menu_pointer_y) == 12) {
+            menu_teams_page ^= 1;
+            menu_draw_team_select();
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x12174c: sets up the four sides from the teams chosen for them: the names,
  * each team name's width at 5 pixels a character, and two values per team. A
  * side without a team gets blank names. */
-void sub_12174c(void)
+void match_copy_team_sides(void)
 {
     int side, team, i, worm;
 
     side = 0;
     while (side < 4) {
-        team = dat_171d3c[side];
+        team = match_side_teams[side];
         if (team >= 0) {
-            if (dat_17278c != 0)
-                dat_171d4c[side] = 0;
+            if (demo_running != 0)
+                match_side_controls[side] = 0;
             else
-                dat_171d4c[side] = dat_171728[team];
-            dat_171d5c[side] = dat_171778[team];
+                match_side_controls[side] = menu_team_controls[team];
+            match_side_energies[side] = menu_team_energies[team];
             i = 0;
             while (i < 16) {
                 if (i < 8)
-                    dat_16e03b[side * 16 + i] = dat_1709e0[team].name[0][i];
+                    team_names[side * 16 + i] = menu_teams[team].name[0][i];
                 else
-                    dat_16e03b[side * 16 + i] = ' ';
+                    team_names[side * 16 + i] = ' ';
                 for (worm = 0; worm < 4; worm++)
-                    dat_16df3a[side * 64 + worm * 16 + i] =
-                        dat_1709e0[team].name[worm + 1][i];
+                    worm_names[side * 64 + worm * 16 + i] =
+                        menu_teams[team].name[worm + 1][i];
                 i++;
             }
-            for (i = 7; i > 0 && dat_16e03b[side * 16 + i] == ' '; i--)
+            for (i = 7; i > 0 && team_names[side * 16 + i] == ' '; i--)
                 ;
-            dat_16e07c[side] = (i + 1) * 5;
+            team_name_widths[side] = (i + 1) * 5;
         } else {
-            dat_171d4c[side] = 3;
+            match_side_controls[side] = 3;
             for (i = 0; i < 16; i++) {
-                dat_16e03b[side * 16 + i] = ' ';
-                dat_16df3a[side * 64 + i] = ' ';
-                dat_16df3a[side * 64 + 16 + i] = ' ';
-                dat_16df3a[side * 64 + 32 + i] = ' ';
-                dat_16df3a[side * 64 + 48 + i] = ' ';
+                team_names[side * 16 + i] = ' ';
+                worm_names[side * 64 + i] = ' ';
+                worm_names[side * 64 + 16 + i] = ' ';
+                worm_names[side * 64 + 32 + i] = ' ';
+                worm_names[side * 64 + 48 + i] = ' ';
             }
-            dat_16e07c[side] = 5;
+            team_name_widths[side] = 5;
         }
         side++;
     }
-    sub_11147f();
-    sub_11158f();
+    worm_draw_name_labels();
+    view_render_team_names();
 }
 
 /* 0x121904: whether the n characters at a and at b are the same. */
-int sub_121904(const char *a, const char *b, int n)
+int menu_names_equal(const char *a, const char *b, int n)
 {
     int i;
 
@@ -1126,7 +1126,7 @@ int sub_121904(const char *a, const char *b, int n)
 }
 
 /* 0x121926: whether the n characters at text are all spaces. */
-int sub_121926(const char *text, int n)
+int menu_name_is_blank(const char *text, int n)
 {
     int i;
 
@@ -1141,7 +1141,7 @@ int sub_121926(const char *text, int n)
 /* 0x12194a: whether a name that is not blank is taken: among the 16 team names
  * for entry 0, else among all their worms' names, leaving out the one at
  * (team, entry). */
-int sub_12194a(const char *name, int team, int entry)
+int menu_name_taken(const char *name, int team, int entry)
 {
     int length, first, end, i, j;
     const team_t *record;
@@ -1150,7 +1150,7 @@ int sub_12194a(const char *name, int team, int entry)
         length = 16;
     else
         length = 8;
-    if (!sub_121926(name, length)) {
+    if (!menu_name_is_blank(name, length)) {
         if (entry != 0) {
             first = 1;
             end = 5;
@@ -1158,10 +1158,10 @@ int sub_12194a(const char *name, int team, int entry)
             first = 0;
             end = 1;
         }
-        for (i = 0, record = dat_1709e0; i < 16; record++, i++) {
+        for (i = 0, record = menu_teams; i < 16; record++, i++) {
             for (j = first; j < end; j++) {
                 if ((i != team || j != entry)
-                    && sub_121904(name, record->name[j], length))
+                    && menu_names_equal(name, record->name[j], length))
                     return 1;
             }
         }
@@ -1169,9 +1169,9 @@ int sub_12194a(const char *name, int team, int entry)
     return 0;
 }
 
-/* 0x121a2b: writes the names of team dat_171d21 into the five lines, from
+/* 0x121a2b: writes the names of team menu_edited_team into the five lines, from
  * their 14th character. */
-void sub_121a2b(void)
+void menu_team_names_to_lines(void)
 {
     int length, j, i;
 
@@ -1181,15 +1181,15 @@ void sub_121a2b(void)
         else
             length = 8;
         for (j = 0; j < length; j++)
-            dat_171dc4[i][j + 13] = dat_1709e0[dat_171d21].name[i][j];
+            menu_team_name_lines[i][j + 13] = menu_teams[menu_edited_team].name[i][j];
     }
 }
 
-/* 0x121a9b: takes the five names of team dat_171d21 back from the lines of the
+/* 0x121a9b: takes the five names of team menu_edited_team back from the lines of the
  * screen. Each name's flag says whether it is not blank, and a blank name's
  * counts are cleared. The team's own flag is then cleared if four or more of
  * the five are blank, and else set if the team's name is not. */
-void sub_121a9b(void)
+void menu_team_names_from_lines(void)
 {
     int length, j, i, blank;
 
@@ -1201,54 +1201,54 @@ void sub_121a9b(void)
         else
             length = 8;
         for (j = 0; j < length; j++)
-            dat_1709e0[dat_171d21].name[i][j] = dat_171dc4[i][j + 13];
-        if (sub_121926(dat_1709e0[dat_171d21].name[i], length) == 0)
-            dat_1709e0[dat_171d21].named[i] = 1;
+            menu_teams[menu_edited_team].name[i][j] = menu_team_name_lines[i][j + 13];
+        if (menu_name_is_blank(menu_teams[menu_edited_team].name[i], length) == 0)
+            menu_teams[menu_edited_team].named[i] = 1;
         else
-            dat_1709e0[dat_171d21].named[i] = 0;
-        if (dat_1709e0[dat_171d21].named[i] == 0) {
-            dat_1709e0[dat_171d21].matches[i] = 0;
-            dat_1709e0[dat_171d21].kills[i] = 0;
-            dat_1709e0[dat_171d21].deaths[i] = 0;
+            menu_teams[menu_edited_team].named[i] = 0;
+        if (menu_teams[menu_edited_team].named[i] == 0) {
+            menu_teams[menu_edited_team].matches[i] = 0;
+            menu_teams[menu_edited_team].kills[i] = 0;
+            menu_teams[menu_edited_team].deaths[i] = 0;
             blank++;
         }
     }
     if (blank >= 4)
-        dat_1709e0[dat_171d21].named[0] = 0;
-    else if (!sub_121926(dat_1709e0[dat_171d21].name[0], 8))
-        dat_1709e0[dat_171d21].named[0] = 1;
+        menu_teams[menu_edited_team].named[0] = 0;
+    else if (!menu_name_is_blank(menu_teams[menu_edited_team].name[0], 8))
+        menu_teams[menu_edited_team].named[0] = 1;
 }
 
 /* 0x121be1: shows the line at 0x161638 at line 156 of the view, once. */
-void sub_121be1(void)
+void menu_show_name_exists(void)
 {
-    if (dat_35909c == 0) {
-        sub_12092c(160, 156, dat_161638);
-        dat_35909c = 1;
+    if (menu_bottom_line_shown == 0) {
+        screen_draw_text_at(160, 156, menu_text_name_exists);
+        menu_bottom_line_shown = 1;
     }
 }
 
 /* 0x121c0d: erases that line: copies its 10 lines of pixels from the picture
  * at 0x1dcf50. */
-void sub_121c0d(void)
+void menu_hide_name_exists(void)
 {
     uint8_t *src, *dst;
     int i;
 
-    if (dat_35909c != 0) {
-        src = dat_1dcf50;
-        dst = dat_34a3bc;
+    if (menu_bottom_line_shown != 0) {
+        src = menu_background;
+        dst = menu_text_view;
         src += 156 * 320;
         dst += 156 * 320;
         for (i = 0; i < 10 * 320; i += 4)
             *(uint32_t *)(dst + i) = *(uint32_t *)(src + i);
-        dat_35909c = 0;
+        menu_bottom_line_shown = 0;
     }
 }
 
 /* 0x121c51: right aligns the part before the first space of 8 characters. n is
  * that part's length, then the number of spaces before it. */
-void sub_121c51(const char *src, char *dst)
+void menu_right_align_name(const char *src, char *dst)
 {
     int n, i;
 
@@ -1265,115 +1265,115 @@ void sub_121c51(const char *src, char *dst)
     }
 }
 
-/* 0x121ca1: draws the screen of team dat_171d21. */
-void sub_121ca1(void)
+/* 0x121ca1: draws the screen of team menu_edited_team. */
+void menu_draw_team_edit(void)
 {
     int i, y;
 
-    sub_121069();
-    dat_35909c = 0;
-    sub_121a2b();
-    sub_127cb1();
-    dat_3590ac = 0;
-    sub_120aa3(160, 6, dat_171dc4[0]);
-    sub_121c51(dat_171a50[dat_171d21].name, dat_171dd8 + 16);
+    menu_league_fill_lines();
+    menu_bottom_line_shown = 0;
+    menu_team_names_to_lines();
+    menu_draw_background();
+    menu_last_label = 0;
+    screen_add_label_at(160, 6, menu_team_name_lines[0]);
+    menu_right_align_name(menu_team_flags[menu_edited_team].name, menu_sample_set_line + 16);
     y = 42;
     for (i = 1; i < 5; i++) {
-        sub_120aa3(160, y, dat_171dc4[i]);
+        screen_add_label_at(160, y, menu_team_name_lines[i]);
         y += 12;
     }
-    sub_120aa3(55, 24, dat_171d6c[dat_171728[dat_171d21]]);
-    sub_120aa3(55, 138, dat_16164c);
-    sub_120aa3(55, 126, dat_161651);
-    sub_120aa3(265, 132, dat_161611);
-    sub_121013(dat_171d31 + 7, dat_171778[dat_171d21], 3);
-    sub_120aa3(232, 24, dat_171d31);
-    sub_120aa3(160, 132, dat_161656);
-    sub_120aa3(160, 96, dat_171df1);
-    sub_120aa3(160, 108, dat_171dd8);
-    sub_1263bd();
+    screen_add_label_at(55, 24, menu_control_names[menu_team_controls[menu_edited_team]]);
+    screen_add_label_at(55, 138, menu_text_last);
+    screen_add_label_at(55, 126, menu_text_next);
+    screen_add_label_at(265, 132, menu_text_exit);
+    menu_format_number(menu_energy_line + 7, menu_team_energies[menu_edited_team], 3);
+    screen_add_label_at(232, 24, menu_energy_line);
+    screen_add_label_at(160, 132, menu_text_clear);
+    screen_add_label_at(160, 96, menu_gravestone_line);
+    screen_add_label_at(160, 108, menu_sample_set_line);
+    menu_team_edit_draw_flag();
 }
 
-/* 0x121df5: blanks the names of team dat_171d21 and clears what is kept for
- * it, and sets its dat_171728 to 3 and its dat_171778 to 100. */
-void sub_121df5(void)
+/* 0x121df5: blanks the names of team menu_edited_team and clears what is kept for
+ * it, and sets its menu_team_controls to 3 and its menu_team_energies to 100. */
+void menu_clear_team(void)
 {
     int i, j;
 
     for (i = 0; i < 5; i++) {
         j = 0;
         while (j < 16) {
-            dat_1709e0[dat_171d21].name[i][j] = ' ';
+            menu_teams[menu_edited_team].name[i][j] = ' ';
             j++;
         }
-        dat_1709e0[dat_171d21].matches[i] = 0;
-        dat_1709e0[dat_171d21].kills[i] = 0;
-        dat_1709e0[dat_171d21].deaths[i] = 0;
-        dat_1709e0[dat_171d21].named[i] = 0;
+        menu_teams[menu_edited_team].matches[i] = 0;
+        menu_teams[menu_edited_team].kills[i] = 0;
+        menu_teams[menu_edited_team].deaths[i] = 0;
+        menu_teams[menu_edited_team].named[i] = 0;
     }
-    dat_1717c8[dat_171d21].played = 0;
-    dat_1717c8[dat_171d21].won = 0;
-    dat_1717c8[dat_171d21].lost = 0;
-    dat_1717c8[dat_171d21].worms_killed = 0;
-    dat_1717c8[dat_171d21].worms_lost = 0;
-    dat_1717c8[dat_171d21].points = 0;
-    dat_171728[dat_171d21] = 3;
-    dat_171778[dat_171d21] = 100;
+    menu_league_records[menu_edited_team].played = 0;
+    menu_league_records[menu_edited_team].won = 0;
+    menu_league_records[menu_edited_team].lost = 0;
+    menu_league_records[menu_edited_team].worms_killed = 0;
+    menu_league_records[menu_edited_team].worms_lost = 0;
+    menu_league_records[menu_edited_team].points = 0;
+    menu_team_controls[menu_edited_team] = 3;
+    menu_team_energies[menu_edited_team] = 100;
 }
 
-/* 0x121ead: opens the screen of team dat_171d21. */
-void sub_121ead(void)
+/* 0x121ead: opens the screen of team menu_edited_team. */
+void menu_open_team_edit(void)
 {
-    dat_171cc4 = 265;
-    dat_171cc8 = 150;
-    dat_171d29 = 0;
-    sub_121ca1();
-    dat_171d1d = 3;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_16f704 = -1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 265;
+    menu_pointer_y = 150;
+    menu_typing_line = 0;
+    menu_draw_team_edit();
+    menu_screen = 3;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    file_list_pos = -1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x121f16: draws another screen with two choices. */
-void sub_121f16(void)
+void menu_open_clear_team(void)
 {
-    dat_16dd3f = 0;
-    sub_127cb1();
-    dat_3590ac = 0;
-    sub_1208f1(78, dat_16165c);
-    sub_120aa3(144, 90, dat_1615bb);
-    sub_120aa3(176, 90, dat_1615bf);
-    dat_171cc4 = 176;
-    dat_171cc8 = 96;
-    dat_171d1d = 15;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_frozen = 0;
+    menu_draw_background();
+    menu_last_label = 0;
+    screen_draw_text_centred(78, menu_text_clear_team_ask);
+    screen_add_label_at(144, 90, menu_text_yes);
+    screen_add_label_at(176, 90, menu_text_no);
+    menu_pointer_x = 176;
+    menu_pointer_y = 96;
+    menu_screen = 15;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x121fb1: one tick of the screen of a team's names with a button held: line
  * 1 blanks the team, and lines 1 and 2 leave the screen (inferred). */
-void sub_121fb1(void)
+void menu_tick_clear_team(void)
 {
-    if (dat_3354e0 != 0) {
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            sub_121df5();
-            dat_171cf8 = 0;
-            dat_171d1d = 3;
+    if (input_mouse_left != 0) {
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            menu_clear_team();
+            menu_screen_shown = 0;
+            menu_screen = 3;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
-            dat_171cf8 = 0;
-            dat_171d1d = 3;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 2) {
+            menu_screen_shown = 0;
+            menu_screen = 3;
         }
     }
 }
 
 /* 0x122021: writes a stock into 3 characters: " ON" if it is negative, "OFF"
  * if it is 0, else the number. */
-void sub_122021(char *dst, int value)
+void menu_format_stock(char *dst, int value)
 {
     if (value < 0) {
         dst[0] = ' ';
@@ -1384,18 +1384,18 @@ void sub_122021(char *dst, int value)
         dst[1] = 'F';
         dst[2] = 'F';
     } else {
-        sub_121013(dst, value, 3);
+        menu_format_number(dst, value, 3);
     }
 }
 
 /* 0x12204e: writes the stock of line n at the 12th character of the line. With
  * the cheat on, lines 3, 5 and 9 show the stocks 20, 18 and 19. */
-void sub_12204e(int n)
+void menu_weapon_line_stock(int n)
 {
     int stock;
 
     stock = n;
-    if (dat_16f700 != 0) {
+    if (menu_cheat_on != 0) {
         switch (n) {
         case 3:
             stock = 20;
@@ -1409,52 +1409,52 @@ void sub_12204e(int n)
         }
     }
     if (n < 18)
-        sub_122021(dat_171e0a[n] + 11, dat_1719e4[stock]);
+        menu_format_stock(menu_weapon_lines[n] + 11, match_weapon_stocks[stock]);
 }
 
 /* 0x1220a0: draws the screen: 18 lines in two columns. */
-void sub_1220a0(void)
+void menu_draw_weapon_options(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_12092c(160, 0, dat_161668);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_at(160, 0, menu_text_weapon_options);
+    menu_last_label = 0;
     y = 24;
     i = 0;
     while (i < 18) {
-        sub_12204e(i);
-        sub_120aa3(80, y, dat_171e0a[i++]);
-        sub_12204e(i);
-        sub_120aa3(240, y, dat_171e0a[i]);
+        menu_weapon_line_stock(i);
+        screen_add_label_at(80, y, menu_weapon_lines[i++]);
+        menu_weapon_line_stock(i);
+        screen_add_label_at(240, y, menu_weapon_lines[i]);
         i++;
         y += 12;
     }
-    sub_120aa3(160, 144, dat_161611);
+    screen_add_label_at(160, 144, menu_text_exit);
 }
 
 /* 0x122122: with the cheat on, sets three values of every worm. */
-void sub_122122(void)
+void match_cheat_worm_weapons(void)
 {
     int i;
 
-    if (dat_16f700 != 0)
+    if (menu_cheat_on != 0)
         for (i = 0; i < 16; i++) {
-            dat_33706a.worms[i].alt_weapon_5 = 1;
-            dat_33706a.worms[i].alt_weapon_3 = 1;
-            dat_33706a.worms[i].alt_weapon_9 = 1;
+            game_state.worms[i].alt_weapon_5 = 1;
+            game_state.worms[i].alt_weapon_3 = 1;
+            game_state.worms[i].alt_weapon_9 = 1;
         }
 }
 
 /* 0x122153: gives every team the starting stocks 18 to 20. */
-void sub_122153(void)
+void weapon_set_cheat_stocks(void)
 {
     int team;
 
     for (team = 0; team < 4; team++) {
-        dat_33706a.stock[team * 22 + 20] = dat_1719e4[20];
-        dat_33706a.stock[team * 22 + 18] = dat_1719e4[18];
-        dat_33706a.stock[team * 22 + 19] = dat_1719e4[19];
+        game_state.stock[team * 22 + 20] = match_weapon_stocks[20];
+        game_state.stock[team * 22 + 18] = match_weapon_stocks[18];
+        game_state.stock[team * 22 + 19] = match_weapon_stocks[19];
     }
 }
 
@@ -1463,123 +1463,123 @@ void sub_122153(void)
  * here in the source, ahead of 0x122211: for the tail call in 0x122299 the
  * compiler moves the code from its entry to the first jump behind that
  * function, and leaves the other arm and the end here, at 0x122186. */
-void sub_1222e1(int on)
+void menu_set_cheat(int on)
 {
     int i;
 
-    if (on != dat_16f700) {
-        dat_16f700 = on;
+    if (on != menu_cheat_on) {
+        menu_cheat_on = on;
         if (on != 0) {
-            sub_1145d4();
-            dat_1719e4[20] = dat_171e94;
-            dat_1719e4[18] = dat_171e98;
-            dat_1719e4[19] = dat_171e9c;
-            sub_122153();
+            match_cheat_on();
+            match_weapon_stocks[20] = menu_kept_banana_stock;
+            match_weapon_stocks[18] = menu_kept_minigun_stock;
+            match_weapon_stocks[19] = menu_kept_sheep_stock;
+            weapon_set_cheat_stocks();
             for (i = 0; i < 11; i++) {
-                dat_171e0a[3][i] = dat_171e68[i];
-                dat_171e0a[5][i] = dat_171e52[i];
-                dat_171e0a[9][i] = dat_171e7e[i];
+                menu_weapon_lines[3][i] = menu_text_banana[i];
+                menu_weapon_lines[5][i] = menu_text_minigun[i];
+                menu_weapon_lines[9][i] = menu_text_sheep[i];
             }
         } else {
-            sub_1146e1();
-            dat_171e94 = dat_1719e4[20];
-            dat_1719e4[20] = 0;
-            dat_171e98 = dat_1719e4[18];
-            dat_1719e4[18] = 0;
-            dat_171e9c = dat_1719e4[19];
-            dat_1719e4[19] = 0;
-            sub_122153();
+            match_cheat_off();
+            menu_kept_banana_stock = match_weapon_stocks[20];
+            match_weapon_stocks[20] = 0;
+            menu_kept_minigun_stock = match_weapon_stocks[18];
+            match_weapon_stocks[18] = 0;
+            menu_kept_sheep_stock = match_weapon_stocks[19];
+            match_weapon_stocks[19] = 0;
+            weapon_set_cheat_stocks();
             for (i = 0; i < 11; i++) {
-                dat_171e0a[3][i] = dat_171e73[i];
-                dat_171e0a[5][i] = dat_171e5d[i];
-                dat_171e0a[9][i] = dat_171e89[i];
+                menu_weapon_lines[3][i] = menu_text_cluster[i];
+                menu_weapon_lines[5][i] = menu_text_uzi[i];
+                menu_weapon_lines[9][i] = menu_text_mines[i];
             }
         }
-        if (dat_171d1d == 6 && dat_16dcc3 != 0)
-            sub_1220a0();
+        if (menu_screen == 6 && menu_overlay_open != 0)
+            menu_draw_weapon_options();
     }
 }
 
 /* 0x122211: takes a key and returns 1 when the first code has been typed, 2
  * when the second has, and else 0. */
-int sub_122211(void)
+int menu_read_cheat_code(void)
 {
     uint8_t key;
 
-    key = sub_11634e();
+    key = input_get_key();
     if (key != 0) {
-        if (key == dat_171ea8[dat_171ea0])
-            dat_171ea0++;
+        if (key == menu_code_on[menu_code_on_typed])
+            menu_code_on_typed++;
         else
-            dat_171ea0 = 0;
-        if (key == dat_171eae[dat_171ea4])
-            dat_171ea4++;
+            menu_code_on_typed = 0;
+        if (key == menu_code_off[menu_code_off_typed])
+            menu_code_off_typed++;
         else
-            dat_171ea4 = 0;
+            menu_code_off_typed = 0;
     }
-    if (dat_171ea0 > 5) {
-        dat_171ea0 = 0;
-        dat_171ea4 = 0;
+    if (menu_code_on_typed > 5) {
+        menu_code_on_typed = 0;
+        menu_code_off_typed = 0;
         return 1;
     }
-    if (dat_171ea4 > 5) {
-        dat_171ea0 = 0;
-        dat_171ea4 = 0;
+    if (menu_code_off_typed > 5) {
+        menu_code_on_typed = 0;
+        menu_code_off_typed = 0;
         return 2;
     }
     return 0;
 }
 
-/* 0x122299: on the screen of stocks, or on screen 0 while neither dat_16dccb
- * nor dat_16dcc3 is set, looks for the codes. */
-void sub_122299(void)
+/* 0x122299: on the screen of stocks, or on screen 0 while neither match_preview_ticks
+ * nor menu_overlay_open is set, looks for the codes. */
+void menu_check_cheat_codes(void)
 {
-    if ((dat_171d1d == 6 && dat_16dcc3 != 0)
-        || (dat_16dccb == 0 && dat_16dcc3 == 0 && dat_171d1d == 0)) {
-        switch (sub_122211()) {
+    if ((menu_screen == 6 && menu_overlay_open != 0)
+        || (match_preview_ticks == 0 && menu_overlay_open == 0 && menu_screen == 0)) {
+        switch (menu_read_cheat_code()) {
         case 1:
-            sub_1222e1(1);
+            menu_set_cheat(1);
             break;
         case 2:
-            sub_1222e1(0);
+            menu_set_cheat(0);
             break;
         }
     }
 }
 
 /* 0x122366: opens the screen of stocks. */
-void sub_122366(void)
+void menu_open_weapon_options(void)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 150;
-    sub_1220a0();
-    dat_171d1d = 6;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 160;
+    menu_pointer_y = 150;
+    menu_draw_weapon_options();
+    menu_screen = 6;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x1223c2: one tick of the screen of stocks with a button held: either button
  * steps the stock of the line pointed at, within -1 to 9, once in 36 ticks;
  * line 19 leaves the screen. */
-void sub_1223c2(void)
+void menu_tick_weapon_options(void)
 {
     int elapsed, i, step, stock;
 
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if (dat_3354e0 != 0)
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if (input_mouse_left != 0)
             step = 1;
         else
             step = -1;
-        elapsed = dat_33706a.tick_count - dat_171d25;
+        elapsed = game_state.tick_count - menu_repeat_tick;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.tick_count;
+            menu_repeat_tick = game_state.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 18; i++) {
-                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1 && i < 18) {
+                if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1 && i < 18) {
                     stock = i;
-                    if (dat_16f700 != 0) {
+                    if (menu_cheat_on != 0) {
                         switch (i) {
                         case 3:
                             stock = 20;
@@ -1592,234 +1592,234 @@ void sub_1223c2(void)
                             break;
                         }
                     }
-                    dat_1719e4[stock] += step;
-                    if (dat_1719e4[stock] < -1)
-                        dat_1719e4[stock] = 9;
-                    if (dat_1719e4[stock] > 9)
-                        dat_1719e4[stock] = -1;
-                    sub_12204e(i);
-                    sub_120d09(i + 1);
+                    match_weapon_stocks[stock] += step;
+                    if (match_weapon_stocks[stock] < -1)
+                        match_weapon_stocks[stock] = 9;
+                    if (match_weapon_stocks[stock] > 9)
+                        match_weapon_stocks[stock] = -1;
+                    menu_weapon_line_stock(i);
+                    screen_redraw_label(i + 1);
                 }
             }
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 19) {
-            dat_171cf8 = 0;
-            dat_171d1d = 4;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 19) {
+            menu_screen_shown = 0;
+            menu_screen = 4;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x122519: writes the value of a line of the audio options into it. */
-void sub_122519(int line)
+void menu_audio_line_value(int line)
 {
     char *name;
 
     switch (line) {
     case 0:
-        sub_121013(dat_171ec4[line] + 22, dat_1719cc, 2);
+        menu_format_number(menu_audio_lines[line] + 22, opt_music_volume, 2);
         break;
     case 1:
-        sub_121013(dat_171ec4[line] + 22, dat_1719d0, 2);
+        menu_format_number(menu_audio_lines[line] + 22, opt_effects_volume, 2);
         break;
     case 2:
-        sub_121013(dat_171ec4[line] + 22, dat_171ee0, 2);
-        sub_121013(dat_171ec4[line] + 18, 68, 2);
+        menu_format_number(menu_audio_lines[line] + 22, menu_test_effect, 2);
+        menu_format_number(menu_audio_lines[line] + 18, 68, 2);
         break;
     case 3:
-        sub_121013(dat_171ec4[line] + 22, dat_171ee4, 2);
-        sub_121013(dat_171ec4[line] + 18, 16, 2);
+        menu_format_number(menu_audio_lines[line] + 22, menu_test_music, 2);
+        menu_format_number(menu_audio_lines[line] + 18, 16, 2);
         break;
     case 4:
-        sub_121013(dat_171ec4[line] + 22, dat_1719d4, 2);
+        menu_format_number(menu_audio_lines[line] + 22, opt_audio_quality, 2);
         break;
     case 6:
-        name = dat_342dd8[dat_16f704];
-        if (dat_171cbc == 0)
-            sub_121c51(dat_171a50[dat_171d3c[0]].name, dat_171ec4[line] + 16);
+        name = landscape_names[file_list_pos];
+        if (menu_sample_set_browsed == 0)
+            menu_right_align_name(menu_team_flags[match_side_teams[0]].name, menu_audio_lines[line] + 16);
         else
-            sub_121c51(name, dat_171ec4[line] + 16);
+            menu_right_align_name(name, menu_audio_lines[line] + 16);
         break;
     }
 }
 
 /* 0x12261c: draws the audio options: 7 lines. It ends in a jump to the last
  * call of 0x1220a0. */
-void sub_12261c(void)
+void menu_draw_audio_options(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_1208f1(12, dat_161678);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_centred(12, menu_text_audio_options);
+    menu_last_label = 0;
     i = 0;
     while (i < 7) {
-        sub_122519(i);
+        menu_audio_line_value(i);
         /* The conditional does nothing; this function's match and those of
          * the functions sharing its end need it. */
         y = (i == 6 ? 6 : i) * 12 + 48;
-        sub_120aa3(160, y, dat_171ec4[i]);
+        screen_add_label_at(160, y, menu_audio_lines[i]);
         i++;
     }
-    sub_120aa3(160, 144, dat_161611);
+    screen_add_label_at(160, 144, menu_text_exit);
 }
 
 /* 0x122670: opens the audio options. */
-void sub_122670(void)
+void menu_open_audio_options(void)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 150;
-    dat_171ee0 = 0;
-    dat_171ee4 = 0;
-    sub_116cd4(dat_161687);
-    sub_12261c();
-    dat_171d1d = 7;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 160;
+    menu_pointer_y = 150;
+    menu_test_effect = 0;
+    menu_test_music = 0;
+    file_list_matching(menu_custom_sfx_glob);
+    menu_draw_audio_options();
+    menu_screen = 7;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x122701: one tick of the audio options with a button held: either button
  * steps the value of the line pointed at, once in 36 ticks, and lets it be
  * heard; line 8 leaves the screen. */
-void sub_122701(void)
+void menu_tick_audio_options(void)
 {
     int elapsed, i, step, sound;
 
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if (dat_3354e0 != 0)
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if (input_mouse_left != 0)
             step = 1;
         else
             step = -1;
-        elapsed = dat_33706a.tick_count - dat_171d25;
+        elapsed = game_state.tick_count - menu_repeat_tick;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.tick_count;
+            menu_repeat_tick = game_state.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 7; i++) {
-                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     switch (i) {
                     case 0:
-                        dat_1719cc += step;
-                        if (dat_1719cc < 0)
-                            dat_1719cc = 10;
-                        if (dat_1719cc > 10)
-                            dat_1719cc = 0;
-                        sub_13d102();
-                        sub_13c425(dat_1719cc * 255 / 10);
-                        sub_13d13e();
+                        opt_music_volume += step;
+                        if (opt_music_volume < 0)
+                            opt_music_volume = 10;
+                        if (opt_music_volume > 10)
+                            opt_music_volume = 0;
+                        input_tick_save();
+                        cd_set_volume(opt_music_volume * 255 / 10);
+                        input_tick_restore();
                         break;
                     case 1:
-                        dat_1719d0 += step;
-                        if (dat_1719d0 < 0)
-                            dat_1719d0 = 10;
-                        if (dat_1719d0 > 10)
-                            dat_1719d0 = 0;
-                        dat_16dcc3 = 0;
-                        sub_13b472(sub_128021(0, 2) + 3, 128, 255, 0);
-                        dat_16dcc3 = 1;
+                        opt_effects_volume += step;
+                        if (opt_effects_volume < 0)
+                            opt_effects_volume = 10;
+                        if (opt_effects_volume > 10)
+                            opt_effects_volume = 0;
+                        menu_overlay_open = 0;
+                        snd_play(random_range(0, 2) + 3, 128, 255, 0);
+                        menu_overlay_open = 1;
                         break;
                     case 2:
-                        dat_171ee0 += step;
-                        if (dat_171ee0 < 0)
-                            dat_171ee0 = 68;
-                        if (dat_171ee0 >= 69)
-                            dat_171ee0 = 0;
-                        dat_16dcc3 = 0;
-                        sound = dat_171ee0;
+                        menu_test_effect += step;
+                        if (menu_test_effect < 0)
+                            menu_test_effect = 68;
+                        if (menu_test_effect >= 69)
+                            menu_test_effect = 0;
+                        menu_overlay_open = 0;
+                        sound = menu_test_effect;
                         if (sound == 59)
                             sound = 3;
-                        sub_13b472(sound, 128, 255, 0);
-                        dat_16dcc3 = 1;
+                        snd_play(sound, 128, 255, 0);
+                        menu_overlay_open = 1;
                         break;
                     case 3:
-                        dat_171ee4 += step;
-                        if (dat_171ee4 < 0)
-                            dat_171ee4 = 16;
-                        if (dat_171ee4 > 16)
-                            dat_171ee4 = 0;
-                        sub_13d102();
-                        sub_110096(dat_171ee8[dat_171ee4],
-                                   dat_1719cc * 255 / 10);
-                        sub_13d13e();
+                        menu_test_music += step;
+                        if (menu_test_music < 0)
+                            menu_test_music = 16;
+                        if (menu_test_music > 16)
+                            menu_test_music = 0;
+                        input_tick_save();
+                        cd_change_track(menu_track_numbers[menu_test_music],
+                                   opt_music_volume * 255 / 10);
+                        input_tick_restore();
                         break;
                     case 4:
-                        dat_1719d4 += step;
-                        if (dat_1719d4 < 0)
-                            dat_1719d4 = 10;
-                        if (dat_1719d4 > 10)
-                            dat_1719d4 = 0;
-                        sub_13af91(dat_1719d4 * 1000 + 5000);
+                        opt_audio_quality += step;
+                        if (opt_audio_quality < 0)
+                            opt_audio_quality = 10;
+                        if (opt_audio_quality > 10)
+                            opt_audio_quality = 0;
+                        snd_set_output_rate(opt_audio_quality * 1000 + 5000);
                         break;
                     case 5:
-                        sub_13d102();
-                        sub_110096(dat_171ee8[16], dat_1719cc * 255 / 10);
-                        sub_13d13e();
+                        input_tick_save();
+                        cd_change_track(menu_track_numbers[16], opt_music_volume * 255 / 10);
+                        input_tick_restore();
                         break;
                     case 6:
-                        dat_16f704 += step;
-                        if (dat_16f704 < 0)
-                            dat_16f704 = dat_16f692 - 1;
-                        dat_16f704 %= dat_16f692;
-                        sub_13b6c0(0, dat_342dd8[dat_16f704]);
-                        dat_172794[0] = 0;
-                        dat_33706a.current_worm = 0;
-                        dat_171cbc = 1;
+                        file_list_pos += step;
+                        if (file_list_pos < 0)
+                            file_list_pos = file_list_count - 1;
+                        file_list_pos %= file_list_count;
+                        snd_bank_load_team(0, landscape_names[file_list_pos]);
+                        snd_bank_hashes[0] = 0;
+                        game_state.current_worm = 0;
+                        menu_sample_set_browsed = 1;
                         break;
                     }
-                    sub_122519(i);
-                    sub_120d09(i + 1);
+                    menu_audio_line_value(i);
+                    screen_redraw_label(i + 1);
                 }
             }
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 8) {
-            sub_13d102();
-            sub_110096(dat_171ee8[0], dat_1719cc * 255 / 10);
-            sub_13d13e();
-            dat_171cf8 = 0;
-            dat_171d1d = 4;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 8) {
+            input_tick_save();
+            cd_change_track(menu_track_numbers[0], opt_music_volume * 255 / 10);
+            input_tick_restore();
+            menu_screen_shown = 0;
+            menu_screen = 4;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x122a31: writes " ON" or "OFF" at the 25th character of a switch's line. */
-void sub_122a31(int line)
+void menu_video_line_value(int line)
 {
     switch (line) {
     case 0:
-        if (dat_1719dc != 0) {
-            dat_171f30[line][24] = ' ';
-            dat_171f30[line][25] = 'O';
-            dat_171f30[line][26] = 'N';
+        if (opt_full_motion_video != 0) {
+            menu_video_lines[line][24] = ' ';
+            menu_video_lines[line][25] = 'O';
+            menu_video_lines[line][26] = 'N';
         } else {
-            dat_171f30[line][24] = 'O';
-            dat_171f30[line][25] = 'F';
-            dat_171f30[line][26] = 'F';
+            menu_video_lines[line][24] = 'O';
+            menu_video_lines[line][25] = 'F';
+            menu_video_lines[line][26] = 'F';
         }
         break;
     case 1:
-        if (dat_335510 != 0) {
-            dat_171f30[line][24] = ' ';
-            dat_171f30[line][25] = 'O';
-            dat_171f30[line][26] = 'N';
+        if (gfx_planar_mode != 0) {
+            menu_video_lines[line][24] = ' ';
+            menu_video_lines[line][25] = 'O';
+            menu_video_lines[line][26] = 'N';
         } else {
-            dat_171f30[line][24] = 'O';
-            dat_171f30[line][25] = 'F';
-            dat_171f30[line][26] = 'F';
+            menu_video_lines[line][24] = 'O';
+            menu_video_lines[line][25] = 'F';
+            menu_video_lines[line][26] = 'F';
         }
         break;
     case 2:
-        if (dat_171bac != 0) {
-            dat_171f30[line][24] = ' ';
-            dat_171f30[line][25] = 'O';
-            dat_171f30[line][26] = 'N';
+        if (opt_zoom_between_turns != 0) {
+            menu_video_lines[line][24] = ' ';
+            menu_video_lines[line][25] = 'O';
+            menu_video_lines[line][26] = 'N';
         } else {
-            dat_171f30[line][24] = 'O';
-            dat_171f30[line][25] = 'F';
-            dat_171f30[line][26] = 'F';
+            menu_video_lines[line][24] = 'O';
+            menu_video_lines[line][25] = 'F';
+            menu_video_lines[line][26] = 'F';
         }
         break;
     }
@@ -1827,197 +1827,197 @@ void sub_122a31(int line)
 
 /* 0x122aa6: draws the screen with the three switches. After its last call it
  * jumps to the epilogue in 0x121069. */
-void sub_122aa6(void)
+void menu_draw_video_options(void)
 {
     int y, i;
 
-    sub_127cb1();
-    sub_1208f1(12, dat_16169d);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_centred(12, menu_text_video_options);
+    menu_last_label = 0;
     for (i = 0, y = 48; i < 3; i++, y += 24) {
-        sub_122a31(i);
-        sub_120aa3(160, y, dat_171f30[i]);
+        menu_video_line_value(i);
+        screen_add_label_at(160, y, menu_video_lines[i]);
     }
-    sub_120aa3(160, 144, dat_161611);
+    screen_add_label_at(160, 144, menu_text_exit);
 }
 
 /* 0x122b0e: opens the screen with the three switches. */
-void sub_122b0e(void)
+void menu_open_video_options(void)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 150;
-    sub_122aa6();
-    dat_171d1d = 9;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 160;
+    menu_pointer_y = 150;
+    menu_draw_video_options();
+    menu_screen = 9;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x122b48: one tick of that screen with a button held: flips the switch
  * pointed at, once in 36 ticks, the second with the palette faded out around
  * the change; line 4 leaves the screen. */
-void sub_122b48(void)
+void menu_tick_video_options(void)
 {
     int elapsed, i;
 
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        elapsed = dat_33706a.tick_count - dat_171d25;
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        elapsed = game_state.tick_count - menu_repeat_tick;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.tick_count;
+            menu_repeat_tick = game_state.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 3; i++) {
-                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     switch (i) {
                     case 0:
-                        dat_1719dc ^= 1;
+                        opt_full_motion_video ^= 1;
                         break;
                     case 1:
-                        dat_335510 ^= 1;
-                        sub_12074d();
-                        dat_16dcbf = 0;
-                        sub_1129b6(dat_335510);
-                        sub_1207aa();
+                        gfx_planar_mode ^= 1;
+                        pal_fade_out_steps();
+                        gfx_video_mode_set = 0;
+                        gfx_present_buffer_set_mode(gfx_planar_mode);
+                        pal_fade_in_steps();
                         break;
                     case 2:
-                        dat_171bac ^= 1;
+                        opt_zoom_between_turns ^= 1;
                         break;
                     }
-                    sub_122a31(i);
-                    sub_120d09(i + 1);
+                    menu_video_line_value(i);
+                    screen_redraw_label(i + 1);
                 }
             }
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 4) {
-            dat_171cf8 = 0;
-            dat_171d1d = 4;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 4) {
+            menu_screen_shown = 0;
+            menu_screen = 4;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
-/* 0x122c34: draws the list of custom files: 8 names from dat_16f704. */
-void sub_122c34(void)
+/* 0x122c34: draws the list of custom files: 8 names from file_list_pos. */
+void menu_draw_custom_files(void)
 {
     char name[9];
     const char *entry;
     int i, j;
 
-    sub_127cb1();
-    sub_1208f1(12, dat_1616ac);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_centred(12, menu_text_display_custom);
+    menu_last_label = 0;
     name[8] = 0;
-    entry = dat_342dd8[dat_16f704];
+    entry = landscape_names[file_list_pos];
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++)
             name[j] = entry[j];
-        sub_12092c(160, i * 12 + 48, name);
+        screen_draw_text_at(160, i * 12 + 48, name);
         entry += 8;
     }
-    sub_120aa3(55, 36, dat_1616c1);
-    sub_120aa3(55, i * 12 + 48, dat_161633);
-    sub_120aa3(265, i * 12 + 48, dat_161611);
-    sub_120aa3(265, 36, dat_171f3c);
+    screen_add_label_at(55, 36, menu_text_up);
+    screen_add_label_at(55, i * 12 + 48, menu_text_down);
+    screen_add_label_at(265, i * 12 + 48, menu_text_exit);
+    screen_add_label_at(265, 36, menu_file_kind_text);
 }
 
 /* 0x122cf0: opens the list of custom files with the first kind. */
-void sub_122cf0(void)
+void menu_open_custom_files(void)
 {
-    dat_16f704 = 0;
-    sub_116cd4(dat_1616c4);
-    dat_171f47 = 1;
-    dat_171cc4 = 265;
-    dat_171cc8 = 150;
-    sub_122c34();
-    dat_171d1d = 40;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    file_list_pos = 0;
+    file_list_matching(menu_custom_gfx_glob);
+    menu_file_kind_first = 1;
+    menu_pointer_x = 265;
+    menu_pointer_y = 150;
+    menu_draw_custom_files();
+    menu_screen = 40;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x122d5e: one tick of that list with a button held: lines 1 and 2 scroll it,
  * once in 6 ticks; line 4 changes the kind of file, once in 26; line 3 leaves
  * the screen. */
-void sub_122d5e(void)
+void menu_tick_custom_files(void)
 {
     int elapsed;
 
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        elapsed = dat_33706a.tick_count - dat_171d25;
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        elapsed = game_state.tick_count - menu_repeat_tick;
         if (elapsed > 5) {
-            if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-                dat_16f704--;
-                if (dat_16f704 < 0)
-                    dat_16f704 = 0;
-                sub_122c34();
-                dat_171d25 = dat_33706a.tick_count;
+            if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+                file_list_pos--;
+                if (file_list_pos < 0)
+                    file_list_pos = 0;
+                menu_draw_custom_files();
+                menu_repeat_tick = game_state.tick_count;
             }
-            if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
-                if (dat_16f704 < dat_16f692 - 8)
-                    dat_16f704++;
-                sub_122c34();
-                dat_171d25 = dat_33706a.tick_count;
+            if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 2) {
+                if (file_list_pos < file_list_count - 8)
+                    file_list_pos++;
+                menu_draw_custom_files();
+                menu_repeat_tick = game_state.tick_count;
             }
         }
         if (elapsed > 25) {
-            if (sub_120b1c(dat_171cc4, dat_171cc8) == 4) {
-                dat_171f47 ^= 1;
-                if (dat_171f47 != 0) {
-                    sub_14a29d(dat_171f3c, dat_1616da);
-                    dat_16f704 = 0;
-                    sub_116cd4(dat_1616c4);
+            if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 4) {
+                menu_file_kind_first ^= 1;
+                if (menu_file_kind_first != 0) {
+                    rt_sprintf(menu_file_kind_text, menu_text_landscape_files);
+                    file_list_pos = 0;
+                    file_list_matching(menu_custom_gfx_glob);
                 } else {
-                    sub_14a29d(dat_171f3c, dat_1616e5);
-                    dat_16f704 = 0;
-                    sub_116cd4(dat_161687);
+                    rt_sprintf(menu_file_kind_text, menu_text_speechpack_files);
+                    file_list_pos = 0;
+                    file_list_matching(menu_custom_sfx_glob);
                 }
-                sub_122c34();
-                dat_171d25 = dat_33706a.tick_count;
+                menu_draw_custom_files();
+                menu_repeat_tick = game_state.tick_count;
             }
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 3) {
-            dat_171cf8 = 0;
-            dat_171d1d = 12;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 3) {
+            menu_screen_shown = 0;
+            menu_screen = 12;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x122ebd: draws the screen for loading and saving: 5 lines. */
-void sub_122ebd(void)
+void menu_draw_load_save(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_1208f1(12, dat_1616f0);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_centred(12, menu_text_load_save_options);
+    menu_last_label = 0;
     for (i = 0, y = 60; i < 5; i++, y += 12)
-        sub_120aa3(160, y, dat_171f4b[i]);
-    sub_120aa3(160, 144, dat_161611);
+        screen_add_label_at(160, y, menu_status_lines[i]);
+    screen_add_label_at(160, 144, menu_text_exit);
 }
 
 /* 0x122f06: opens the screen for loading and saving. */
-void sub_122f06(void)
+void menu_open_load_save(void)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 150;
-    sub_122ebd();
-    dat_171d1d = 12;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 160;
+    menu_pointer_y = 150;
+    menu_draw_load_save();
+    menu_screen = 12;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x122f40: whether the file can be opened for reading. */
-int sub_122f40(const char *name)
+int file_exists(const char *name)
 {
     FILE *file;
 
-    file = fopen(name, dat_161703);
+    file = fopen(name, menu_file_mode_read);
     if (file != 0) {
         fclose(file);
         return 1;
@@ -2027,171 +2027,171 @@ int sub_122f40(const char *name)
 
 /* 0x122f5b: puts the settings into effect: two volumes, and the video mode if
  * it is not the one saved. */
-void sub_122f5b(void)
+void menu_apply_status(void)
 {
-    sub_13d102();
-    sub_13c425(dat_1719cc * 255 / 10);
-    sub_13d13e();
-    sub_13af91(dat_1719d4 * 1000 + 5000);
-    if (dat_1719e0 != dat_335510) {
-        dat_335510 ^= 1;
-        sub_12074d();
-        dat_16dcbf = 0;
-        sub_1129b6(dat_335510);
-        sub_1207aa();
+    input_tick_save();
+    cd_set_volume(opt_music_volume * 255 / 10);
+    input_tick_restore();
+    snd_set_output_rate(opt_audio_quality * 1000 + 5000);
+    if (file_saved_double_buffer != gfx_planar_mode) {
+        gfx_planar_mode ^= 1;
+        pal_fade_out_steps();
+        gfx_video_mode_set = 0;
+        gfx_present_buffer_set_mode(gfx_planar_mode);
+        pal_fade_in_steps();
     }
 }
 
 /* 0x122fdf: saves the settings. Returns 0. */
-int sub_122fdf(void)
+int file_save_status(void)
 {
-    dat_1719e0 = dat_335510;
-    if (dat_171f73 != 0)
-        sub_1167a4(dat_171f73, dat_1709e0, sizeof(saved_t));
+    file_saved_double_buffer = gfx_planar_mode;
+    if (file_settings_path != 0)
+        file_save(file_settings_path, menu_teams, sizeof(saved_t));
     return 0;
 }
 
 /* 0x12300b: saves the second block to the same file. Returns 0. */
-int sub_12300b(void)
+int file_save_kept_status(void)
 {
-    dat_1719e0 = dat_335510;
-    if (dat_171f73 != 0)
-        sub_1167a4(dat_171f73, &dat_357dbc, sizeof(saved_t));
+    file_saved_double_buffer = gfx_planar_mode;
+    if (file_settings_path != 0)
+        file_save(file_settings_path, &challenge_settings_backup, sizeof(saved_t));
     return 0;
 }
 
 /* 0x123037: if the file is there, sets the defaults, loads it over them and
  * puts the settings into effect. Returns 0. */
-int sub_123037(void)
+int file_load_status(void)
 {
-    if (dat_171f73 != 0 && sub_122f40(dat_171f73) != 0) {
-        *(saved_t *)dat_1709e0 = dat_16f708;
-        sub_11666b(dat_171f73, dat_1709e0);
-        sub_122f5b();
+    if (file_settings_path != 0 && file_exists(file_settings_path) != 0) {
+        *(saved_t *)menu_teams = file_default_saves;
+        file_load(file_settings_path, menu_teams);
+        menu_apply_status();
     }
     return 0;
 }
 
 /* 0x12307c: sets the defaults and puts them into effect. */
-void sub_12307c(void)
+void file_default_status(void)
 {
-    *(saved_t *)dat_1709e0 = dat_16f708;
-    sub_122f5b();
+    *(saved_t *)menu_teams = file_default_saves;
+    menu_apply_status();
 }
 
 /* 0x123099: one tick of the screen with a button held: lines 1 to 3 choose
  * what is to be done; lines 5 and 6 leave the screen. */
-void sub_123099(void)
+void menu_tick_load_save(void)
 {
     int i;
 
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
         i = 0;
         while (i < 3) {
-            if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
-                dat_171f77 = i;
-                dat_171cf8 = 0;
-                dat_171d1d = 14;
+            if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
+                menu_asked_action = i;
+                menu_screen_shown = 0;
+                menu_screen = 14;
             }
             i++;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 5) {
-            dat_171cf8 = 0;
-            dat_171d1d = 40;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 5) {
+            menu_screen_shown = 0;
+            menu_screen = 40;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 6) {
-            dat_171cf8 = 0;
-            dat_171d1d = 4;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 6) {
+            menu_screen_shown = 0;
+            menu_screen = 4;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x123146: draws what was chosen as a question, and two answers. */
-void sub_123146(void)
+void menu_draw_status_confirm(void)
 {
-    sub_127cb1();
-    dat_3590ac = 0;
-    switch (dat_171f77) {
+    menu_draw_background();
+    menu_last_label = 0;
+    switch (menu_asked_action) {
     case 0:
-        sub_1208f1(78, dat_161706);
+        screen_draw_text_centred(78, menu_text_save_status_ask);
         break;
     case 1:
-        sub_1208f1(78, dat_161713);
+        screen_draw_text_centred(78, menu_text_load_status_ask);
         break;
     case 2:
-        sub_1208f1(78, dat_161720);
+        screen_draw_text_centred(78, menu_text_default_status_ask);
         break;
     }
-    sub_120aa3(144, 90, dat_1615bb);
-    sub_120aa3(176, 90, dat_1615bf);
+    screen_add_label_at(144, 90, menu_text_yes);
+    screen_add_label_at(176, 90, menu_text_no);
 }
 
 /* 0x1231b4: opens the screen that asks. */
-void sub_1231b4(void)
+void menu_open_status_confirm(void)
 {
-    sub_123146();
-    dat_171f7b = 0;
-    dat_171cc4 = 176;
-    dat_171cc8 = 96;
-    dat_171d1d = 14;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_draw_status_confirm();
+    menu_pending_action = 0;
+    menu_pointer_x = 176;
+    menu_pointer_y = 96;
+    menu_screen = 14;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x123212: one tick of the screen that asks: counts down to the action and to
  * leaving, and else, with the button held, takes the answer. */
-void sub_123212(void)
+void menu_tick_status_confirm(void)
 {
-    if (dat_171f7f != 0) {
-        dat_171f7f--;
-        if (dat_171f7f == 0) {
-            dat_171cf8 = 0;
-            dat_171d1d = 12;
+    if (menu_close_wait != 0) {
+        menu_close_wait--;
+        if (menu_close_wait == 0) {
+            menu_screen_shown = 0;
+            menu_screen = 12;
         }
-    } else if (dat_171f7b != 0) {
-        if (dat_171f7b > 2) {
-            dat_171f7b -= 0x10000;
+    } else if (menu_pending_action != 0) {
+        if (menu_pending_action > 2) {
+            menu_pending_action -= 0x10000;
         } else {
-            if (dat_171f7b == 1)
-                sub_122fdf();
-            if (dat_171f7b == 2)
-                sub_123037();
-            dat_171cf8 = 0;
-            dat_171d1d = 12;
+            if (menu_pending_action == 1)
+                file_save_status();
+            if (menu_pending_action == 2)
+                file_load_status();
+            menu_screen_shown = 0;
+            menu_screen = 12;
         }
-    } else if (dat_3354e0 != 0) {
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            switch (dat_171f77) {
+    } else if (input_mouse_left != 0) {
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            switch (menu_asked_action) {
             case 0:
-                dat_171f7b = 0x20001;
-                sub_1208f1(114, dat_161730);
+                menu_pending_action = 0x20001;
+                screen_draw_text_centred(114, menu_text_saving_status);
                 break;
             case 1:
-                dat_171f7b = 0x20002;
-                sub_1208f1(114, dat_16173e);
+                menu_pending_action = 0x20002;
+                screen_draw_text_centred(114, menu_text_loading_status);
                 break;
             case 2:
-                sub_12307c();
-                dat_171cf8 = 0;
-                dat_171d1d = 12;
+                file_default_status();
+                menu_screen_shown = 0;
+                menu_screen = 12;
                 break;
             }
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
-            dat_171cf8 = 0;
-            dat_171d1d = 12;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 2) {
+            menu_screen_shown = 0;
+            menu_screen = 12;
         }
     }
 }
 
-/* 0x12334b: ranks the 80 worms of dat_1709e0, those with matches at 0 last,
+/* 0x12334b: ranks the 80 worms of menu_teams, those with matches at 0 last,
  * and writes the first eight into the lines: the worm's name, the team's and
  * the points, with a '-' before them if the score is negative. */
-void sub_12334b(void)
+void menu_rank_worms(void)
 {
     int team, i, j, worm, n;
     rank_t swap;
@@ -2200,17 +2200,17 @@ void sub_12334b(void)
     team = 0;
     while (team < 20) {
         for (worm = 1; worm < 5; worm++) {
-            dat_3439bc[n].worm = team << 16 | worm;
-            if (dat_1709e0[team].matches[worm] != 0) {
-                dat_3439bc[n].score =
-                    (dat_1709e0[team].kills[worm] * 100
-                     / dat_1709e0[team].matches[worm]) << 16
-                    | dat_1709e0[team].kills[worm];
-                if (dat_3439bc[n].score > 9999 << 16)
-                    dat_3439bc[n].score =
-                        dat_1709e0[team].kills[worm] | 9999 << 16;
+            menu_worm_ranking[n].worm = team << 16 | worm;
+            if (menu_teams[team].matches[worm] != 0) {
+                menu_worm_ranking[n].score =
+                    (menu_teams[team].kills[worm] * 100
+                     / menu_teams[team].matches[worm]) << 16
+                    | menu_teams[team].kills[worm];
+                if (menu_worm_ranking[n].score > 9999 << 16)
+                    menu_worm_ranking[n].score =
+                        menu_teams[team].kills[worm] | 9999 << 16;
             } else {
-                dat_3439bc[n].score = 0xf0000001;
+                menu_worm_ranking[n].score = 0xf0000001;
             }
             n++;
         }
@@ -2219,228 +2219,228 @@ void sub_12334b(void)
     while (n != 0) {
         n = 0;
         for (i = 0; i < 79; i++) {
-            if (dat_3439bc[i].score < dat_3439bc[i + 1].score) {
-                swap = dat_3439bc[i];
-                dat_3439bc[i] = dat_3439bc[i + 1];
-                dat_3439bc[i + 1] = swap;
+            if (menu_worm_ranking[i].score < menu_worm_ranking[i + 1].score) {
+                swap = menu_worm_ranking[i];
+                menu_worm_ranking[i] = menu_worm_ranking[i + 1];
+                menu_worm_ranking[i + 1] = swap;
                 n = 1;
             }
         }
     }
     i = 0;
     while (i < 8) {
-        if (dat_3439bc[i].score != 0xf0000001) {
-            team = dat_3439bc[i].worm >> 16;
-            worm = dat_3439bc[i].worm & 0xffff;
+        if (menu_worm_ranking[i].score != 0xf0000001) {
+            team = menu_worm_ranking[i].worm >> 16;
+            worm = menu_worm_ranking[i].worm & 0xffff;
             j = 0;
             while (j < 16) {
-                dat_171f83[i][j] = dat_1709e0[team].name[worm][j];
+                menu_ranking_lines[i][j] = menu_teams[team].name[worm][j];
                 if (j < 8)
-                    dat_171f83[i][17 + j] = dat_1709e0[team].name[0][j];
+                    menu_ranking_lines[i][17 + j] = menu_teams[team].name[0][j];
                 j++;
             }
-            sub_121013(dat_171f83[i] + 25, dat_3439bc[i].score >> 16, 5);
+            menu_format_number(menu_ranking_lines[i] + 25, menu_worm_ranking[i].score >> 16, 5);
             j = 25;
-            while (dat_171f83[i][j] == ' ' && j < 30)
+            while (menu_ranking_lines[i][j] == ' ' && j < 30)
                 j++;
-            if (dat_3439bc[i].score < 0)
-                dat_171f83[i][j - 1] = '-';
+            if (menu_worm_ranking[i].score < 0)
+                menu_ranking_lines[i][j - 1] = '-';
         } else {
             j = 0;
             while (j < 16) {
-                dat_171f83[i][j] = '-';
+                menu_ranking_lines[i][j] = '-';
                 if (j < 8)
-                    dat_171f83[i][17 + j] = '-';
+                    menu_ranking_lines[i][17 + j] = '-';
                 j++;
             }
-            sub_121013(dat_171f83[i] + 25, 0, 5);
+            menu_format_number(menu_ranking_lines[i] + 25, 0, 5);
         }
         i++;
     }
 }
 
 /* 0x12356b: draws the ranking. */
-void sub_12356b(void)
+void menu_draw_worm_rankings(void)
 {
     int y, i;
 
-    sub_127cb1();
-    dat_3590ac = 0;
-    sub_12092c(160, 0, dat_16174d);
-    sub_12092c(160, 24, dat_16175c);
+    menu_draw_background();
+    menu_last_label = 0;
+    screen_draw_text_at(160, 0, menu_text_worm_rankings_title);
+    screen_draw_text_at(160, 24, menu_text_rankings_header);
     for (i = 0, y = 42; i < 8; i++, y += 12)
-        sub_12092c(160, y, dat_171f83[i]);
-    sub_120aa3(160, 144, dat_161611);
+        screen_draw_text_at(160, y, menu_ranking_lines[i]);
+    screen_add_label_at(160, 144, menu_text_exit);
 }
 
 /* 0x1235c8: ranks the worms and opens the screen. */
-void sub_1235c8(void)
+void menu_open_worm_rankings(void)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 150;
-    sub_12334b();
-    sub_12356b();
-    dat_171d1d = 16;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 160;
+    menu_pointer_y = 150;
+    menu_rank_worms();
+    menu_draw_worm_rankings();
+    menu_screen = 16;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x123607: one tick of the ranking's screen: line 1 leaves it. */
-void sub_123607(void)
+void menu_tick_worm_rankings(void)
 {
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            dat_171cf8 = 0;
-            dat_171d1d = 1;
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            menu_screen_shown = 0;
+            menu_screen = 1;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x12364a: draws the question and opens its screen. */
-void sub_12364a(void)
+void menu_open_clear_league(void)
 {
-    dat_171cc4 = 176;
-    dat_171cc8 = 96;
-    sub_127cb1();
-    dat_3590ac = 0;
-    sub_1208f1(78, dat_16177b);
-    sub_120aa3(144, 90, dat_1615bb);
-    sub_120aa3(176, 90, dat_1615bf);
-    dat_171d1d = 8;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 176;
+    menu_pointer_y = 96;
+    menu_draw_background();
+    menu_last_label = 0;
+    screen_draw_text_centred(78, menu_text_clear_league_ask);
+    screen_add_label_at(144, 90, menu_text_yes);
+    screen_add_label_at(176, 90, menu_text_no);
+    menu_screen = 8;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x1236c3: one tick of that screen: line 1 clears the counts, line 2 does
  * not, and both leave. */
-void sub_1236c3(void)
+void menu_tick_clear_league(void)
 {
-    if (dat_3354e0 != 0) {
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            sub_120fde();
-            dat_171cf8 = 0;
-            dat_171d1d = 5;
+    if (input_mouse_left != 0) {
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            menu_clear_league_stats();
+            menu_screen_shown = 0;
+            menu_screen = 5;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
-            dat_171cf8 = 0;
-            dat_171d1d = 5;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 2) {
+            menu_screen_shown = 0;
+            menu_screen = 5;
         }
     }
 }
 
 /* 0x123755: writes the value of one of the first page's lines into it. Line 8
  * has none. The code map lists no jump table at 0x123729. */
-void sub_123755(int line)
+void menu_game_option_value(int line)
 {
     switch (line) {
     case 0:
-        sub_121013(dat_171fa3[line] + 27, dat_1719b8, 3);
+        menu_format_number(menu_game_lines_1[line] + 27, opt_rounds_to_win, 3);
         break;
     case 1:
-        if (dat_1719bc < 35) {
-            sub_121013(dat_171fa3[line] + 27, dat_1719bc, 3);
+        if (opt_round_minutes < 35) {
+            menu_format_number(menu_game_lines_1[line] + 27, opt_round_minutes, 3);
         } else {
-            dat_171fa3[line][27] = 'O';
-            dat_171fa3[line][28] = 'F';
-            dat_171fa3[line][29] = 'F';
+            menu_game_lines_1[line][27] = 'O';
+            menu_game_lines_1[line][28] = 'F';
+            menu_game_lines_1[line][29] = 'F';
         }
         break;
     case 2:
-        if (dat_1719c0 < 70) {
-            sub_121013(dat_171fa3[line] + 27, dat_1719c0, 3);
+        if (opt_turn_seconds < 70) {
+            menu_format_number(menu_game_lines_1[line] + 27, opt_turn_seconds, 3);
         } else {
-            dat_171fa3[line][27] = 'O';
-            dat_171fa3[line][28] = 'F';
-            dat_171fa3[line][29] = 'F';
+            menu_game_lines_1[line][27] = 'O';
+            menu_game_lines_1[line][28] = 'F';
+            menu_game_lines_1[line][29] = 'F';
         }
         break;
     case 3:
-        if (dat_1719b0 != 0) {
-            dat_171fa3[line][24] = 'R';
-            dat_171fa3[line][25] = 'A';
-            dat_171fa3[line][26] = 'N';
-            dat_171fa3[line][27] = 'D';
-            dat_171fa3[line][28] = 'O';
-            dat_171fa3[line][29] = 'M';
+        if (opt_random_placing != 0) {
+            menu_game_lines_1[line][24] = 'R';
+            menu_game_lines_1[line][25] = 'A';
+            menu_game_lines_1[line][26] = 'N';
+            menu_game_lines_1[line][27] = 'D';
+            menu_game_lines_1[line][28] = 'O';
+            menu_game_lines_1[line][29] = 'M';
         } else {
-            dat_171fa3[line][24] = ' ';
-            dat_171fa3[line][25] = 'T';
-            dat_171fa3[line][26] = 'E';
-            dat_171fa3[line][27] = 'A';
-            dat_171fa3[line][28] = 'M';
-            dat_171fa3[line][29] = 'S';
+            menu_game_lines_1[line][24] = ' ';
+            menu_game_lines_1[line][25] = 'T';
+            menu_game_lines_1[line][26] = 'E';
+            menu_game_lines_1[line][27] = 'A';
+            menu_game_lines_1[line][28] = 'M';
+            menu_game_lines_1[line][29] = 'S';
         }
         break;
     case 4:
-        if (dat_171a3c != 0) {
-            sub_121013(dat_171fa3[line] + 27, dat_171a3c, 3);
+        if (opt_max_mines != 0) {
+            menu_format_number(menu_game_lines_1[line] + 27, opt_max_mines, 3);
         } else {
-            dat_171fa3[line][27] = 'O';
-            dat_171fa3[line][28] = 'F';
-            dat_171fa3[line][29] = 'F';
+            menu_game_lines_1[line][27] = 'O';
+            menu_game_lines_1[line][28] = 'F';
+            menu_game_lines_1[line][29] = 'F';
         }
         break;
     case 5:
-        if (dat_1719ac != 0) {
-            dat_171fa3[line][27] = ' ';
-            dat_171fa3[line][28] = 'O';
-            dat_171fa3[line][29] = 'N';
+        if (opt_action_replay != 0) {
+            menu_game_lines_1[line][27] = ' ';
+            menu_game_lines_1[line][28] = 'O';
+            menu_game_lines_1[line][29] = 'N';
         } else {
-            dat_171fa3[line][27] = 'O';
-            dat_171fa3[line][28] = 'F';
-            dat_171fa3[line][29] = 'F';
+            menu_game_lines_1[line][27] = 'O';
+            menu_game_lines_1[line][28] = 'F';
+            menu_game_lines_1[line][29] = 'F';
         }
         break;
     case 6:
-        if (dat_1719b4 != 0) {
-            dat_171fa3[line][27] = ' ';
-            dat_171fa3[line][28] = 'O';
-            dat_171fa3[line][29] = 'N';
+        if (opt_round_time_shown != 0) {
+            menu_game_lines_1[line][27] = ' ';
+            menu_game_lines_1[line][28] = 'O';
+            menu_game_lines_1[line][29] = 'N';
         } else {
-            dat_171fa3[line][27] = 'O';
-            dat_171fa3[line][28] = 'F';
-            dat_171fa3[line][29] = 'F';
+            menu_game_lines_1[line][27] = 'O';
+            menu_game_lines_1[line][28] = 'F';
+            menu_game_lines_1[line][29] = 'F';
         }
         break;
     case 7:
-        if (dat_1719c8 != 0) {
-            dat_171fa3[line][27] = ' ';
-            dat_171fa3[line][28] = 'O';
-            dat_171fa3[line][29] = 'N';
+        if (opt_sudden_death != 0) {
+            menu_game_lines_1[line][27] = ' ';
+            menu_game_lines_1[line][28] = 'O';
+            menu_game_lines_1[line][29] = 'N';
         } else {
-            dat_171fa3[line][27] = 'O';
-            dat_171fa3[line][28] = 'F';
-            dat_171fa3[line][29] = 'F';
+            menu_game_lines_1[line][27] = 'O';
+            menu_game_lines_1[line][28] = 'F';
+            menu_game_lines_1[line][29] = 'F';
         }
         break;
     case 8:
         break;
     case 9:
-        if (dat_171a40 != 0) {
-            dat_171fa3[line][27] = ' ';
-            dat_171fa3[line][28] = 'O';
-            dat_171fa3[line][29] = 'N';
+        if (opt_banzai != 0) {
+            menu_game_lines_1[line][27] = ' ';
+            menu_game_lines_1[line][28] = 'O';
+            menu_game_lines_1[line][29] = 'N';
         } else {
-            dat_171fa3[line][27] = 'O';
-            dat_171fa3[line][28] = 'F';
-            dat_171fa3[line][29] = 'F';
+            menu_game_lines_1[line][27] = 'O';
+            menu_game_lines_1[line][28] = 'F';
+            menu_game_lines_1[line][29] = 'F';
         }
         break;
     case 10:
-        if (dat_171a44 != 0) {
-            dat_171fa3[line][27] = ' ';
-            dat_171fa3[line][28] = 'O';
-            dat_171fa3[line][29] = 'N';
+        if (opt_action_tracking != 0) {
+            menu_game_lines_1[line][27] = ' ';
+            menu_game_lines_1[line][28] = 'O';
+            menu_game_lines_1[line][29] = 'N';
         } else {
-            dat_171fa3[line][27] = 'O';
-            dat_171fa3[line][28] = 'F';
-            dat_171fa3[line][29] = 'F';
+            menu_game_lines_1[line][27] = 'O';
+            menu_game_lines_1[line][28] = 'F';
+            menu_game_lines_1[line][29] = 'F';
         }
         break;
     }
@@ -2448,135 +2448,135 @@ void sub_123755(int line)
 
 /* 0x1238e2: draws the first page of the game options. It ends in a jump to
  * 0x122b04, in 0x122aa6. */
-void sub_1238e2(void)
+void menu_draw_game_options(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_12092c(160, 0, dat_161798);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_at(160, 0, menu_text_game_options);
+    menu_last_label = 0;
     i = 0;
     while (i < 11) {
-        sub_123755(i);
+        menu_game_option_value(i);
         if (i < 8)
             y = i * 12 + 15;
         else if (i == 8)
             y = 140;
         else
             y = (i - 1) * 12 + 15;
-        sub_120aa3(160, y, dat_171fa3[i]);
+        screen_add_label_at(160, y, menu_game_lines_1[i]);
         i++;
     }
-    sub_120aa3(215, 157, dat_161611);
-    sub_120aa3(105, 157, dat_161651);
+    screen_add_label_at(215, 157, menu_text_exit);
+    screen_add_label_at(105, 157, menu_text_next);
 }
 
 /* 0x123974: opens the first page. */
-void sub_123974(void)
+void menu_open_game_options(void)
 {
-    dat_171cc4 = 105;
-    dat_171cc8 = 161;
-    sub_1238e2();
-    dat_171d1d = 5;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 105;
+    menu_pointer_y = 161;
+    menu_draw_game_options();
+    menu_screen = 5;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x1239dd: one tick of the first page. With a button held, every 36 ticks,
- * the line pointed at steps its setting, up with the button of dat_3354e0 and
+ * the line pointed at steps its setting, up with the button of input_mouse_left and
  * down with the other; line 9 goes to screen 8. Lines 12 and 13 leave for the
  * screens 4 and 41. Its jumps reach 0x1224f0, in 0x1223c2, and 0x122a20, in
  * 0x122701, among others. */
-void sub_1239dd(void)
+void menu_game_options_tick(void)
 {
     int step, elapsed, i;
 
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if (dat_3354e0 != 0)
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if (input_mouse_left != 0)
             step = 1;
         else
             step = -1;
-        elapsed = dat_33706a.tick_count - dat_171d25;
+        elapsed = game_state.tick_count - menu_repeat_tick;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.tick_count;
+            menu_repeat_tick = game_state.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 11; i++) {
-                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     switch (i) {
                     case 0:
-                        dat_1719b8 += step;
-                        if (dat_1719b8 < 1)
-                            dat_1719b8 = 9;
-                        if (dat_1719b8 > 9)
-                            dat_1719b8 = 1;
+                        opt_rounds_to_win += step;
+                        if (opt_rounds_to_win < 1)
+                            opt_rounds_to_win = 9;
+                        if (opt_rounds_to_win > 9)
+                            opt_rounds_to_win = 1;
                         break;
                     case 1:
-                        dat_1719bc += step * 5;
-                        if (dat_1719bc < 5)
-                            dat_1719bc = 35;
-                        if (dat_1719bc > 35)
-                            dat_1719bc = 5;
+                        opt_round_minutes += step * 5;
+                        if (opt_round_minutes < 5)
+                            opt_round_minutes = 35;
+                        if (opt_round_minutes > 35)
+                            opt_round_minutes = 5;
                         break;
                     case 2:
-                        dat_1719c0 += step * 10;
-                        if (dat_1719c0 < 10)
-                            dat_1719c0 = 70;
-                        if (dat_1719c0 > 70)
-                            dat_1719c0 = 10;
-                        dat_33706a.turn_ticks = dat_1719c0 * 50;
+                        opt_turn_seconds += step * 10;
+                        if (opt_turn_seconds < 10)
+                            opt_turn_seconds = 70;
+                        if (opt_turn_seconds > 70)
+                            opt_turn_seconds = 10;
+                        game_state.turn_ticks = opt_turn_seconds * 50;
                         break;
                     case 3:
-                        dat_1719b0 ^= 1;
+                        opt_random_placing ^= 1;
                         break;
                     case 4:
-                        dat_171a3c += step;
-                        if (dat_171a3c < 0)
-                            dat_171a3c = 8;
-                        if (dat_171a3c > 8)
-                            dat_171a3c = 0;
+                        opt_max_mines += step;
+                        if (opt_max_mines < 0)
+                            opt_max_mines = 8;
+                        if (opt_max_mines > 8)
+                            opt_max_mines = 0;
                         break;
                     case 5:
-                        dat_1719ac ^= 1;
+                        opt_action_replay ^= 1;
                         break;
                     case 6:
-                        dat_1719b4 ^= 1;
+                        opt_round_time_shown ^= 1;
                         break;
                     case 7:
-                        dat_1719c8 ^= 1;
+                        opt_sudden_death ^= 1;
                         break;
                     case 8:
-                        dat_171cf8 = 0;
-                        dat_171d1d = 8;
+                        menu_screen_shown = 0;
+                        menu_screen = 8;
                         break;
                     case 9:
-                        dat_171a40 ^= 1;
+                        opt_banzai ^= 1;
                         break;
                     case 10:
-                        dat_171a44 ^= 1;
+                        opt_action_tracking ^= 1;
                         break;
                     }
-                    sub_123755(i);
-                    sub_120d09(i + 1);
+                    menu_game_option_value(i);
+                    screen_redraw_label(i + 1);
                 }
             }
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 12) {
-            dat_171cf8 = 0;
-            dat_171d1d = 4;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 12) {
+            menu_screen_shown = 0;
+            menu_screen = 4;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 13) {
-            dat_171cf8 = 0;
-            dat_171d1d = 41;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 13) {
+            menu_screen_shown = 0;
+            menu_screen = 41;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x123c02: writes " ON" or "OFF" at the 28th character of a line. */
-void sub_123c02(char **lines, int on, int line)
+void menu_option_write_on_off(char **lines, int on, int line)
 {
     if (on != 0) {
         lines[line][27] = ' ';
@@ -2590,7 +2590,7 @@ void sub_123c02(char **lines, int on, int line)
 }
 
 /* 0x123c31: the same, with one digit, or "OFF" for 0. */
-void sub_123c31(char **lines, int value, int line)
+void menu_option_write_digit(char **lines, int value, int line)
 {
     if (value == 0) {
         lines[line][27] = 'O';
@@ -2604,7 +2604,7 @@ void sub_123c31(char **lines, int value, int line)
 }
 
 /* 0x123c75: the same, with one of four levels by name. */
-void sub_123c75(char **lines, int level, int line)
+void menu_option_write_level(char **lines, int level, int line)
 {
     switch (level) {
     case 0:
@@ -2631,328 +2631,328 @@ void sub_123c75(char **lines, int level, int line)
 }
 
 /* 0x123d01: writes the value of one of the second page's lines into it. */
-void sub_123d01(int line)
+void menu_game_options2_format_line(int line)
 {
     switch (line) {
     case 0:
-        sub_123c31(dat_171fcf, dat_171b68, line);
+        menu_option_write_digit(menu_game_lines_2, opt_teleport_delay, line);
         break;
     case 1:
-        sub_123c31(dat_171fcf, dat_171b6c, line);
+        menu_option_write_digit(menu_game_lines_2, opt_airstrike_delay, line);
         break;
     case 2:
-        sub_123c31(dat_171fcf, dat_171b70, line);
+        menu_option_write_digit(menu_game_lines_2, opt_homing_delay, line);
         break;
     case 3:
-        sub_123c75(dat_171fcf, dat_171b74, line);
+        menu_option_write_level(menu_game_lines_2, opt_crate_drops, line);
         break;
     case 4:
-        sub_123c75(dat_171fcf, dat_171b78, line);
+        menu_option_write_level(menu_game_lines_2, opt_wind_strength, line);
         break;
     case 5:
-        sub_123c02(dat_171fcf, dat_171b7c, line);
+        menu_option_write_on_off(menu_game_lines_2, opt_worm_select, line);
         break;
     case 6:
-        sub_123c31(dat_171fcf, dat_171b80, line);
+        menu_option_write_digit(menu_game_lines_2, opt_worm_retreat, line);
         break;
     case 7:
-        sub_123c02(dat_171fcf, dat_171b84, line);
+        menu_option_write_on_off(menu_game_lines_2, opt_girder_restrict, line);
         break;
     case 8:
-        sub_123c02(dat_171fcf, dat_171b88, line);
+        menu_option_write_on_off(menu_game_lines_2, opt_flamelets, line);
         break;
     case 9:
-        sub_123c02(dat_171fcf, dat_171b8c, line);
+        menu_option_write_on_off(menu_game_lines_2, opt_fall_damage, line);
         break;
     case 10:
-        sub_123c02(dat_171fcf, dat_171b90, line);
+        menu_option_write_on_off(menu_game_lines_2, opt_stockpiling, line);
         break;
     }
 }
 
 /* 0x123d95: draws the second page of the game options. */
-void sub_123d95(void)
+void menu_game_options2_draw(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_12092c(160, 0, dat_1617a6);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_at(160, 0, menu_text_game_options_2);
+    menu_last_label = 0;
     for (i = 0, y = 15; i < 11; i++, y += 12) {
-        sub_123d01(i);
-        sub_120aa3(160, y, dat_171fcf[i]);
+        menu_game_options2_format_line(i);
+        screen_add_label_at(160, y, menu_game_lines_2[i]);
     }
-    sub_120aa3(215, 157, dat_161611);
-    sub_120aa3(105, 157, dat_161651);
+    screen_add_label_at(215, 157, menu_text_exit);
+    screen_add_label_at(105, 157, menu_text_next);
 }
 
 /* 0x123deb: opens the second page. */
-void sub_123deb(void)
+void menu_game_options2_open(void)
 {
-    dat_171cc4 = 105;
-    dat_171cc8 = 161;
-    sub_123d95();
-    dat_171d1d = 41;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 105;
+    menu_pointer_y = 161;
+    menu_game_options2_draw();
+    menu_screen = 41;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x123e51: one tick of the second page, as 0x1239dd of the first: lines 1 to
  * 5 and 7 step through 0 to 3, the others flip. */
-void sub_123e51(void)
+void menu_game_options2_tick(void)
 {
     int step, elapsed, i;
 
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if (dat_3354e0 != 0)
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if (input_mouse_left != 0)
             step = 1;
         else
             step = -1;
-        elapsed = dat_33706a.tick_count - dat_171d25;
+        elapsed = game_state.tick_count - menu_repeat_tick;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.tick_count;
+            menu_repeat_tick = game_state.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 11; i++) {
-                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     switch (i) {
                     case 0:
-                        dat_171b68 = (dat_171b68 + step) & 3;
+                        opt_teleport_delay = (opt_teleport_delay + step) & 3;
                         break;
                     case 1:
-                        dat_171b6c = (dat_171b6c + step) & 3;
+                        opt_airstrike_delay = (opt_airstrike_delay + step) & 3;
                         break;
                     case 2:
-                        dat_171b70 = (dat_171b70 + step) & 3;
+                        opt_homing_delay = (opt_homing_delay + step) & 3;
                         break;
                     case 3:
-                        dat_171b74 = (dat_171b74 + step) & 3;
+                        opt_crate_drops = (opt_crate_drops + step) & 3;
                         break;
                     case 4:
-                        dat_171b78 = (dat_171b78 + step) & 3;
+                        opt_wind_strength = (opt_wind_strength + step) & 3;
                         break;
                     case 5:
-                        dat_171b7c ^= 1;
+                        opt_worm_select ^= 1;
                         break;
                     case 6:
-                        dat_171b80 = (dat_171b80 + step) & 3;
+                        opt_worm_retreat = (opt_worm_retreat + step) & 3;
                         break;
                     case 7:
-                        dat_171b84 ^= 1;
+                        opt_girder_restrict ^= 1;
                         break;
                     case 8:
-                        dat_171b88 ^= 1;
+                        opt_flamelets ^= 1;
                         break;
                     case 9:
-                        dat_171b8c ^= 1;
+                        opt_fall_damage ^= 1;
                         break;
                     case 10:
-                        dat_171b90 ^= 1;
+                        opt_stockpiling ^= 1;
                         break;
                     }
-                    sub_123d01(i);
-                    sub_120d09(i + 1);
+                    menu_game_options2_format_line(i);
+                    screen_redraw_label(i + 1);
                 }
             }
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 12) {
-            dat_171cf8 = 0;
-            dat_171d1d = 4;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 12) {
+            menu_screen_shown = 0;
+            menu_screen = 4;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 13) {
-            dat_171cf8 = 0;
-            dat_171d1d = 42;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 13) {
+            menu_screen_shown = 0;
+            menu_screen = 42;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x124011: writes the value of one of the third page's lines into it. It has
  * two jump tables end to end, 5 entries at 0x123fe9 and 5 at 0x123ffd. */
-void sub_124011(int line)
+void menu_game_options3_format_line(int line)
 {
     switch (line) {
     case 0:
-        sub_123c75(dat_171ffb, dat_171b94, line);
+        menu_option_write_level(menu_game_lines_3, opt_booby_traps, line);
         break;
     case 1:
-        sub_123c02(dat_171ffb, dat_171b98, line);
+        menu_option_write_on_off(menu_game_lines_3, opt_dud_mines, line);
         break;
     case 2:
-        switch (dat_171b9c) {
+        switch (opt_mine_delay) {
         case 0:
-            dat_171ffb[line][27] = 'O';
-            dat_171ffb[line][28] = 'F';
-            dat_171ffb[line][29] = 'F';
+            menu_game_lines_3[line][27] = 'O';
+            menu_game_lines_3[line][28] = 'F';
+            menu_game_lines_3[line][29] = 'F';
             break;
         case 1:
-            dat_171ffb[line][27] = ' ';
-            dat_171ffb[line][28] = ' ';
-            dat_171ffb[line][29] = '1';
+            menu_game_lines_3[line][27] = ' ';
+            menu_game_lines_3[line][28] = ' ';
+            menu_game_lines_3[line][29] = '1';
             break;
         case 2:
-            dat_171ffb[line][27] = ' ';
-            dat_171ffb[line][28] = ' ';
-            dat_171ffb[line][29] = '2';
+            menu_game_lines_3[line][27] = ' ';
+            menu_game_lines_3[line][28] = ' ';
+            menu_game_lines_3[line][29] = '2';
             break;
         case 3:
-            dat_171ffb[line][27] = ' ';
-            dat_171ffb[line][28] = ' ';
-            dat_171ffb[line][29] = '3';
+            menu_game_lines_3[line][27] = ' ';
+            menu_game_lines_3[line][28] = ' ';
+            menu_game_lines_3[line][29] = '3';
             break;
         case 4:
-            dat_171ffb[line][27] = ' ';
-            dat_171ffb[line][28] = ' ';
-            dat_171ffb[line][29] = 'R';
+            menu_game_lines_3[line][27] = ' ';
+            menu_game_lines_3[line][28] = ' ';
+            menu_game_lines_3[line][29] = 'R';
             break;
         }
         break;
     case 3:
-        sub_123c02(dat_171ffb, dat_171ba0, line);
+        menu_option_write_on_off(menu_game_lines_3, opt_same_landscape, line);
         break;
     case 4:
-        sub_123c02(dat_171ffb, dat_171ba4, line);
+        menu_option_write_on_off(menu_game_lines_3, opt_level_compat, line);
         break;
     }
 }
 
 /* 0x124127: draws the third page of the game options. It ends in a jump to
  * 0x122aff, in 0x122aa6. */
-void sub_124127(void)
+void menu_game_options3_draw(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_12092c(160, 0, dat_1617bb);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_at(160, 0, menu_text_game_options_3);
+    menu_last_label = 0;
     for (i = 0, y = 51; i < 5; i++, y += 12) {
-        sub_124011(i);
-        sub_120aa3(160, y, dat_171ffb[i]);
+        menu_game_options3_format_line(i);
+        screen_add_label_at(160, y, menu_game_lines_3[i]);
     }
-    sub_120aa3(160, 147, dat_161611);
+    screen_add_label_at(160, 147, menu_text_exit);
 }
 
 /* 0x124187: opens the third page. */
-void sub_124187(void)
+void menu_game_options3_open(void)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 151;
-    sub_124127();
-    dat_171d1d = 42;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 160;
+    menu_pointer_y = 151;
+    menu_game_options3_draw();
+    menu_screen = 42;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x1241d5: one tick of the third page, as 0x1239dd of the first: line 1 steps
  * through 0 to 3, line 3 through 0 to 4, the others flip. */
-void sub_1241d5(void)
+void menu_game_options3_tick(void)
 {
     int step, elapsed, i;
 
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if (dat_3354e0 != 0)
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if (input_mouse_left != 0)
             step = 1;
         else
             step = -1;
-        elapsed = dat_33706a.tick_count - dat_171d25;
+        elapsed = game_state.tick_count - menu_repeat_tick;
         if (elapsed > 35)
-            dat_171d25 = dat_33706a.tick_count;
+            menu_repeat_tick = game_state.tick_count;
         if (elapsed > 35) {
             for (i = 0; i < 5; i++) {
-                if (sub_120b1c(dat_171cc4, dat_171cc8) == i + 1) {
+                if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     switch (i) {
                     case 0:
-                        dat_171b94 = (dat_171b94 + step) & 3;
+                        opt_booby_traps = (opt_booby_traps + step) & 3;
                         break;
                     case 1:
-                        dat_171b98 ^= 1;
+                        opt_dud_mines ^= 1;
                         break;
                     case 2:
-                        dat_171b9c += step;
-                        if (dat_171b9c < 0)
-                            dat_171b9c = 4;
-                        dat_171b9c %= 5;
+                        opt_mine_delay += step;
+                        if (opt_mine_delay < 0)
+                            opt_mine_delay = 4;
+                        opt_mine_delay %= 5;
                         break;
                     case 3:
-                        dat_171ba0 ^= 1;
+                        opt_same_landscape ^= 1;
                         break;
                     case 4:
-                        dat_171ba4 ^= 1;
+                        opt_level_compat ^= 1;
                         break;
                     }
-                    sub_124011(i);
-                    sub_120d09(i + 1);
+                    menu_game_options3_format_line(i);
+                    screen_redraw_label(i + 1);
                 }
             }
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 6) {
-            dat_171cf8 = 0;
-            dat_171d1d = 4;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 6) {
+            menu_screen_shown = 0;
+            menu_screen = 4;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x124300: draws the chosen mission's text and its password. It ends in a
  * jump to 0x122b04, in 0x122aa6. */
-void sub_124300(void)
+void menu_challenge_mission_draw(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_12092c(160, 0, dat_16157f);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_at(160, 0, menu_text_challenge_mode);
+    menu_last_label = 0;
     for (i = 0, y = 42; i < 8; i++, y += 12)
-        sub_1208f1(y, dat_17293c[dat_1745f6].text[i]);
-    sub_1208f1(24, dat_17293c[dat_1745f6].title);
-    sub_14a29d(dat_34399c, dat_1617d0);
-    sub_120aa3(100, 153, dat_34399c);
-    sub_14a29d(dat_34399c, dat_1617e2);
-    strcat(dat_34399c, dat_17293c[dat_1745f6].password);
-    sub_120d09(1);
-    sub_120aa3(265, 153, dat_1617ec);
+        screen_draw_text_centred(y, challenge_missions[challenge_mission].text[i]);
+    screen_draw_text_centred(24, challenge_missions[challenge_mission].title);
+    rt_sprintf(menu_password_line, menu_password_line_blank);
+    screen_add_label_at(100, 153, menu_password_line);
+    rt_sprintf(menu_password_line, menu_password_label);
+    strcat(menu_password_line, challenge_missions[challenge_mission].password);
+    screen_redraw_label(1);
+    screen_add_label_at(265, 153, menu_text_play);
 }
 
 /* 0x1243ec: opens the screen of the mission. */
-void sub_1243ec(void)
+void menu_challenge_mission_open(void)
 {
-    dat_171cc4 = 265;
-    dat_171cc8 = 157;
-    sub_124300();
-    dat_171d1d = 43;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 265;
+    menu_pointer_y = 157;
+    menu_challenge_mission_draw();
+    menu_screen = 43;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x124426: starts typing a password. */
-void sub_124426(void)
+void menu_password_begin(void)
 {
-    sub_14a29d(dat_34399c, dat_1617e2);
-    dat_17200f = 1;
-    dat_16dd3f = 1;
-    dat_172013 = 0;
+    rt_sprintf(menu_password_line, menu_password_label);
+    menu_password_typing = 1;
+    menu_pointer_frozen = 1;
+    menu_password_length = 0;
 }
 
 /* 0x124456: looks the typed password up and chooses its mission. Returns 0 if
  * there is one. */
-int sub_124456(void)
+int menu_password_find_mission(void)
 {
     int result, i;
 
     result = 1;
     i = 0;
     while (i < 25 && result != 0) {
-        result = strcmp(dat_34399c + 9, dat_17293c[i].password);
+        result = strcmp(menu_password_line + 9, challenge_missions[i].password);
         i++;
         if (result == 0)
-            dat_1745f6 = i - 1;
+            challenge_mission = i - 1;
     }
     return result;
 }
@@ -2960,383 +2960,383 @@ int sub_124456(void)
 /* 0x124499: takes a key of the password: a capital, a digit or a space is
  * added, 8 takes the last one away, and 10 ends: with a mission's password,
  * its screen is left for screen 43. */
-void sub_124499(void)
+void menu_password_type_key(void)
 {
     uint8_t c;
     int length;
 
-    c = sub_11634e();
+    c = input_get_key();
     length = 8;
     if (c == 0)
         return;
     if (((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ')
-        && dat_172013 < length) {
-        dat_34399c[9 + dat_172013] = c;
-        dat_34399c[10 + dat_172013] = 0;
-        if (dat_172013 < length)
-            dat_172013++;
-    } else if (c == 8 && dat_172013 != 0) {
-        dat_172013--;
-        dat_34399c[9 + dat_172013] = ' ';
-        dat_34399c[10 + dat_172013] = 0;
+        && menu_password_length < length) {
+        menu_password_line[9 + menu_password_length] = c;
+        menu_password_line[10 + menu_password_length] = 0;
+        if (menu_password_length < length)
+            menu_password_length++;
+    } else if (c == 8 && menu_password_length != 0) {
+        menu_password_length--;
+        menu_password_line[9 + menu_password_length] = ' ';
+        menu_password_line[10 + menu_password_length] = 0;
     } else if (c == 10) {
-        dat_17200f = 0;
-        dat_16dd3f = 0;
-        if (sub_124456() == 0) {
-            dat_171cf8 = 0;
-            dat_171d1d = 43;
+        menu_password_typing = 0;
+        menu_pointer_frozen = 0;
+        if (menu_password_find_mission() == 0) {
+            menu_screen_shown = 0;
+            menu_screen = 43;
         }
     }
-    sub_120d09(1);
+    screen_redraw_label(1);
 }
 
 /* 0x12456b: one tick of the password's screen: line 1 starts typing, line 2
  * leaves; and takes a key while typing. */
-void sub_12456b(void)
+void menu_challenge_mission_tick(void)
 {
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if ((int)(dat_33706a.tick_count - dat_171d25) > 35)
-            dat_171d25 = dat_33706a.tick_count;
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            sub_124426();
-            sub_120d09(1);
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if ((int)(game_state.tick_count - menu_repeat_tick) > 35)
+            menu_repeat_tick = game_state.tick_count;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            menu_password_begin();
+            screen_redraw_label(1);
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
-            dat_17278c = 0;
-            dat_171cf8 = 0;
-            dat_171d1d = -1;
-            sub_120510();
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 2) {
+            demo_running = 0;
+            menu_screen_shown = 0;
+            menu_screen = -1;
+            pal_fade_out();
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
-    if (dat_17200f != 0)
-        sub_124499();
+    if (menu_password_typing != 0)
+        menu_password_type_key();
 }
 
 /* 0x12460d: writes the rankings' lines. */
-void sub_12460d(void)
+void menu_challenge_rankings_format(void)
 {
     int i, j;
 
     for (i = 0; i < 10; i++)
         for (j = 0; j < 20; j++)
-            dat_172017[i][j] = ' ';
+            menu_record_lines[i][j] = ' ';
     i = 0;
     while (i < 10) {
         for (j = 0; j < 8; j++)
-            dat_172017[i][j] = dat_171bb0[i].name[j];
-        sub_121013(dat_172017[i] + 12, dat_171bb0[i].score, 5);
-        sub_121013(dat_172017[i] + 22, dat_171bb0[i].mission * 100 / 25, 2);
+            menu_record_lines[i][j] = challenge_rankings[i].name[j];
+        menu_format_number(menu_record_lines[i] + 12, challenge_rankings[i].score, 5);
+        menu_format_number(menu_record_lines[i] + 22, challenge_rankings[i].mission * 100 / 25, 2);
         i++;
     }
 }
 
 /* 0x1246b4: draws the rankings of the challenge mode. */
-void sub_1246b4(void)
+void menu_challenge_rankings_draw(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_12460d();
-    sub_12092c(160, 0, dat_1617f1);
-    dat_3590ac = 0;
+    menu_draw_background();
+    menu_challenge_rankings_format();
+    screen_draw_text_at(160, 0, menu_text_challenge_rankings_title);
+    menu_last_label = 0;
     for (i = 0, y = 24; i < 10; i++, y += 12)
-        sub_1208f1(y, dat_172017[i]);
-    sub_120aa3(160, 153, dat_161611);
+        screen_draw_text_centred(y, menu_record_lines[i]);
+    screen_add_label_at(160, 153, menu_text_exit);
 }
 
 /* 0x124711: opens the rankings. */
-void sub_124711(void)
+void menu_challenge_rankings_open(void)
 {
-    sub_140223();
-    dat_171cc4 = 160;
-    dat_171cc8 = 157;
-    sub_1246b4();
-    dat_171d1d = 44;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    challenge_record_score();
+    menu_pointer_x = 160;
+    menu_pointer_y = 157;
+    menu_challenge_rankings_draw();
+    menu_screen = 44;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x124750: one tick of the rankings: line 1 leaves them. */
-void sub_124750(void)
+void menu_challenge_rankings_tick(void)
 {
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if ((int)(dat_33706a.tick_count - dat_171d25) > 35)
-            dat_171d25 = dat_33706a.tick_count;
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            dat_17278c = 0;
-            dat_171cf8 = 0;
-            dat_171d1d = 1;
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if ((int)(game_state.tick_count - menu_repeat_tick) > 35)
+            menu_repeat_tick = game_state.tick_count;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            demo_running = 0;
+            menu_screen_shown = 0;
+            menu_screen = 1;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x1247b3: draws the ten lines under "CHALLENGE MODE". */
-void sub_1247b3(void)
+void menu_challenge_complete_draw(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_12092c(160, 0, dat_16157f);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_at(160, 0, menu_text_challenge_mode);
+    menu_last_label = 0;
     for (i = 0, y = 24; i < 10; i++, y += 12)
-        sub_12092c(160, y, dat_17203f[i]);
-    sub_120aa3(160, 147, dat_161809);
+        screen_draw_text_at(160, y, menu_congrats_lines[i]);
+    screen_add_label_at(160, 147, menu_text_continue);
 }
 
 /* 0x124808: opens that screen and starts a tune. */
-void sub_124808(void)
+void menu_challenge_complete_open(void)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 151;
-    sub_1247b3();
-    dat_171d1d = 45;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
-    sub_13d102();
-    sub_110096(dat_171ee8[14], dat_1719cc * 255 / 10);
-    sub_13d13e();
+    menu_pointer_x = 160;
+    menu_pointer_y = 151;
+    menu_challenge_complete_draw();
+    menu_screen = 45;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
+    input_tick_save();
+    cd_change_track(menu_track_numbers[14], opt_music_volume * 255 / 10);
+    input_tick_restore();
 }
 
 /* 0x124896: one tick of that screen: line 1 goes on to screen 44. */
-void sub_124896(void)
+void menu_challenge_complete_tick(void)
 {
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if ((int)(dat_33706a.tick_count - dat_171d25) > 35)
-            dat_171d25 = dat_33706a.tick_count;
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            dat_17278c = 0;
-            dat_171cf8 = 0;
-            dat_171d1d = 44;
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if ((int)(game_state.tick_count - menu_repeat_tick) > 35)
+            menu_repeat_tick = game_state.tick_count;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            demo_running = 0;
+            menu_screen_shown = 0;
+            menu_screen = 44;
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x1248fe: draws the screen of the worm options. */
-void sub_1248fe(void)
+void menu_worm_options_draw(void)
 {
     int i, y;
 
-    sub_127cb1();
-    dat_3590ac = 0;
-    sub_12092c(160, 12, dat_161812);
+    menu_draw_background();
+    menu_last_label = 0;
+    screen_draw_text_at(160, 12, menu_text_worm_options_title);
     for (i = 0, y = 48; i < 5; i++, y += 12)
-        sub_120aa3(160, y, dat_171f5f[i]);
-    sub_120aa3(160, 144, dat_161611);
+        screen_add_label_at(160, y, menu_options_lines[i]);
+    screen_add_label_at(160, 144, menu_text_exit);
 }
 
 /* 0x12494c: opens it. */
-void sub_12494c(void)
+void menu_worm_options_open(void)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 150;
-    sub_1248fe();
-    dat_171d1d = 4;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 160;
+    menu_pointer_y = 150;
+    menu_worm_options_draw();
+    menu_screen = 4;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x124986: one tick of it: each of its six lines goes to a screen. */
-void sub_124986(void)
+void menu_worm_options_tick(void)
 {
-    if (dat_3354e0 != 0) {
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            dat_171cf8 = 0;
-            dat_171d1d = 5;
+    if (input_mouse_left != 0) {
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            menu_screen_shown = 0;
+            menu_screen = 5;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
-            dat_171cf8 = 0;
-            dat_171d1d = 6;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 2) {
+            menu_screen_shown = 0;
+            menu_screen = 6;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 3) {
-            dat_171cf8 = 0;
-            dat_171d1d = 12;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 3) {
+            menu_screen_shown = 0;
+            menu_screen = 12;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 4) {
-            dat_171cf8 = 0;
-            dat_171d1d = 7;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 4) {
+            menu_screen_shown = 0;
+            menu_screen = 7;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 5) {
-            dat_171cf8 = 0;
-            dat_171d1d = 9;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 5) {
+            menu_screen_shown = 0;
+            menu_screen = 9;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 6) {
-            dat_171cf8 = 0;
-            dat_171d1d = 1;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 6) {
+            menu_screen_shown = 0;
+            menu_screen = 1;
         }
     }
 }
 
 /* 0x124a85: counts a tick of the round and of the match, and of the time left
  * if the round's time is not off. */
-void sub_124a85(void)
+void match_clock_tick(void)
 {
-    if (dat_16dcc3 == 0 && dat_16dccb == 0 && dat_16f390 == 0
-        && dat_33706a.round_running != 0 && dat_17206b >= 0) {
-        if (dat_1719bc < 35 && dat_17206b != 0)
-            dat_17206b--;
-        dat_17206f++;
-        dat_172067++;
+    if (menu_overlay_open == 0 && match_preview_ticks == 0 && game_paused == 0
+        && game_state.round_running != 0 && match_round_time_left >= 0) {
+        if (opt_round_minutes < 35 && match_round_time_left != 0)
+            match_round_time_left--;
+        match_round_ticks++;
+        match_ticks++;
     }
 }
 
 /* 0x124aec: sets the round's time: 3000 ticks per step of the option, 15000
- * with dat_171dbc set, and 250 more. With dat_17278c set it is 6000, and once,
+ * with match_sudden_death set, and 250 more. With demo_running set it is 6000, and once,
  * one time in six, 14000. */
-void sub_124aec(void)
+void match_round_time_reset(void)
 {
-    if (dat_17278c != 0) {
-        dat_17206b = 6000;
-        if (dat_16dd77 == 0 && sub_128021(0, 5) == 0) {
-            dat_17206b = 14000;
-            dat_16dd77 = 1;
+    if (demo_running != 0) {
+        match_round_time_left = 6000;
+        if (demo_long_round == 0 && random_range(0, 5) == 0) {
+            match_round_time_left = 14000;
+            demo_long_round = 1;
         }
     } else {
-        dat_17206b = dat_1719bc * 3000;
+        match_round_time_left = opt_round_minutes * 3000;
     }
-    if (dat_171dbc != 0)
-        dat_17206b = 15000;
-    dat_17206f = 0;
-    dat_17206b += 250;
+    if (match_sudden_death != 0)
+        match_round_time_left = 15000;
+    match_round_ticks = 0;
+    match_round_time_left += 250;
 }
 
 /* 0x124b79: starts the match's time and the round's. */
-void sub_124b79(void)
+void match_clock_start(void)
 {
-    dat_172067 = 0;
-    sub_124aec();
+    match_ticks = 0;
+    match_round_time_reset();
 }
 
 /* 0x124b89: the round's time left in seconds of 50 ticks. */
-int sub_124b89(void)
+int match_round_seconds_left(void)
 {
-    dat_172073 = dat_17206b / 50 == 0;
-    return dat_17206b / 50;
+    match_round_timed_out = match_round_time_left / 50 == 0;
+    return match_round_time_left / 50;
 }
 
 /* 0x124bba: writes the round's time, minutes and seconds of 50 ticks, into a
  * line and draws it at y. */
-void sub_124bba(int y)
+void menu_draw_round_time(int y)
 {
     int total, minutes, seconds;
 
-    total = dat_17206f / 50;
+    total = match_round_ticks / 50;
     minutes = total / 60;
     seconds = total % 60;
-    if (dat_16f6fc != 0) {
-        sub_121013(dat_1720d8 + 17, minutes, 2);
-        if (dat_1720d8[17] == ' ')
-            dat_1720d8[17] = '0';
-        sub_121013(dat_1720d8 + 20, seconds, 2);
-        if (dat_1720d8[20] == ' ')
-            dat_1720d8[20] = '0';
-        sub_12092c(160, y, dat_1720d8);
+    if (challenge_mode != 0) {
+        menu_format_number(menu_challenge_time_line + 17, minutes, 2);
+        if (menu_challenge_time_line[17] == ' ')
+            menu_challenge_time_line[17] = '0';
+        menu_format_number(menu_challenge_time_line + 20, seconds, 2);
+        if (menu_challenge_time_line[20] == ' ')
+            menu_challenge_time_line[20] = '0';
+        screen_draw_text_at(160, y, menu_challenge_time_line);
     } else {
-        sub_121013(dat_17209a + 13, minutes, 2);
-        if (dat_17209a[13] == ' ')
-            dat_17209a[13] = '0';
-        sub_121013(dat_17209a + 16, seconds, 2);
-        if (dat_17209a[16] == ' ')
-            dat_17209a[16] = '0';
-        sub_12092c(160, y, dat_17209a);
+        menu_format_number(menu_round_time_line + 13, minutes, 2);
+        if (menu_round_time_line[13] == ' ')
+            menu_round_time_line[13] = '0';
+        menu_format_number(menu_round_time_line + 16, seconds, 2);
+        if (menu_round_time_line[16] == ' ')
+            menu_round_time_line[16] = '0';
+        screen_draw_text_at(160, y, menu_round_time_line);
     }
 }
 
 /* 0x124cac: the same with the match's time and its number of rounds, with an
  * 'S' behind "ROUND" for more than one. */
-void sub_124cac(int y)
+void menu_draw_match_time(int y)
 {
     int total, minutes, seconds;
 
-    total = dat_172067 / 50;
+    total = match_ticks / 50;
     minutes = total / 60;
     seconds = total % 60;
-    sub_121013(dat_1720f3 + 6, minutes, 2);
-    if (dat_1720f3[6] == ' ')
-        dat_1720f3[6] = '0';
-    sub_121013(dat_1720f3 + 9, seconds, 2);
-    if (dat_1720f3[9] == ' ')
-        dat_1720f3[9] = '0';
-    sub_121013(dat_1720f3 + 13, dat_1720ef, 2);
-    if (dat_1720f3[13] == ' ')
-        dat_1720f3[13] = '0';
-    if (dat_1720ef > 1)
-        dat_1720f3[21] = 'S';
+    menu_format_number(menu_match_time_line + 6, minutes, 2);
+    if (menu_match_time_line[6] == ' ')
+        menu_match_time_line[6] = '0';
+    menu_format_number(menu_match_time_line + 9, seconds, 2);
+    if (menu_match_time_line[9] == ' ')
+        menu_match_time_line[9] = '0';
+    menu_format_number(menu_match_time_line + 13, match_rounds_played, 2);
+    if (menu_match_time_line[13] == ' ')
+        menu_match_time_line[13] = '0';
+    if (match_rounds_played > 1)
+        menu_match_time_line[21] = 'S';
     else
-        dat_1720f3[21] = ' ';
-    sub_12092c(160, y, dat_1720f3);
+        menu_match_time_line[21] = ' ';
+    screen_draw_text_at(160, y, menu_match_time_line);
 }
 
 /* 0x124d7a: draws "ROUND DRAWN", whether the time ran out, the round's time and
  * how the match goes on. */
-void sub_124d7a(void)
+void menu_round_drawn_draw(void)
 {
-    sub_127cb1();
-    dat_3590ac = 0;
-    sub_1208f1(48, dat_161820);
-    if (dat_172073 != 0)
-        sub_1208f1(60, dat_16182c);
-    sub_124bba(84);
-    if (dat_1719c8 != 0 && dat_171dbc == 0)
-        sub_120aa3(160, 144, dat_16183d);
+    menu_draw_background();
+    menu_last_label = 0;
+    screen_draw_text_centred(48, menu_text_round_drawn);
+    if (match_round_timed_out != 0)
+        screen_draw_text_centred(60, menu_text_after_time_out);
+    menu_draw_round_time(84);
+    if (opt_sudden_death != 0 && match_sudden_death == 0)
+        screen_add_label_at(160, 144, menu_text_sudden_death);
     else
-        sub_120aa3(160, 144, dat_16184f);
+        screen_add_label_at(160, 144, menu_text_continue_match);
 }
 
 /* 0x124dea: opens that screen. It takes an argument that it does not read:
  * 0x12789e passes the winners' bits. */
-void sub_124dea(int unused)
+void menu_round_drawn_open(int unused)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 150;
-    sub_124d7a();
-    dat_171d1d = 20;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
-    dat_33706a.round_running = 1;
-    dat_33706a.controls_locked = 1;
-    dat_33706a.unlock_wait = 0;
+    menu_pointer_x = 160;
+    menu_pointer_y = 150;
+    menu_round_drawn_draw();
+    menu_screen = 20;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
+    game_state.round_running = 1;
+    game_state.controls_locked = 1;
+    game_state.unlock_wait = 0;
 }
 
 /* 0x124e5a: one tick of it: line 1 goes on, into sudden death, with the round's
  * time carried over, if that option is set and it has not begun. */
-void sub_124e5a(void)
+void menu_round_drawn_tick(void)
 {
     int time;
 
-    if (dat_3354e0 != 0) {
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            if (dat_1719c8 != 0 && dat_171dbc == 0) {
-                dat_16dcd7 = 1;
-                dat_171dbc = 1;
-                dat_33706a.round_running = 1;
-                time = dat_17206f;
-                sub_124aec();
-                dat_17206f += time;
-                dat_172073 = 0;
-                dat_171cf8 = 0;
-                dat_171d1d = -3;
-                sub_119612();
-                sub_12056c();
+    if (input_mouse_left != 0) {
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            if (opt_sudden_death != 0 && match_sudden_death == 0) {
+                match_sudden_death_pending = 1;
+                match_sudden_death = 1;
+                game_state.round_running = 1;
+                time = match_round_ticks;
+                match_round_time_reset();
+                match_round_ticks += time;
+                match_round_timed_out = 0;
+                menu_screen_shown = 0;
+                menu_screen = -3;
+                view_aim_at_current_worm_free();
+                pal_fade_in();
             } else {
-                dat_33706a.round_running = 0;
-                dat_17278c = 0;
-                dat_171cf8 = 0;
-                dat_171d1d = -2;
-                sub_120510();
+                game_state.round_running = 0;
+                demo_running = 0;
+                menu_screen_shown = 0;
+                menu_screen = -2;
+                pal_fade_out();
             }
         }
     }
@@ -3344,130 +3344,130 @@ void sub_124e5a(void)
 
 /* 0x124f09: draws the quit options; in the challenge mode (inferred) the
  * first two are blank. */
-void sub_124f09(void)
+void menu_quit_options_draw(void)
 {
-    sub_127cb1();
-    sub_12092c(160, 12, dat_16185e);
-    dat_3590ac = 0;
-    if (dat_16f6fc == 0) {
-        sub_120aa3(160, 48, dat_16183d);
-        sub_120aa3(160, 72, dat_16186c);
-        sub_120aa3(160, 96, dat_16187c);
+    menu_draw_background();
+    screen_draw_text_at(160, 12, menu_text_quit_options);
+    menu_last_label = 0;
+    if (challenge_mode == 0) {
+        screen_add_label_at(160, 48, menu_text_sudden_death);
+        screen_add_label_at(160, 72, menu_text_draw_round);
+        screen_add_label_at(160, 96, menu_text_resume_game);
     } else {
-        sub_120aa3(160, 48, dat_160b55);
-        sub_120aa3(160, 72, dat_160b55);
-        sub_120aa3(160, 84, dat_161888);
+        screen_add_label_at(160, 48, menu_text_blank);
+        screen_add_label_at(160, 72, menu_text_blank);
+        screen_add_label_at(160, 84, menu_text_resume_challenge);
     }
-    sub_120aa3(160, 144, dat_161899);
+    screen_add_label_at(160, 144, menu_text_exit_to_main);
 }
 
 /* 0x124fb0: sets five settings aside and gives them other values. */
-void sub_124fb0(void)
+void menu_quit_stash_panel_state(void)
 {
-    dat_17210b = dat_16dd4b;
-    dat_16dd4b = 176;
-    dat_17210f = dat_16dd47;
-    dat_16dd47 = 0;
-    dat_172113 = dat_16dd43;
-    dat_16dd43 = 0;
-    dat_172117 = dat_16dd67;
-    dat_16dd67 = 0;
-    dat_17211b = dat_16dd53;
-    dat_16dd53 = 0;
+    panel_saved_y = panel_y;
+    panel_y = 176;
+    panel_saved_speed = panel_slide_speed;
+    panel_slide_speed = 0;
+    panel_saved_open = panel_open;
+    panel_open = 0;
+    panel_saved_visible = panel_visible;
+    panel_visible = 0;
+    panel_saved_flip = panel_flip_page;
+    panel_flip_page = 0;
 }
 
 /* 0x12500c: puts them back. */
-void sub_12500c(void)
+void menu_quit_restore_panel_state(void)
 {
-    dat_16dd4b = dat_17210b;
-    dat_16dd47 = dat_17210f;
-    dat_16dd43 = dat_172113;
-    dat_16dd67 = dat_172117;
-    dat_16dd53 = dat_17211b;
+    panel_y = panel_saved_y;
+    panel_slide_speed = panel_saved_speed;
+    panel_open = panel_saved_open;
+    panel_visible = panel_saved_visible;
+    panel_flip_page = panel_saved_flip;
 }
 
 /* 0x12503f: opens the quit options. */
-void sub_12503f(void)
+void menu_quit_options_open(void)
 {
-    dat_16f390 = 1;
-    sub_124fb0();
-    if (dat_16f6fc != 0) {
-        dat_171cc4 = 160;
-        dat_171cc8 = 90;
+    game_paused = 1;
+    menu_quit_stash_panel_state();
+    if (challenge_mode != 0) {
+        menu_pointer_x = 160;
+        menu_pointer_y = 90;
     } else {
-        dat_171cc4 = 160;
-        dat_171cc8 = 102;
+        menu_pointer_x = 160;
+        menu_pointer_y = 102;
     }
-    sub_124f09();
-    dat_171d1d = 30;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_quit_options_draw();
+    menu_screen = 30;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x1250c5: one tick of them: lines 1 and 2, not there in the challenge mode,
  * start sudden death and draw the round; line 3 resumes and line 4 leaves for
  * the main menu. */
-void sub_1250c5(void)
+void menu_quit_options_tick(void)
 {
     int time;
 
-    if (dat_3354e0 != 0) {
-        if (dat_16f6fc == 0 && sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            sub_13d102();
-            sub_13c3d9();
-            sub_113d7b();
-            sub_13d13e();
-            dat_16dda7 = 50;
-            dat_16dcd7 = 1;
-            dat_16f390 = 0;
-            dat_33706a.choosing_point = dat_17211f;
-            dat_171dbc = 1;
-            dat_33706a.round_running = 1;
-            time = dat_17206f;
-            sub_124aec();
-            dat_17206f += time;
-            dat_172073 = 0;
-            dat_171cf8 = 0;
-            dat_171d1d = -3;
-            dat_33706a.worms[dat_33706a.current_worm].moved_this_turn = 1;
-            sub_12056c();
+    if (input_mouse_left != 0) {
+        if (challenge_mode == 0 && screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            input_tick_save();
+            cd_resume();
+            cd_volume_restore();
+            input_tick_restore();
+            msg_weapon_line_wait = 50;
+            match_sudden_death_pending = 1;
+            game_paused = 0;
+            game_state.choosing_point = menu_saved_choosing_point;
+            match_sudden_death = 1;
+            game_state.round_running = 1;
+            time = match_round_ticks;
+            match_round_time_reset();
+            match_round_ticks += time;
+            match_round_timed_out = 0;
+            menu_screen_shown = 0;
+            menu_screen = -3;
+            game_state.worms[game_state.current_worm].moved_this_turn = 1;
+            pal_fade_in();
         }
-        if (dat_16f6fc == 0 && sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
-            dat_16f390 = 0;
-            dat_17278c = 0;
-            dat_171cf8 = 0;
-            dat_171d1d = -2;
-            dat_16dceb = 1;
-            dat_16dce7 = 1;
-            sub_120510();
+        if (challenge_mode == 0 && screen_label_at_point(menu_pointer_x, menu_pointer_y) == 2) {
+            game_paused = 0;
+            demo_running = 0;
+            menu_screen_shown = 0;
+            menu_screen = -2;
+            match_redo_round_flag = 1;
+            landscape_force_new = 1;
+            pal_fade_out();
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 3) {
-            sub_13d102();
-            sub_13c3d9();
-            sub_113d7b();
-            sub_13d13e();
-            dat_33706a.choosing_point = dat_17211f;
-            dat_16dda7 = 50;
-            dat_16f390 = 0;
-            dat_33706a.round_running = 1;
-            dat_171cf8 = 0;
-            dat_171d1d = -3;
-            dat_33706a.worms[dat_33706a.current_worm].moved_this_turn = 1;
-            sub_12500c();
-            sub_12056c();
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 3) {
+            input_tick_save();
+            cd_resume();
+            cd_volume_restore();
+            input_tick_restore();
+            game_state.choosing_point = menu_saved_choosing_point;
+            msg_weapon_line_wait = 50;
+            game_paused = 0;
+            game_state.round_running = 1;
+            menu_screen_shown = 0;
+            menu_screen = -3;
+            game_state.worms[game_state.current_worm].moved_this_turn = 1;
+            menu_quit_restore_panel_state();
+            pal_fade_in();
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 4) {
-            dat_33706a.zoom_change = 1;
-            dat_33706a.round_running = 0;
-            dat_171cf8 = 0;
-            dat_171d1d = 1;
-            dat_16f390 = 0;
-            dat_16f6c8 = 0;
-            dat_172244 = 0;
-            dat_17223c = 0;
-            dat_172248 = 0;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 4) {
+            game_state.zoom_change = 1;
+            game_state.round_running = 0;
+            menu_screen_shown = 0;
+            menu_screen = 1;
+            game_paused = 0;
+            replay_state = 0;
+            replay_recording = 0;
+            replay_playing = 0;
+            replay_pos = 0;
         }
     }
 }
@@ -3475,11 +3475,11 @@ void sub_1250c5(void)
 /* 0x1252b5: for each of the four sides in `mask` that has a team, draws a
  * line with the team's name, which of the three lines y tells, and moves y
  * down by 12. Returns y. */
-int sub_1252b5(int mask, int y)
+int menu_draw_winning_teams(int mask, int y)
 {
-    line24_t round = dat_1203b1;
-    line24_t match = dat_1203c9;
-    line28_t challenge = dat_1203e1;
+    line24_t round = menu_round_winner_template;
+    line24_t match = menu_match_winner_template;
+    line28_t challenge = menu_challenge_winner_template;
     char *line;
     int i, j, team;
 
@@ -3491,10 +3491,10 @@ int sub_1252b5(int mask, int y)
         line = round.text;
     i = 0;
     while (i < 4) {
-        if ((mask & 1 << i) != 0 && (team = dat_171d3c[i]) >= 0) {
+        if ((mask & 1 << i) != 0 && (team = match_side_teams[i]) >= 0) {
             for (j = 0; j < 8; j++)
-                line[j] = dat_1709e0[team].name[0][j];
-            sub_1208f1(y, line);
+                line[j] = menu_teams[team].name[0][j];
+            screen_draw_text_centred(y, line);
             y += 12;
         }
         i++;
@@ -3506,161 +3506,161 @@ int sub_1252b5(int mask, int y)
  * mission. With "AFTER TIME OUT" the mission's number is the one from 0, one
  * less than without. The last arm ends in 0x125f27, the last call and
  * epilogue of 0x125edd. */
-void sub_125370(int mask)
+void menu_round_result_draw(int mask)
 {
-    sub_127cb1();
-    dat_3590ac = 0;
-    if (dat_16f6fc != 0) {
-        sub_121013(dat_1720cb + 10, dat_1745f6 + 1, 2);
-        if (dat_1720cb[10] == ' ')
-            dat_1720cb[10] = '0';
-        sub_121013(dat_1720ad + 10, dat_1745f6, 2);
-        if (dat_1720ad[10] == ' ')
-            dat_1720ad[10] = '0';
-        if (dat_172073 != 0)
-            sub_1208f1(18, dat_1720ad);
+    menu_draw_background();
+    menu_last_label = 0;
+    if (challenge_mode != 0) {
+        menu_format_number(menu_challenge_line + 10, challenge_mission + 1, 2);
+        if (menu_challenge_line[10] == ' ')
+            menu_challenge_line[10] = '0';
+        menu_format_number(menu_challenge_timeout_line + 10, challenge_mission, 2);
+        if (menu_challenge_timeout_line[10] == ' ')
+            menu_challenge_timeout_line[10] = '0';
+        if (match_round_timed_out != 0)
+            screen_draw_text_centred(18, menu_challenge_timeout_line);
         else
-            sub_1208f1(18, dat_1720cb);
-        sub_124bba(48);
-        sub_1252b5(mask, 85);
-        if (dat_16dcff[0].rounds_won != 0) {
-            sub_1401ba();
-            if (dat_1745f6 + 1 == 25)
-                sub_120aa3(160, 144, dat_161809);
+            screen_draw_text_centred(18, menu_challenge_line);
+        menu_draw_round_time(48);
+        menu_draw_winning_teams(mask, 85);
+        if (match_team_tallies[0].rounds_won != 0) {
+            challenge_add_points();
+            if (challenge_mission + 1 == 25)
+                screen_add_label_at(160, 144, menu_text_continue);
             else
-                sub_120aa3(160, 144, dat_1618ab);
-            if (dat_1745f6 + 1 != 25) {
-                sub_14a29d(dat_17212b + 18,
-                           dat_17293c[dat_1745f6 + 1].password);
-                sub_12092c(160, 114, dat_17212b);
+                screen_add_label_at(160, 144, menu_text_continue_challenge);
+            if (challenge_mission + 1 != 25) {
+                rt_sprintf(menu_next_password_line + 18,
+                           challenge_missions[challenge_mission + 1].password);
+                screen_draw_text_at(160, 114, menu_next_password_line);
             }
         } else {
-            sub_120aa3(160, 144, dat_1618be);
-            sub_121013(dat_17212f + 15, dat_172938, 5);
-            sub_1208f1(114, dat_17212f);
+            screen_add_label_at(160, 144, menu_text_display_rankings);
+            menu_format_number(menu_score_line + 15, challenge_points, 5);
+            screen_draw_text_centred(114, menu_score_line);
         }
     } else {
-        sub_121013(dat_172091 + 6, dat_1720ef, 2);
-        if (dat_172091[6] == ' ')
-            dat_172091[6] = '0';
-        sub_121013(dat_172077 + 6, dat_1720ef, 2);
-        if (dat_172077[6] == ' ')
-            dat_172077[6] = '0';
-        if (dat_172073 != 0)
-            sub_1208f1(24, dat_172077);
+        menu_format_number(menu_round_line + 6, match_rounds_played, 2);
+        if (menu_round_line[6] == ' ')
+            menu_round_line[6] = '0';
+        menu_format_number(menu_round_timeout_line + 6, match_rounds_played, 2);
+        if (menu_round_timeout_line[6] == ' ')
+            menu_round_timeout_line[6] = '0';
+        if (match_round_timed_out != 0)
+            screen_draw_text_centred(24, menu_round_timeout_line);
         else
-            sub_1208f1(24, dat_172091);
-        sub_124bba(48);
-        sub_1252b5(mask, 84);
-        sub_120aa3(160, 144, dat_16184f);
+            screen_draw_text_centred(24, menu_round_line);
+        menu_draw_round_time(48);
+        menu_draw_winning_teams(mask, 84);
+        screen_add_label_at(160, 144, menu_text_continue_match);
     }
 }
 
 /* 0x125572: opens that screen with its tune; after the last mission, goes to
  * the end of the challenge mode instead. The two calls of 0x110096 share the
  * tail of 0x124808 at 0x124883. */
-void sub_125572(int mask)
+void menu_round_result_open(int mask)
 {
     int level;
 
-    if (dat_16f6fc != 0 && dat_16dcff[0].rounds_won != 0 && dat_1745f6 + 1 == 25) {
-        sub_124808();
+    if (challenge_mode != 0 && match_team_tallies[0].rounds_won != 0 && challenge_mission + 1 == 25) {
+        menu_challenge_complete_open();
     } else {
-        dat_171cc4 = 160;
-        dat_171cc8 = 150;
-        sub_125370(mask);
-        dat_171d1d = 21;
-        dat_171cf0 = 168;
-        dat_171cf4 = -168;
-        dat_171cf8 = 1;
-        dat_171cfc = dat_33706a.tick_count;
-        sub_13d102();
-        level = dat_1719cc * 255 / 10;
-        if (dat_16f6fc == 0 || dat_16dcff[0].rounds_won != 0)
-            sub_110096(dat_171ee8[13], level);
+        menu_pointer_x = 160;
+        menu_pointer_y = 150;
+        menu_round_result_draw(mask);
+        menu_screen = 21;
+        menu_slide_rows = 168;
+        menu_slide_pos = -168;
+        menu_screen_shown = 1;
+        menu_screen_opened_tick = game_state.tick_count;
+        input_tick_save();
+        level = opt_music_volume * 255 / 10;
+        if (challenge_mode == 0 || match_team_tallies[0].rounds_won != 0)
+            cd_change_track(menu_track_numbers[13], level);
         else
-            sub_110096(dat_171ee8[15], level);
-        sub_13d13e();
+            cd_change_track(menu_track_numbers[15], level);
+        input_tick_restore();
     }
 }
 
 /* 0x125636: one tick of it: line 1 goes on, in the challenge mode to the next
  * mission, the end or the rankings. */
-void sub_125636(void)
+void menu_round_result_tick(void)
 {
-    if (dat_3354e0 != 0) {
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            if (dat_16f6fc != 0) {
-                if (dat_16dcff[0].rounds_won != 0) {
-                    dat_1745f6++;
-                    dat_171cf8 = 0;
-                    if (dat_1745f6 != 25)
-                        dat_171d1d = 43;
+    if (input_mouse_left != 0) {
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            if (challenge_mode != 0) {
+                if (match_team_tallies[0].rounds_won != 0) {
+                    challenge_mission++;
+                    menu_screen_shown = 0;
+                    if (challenge_mission != 25)
+                        menu_screen = 43;
                     else
-                        dat_171d1d = 45;
+                        menu_screen = 45;
                 } else {
-                    dat_171cf8 = 0;
-                    dat_171d1d = 44;
+                    menu_screen_shown = 0;
+                    menu_screen = 44;
                 }
             } else {
-                dat_17278c = 0;
-                dat_171cf8 = 0;
-                dat_171d1d = -2;
-                sub_120510();
+                demo_running = 0;
+                menu_screen_shown = 0;
+                menu_screen = -2;
+                pal_fade_out();
             }
         }
     }
 }
 
 /* 0x1256e5: draws the result of a match. */
-void sub_1256e5(int mask)
+void menu_match_result_draw(int mask)
 {
-    sub_127cb1();
-    dat_3590ac = 0;
-    if (dat_172073 != 0 && dat_172123 > 1)
-        sub_1208f1(0, dat_1618cf);
+    menu_draw_background();
+    menu_last_label = 0;
+    if (match_round_timed_out != 0 && match_leader_count > 1)
+        screen_draw_text_centred(0, menu_text_result_after_time_out);
     else
-        sub_1208f1(0, dat_1618eb);
-    sub_124cac(36);
-    sub_1252b5(mask, 72);
-    sub_120aa3(160, 144, dat_1618f8);
-    sub_13d102();
-    sub_110096(dat_171ee8[14], dat_1719cc * 255 / 10);
-    sub_13d13e();
+        screen_draw_text_centred(0, menu_text_match_result);
+    menu_draw_match_time(36);
+    menu_draw_winning_teams(mask, 72);
+    screen_add_label_at(160, 144, menu_text_match_statistics);
+    input_tick_save();
+    cd_change_track(menu_track_numbers[14], opt_music_volume * 255 / 10);
+    input_tick_restore();
 }
 
 /* 0x12577d: opens that screen. */
-void sub_12577d(int mask)
+void menu_match_result_open(int mask)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 150;
-    sub_1256e5(mask);
-    dat_171d1d = 22;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 160;
+    menu_pointer_y = 150;
+    menu_match_result_draw(mask);
+    menu_screen = 22;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x1257b7: one tick of it: line 1 goes on to screen 23. */
-void sub_1257b7(void)
+void menu_match_result_tick(void)
 {
-    if (dat_3354e0 != 0) {
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            dat_171cf8 = 0;
-            dat_171d1d = 23;
+    if (input_mouse_left != 0) {
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            menu_screen_shown = 0;
+            menu_screen = 23;
         }
     }
 }
 
 /* 0x125821: finds the worms of the match's four awards and draws each that
  * has one: its name and a number. A tie goes to the later worm. Unless a
- * switch of the table's screen or dat_17278c is set, the match's counts are
+ * switch of the table's screen or demo_running is set, the match's counts are
  * added to the teams' records. A fifth value is looked for and never used.
  * Differs: five of the eight products hoisted out of the second loop (a
  * worm's index times 16 and times 48) are in each other's frame slots. It
  * ends in a jump to the epilogue at 0x12118d. */
-void sub_125821(void)
+void menu_match_awards_draw(void)
 {
     int count, best_value, useless_worm, violent_worm, violent_value;
     text7_t kills;
@@ -3673,48 +3673,48 @@ void sub_125821(void)
     shot_value = 0;
     violent_value = 0;
     useless_value = 0x7fffffff;
-    kills = dat_1203fd;
+    kills = menu_kills_template;
     best_worm = 0;
-    count = dat_16dcd3 * 4;
+    count = match_team_count * 4;
     shot_worm = 0;
     violent_worm = 0;
     useless_worm = 0;
     unused_value = 0;
     for (i = 0; i < count; i++) {
-        if (dat_34369c[i].status != 0 && dat_34369c[i].turns != 0) {
-            v1 = ((dat_34369c[i].damage_dealt - dat_34369c[i].damage_taken) << 16)
-                    + dat_34369c[i].damage_dealt;
+        if (match_worm_stats[i].status != 0 && match_worm_stats[i].turns != 0) {
+            v1 = ((match_worm_stats[i].damage_dealt - match_worm_stats[i].damage_taken) << 16)
+                    + match_worm_stats[i].damage_dealt;
             if (v1 >= best_value) {
                 best_worm = i;
                 best_value = v1;
             }
-            v2 = (1 - dat_33706a.worms[i].surrendered)
-                    | dat_34369c[i].damage_dealt << 8;
+            v2 = (1 - game_state.worms[i].surrendered)
+                    | match_worm_stats[i].damage_dealt << 8;
             if (v2 <= useless_value) {
                 useless_worm = i;
                 useless_value = v2;
             }
-            v3 = (dat_34369c[i].most_kills_in_turn << 16) + dat_34369c[i].damage_dealt;
+            v3 = (match_worm_stats[i].most_kills_in_turn << 16) + match_worm_stats[i].damage_dealt;
             if (v3 >= shot_value) {
                 shot_worm = i;
                 shot_value = v3;
             }
-            v4 = dat_34369c[i].kills;
-            v4 = (v4 << 16) + dat_34369c[i].damage_dealt;
+            v4 = match_worm_stats[i].kills;
+            v4 = (v4 << 16) + match_worm_stats[i].damage_dealt;
             if (v4 >= violent_value) {
                 violent_worm = i;
                 violent_value = v4;
             }
-            v5 = dat_34369c[i].times_hurt << 16;
-            v5 += 0xffff - dat_34369c[i].damage_dealt;
+            v5 = match_worm_stats[i].times_hurt << 16;
+            v5 += 0xffff - match_worm_stats[i].damage_dealt;
             if (v5 >= unused_value)
                 unused_value = v5;
-            if (dat_1719a8 == 0 && dat_17278c == 0) {
-                dat_1709e0[dat_171d3c[i / 4]].deaths[i % 4 + 1] +=
-                    dat_34369c[i].deaths;
-                dat_1709e0[dat_171d3c[i / 4]].kills[i % 4 + 1] +=
-                    dat_34369c[i].kills;
-                dat_1709e0[dat_171d3c[i / 4]].matches[i % 4 + 1]++;
+            if (match_friendly == 0 && demo_running == 0) {
+                menu_teams[match_side_teams[i / 4]].deaths[i % 4 + 1] +=
+                    match_worm_stats[i].deaths;
+                menu_teams[match_side_teams[i / 4]].kills[i % 4 + 1] +=
+                    match_worm_stats[i].kills;
+                menu_teams[match_side_teams[i / 4]].matches[i % 4 + 1]++;
             }
         }
     }
@@ -3725,22 +3725,22 @@ void sub_125821(void)
         for (last = 0, j = 0; j < 16; j++) {
             switch (k) {
             case 0:
-                c = dat_16df3a[best_worm * 16 + j];
+                c = worm_names[best_worm * 16 + j];
                 if (best_value == 0)
                     c = '-';
                 break;
             case 1:
-                c = dat_16df3a[shot_worm * 16 + j];
+                c = worm_names[shot_worm * 16 + j];
                 if (shot_value == 0)
                     c = '-';
                 break;
             case 2:
-                c = dat_16df3a[violent_worm * 16 + j];
+                c = worm_names[violent_worm * 16 + j];
                 if (violent_value == 0)
                     c = '-';
                 break;
             case 3:
-                c = dat_16df3a[useless_worm * 16 + j];
+                c = worm_names[useless_worm * 16 + j];
                 if (useless_value == 0x7fffffff)
                     c = '-';
                 break;
@@ -3754,26 +3754,26 @@ void sub_125821(void)
         switch (k) {
         case 0:
             if (best_value != 0) {
-                sub_121013(kills.text + 1, dat_34369c[best_worm].kills, 2);
+                menu_format_number(kills.text + 1, match_worm_stats[best_worm].kills, 2);
                 last = 1;
             }
             break;
         case 1:
             if (shot_value != 0) {
-                sub_121013(kills.text + 1, dat_34369c[shot_worm].most_kills_in_turn, 2);
+                menu_format_number(kills.text + 1, match_worm_stats[shot_worm].most_kills_in_turn, 2);
                 last = 1;
             }
             break;
         case 2:
             if (violent_value != 0) {
-                sub_121013(kills.text + 1, dat_34369c[violent_worm].kills,
+                menu_format_number(kills.text + 1, match_worm_stats[violent_worm].kills,
                            2);
                 last = 1;
             }
             break;
         case 3:
             if (useless_value != 0x7fffffff) {
-                sub_121013(kills.text + 1, dat_34369c[useless_worm].kills,
+                menu_format_number(kills.text + 1, match_worm_stats[useless_worm].kills,
                            2);
                 last = 1;
             }
@@ -3782,20 +3782,20 @@ void sub_125821(void)
         if (last != 0) {
             switch (k) {
             case 0:
-                sub_1208f1(24 + n * 24 + n * 6, dat_161909);
+                screen_draw_text_centred(24 + n * 24 + n * 6, menu_text_worm_of_match);
                 break;
             case 1:
-                sub_1208f1(24 + n * 24 + n * 6, dat_16191c);
+                screen_draw_text_centred(24 + n * 24 + n * 6, menu_text_best_shot);
                 break;
             case 2:
-                sub_1208f1(24 + n * 24 + n * 6, dat_161927);
+                screen_draw_text_centred(24 + n * 24 + n * 6, menu_text_most_violent);
                 break;
             case 3:
-                sub_1208f1(24 + n * 24 + n * 6, dat_161935);
+                screen_draw_text_centred(24 + n * 24 + n * 6, menu_text_most_useless);
                 break;
             }
-            sub_12092c(90, 36 + n * 24 + n * 6, name);
-            sub_12092c(260, 36 + n * 24 + n * 6, kills.text);
+            screen_draw_text_at(90, 36 + n * 24 + n * 6, name);
+            screen_draw_text_at(260, 36 + n * 24 + n * 6, kills.text);
             n++;
         }
     }
@@ -3803,180 +3803,180 @@ void sub_125821(void)
 
 /* 0x125c57: draws the screen of the statistics; the two choices are left out
  * while it is saving or about to close. */
-void sub_125c57(void)
+void menu_match_stats_draw(void)
 {
-    sub_127cb1();
-    dat_3590ac = 0;
-    sub_1208f1(0, dat_1618f8);
-    sub_125821();
-    if (dat_172150 == 0 && dat_172154 == 0) {
-        sub_120aa3(266, 144, dat_161611);
-        sub_120aa3(114, 144, dat_161943);
+    menu_draw_background();
+    menu_last_label = 0;
+    screen_draw_text_centred(0, menu_text_match_statistics);
+    menu_match_awards_draw();
+    if (menu_stats_close_wait == 0 && menu_stats_save_wait == 0) {
+        screen_add_label_at(266, 144, menu_text_exit);
+        screen_add_label_at(114, 144, menu_text_save_status);
     }
 }
 
 /* 0x125cb4: opens that screen with its tune. */
-void sub_125cb4(void)
+void menu_match_stats_open(void)
 {
-    dat_171cc4 = 120;
-    dat_171cc8 = 150;
-    dat_172154 = 0;
-    dat_172150 = 0;
-    sub_125c57();
-    dat_171d1d = 23;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
-    sub_13d102();
-    sub_110096(dat_171ee8[12], dat_1719cc * 255 / 10);
-    sub_13d13e();
+    menu_pointer_x = 120;
+    menu_pointer_y = 150;
+    menu_stats_save_wait = 0;
+    menu_stats_close_wait = 0;
+    menu_match_stats_draw();
+    menu_screen = 23;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
+    input_tick_save();
+    cd_change_track(menu_track_numbers[12], opt_music_volume * 255 / 10);
+    input_tick_restore();
 }
 
 /* 0x125d4e: one tick of it: line 1 leaves, line 2 saves the status after 4
  * ticks, with the screen left 100 or so ticks later. */
-void sub_125d4e(void)
+void menu_match_stats_tick(void)
 {
-    if (dat_172154 != 0) {
-        dat_172154--;
-        if (dat_172154 == 0) {
-            dat_171cf8 = 0;
-            dat_171d1d = 1;
-        } else if (dat_172154 > 96) {
-            sub_125c57();
+    if (menu_stats_save_wait != 0) {
+        menu_stats_save_wait--;
+        if (menu_stats_save_wait == 0) {
+            menu_screen_shown = 0;
+            menu_screen = 1;
+        } else if (menu_stats_save_wait > 96) {
+            menu_match_stats_draw();
         }
-    } else if (dat_172150 != 0) {
-        dat_172150--;
-        if (dat_172150 == 0) {
-            sub_122fdf();
-            dat_171cf8 = 0;
-            dat_171d1d = 1;
+    } else if (menu_stats_close_wait != 0) {
+        menu_stats_close_wait--;
+        if (menu_stats_close_wait == 0) {
+            file_save_status();
+            menu_screen_shown = 0;
+            menu_screen = 1;
         } else {
-            sub_125c57();
-            sub_1208f1(144, dat_161730);
+            menu_match_stats_draw();
+            screen_draw_text_centred(144, menu_text_saving_status);
         }
-    } else if (dat_3354e0 != 0) {
-        if (dat_17214c == 0 && sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            dat_171cf8 = 0;
-            dat_171d1d = 1;
+    } else if (input_mouse_left != 0) {
+        if (menu_stats_exit_off == 0 && screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            menu_screen_shown = 0;
+            menu_screen = 1;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2)
-            dat_172150 = 4;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 2)
+            menu_stats_close_wait = 4;
     }
 }
 
 /* 0x125e33: deciphers line n of the credits, up to 32 characters. */
-void sub_125e33(int n)
+void menu_credits_decipher_line(int n)
 {
     int i;
 
-    for (i = 0; i < 32 && dat_172158[n][i] != 0; i++)
-        dat_172158[n][i] += n + 1;
+    for (i = 0; i < 32 && menu_staff_lines[n][i] != 0; i++)
+        menu_staff_lines[n][i] += n + 1;
 }
 
 /* 0x125e5f: prints every line of the credits deciphered and exits; nothing
  * found calls it. */
-void sub_125e5f(void)
+void menu_credits_print_and_exit(void)
 {
     int i;
 
-    sub_116a7f(3);
-    sub_1164ee();
-    sub_11630c();
-    sub_13b093();
+    gfx_set_bios_mode(3);
+    input_remove_keyboard();
+    input_remove_timer();
+    snd_shutdown();
     for (i = 0; i < 11; i++) {
-        sub_125e33(i);
-        printf(dat_16194f, dat_172158[i]);
+        menu_credits_decipher_line(i);
+        printf(menu_exit_line_fmt, menu_staff_lines[i]);
     }
     exit(1);
 }
 
 /* 0x125eb1: enciphers line n; nothing found calls it. */
-void sub_125eb1(int n)
+void menu_credits_encipher_line(int n)
 {
     int i;
 
-    for (i = 0; i < 32 && dat_172158[n][i] != 0; i++)
-        dat_172158[n][i] -= n + 1;
+    for (i = 0; i < 32 && menu_staff_lines[n][i] != 0; i++)
+        menu_staff_lines[n][i] -= n + 1;
 }
 
 /* 0x125edd: draws the credits. 0x125370 and 0x125fa7 jump to its last call
  * and epilogue. */
-void sub_125edd(void)
+void menu_credits_draw(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_12092c(160, 0, dat_161953);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_at(160, 0, menu_text_game_credits);
+    menu_last_label = 0;
     for (i = 0, y = 18; i < 11; i++, y += 12)
-        sub_1208f1(y, dat_172158[i]);
-    sub_120aa3(160, 150, dat_161651);
+        screen_draw_text_centred(y, menu_staff_lines[i]);
+    screen_add_label_at(160, 150, menu_text_next);
 }
 
 /* 0x125f35: opens the screen of the credits. It ends in 0x122366's code at
  * 0x12239b. */
-void sub_125f35(void)
+void menu_credits_open(void)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 156;
-    sub_125edd();
-    dat_171d1d = 11;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 160;
+    menu_pointer_y = 156;
+    menu_credits_draw();
+    menu_screen = 11;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x125f6f: one tick of it: line 1 goes on to screen 46. */
-void sub_125f6f(void)
+void menu_credits_tick(void)
 {
-    if (dat_3354e0 != 0) {
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            dat_171cf8 = 0;
-            dat_171d1d = 46;
+    if (input_mouse_left != 0) {
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            menu_screen_shown = 0;
+            menu_screen = 46;
         }
     }
 }
 
 /* 0x125fa7: draws the artists of the custom levels. It ends in a jump into
  * 0x125edd, to its last call. */
-void sub_125fa7(void)
+void menu_artists_draw(void)
 {
     int i, y;
 
-    sub_127cb1();
-    sub_12092c(160, 0, dat_161961);
-    dat_3590ac = 0;
+    menu_draw_background();
+    screen_draw_text_at(160, 0, menu_text_custom_artists);
+    menu_last_label = 0;
     for (i = 0, y = 18; i < 11; i++, y += 12)
-        sub_1208f1(y, dat_172184[i]);
-    sub_120aa3(160, 150, dat_161611);
+        screen_draw_text_centred(y, menu_artist_lines[i]);
+    screen_add_label_at(160, 150, menu_text_exit);
 }
 
 /* 0x125ff1: opens the screen of the custom levels' artists. It ends in
  * 0x122366's code at 0x12239b. */
-void sub_125ff1(void)
+void menu_artists_open(void)
 {
-    dat_171cc4 = 160;
-    dat_171cc8 = 156;
-    sub_125fa7();
-    dat_171d1d = 46;
-    dat_171cf0 = 168;
-    dat_171cf4 = -168;
-    dat_171cf8 = 1;
-    dat_171cfc = dat_33706a.tick_count;
+    menu_pointer_x = 160;
+    menu_pointer_y = 156;
+    menu_artists_draw();
+    menu_screen = 46;
+    menu_slide_rows = 168;
+    menu_slide_pos = -168;
+    menu_screen_shown = 1;
+    menu_screen_opened_tick = game_state.tick_count;
 }
 
 /* 0x12602b: one tick of it: line 1 leaves for screen 1. */
-void sub_12602b(void)
+void menu_artists_tick(void)
 {
     int line;
 
-    if (dat_3354e0 != 0) {
-        line = sub_120b1c(dat_171cc4, dat_171cc8);
+    if (input_mouse_left != 0) {
+        line = screen_label_at_point(menu_pointer_x, menu_pointer_y);
         if (line == 1) {
-            dat_171d1d = line;
-            dat_171cf8 = 0;
+            menu_screen = line;
+            menu_screen_shown = 0;
         }
     }
 }
@@ -3985,87 +3985,87 @@ void sub_12602b(void)
  * cursor after what is there: the first name takes 8 characters, the others
  * 16. Any other number stops typing. A blank name is read one character before
  * its start. */
-void sub_12605b(int line)
+void menu_team_edit_begin_typing(int line)
 {
-    dat_171d29 = line;
-    dat_359094 = 16;
+    menu_typing_line = line;
+    menu_name_max_length = 16;
     if (line >= 1 && line <= 5) {
-        dat_359098 = dat_171dc4[line - 1] + 13;
+        menu_name_text = menu_team_name_lines[line - 1] + 13;
         if (line == 1)
-            dat_359094 = 8;
-        dat_16dd3f = 1;
+            menu_name_max_length = 8;
+        menu_pointer_frozen = 1;
     } else {
-        dat_171d29 = 0;
-        dat_16dd3f = 0;
+        menu_typing_line = 0;
+        menu_pointer_frozen = 0;
     }
-    if (dat_171d29 != 0) {
-        dat_171d2d = dat_359094 - 1;
-        while (dat_359098[dat_171d2d] == ' ' && dat_171d2d >= 0)
-            dat_171d2d--;
-        dat_171d2d++;
-        dat_359098[dat_171d2d] = '_';
-        sub_120c75(dat_171d29, 1);
-        sub_120d09(dat_171d29);
-        dat_359098[dat_171d2d] = ' ';
+    if (menu_typing_line != 0) {
+        menu_cursor = menu_name_max_length - 1;
+        while (menu_name_text[menu_cursor] == ' ' && menu_cursor >= 0)
+            menu_cursor--;
+        menu_cursor++;
+        menu_name_text[menu_cursor] = '_';
+        screen_label_highlight(menu_typing_line, 1);
+        screen_redraw_label(menu_typing_line);
+        menu_name_text[menu_cursor] = ' ';
     } else {
-        dat_16dd3f = 0;
+        menu_pointer_frozen = 0;
     }
 }
 
 /* 0x126141: if the team's name is blank while it is being typed, stops typing,
  * leaves for screen 15 and returns 1; else returns 0. No caller was found. */
-int sub_126141(void)
+int menu_team_edit_reject_blank_name(void)
 {
     int line;
 
-    line = dat_171d29 - 1;
-    if (line == 0 && sub_121926(dat_171dc4[line] + 13, 8)) {
-        dat_171d29 = 0;
-        dat_171cf8 = 0;
-        dat_171d1d = 15;
+    line = menu_typing_line - 1;
+    if (line == 0 && menu_name_is_blank(menu_team_name_lines[line] + 13, 8)) {
+        menu_typing_line = 0;
+        menu_screen_shown = 0;
+        menu_screen = 15;
         return 1;
     }
     return 0;
 }
 
 /* 0x126189: if a line is being typed into, takes the names back and stops. */
-void sub_126189(void)
+void menu_team_edit_end_typing(void)
 {
-    if (dat_171d29 != 0) {
-        sub_121a9b();
-        sub_120c75(dat_171d29, 0);
-        sub_120d09(dat_171d29);
-        dat_171d29 = 0;
+    if (menu_typing_line != 0) {
+        menu_team_names_from_lines();
+        screen_label_highlight(menu_typing_line, 0);
+        screen_redraw_label(menu_typing_line);
+        menu_typing_line = 0;
     }
 }
 
 /* 0x1261ba: stops typing unless the name typed is taken: then shows the line
  * that says so and returns 0; else returns 1. */
-int sub_1261ba(void)
+int menu_team_edit_try_end_typing(void)
 {
-    if (dat_171d29 != 0) {
-        if (sub_12194a(dat_359098, dat_171d21, dat_171d29 - 1)) {
-            sub_121be1();
+    if (menu_typing_line != 0) {
+        if (menu_name_taken(menu_name_text, menu_edited_team, menu_typing_line - 1)) {
+            menu_show_name_exists();
             return 0;
         }
-        sub_121c0d();
-        sub_126189();
+        menu_hide_name_exists();
+        menu_team_edit_end_typing();
     }
     return 1;
 }
 
 /* 0x1261f9: goes on to type into the next line, unless the name typed is
  * taken. */
-void sub_1261f9(void)
+void menu_team_edit_next_line(void)
 {
-    if (dat_171d29 != 0) {
-        if (sub_12194a(dat_359098, dat_171d21, dat_171d29 - 1)) {
-            sub_121be1();
+    if (menu_typing_line != 0) {
+        if (menu_name_taken(menu_name_text, menu_edited_team, menu_typing_line - 1)) {
+            menu_show_name_exists();
         } else {
-            sub_121a9b();
-            sub_120c75(dat_171d29, 0);
-            sub_120d09(dat_171d29);
-            sub_12605b(++dat_171d29);
+            menu_team_names_from_lines();
+            screen_label_highlight(menu_typing_line, 0);
+            screen_redraw_label(menu_typing_line);
+            menu_team_edit_begin_typing(++menu_typing_line);
         }
     }
 }
@@ -4073,68 +4073,68 @@ void sub_1261f9(void)
 /* 0x126256: one tick of typing: takes a key. A character from ' ' to 'Z' is
  * added; 8 takes the last one away, with a shift key held all of them; 10 goes
  * on to the next line. Then draws the line with the cursor, if it changed. */
-void sub_126256(void)
+void menu_team_edit_type_key(void)
 {
     uint8_t c;
     int at;
 
-    if (dat_171d29 == 0)
+    if (menu_typing_line == 0)
         return;
-    if (!(dat_1721b0 == 0)) {
-        dat_1721b0--;
+    if (!(menu_key_wait == 0)) {
+        menu_key_wait--;
         return;
     }
-    c = sub_11634e();
+    c = input_get_key();
     if (c != 0) {
-        if (c >= ' ' && c <= 'Z' && dat_171d2d < dat_359094) {
-            dat_359098[dat_171d2d] = c;
-            dat_171d2d++;
-            dat_1721b4 = 1;
-            sub_121c0d();
+        if (c >= ' ' && c <= 'Z' && menu_cursor < menu_name_max_length) {
+            menu_name_text[menu_cursor] = c;
+            menu_cursor++;
+            menu_name_changed = 1;
+            menu_hide_name_exists();
         }
-        if (c == 8 && dat_171d2d != 0) {
-            dat_359098[--dat_171d2d] = ' ';
-            if (dat_342bd8[0x2a] != 0 || dat_342bd8[0x36] != 0) {
-                while (dat_171d2d != 0)
-                    dat_359098[--dat_171d2d] = ' ';
+        if (c == 8 && menu_cursor != 0) {
+            menu_name_text[--menu_cursor] = ' ';
+            if (input_keys[0x2a] != 0 || input_keys[0x36] != 0) {
+                while (menu_cursor != 0)
+                    menu_name_text[--menu_cursor] = ' ';
             }
-            dat_1721b4 = 1;
-            sub_121c0d();
+            menu_name_changed = 1;
+            menu_hide_name_exists();
         }
         if (c == 10) {
-            dat_16dd3f = 1;
-            sub_1261f9();
-            dat_1721b4 = 1;
+            menu_pointer_frozen = 1;
+            menu_team_edit_next_line();
+            menu_name_changed = 1;
         }
     }
-    if (dat_171d29 != 0 && dat_1721b4 != 0) {
-        at = dat_171d2d;
-        dat_359098[at] = '_';
-        sub_120d09(dat_171d29);
-        dat_359098[at] = ' ';
+    if (menu_typing_line != 0 && menu_name_changed != 0) {
+        at = menu_cursor;
+        menu_name_text[at] = '_';
+        screen_redraw_label(menu_typing_line);
+        menu_name_text[at] = ' ';
     }
 }
 
-/* 0x12639c: while dat_16dcc3 is set and a line is being typed into, clears the
+/* 0x12639c: while menu_overlay_open is set and a line is being typed into, clears the
  * keys of scan codes 0x21 and 0x32 (F and M). No caller was found. */
-void sub_12639c(void)
+void menu_team_edit_clear_f_m_keys(void)
 {
-    if (dat_16dcc3 != 0 && dat_171d29 != 0) {
-        dat_342bd8[0x21] = 0;
-        dat_342bd8[0x32] = 0;
+    if (menu_overlay_open != 0 && menu_typing_line != 0) {
+        input_keys[0x21] = 0;
+        input_keys[0x32] = 0;
     }
 }
 
-/* 0x1263bd: draws the flag of team dat_171d21 on the view, at (268, 94). The
- * number of the flag is in the team's record in dat_171a50. */
-void sub_1263bd(void)
+/* 0x1263bd: draws the flag of team menu_edited_team on the view, at (268, 94). The
+ * number of the flag is in the team's record in menu_team_flags. */
+void menu_team_edit_draw_flag(void)
 {
     int x, y;
     const uint8_t *src;
     uint8_t *dst;
 
-    src = dat_200c30 + dat_171a50[dat_171d21].flag * 16;
-    dst = dat_34a3bc + 94 * 320 + 268;
+    src = menu_flag_pictures + menu_team_flags[menu_edited_team].flag * 16;
+    dst = menu_text_view + 94 * 320 + 268;
     for (y = 0; y < 14; y++) {
         for (x = 0; x < 13; x++)
             dst[x] = src[x];
@@ -4150,145 +4150,145 @@ void sub_1263bd(void)
  * 13 the name of a picture. Line 9 leaves, whether or not the 36 ticks have
  * passed; before they have, the original tests a line number that has not been
  * set. Its jumps go to the epilogue at 0x12118d, in 0x121069. */
-void sub_126423(void)
+void menu_team_edit_tick(void)
 {
     int elapsed, step, line, i;
     const char *name;
 
-    elapsed = dat_33706a.tick_count - dat_171d25;
-    sub_126256();
-    if (dat_3354e0 != 0 || dat_3354dc != 0) {
-        if (dat_3354e0 != 0)
+    elapsed = game_state.tick_count - menu_repeat_tick;
+    menu_team_edit_type_key();
+    if (input_mouse_left != 0 || input_mouse_right != 0) {
+        if (input_mouse_left != 0)
             step = 1;
         else
             step = -1;
         if (elapsed > 35) {
-            line = sub_120b1c(dat_171cc4, dat_171cc8);
-            if (line < 6 && line != dat_171d29) {
-                if (sub_1261ba()) {
-                    sub_11632f();
-                    sub_12605b(line);
-                    if (dat_171d29 != 0)
-                        dat_16dd3f = 1;
+            line = screen_label_at_point(menu_pointer_x, menu_pointer_y);
+            if (line < 6 && line != menu_typing_line) {
+                if (menu_team_edit_try_end_typing()) {
+                    input_flush_keys();
+                    menu_team_edit_begin_typing(line);
+                    if (menu_typing_line != 0)
+                        menu_pointer_frozen = 1;
                 }
             }
             if (line == 6) {
-                dat_171728[dat_171d21] += step;
-                if (dat_171728[dat_171d21] > 3)
-                    dat_171728[dat_171d21] = 0;
-                if (dat_171728[dat_171d21] < 0)
-                    dat_171728[dat_171d21] = 3;
-                sub_120969(6, -1, -1, dat_171d6c[dat_171728[dat_171d21]]);
-                sub_120d09(6);
-                dat_171d25 = dat_33706a.tick_count;
+                menu_team_controls[menu_edited_team] += step;
+                if (menu_team_controls[menu_edited_team] > 3)
+                    menu_team_controls[menu_edited_team] = 0;
+                if (menu_team_controls[menu_edited_team] < 0)
+                    menu_team_controls[menu_edited_team] = 3;
+                screen_set_label(6, -1, -1, menu_control_names[menu_team_controls[menu_edited_team]]);
+                screen_redraw_label(6);
+                menu_repeat_tick = game_state.tick_count;
             }
             if (line == 7) {
-                if (sub_1261ba()) {
-                    dat_171d21 = (dat_171d21 - 1) & 15;
-                    sub_121ca1();
-                    sub_120d09(line);
-                    dat_171d25 = dat_33706a.tick_count;
+                if (menu_team_edit_try_end_typing()) {
+                    menu_edited_team = (menu_edited_team - 1) & 15;
+                    menu_draw_team_edit();
+                    screen_redraw_label(line);
+                    menu_repeat_tick = game_state.tick_count;
                 }
             }
             if (line == 8) {
-                if (sub_1261ba()) {
-                    dat_171d21 = (dat_171d21 + 1) & 15;
-                    sub_121ca1();
-                    sub_120d09(line);
-                    dat_171d25 = dat_33706a.tick_count;
+                if (menu_team_edit_try_end_typing()) {
+                    menu_edited_team = (menu_edited_team + 1) & 15;
+                    menu_draw_team_edit();
+                    screen_redraw_label(line);
+                    menu_repeat_tick = game_state.tick_count;
                 }
             }
             if (line == 10) {
-                dat_171778[dat_171d21] += step * 25;
-                if (dat_171778[dat_171d21] > 500)
-                    dat_171778[dat_171d21] = 75;
-                if (dat_171778[dat_171d21] < 75)
-                    dat_171778[dat_171d21] = 500;
-                sub_121013(dat_171d31 + 7, dat_171778[dat_171d21], 3);
-                sub_120d09(10);
-                dat_171d25 = dat_33706a.tick_count;
+                menu_team_energies[menu_edited_team] += step * 25;
+                if (menu_team_energies[menu_edited_team] > 500)
+                    menu_team_energies[menu_edited_team] = 75;
+                if (menu_team_energies[menu_edited_team] < 75)
+                    menu_team_energies[menu_edited_team] = 500;
+                menu_format_number(menu_energy_line + 7, menu_team_energies[menu_edited_team], 3);
+                screen_redraw_label(10);
+                menu_repeat_tick = game_state.tick_count;
             }
             if (line == 11) {
-                sub_121df5();
-                sub_121ca1();
-                sub_120d09(line);
-                dat_171d25 = dat_33706a.tick_count;
+                menu_clear_team();
+                menu_draw_team_edit();
+                screen_redraw_label(line);
+                menu_repeat_tick = game_state.tick_count;
             }
             if (line == 12) {
-                dat_171a50[dat_171d21].flag += step;
-                if (dat_171a50[dat_171d21].flag < 0)
-                    dat_171a50[dat_171d21].flag = 7;
-                dat_171a50[dat_171d21].flag %= 8;
-                sub_1263bd();
-                dat_171d25 = dat_33706a.tick_count;
+                menu_team_flags[menu_edited_team].flag += step;
+                if (menu_team_flags[menu_edited_team].flag < 0)
+                    menu_team_flags[menu_edited_team].flag = 7;
+                menu_team_flags[menu_edited_team].flag %= 8;
+                menu_team_edit_draw_flag();
+                menu_repeat_tick = game_state.tick_count;
             }
             if (line == 13) {
-                if (dat_16f704 == -1)
-                    sub_116cd4(dat_161687);
-                dat_16f704 += step;
-                if (dat_16f704 < 0)
-                    dat_16f704 = dat_16f692 - 1;
-                dat_16f704 = dat_16f704 % dat_16f692;
-                name = dat_342dd8[dat_16f704];
-                sub_121c51(name, dat_171dd8 + 16);
+                if (file_list_pos == -1)
+                    file_list_matching(menu_custom_sfx_glob);
+                file_list_pos += step;
+                if (file_list_pos < 0)
+                    file_list_pos = file_list_count - 1;
+                file_list_pos = file_list_pos % file_list_count;
+                name = landscape_names[file_list_pos];
+                menu_right_align_name(name, menu_sample_set_line + 16);
                 for (i = 0; i < 8; i++)
-                    dat_171a50[dat_171d21].name[i] = name[i];
-                sub_120d09(13);
-                dat_171d25 = dat_33706a.tick_count;
+                    menu_team_flags[menu_edited_team].name[i] = name[i];
+                screen_redraw_label(13);
+                menu_repeat_tick = game_state.tick_count;
             }
         }
         if (line == 9) {
-            if (sub_1261ba()) {
-                dat_171cf8 = 0;
-                dat_171d1d = 1;
+            if (menu_team_edit_try_end_typing()) {
+                menu_screen_shown = 0;
+                menu_screen = 1;
             }
         }
     } else {
-        dat_171d25 = 0;
+        menu_repeat_tick = 0;
     }
 }
 
 /* 0x126783: one tick of the main menu. Lines 1 and 7, which need 0x120d4b's
  * answer, go to screen 10, 7 to the challenge mode from its first mission; 7
- * and 8 are not looked at while dat_1727f8 is set. */
-void sub_126783(void)
+ * and 8 are not looked at while net_game is set. */
+void menu_main_tick(void)
 {
-    if (dat_3354e0 != 0) {
-        if (sub_120d4b() && sub_120b1c(dat_171cc4, dat_171cc8) == 1) {
-            dat_171cf8 = 0;
-            dat_171d1d = 10;
-            dat_16f6fc = 0;
+    if (input_mouse_left != 0) {
+        if (menu_enough_teams() && screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
+            menu_screen_shown = 0;
+            menu_screen = 10;
+            challenge_mode = 0;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
-            dat_171cf8 = 0;
-            dat_171d1d = 3;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 2) {
+            menu_screen_shown = 0;
+            menu_screen = 3;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 3) {
-            dat_171cf8 = 0;
-            dat_171d1d = 2;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 3) {
+            menu_screen_shown = 0;
+            menu_screen = 2;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 4) {
-            dat_171cf8 = 0;
-            dat_171d1d = 4;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 4) {
+            menu_screen_shown = 0;
+            menu_screen = 4;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 5) {
-            dat_171cf8 = 0;
-            dat_171d1d = 11;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 5) {
+            menu_screen_shown = 0;
+            menu_screen = 11;
         }
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 6) {
-            dat_171cf8 = 0;
-            dat_171d1d = 16;
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 6) {
+            menu_screen_shown = 0;
+            menu_screen = 16;
         }
-        if (dat_1727f8 == 0 && sub_120d4b()) {
-            if (sub_120b1c(dat_171cc4, dat_171cc8) == 7) {
-                dat_171cf8 = 0;
-                dat_171d1d = 10;
-                dat_16f6fc = 1;
-                dat_1745f6 = 0;
+        if (net_game == 0 && menu_enough_teams()) {
+            if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 7) {
+                menu_screen_shown = 0;
+                menu_screen = 10;
+                challenge_mode = 1;
+                challenge_mission = 0;
             }
-            if (sub_120b1c(dat_171cc4, dat_171cc8) == 8) {
-                dat_171cf8 = 0;
-                dat_171d1d = 44;
+            if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 8) {
+                menu_screen_shown = 0;
+                menu_screen = 44;
             }
         }
     }
@@ -4296,212 +4296,212 @@ void sub_126783(void)
 
 /* 0x126905: one tick of a screen with two lines: line 1 starts a fade
  * (0x12051a), line 2 leaves for screen 1. */
-void sub_126905(void)
+void menu_exit_dos_tick(void)
 {
-    if (dat_3354e0 != 0) {
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 1)
-            sub_12051a();
-        if (sub_120b1c(dat_171cc4, dat_171cc8) == 2) {
-            dat_171cf8 = 0;
-            dat_171d1d = 1;
+    if (input_mouse_left != 0) {
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1)
+            pal_fade_out_all();
+        if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 2) {
+            menu_screen_shown = 0;
+            menu_screen = 1;
         }
     }
 }
 
-/* 0x126a11: one tick of the front end, unless dat_171ce4 is set: highlights the
+/* 0x126a11: one tick of the front end, unless pal_fade_out_started is set: highlights the
  * line pointed at, except where screens 3 and 10 leave the highlight as it is,
  * and calls the current screen's tick. */
-void sub_126a11(void)
+void menu_screen_tick(void)
 {
     int line;
 
-    if (dat_171ce4 != 0)
+    if (pal_fade_out_started != 0)
         return;
-    line = sub_120b1c(dat_171cc4, dat_171cc8);
-    if (!((dat_171d1d == 10 && line <= 8 && line != 0)
-          || (dat_171d1d == 3 && line <= 5 && line != 0)
-          || (dat_171d1d == 10 && line == 10 && dat_3590a0 <= 1
-              && (dat_16f6fc == 0 || dat_3590a0 < 1))))
-        sub_120cdd(line);
-    switch (dat_171d1d) {
+    line = screen_label_at_point(menu_pointer_x, menu_pointer_y);
+    if (!((menu_screen == 10 && line <= 8 && line != 0)
+          || (menu_screen == 3 && line <= 5 && line != 0)
+          || (menu_screen == 10 && line == 10 && menu_teams_chosen <= 1
+              && (challenge_mode == 0 || menu_teams_chosen < 1))))
+        screen_move_highlight(line);
+    switch (menu_screen) {
     case 1:
-        sub_126783();
+        menu_main_tick();
         break;
     case 2:
-        sub_126905();
+        menu_exit_dos_tick();
         break;
     case 3:
-        sub_126423();
+        menu_team_edit_tick();
         break;
     case 4:
-        sub_124986();
+        menu_worm_options_tick();
         break;
     case 5:
-        sub_1239dd();
+        menu_game_options_tick();
         break;
     case 6:
-        sub_1223c2();
+        menu_tick_weapon_options();
         break;
     case 7:
-        sub_122701();
+        menu_tick_audio_options();
         break;
     case 8:
-        sub_1236c3();
+        menu_tick_clear_league();
         break;
     case 9:
-        sub_122b48();
+        menu_tick_video_options();
         break;
     case 10:
-        sub_12145d();
+        menu_tick_team_select();
         break;
     case 11:
-        sub_125f6f();
+        menu_credits_tick();
         break;
     case 12:
-        sub_123099();
+        menu_tick_load_save();
         break;
     case 14:
-        sub_123212();
+        menu_tick_status_confirm();
         break;
     case 15:
-        sub_121fb1();
+        menu_tick_clear_team();
         break;
     case 16:
-        sub_123607();
+        menu_tick_worm_rankings();
         break;
     case 20:
-        sub_124e5a();
+        menu_round_drawn_tick();
         break;
     case 21:
-        sub_125636();
+        menu_round_result_tick();
         break;
     case 22:
-        sub_1257b7();
+        menu_match_result_tick();
         break;
     case 23:
-        sub_125d4e();
+        menu_match_stats_tick();
         break;
     case 30:
-        sub_1250c5();
+        menu_quit_options_tick();
         break;
     case 40:
-        sub_122d5e();
+        menu_tick_custom_files();
         break;
     case 41:
-        sub_123e51();
+        menu_game_options2_tick();
         break;
     case 42:
-        sub_1241d5();
+        menu_game_options3_tick();
         break;
     case 43:
-        sub_12456b();
+        menu_challenge_mission_tick();
         break;
     case 44:
-        sub_124750();
+        menu_challenge_rankings_tick();
         break;
     case 45:
-        sub_124896();
+        menu_challenge_complete_tick();
         break;
     case 46:
-        sub_12602b();
+        menu_artists_tick();
         break;
     }
 }
 
-/* 0x126bac: opens the screen dat_171d1d, if it is one that is opened so. Each
+/* 0x126bac: opens the screen menu_screen, if it is one that is opened so. Each
  * number is looked at in turn, also after a screen has been opened. */
-void sub_126bac(void)
+void menu_screen_open(void)
 {
-    if (dat_171d1d == 1)
-        sub_120d73();
-    if (dat_171d1d == 2)
-        sub_120f49();
-    if (dat_171d1d == 3)
-        sub_121ead();
-    if (dat_171d1d == 4)
-        sub_12494c();
-    if (dat_171d1d == 5)
-        sub_123974();
-    if (dat_171d1d == 6)
-        sub_122366();
-    if (dat_171d1d == 7)
-        sub_122670();
-    if (dat_171d1d == 8)
-        sub_12364a();
-    if (dat_171d1d == 9)
-        sub_122b0e();
-    if (dat_171d1d == 10)
-        sub_1213e0();
-    if (dat_171d1d == 11)
-        sub_125f35();
-    if (dat_171d1d == 12)
-        sub_122f06();
-    if (dat_171d1d == 14)
-        sub_1231b4();
-    if (dat_171d1d == 15)
-        sub_121f16();
-    if (dat_171d1d == 16)
-        sub_1235c8();
-    if (dat_171d1d == 23)
-        sub_125cb4();
-    if (dat_171d1d == 40)
-        sub_122cf0();
-    if (dat_171d1d == 41)
-        sub_123deb();
-    if (dat_171d1d == 42)
-        sub_124187();
-    if (dat_171d1d == 43)
-        sub_1243ec();
-    if (dat_171d1d == 44)
-        sub_124711();
-    if (dat_171d1d == 45)
-        sub_124808();
-    if (dat_171d1d == 46)
-        sub_125ff1();
+    if (menu_screen == 1)
+        menu_open_main();
+    if (menu_screen == 2)
+        menu_open_exit_to_dos();
+    if (menu_screen == 3)
+        menu_open_team_edit();
+    if (menu_screen == 4)
+        menu_worm_options_open();
+    if (menu_screen == 5)
+        menu_open_game_options();
+    if (menu_screen == 6)
+        menu_open_weapon_options();
+    if (menu_screen == 7)
+        menu_open_audio_options();
+    if (menu_screen == 8)
+        menu_open_clear_league();
+    if (menu_screen == 9)
+        menu_open_video_options();
+    if (menu_screen == 10)
+        menu_open_team_select();
+    if (menu_screen == 11)
+        menu_credits_open();
+    if (menu_screen == 12)
+        menu_open_load_save();
+    if (menu_screen == 14)
+        menu_open_status_confirm();
+    if (menu_screen == 15)
+        menu_open_clear_team();
+    if (menu_screen == 16)
+        menu_open_worm_rankings();
+    if (menu_screen == 23)
+        menu_match_stats_open();
+    if (menu_screen == 40)
+        menu_open_custom_files();
+    if (menu_screen == 41)
+        menu_game_options2_open();
+    if (menu_screen == 42)
+        menu_game_options3_open();
+    if (menu_screen == 43)
+        menu_challenge_mission_open();
+    if (menu_screen == 44)
+        menu_challenge_rankings_open();
+    if (menu_screen == 45)
+        menu_challenge_complete_open();
+    if (menu_screen == 46)
+        menu_artists_open();
 }
 
-/* 0x126cee: gives each side's worms the value of dat_171d5c as their energy
+/* 0x126cee: gives each side's worms the value of match_side_energies as their energy
  * (energy, inferred). */
-void sub_126cee(void)
+void match_set_worm_energy(void)
 {
     int i, j, value;
 
     for (i = 0; i < 4; i++) {
-        value = dat_171d5c[i];
-        dat_16dcef[i] = value;
+        value = match_side_energies[i];
+        match_team_energies[i] = value;
         for (j = 0; j < 4; j++) {
-            dat_33706a.worms[i * 4 + j].energy = value;
-            sub_11138d(i * 4 + j);
+            game_state.worms[i * 4 + j].energy = value;
+            worm_draw_energy_label(i * 4 + j);
         }
     }
 }
 
 /* 0x126d38: sets up the sides' worms: a worm of a team with a name for it is
- * counted in dat_34369c, any other worm of such a team has three fields
- * cleared; for sides from dat_16dcd3 on, only x of both is cleared. */
-void sub_126d38(void)
+ * counted in match_worm_stats, any other worm of such a team has three fields
+ * cleared; for sides from match_team_count on, only x of both is cleared. */
+void match_setup_sides(void)
 {
     int i, j;
 
-    sub_122122();
-    sub_126cee();
+    match_cheat_worm_weapons();
+    match_set_worm_energy();
     for (i = 0; i < 4; i++) {
-        if (i >= dat_16dcd3) {
+        if (i >= match_team_count) {
             for (j = 0; j < 4; j++) {
-                dat_33706a.worms[i * 4 + j].x = 0;
-                dat_34369c[i * 4 + j].status = 0;
+                game_state.worms[i * 4 + j].x = 0;
+                match_worm_stats[i * 4 + j].status = 0;
             }
         } else {
             for (j = 0; j < 4; j++) {
-                if (dat_1709e0[dat_171d3c[i]].named[j + 1] != 0) {
-                    dat_34369c[i * 4 + j].status = 1;
-                    dat_34369c[i * 4 + j].last_energy =
-                        dat_33706a.worms[i * 4 + j].energy;
+                if (menu_teams[match_side_teams[i]].named[j + 1] != 0) {
+                    match_worm_stats[i * 4 + j].status = 1;
+                    match_worm_stats[i * 4 + j].last_energy =
+                        game_state.worms[i * 4 + j].energy;
                 } else {
-                    dat_33706a.worms[i * 4 + j].x = 0;
-                    dat_33706a.worms[i * 4 + j].speed_x = 0;
-                    dat_33706a.worms[i * 4 + j].speed_y = 0;
-                    dat_34369c[i * 4 + j].status = 0;
+                    game_state.worms[i * 4 + j].x = 0;
+                    game_state.worms[i * 4 + j].speed_x = 0;
+                    game_state.worms[i * 4 + j].speed_y = 0;
+                    match_worm_stats[i * 4 + j].status = 0;
                 }
             }
         }
@@ -4512,62 +4512,62 @@ void sub_126d38(void)
  * 0x1137fb and 0x113896, the sides, the round's values and time, and as many
  * draws from 0x135992 as a first draw of 5 to 10, drawn anew at each test,
  * says; and counts the round. */
-void sub_126def(void)
+void match_round_start(void)
 {
     int i;
 
-    if (dat_16f6fc != 0) {
-        sub_13fe80(dat_1745f6);
-        dat_34366c[0] = 0;
-        dat_34366c[1] = 0;
-        dat_16dcff[0].rounds_won = 0;
-        dat_16dcff[1].rounds_won = 0;
+    if (challenge_mode != 0) {
+        challenge_setup_mission(challenge_mission);
+        match_rounds_won[0] = 0;
+        match_rounds_won[1] = 0;
+        match_team_tallies[0].rounds_won = 0;
+        match_team_tallies[1].rounds_won = 0;
     }
-    dat_16dce3 = 1;
-    dat_33706a.turns_played = 0;
-    if (dat_16dceb != 0) {
-        dat_16dceb = 0;
-        if (dat_171b90 == 0)
-            sub_1137fb();
-    } else if (dat_171b90 != 0) {
-        sub_113896();
+    landscape_reuse_state = 1;
+    game_state.turns_played = 0;
+    if (match_redo_round_flag != 0) {
+        match_redo_round_flag = 0;
+        if (opt_stockpiling == 0)
+            weapon_stock_fill();
+    } else if (opt_stockpiling != 0) {
+        weapon_stock_add();
     } else {
-        sub_1137fb();
+        weapon_stock_fill();
     }
-    sub_12174c();
-    dat_1721c8 = 0;
-    dat_171dbc = 0;
-    dat_33706a.turn_ticks = dat_1719c0 * 50;
-    for (i = 0; i < sub_135992(5, 10); i++)
-        dat_16dd2f += sub_135992(0, 0x7fff);
-    dat_33706a.round_running = 1;
-    dat_1726d0 = -1;
-    dat_16dcbb = 1;
-    dat_1721c0 = -1;
-    dat_1721c4 = 0;
-    dat_1721cc = 0;
-    sub_124aec();
-    dat_172073 = 0;
-    dat_1720ef++;
+    match_copy_team_sides();
+    match_round_result = 0;
+    match_sudden_death = 0;
+    game_state.turn_ticks = opt_turn_seconds * 50;
+    for (i = 0; i < ai_rng_range(5, 10); i++)
+        landscape_seed += ai_rng_range(0, 0x7fff);
+    game_state.round_running = 1;
+    ai_worm = -1;
+    match_round_setup_pending = 1;
+    turn_counted_worm = -1;
+    turn_next_tick = 0;
+    turn_direct_hits = 0;
+    match_round_time_reset();
+    match_round_timed_out = 0;
+    match_rounds_played++;
 }
 
 /* 0x126f12: starts what is counted per worm: all 16 count. */
-void sub_126f12(void)
+void match_stats_reset(void)
 {
     int i;
 
     for (i = 0; i < 16; i++) {
-        dat_34369c[i].status = 1;
-        dat_34369c[i].kills = 0;
-        dat_34369c[i].most_kills_in_turn = 0;
-        dat_34369c[i].damage_dealt = 0;
-        dat_34369c[i].damage_taken = 0;
-        dat_34369c[i].times_hurt = 0;
-        dat_34369c[i].enemies_hurt = 0;
-        dat_34369c[i].deaths_unread = 0;
-        dat_34369c[i].direct_hit_turns = 0;
-        dat_34369c[i].deaths = 0;
-        dat_34369c[i].turns = 0;
+        match_worm_stats[i].status = 1;
+        match_worm_stats[i].kills = 0;
+        match_worm_stats[i].most_kills_in_turn = 0;
+        match_worm_stats[i].damage_dealt = 0;
+        match_worm_stats[i].damage_taken = 0;
+        match_worm_stats[i].times_hurt = 0;
+        match_worm_stats[i].enemies_hurt = 0;
+        match_worm_stats[i].deaths_unread = 0;
+        match_worm_stats[i].direct_hit_turns = 0;
+        match_worm_stats[i].deaths = 0;
+        match_worm_stats[i].turns = 0;
     }
 }
 
@@ -4575,110 +4575,110 @@ void sub_126f12(void)
  * whose energy changed, what it lost, and for `worm` what it took from other
  * sides' worms and how many of them it finished off, the most in one turn too.
  * Then adds the turn's time and counts the turn. */
-void sub_126f6c(int worm)
+void match_stats_count_turn(int worm)
 {
     int kills, team, i;
 
-    kills = dat_34369c[worm].kills;
+    kills = match_worm_stats[worm].kills;
     team = worm / 4;
-    for (i = 0; i < dat_16dcd3 * 4; i++) {
-        if (dat_34369c[i].status == 1
-            && dat_34369c[i].last_energy != dat_33706a.worms[i].energy) {
+    for (i = 0; i < match_team_count * 4; i++) {
+        if (match_worm_stats[i].status == 1
+            && match_worm_stats[i].last_energy != game_state.worms[i].energy) {
             if (i / 4 != team) {
-                dat_34369c[worm].enemies_hurt++;
-                dat_34369c[worm].damage_dealt +=
-                    dat_34369c[i].last_energy - dat_33706a.worms[i].energy;
+                match_worm_stats[worm].enemies_hurt++;
+                match_worm_stats[worm].damage_dealt +=
+                    match_worm_stats[i].last_energy - game_state.worms[i].energy;
             }
-            dat_34369c[i].damage_taken +=
-                dat_34369c[i].last_energy - dat_33706a.worms[i].energy;
-            dat_34369c[i].times_hurt++;
-            if (dat_33706a.worms[i].energy == 0) {
-                dat_34369c[i].status = 2;
-                dat_34369c[i].deaths++;
+            match_worm_stats[i].damage_taken +=
+                match_worm_stats[i].last_energy - game_state.worms[i].energy;
+            match_worm_stats[i].times_hurt++;
+            if (game_state.worms[i].energy == 0) {
+                match_worm_stats[i].status = 2;
+                match_worm_stats[i].deaths++;
                 if (i / 4 != team)
-                    dat_34369c[worm].kills++;
-                dat_34369c[i].deaths_unread++;
+                    match_worm_stats[worm].kills++;
+                match_worm_stats[i].deaths_unread++;
             }
-            dat_34369c[i].last_energy = dat_33706a.worms[i].energy;
+            match_worm_stats[i].last_energy = game_state.worms[i].energy;
         }
     }
-    kills = dat_34369c[worm].kills - kills;
-    if (kills > dat_34369c[worm].most_kills_in_turn)
-        dat_34369c[worm].most_kills_in_turn = kills;
-    dat_34369c[worm].direct_hit_turns += dat_1721cc;
-    dat_34369c[worm].turns++;
+    kills = match_worm_stats[worm].kills - kills;
+    if (kills > match_worm_stats[worm].most_kills_in_turn)
+        match_worm_stats[worm].most_kills_in_turn = kills;
+    match_worm_stats[worm].direct_hit_turns += turn_direct_hits;
+    match_worm_stats[worm].turns++;
 }
 
 /* 0x1270df: starts a match: the sides, drawn for a demonstration, else the
- * teams chosen (the bits of dat_3590a4), and its first round. */
-void sub_1270df(void)
+ * teams chosen (the bits of menu_teams_chosen_mask), and its first round. */
+void match_start(void)
 {
     int i, n;
 
-    sub_11383f();
-    dat_16dce7 = 1;
-    dat_1720ef = 0;
-    if (dat_17278c != 0)
-        dat_3590a0 = sub_128021(2, 4);
-    if (dat_16f6fc != 0) {
-        dat_3590a0 = 2;
-        dat_3590a4 |= 0x80000;
+    weapon_stock_keep_infinite();
+    landscape_force_new = 1;
+    match_rounds_played = 0;
+    if (demo_running != 0)
+        menu_teams_chosen = random_range(2, 4);
+    if (challenge_mode != 0) {
+        menu_teams_chosen = 2;
+        menu_teams_chosen_mask |= 0x80000;
     }
-    dat_16dcd3 = dat_3590a0;
-    dat_16dcff[3].rounds_won = 0;
-    dat_16dcff[2].rounds_won = 0;
-    dat_16dcff[1].rounds_won = 0;
-    dat_16dcff[0].rounds_won = 0;
-    sub_126f12();
+    match_team_count = menu_teams_chosen;
+    match_team_tallies[3].rounds_won = 0;
+    match_team_tallies[2].rounds_won = 0;
+    match_team_tallies[1].rounds_won = 0;
+    match_team_tallies[0].rounds_won = 0;
+    match_stats_reset();
     for (i = 0; i < 4; i++) {
-        dat_34366c[i] = 0;
-        dat_34367c[i] = 0;
-        dat_34365c[i] = 0;
-        dat_171d3c[i] = -1;
+        match_rounds_won[i] = 0;
+        match_worms_killed[i] = 0;
+        match_worms_lost[i] = 0;
+        match_side_teams[i] = -1;
     }
-    if (dat_17278c != 0) {
-        n = sub_128021(0, 3);
-        for (i = 0; i < dat_16dcd3; i++) {
-            dat_171d3c[i] = n + 16;
+    if (demo_running != 0) {
+        n = random_range(0, 3);
+        for (i = 0; i < match_team_count; i++) {
+            match_side_teams[i] = n + 16;
             n = (n + 1) & 3;
         }
     } else {
-        for (i = 0, n = 0; i < dat_16dcd3; i++, n++) {
-            while ((dat_3590a4 & (1 << n)) == 0)
+        for (i = 0, n = 0; i < match_team_count; i++, n++) {
+            while ((menu_teams_chosen_mask & (1 << n)) == 0)
                 n++;
-            dat_171d3c[i] = n;
+            match_side_teams[i] = n;
         }
     }
-    sub_124b79();
-    sub_126def();
-    dat_16df32 = 1;
+    match_clock_start();
+    match_round_start();
+    cd_film_due = 1;
 }
 
-/* 0x12721c: unless dat_16f6c8 is 2 or 3: after dat_171cb8 seconds on a screen
+/* 0x12721c: unless replay_state is 2 or 3: after menu_demo_delay seconds on a screen
  * of the front end with nothing pressed, starts a demonstration between 2 to
- * dat_1719c4 teams. */
-void sub_12721c(void)
+ * menu_team_limit teams. */
+void menu_demo_idle_tick(void)
 {
     int past, i, delay;
 
-    past = dat_171d1d > 1;
-    if (dat_16f6c8 == 2 || dat_16f6c8 == 3)
+    past = menu_screen > 1;
+    if (replay_state == 2 || replay_state == 3)
         return;
-    delay = dat_171cb8;
-    if (dat_33706a.round_running != 0 || past || dat_171d1d >= 20)
-        dat_1721d8 = dat_33706a.tick_count;
-    if (dat_16dcc3 == 0 || dat_171ccc != 0 || dat_1721b4 != 0 || dat_171d29 != 0)
-        dat_1721d8 = dat_33706a.tick_count;
-    if (delay * 50 + dat_1721d8 < (int32_t)dat_33706a.tick_count
-        && dat_171d1d > 0) {
-        dat_17278c = 1;
-        dat_3590a0 = sub_135992(2, dat_1719c4);
-        dat_3590a4 = 0;
-        for (i = 0; i < dat_3590a0; i++)
-            dat_3590a4 |= 1 << i;
-        dat_171cf8 = 0;
-        dat_171d1d = -1;
-        sub_120510();
+    delay = menu_demo_delay;
+    if (game_state.round_running != 0 || past || menu_screen >= 20)
+        menu_idle_since = game_state.tick_count;
+    if (menu_overlay_open == 0 || menu_input_seen != 0 || menu_name_changed != 0 || menu_typing_line != 0)
+        menu_idle_since = game_state.tick_count;
+    if (delay * 50 + menu_idle_since < (int32_t)game_state.tick_count
+        && menu_screen > 0) {
+        demo_running = 1;
+        menu_teams_chosen = ai_rng_range(2, menu_team_limit);
+        menu_teams_chosen_mask = 0;
+        for (i = 0; i < menu_teams_chosen; i++)
+            menu_teams_chosen_mask |= 1 << i;
+        menu_screen_shown = 0;
+        menu_screen = -1;
+        pal_fade_out();
     }
 }
 
@@ -4686,80 +4686,80 @@ void sub_12721c(void)
  * round's tick has stopped), counts what each side lost in it, and calls
  * 0x126f6c for the worm whose turn it was. Returns that worm's successor, -1
  * before the first turn, or -2 once the round is over. */
-int sub_127338(void)
+int turn_track_change(void)
 {
-    counts4_t alive = dat_120404;
+    counts4_t alive = match_zero_counts;
     int i, lost;
 
-    if (dat_1721c0 == -2)
-        return dat_1721c0;
-    if (dat_33706a.full_damage_hit != 0)
-        dat_1721cc = 1;
-    if ((dat_33706a.current_worm != dat_1721c0
-         && (int32_t)dat_33706a.tick_count >= dat_1721c4)
-        || dat_33706a.round_running == 0) {
-        if (dat_1721c0 == -1) {
+    if (turn_counted_worm == -2)
+        return turn_counted_worm;
+    if (game_state.full_damage_hit != 0)
+        turn_direct_hits = 1;
+    if ((game_state.current_worm != turn_counted_worm
+         && (int32_t)game_state.tick_count >= turn_next_tick)
+        || game_state.round_running == 0) {
+        if (turn_counted_worm == -1) {
             for (i = 0; i < 4;)
-                dat_34368c[i++] = 4;
+                match_worms_alive[i++] = 4;
         } else {
             i = 0;
             while (i < 16) {
-                if (dat_33706a.worms[i].x != 0)
+                if (game_state.worms[i].x != 0)
                     alive.n[i / 4]++;
                 i++;
             }
-            for (i = 0; i < dat_16dcd3; i++) {
-                lost = dat_34368c[i] - alive.n[i];
+            for (i = 0; i < match_team_count; i++) {
+                lost = match_worms_alive[i] - alive.n[i];
                 if (lost != 0) {
-                    dat_34365c[i] += lost;
-                    if (i != dat_1721c0 / 4)
-                        dat_34367c[dat_1721c0 / 4] += lost;
+                    match_worms_lost[i] += lost;
+                    if (i != turn_counted_worm / 4)
+                        match_worms_killed[turn_counted_worm / 4] += lost;
                 }
-                dat_34368c[i] = alive.n[i];
+                match_worms_alive[i] = alive.n[i];
             }
-            sub_126f6c(dat_1721c0);
+            match_stats_count_turn(turn_counted_worm);
         }
-        dat_1721c0 = dat_33706a.current_worm;
-        dat_1721cc = 0;
-        dat_1721c4 = dat_33706a.tick_count;
+        turn_counted_worm = game_state.current_worm;
+        turn_direct_hits = 0;
+        turn_next_tick = game_state.tick_count;
     }
-    if (dat_33706a.round_running == 0) {
-        dat_1721c0 = -2;
-        dat_1721cc = 0;
+    if (game_state.round_running == 0) {
+        turn_counted_worm = -2;
+        turn_direct_hits = 0;
     }
-    return dat_1721c0;
+    return turn_counted_worm;
 }
 
 /* 0x127483: orders the sides: those with a worm left by their worms' energy
  * (2000 added for each), the rest by what others lost in their turns; with
- * dat_1719c8 set, only whether a worm is left counts. dat_172123 takes the
+ * opt_sudden_death set, only whether a worm is left counts. match_leader_count takes the
  * number that share the first place. While 4 less that is more than 0 and not
- * ruled out by dat_1719c8, returns their bits; else 0. */
-int sub_127483(void)
+ * ruled out by opt_sudden_death, returns their bits; else 0. */
+int match_find_winners(void)
 {
     int order[4];
     int i, team, swapped, top, winners, t;
 
     i = 0;
     while (i < 4) {
-        if (dat_171d3c[i] >= 0) {
-            if (dat_1719c8 != 0)
+        if (match_side_teams[i] >= 0) {
+            if (opt_sudden_death != 0)
                 order[i] = i;
             else
-                order[i] = ((dat_34367c[i] << 4) | i) & 0xff;
+                order[i] = ((match_worms_killed[i] << 4) | i) & 0xff;
         } else {
             order[i] = -1;
         }
         i++;
     }
     for (i = 0; i < 16; i++) {
-        if (dat_33706a.worms[i].x != 0
-            && dat_33706a.worms[i].surrendered == 0) {
+        if (game_state.worms[i].x != 0
+            && game_state.worms[i].surrendered == 0) {
             team = i / 4;
-            if (dat_1719c8 != 0)
+            if (opt_sudden_death != 0)
                 order[team] = team + 0x10000;
             else
-                order[team] += (dat_33706a.worms[i].energy + 2000) << 8;
+                order[team] += (game_state.worms[i].energy + 2000) << 8;
         }
     }
     swapped = 1;
@@ -4775,34 +4775,34 @@ int sub_127483(void)
         }
     }
     top = order[0] & ~0xf;
-    dat_172123 = 0;
+    match_leader_count = 0;
     winners = 0;
     if (top != 0) {
         for (i = 0; i < 4; i++) {
             if ((order[i] & ~0xf) == top) {
                 winners |= 1 << (order[i] & 0xf);
-                dat_172123++;
+                match_leader_count++;
             }
         }
     }
-    dat_172127 = dat_16dcd3 - dat_172123;
-    if (dat_1719c8 != 0 && dat_172123 > 1)
-        dat_172127 = 0;
-    if (dat_172127 > 0)
+    match_sides_behind = match_team_count - match_leader_count;
+    if (opt_sudden_death != 0 && match_leader_count > 1)
+        match_sides_behind = 0;
+    if (match_sides_behind > 0)
         return winners;
-    dat_172127 = 0;
+    match_sides_behind = 0;
     return 0;
 }
 
 /* 0x1275e1: how many of a team's four worms have x clear. No caller was
  * found. */
-int sub_1275e1(int team)
+int match_count_gone_worms(int team)
 {
     int i, n;
 
     n = 0;
     for (i = team * 4; i < team * 4 + 4; i++) {
-        if (dat_33706a.worms[i].x == 0)
+        if (game_state.worms[i].x == 0)
             n++;
     }
     return n;
@@ -4810,43 +4810,43 @@ int sub_1275e1(int team)
 
 /* 0x127616: adds a round to what is counted for the teams that played it, with
  * the sides of the bits of `winners` first: nothing for a demonstration, or
- * with dat_1719a8 set. */
-void sub_127616(int winners)
+ * with match_friendly set. */
+void match_record_league(int winners)
 {
     int i, team;
 
-    if (dat_1719a8 != 0 || dat_17278c != 0)
+    if (match_friendly != 0 || demo_running != 0)
         return;
     for (i = 0; i < 4; i++) {
-        team = dat_171d3c[i];
+        team = match_side_teams[i];
         if (team >= 0) {
             if ((winners & (1 << i)) != 0)
-                dat_1717c8[team].won++;
+                menu_league_records[team].won++;
             else
-                dat_1717c8[team].lost++;
-            dat_1717c8[team].played++;
-            dat_1717c8[team].worms_killed += dat_34367c[i];
-            dat_1717c8[team].worms_lost += dat_34365c[i];
-            dat_1717c8[team].points = dat_1717c8[team].won << 16;
-            dat_1717c8[team].points +=
-                dat_1717c8[team].worms_killed - dat_1717c8[team].worms_lost;
+                menu_league_records[team].lost++;
+            menu_league_records[team].played++;
+            menu_league_records[team].worms_killed += match_worms_killed[i];
+            menu_league_records[team].worms_lost += match_worms_lost[i];
+            menu_league_records[team].points = menu_league_records[team].won << 16;
+            menu_league_records[team].points +=
+                menu_league_records[team].worms_killed - menu_league_records[team].worms_lost;
         }
     }
 }
 
-/* 0x1276dd: with dat_1719b4 set and dat_1719bc not 35, takes the round's time
+/* 0x1276dd: with opt_round_time_shown set and opt_round_minutes not 35, takes the round's time
  * left as minutes, or from 59 down as seconds, to two digits; and draws the
  * two characters at the top of the view, y lines down or cut off above it.
  * Seconds are drawn for the first half of each second only. */
-void sub_1276dd(int y)
+void view_draw_round_timer(int y)
 {
-    text3_t time = dat_120414;
+    text3_t time = view_clock_text_init;
     int left, value, seconds, c;
     const uint8_t *glyph;
 
-    left = sub_124b89();
+    left = match_round_seconds_left();
     seconds = 0;
-    if (dat_1719b4 != 0 && dat_1719bc != 35) {
+    if (opt_round_time_shown != 0 && opt_round_minutes != 35) {
         value = left;
         if (value < 0)
             value = 0;
@@ -4856,30 +4856,30 @@ void sub_1276dd(int y)
             value /= 60;
         else
             seconds = 1;
-        sub_121013(time.text, value, 2);
+        menu_format_number(time.text, value, 2);
         if (time.text[0] == ' ')
             time.text[0] = '0';
     }
     if (y > -10) {
-        if (seconds == 0 || dat_17206b % 50 < 25) {
-            c = sub_1207ed(time.text[0]);
+        if (seconds == 0 || match_round_time_left % 50 < 25) {
+            c = gfx_font_glyph(time.text[0]);
             if (c < 64) {
-                glyph = dat_34437c + c / 32 * (10 * 320) + c % 32 * 10;
+                glyph = menu_font + c / 32 * (10 * 320) + c % 32 * 10;
                 if (y < 0) {
                     glyph += -y * 320;
-                    sub_14a1db(glyph, dat_25b2f0 + 150, y + 10, 0);
+                    gfx_blit_glyph10(glyph, gfx_screen_buffer + 150, y + 10, 0);
                 } else {
-                    sub_14a1db(glyph, dat_25b2f0 + 150 + y * 320, 10, 0);
+                    gfx_blit_glyph10(glyph, gfx_screen_buffer + 150 + y * 320, 10, 0);
                 }
             }
-            c = sub_1207ed(time.text[1]);
+            c = gfx_font_glyph(time.text[1]);
             if (c < 64) {
-                glyph = dat_34437c + c / 32 * (10 * 320) + c % 32 * 10;
+                glyph = menu_font + c / 32 * (10 * 320) + c % 32 * 10;
                 if (y < 0) {
                     glyph += -y * 320;
-                    sub_14a1db(glyph, dat_25b2f0 + 160, y + 10, 0);
+                    gfx_blit_glyph10(glyph, gfx_screen_buffer + 160, y + 10, 0);
                 } else {
-                    sub_14a1db(glyph, dat_25b2f0 + 160 + y * 320, 10, 0);
+                    gfx_blit_glyph10(glyph, gfx_screen_buffer + 160 + y * 320, 10, 0);
                 }
             }
         }
@@ -4889,216 +4889,216 @@ void sub_1276dd(int y)
 /* 0x12789e: once the round's tick has stopped (round_running clear and nothing
  * left of settle_ticks): finds who has won (0x127483), counts it, keeps what
  * 0x127a8d keeps, and opens the screen of the result: a round's, a match's, or
- * with dat_17206b at -1 or in a demonstration the main menu. Returns 0. */
-int sub_12789e(void)
+ * with match_round_time_left at -1 or in a demonstration the main menu. Returns 0. */
+int match_check_round_over(void)
 {
     int i, winners;
 
-    if (dat_17206b == -1) {
-        sub_12174c();
-        dat_33706a.round_running = 0;
-        dat_33706a.settle_ticks = 0;
+    if (match_round_time_left == -1) {
+        match_copy_team_sides();
+        game_state.round_running = 0;
+        game_state.settle_ticks = 0;
     }
-    if (sub_124b89() == 0 && dat_33706a.turn_ended != 0) {
-        dat_33706a.round_running = 0;
-        dat_33706a.settle_ticks = 0;
+    if (match_round_seconds_left() == 0 && game_state.turn_ended != 0) {
+        game_state.round_running = 0;
+        game_state.settle_ticks = 0;
     }
-    dat_33706a.turn_ended = 0;
-    if (dat_33706a.settle_ticks != 0 || dat_16f6c8 == 2 || dat_16f6c8 == 3)
+    game_state.turn_ended = 0;
+    if (game_state.settle_ticks != 0 || replay_state == 2 || replay_state == 3)
         return 0;
-    if (dat_33706a.round_running != 0)
+    if (game_state.round_running != 0)
         return 0;
-    dat_1721c8 = 1;
-    winners = sub_127483();
-    if (dat_172123 == 0)
-        dat_171dbc = 1;
+    match_round_result = 1;
+    winners = match_find_winners();
+    if (match_leader_count == 0)
+        match_sudden_death = 1;
     if (winners != 0) {
-        dat_1721c8 = 2;
+        match_round_result = 2;
         i = 0;
         while (i < 4) {
             if ((winners & (1 << i)) != 0) {
-                dat_34366c[i]++;
-                if (dat_34366c[i] >= dat_1719b8 || dat_17278c != 0)
-                    dat_1721c8 = 3;
+                match_rounds_won[i]++;
+                if (match_rounds_won[i] >= opt_rounds_to_win || demo_running != 0)
+                    match_round_result = 3;
             }
             i++;
         }
-        if (dat_1721c8 == 3)
-            sub_127616(winners);
+        if (match_round_result == 3)
+            match_record_league(winners);
         if ((winners & 1) != 0)
-            dat_16dcff[0].rounds_won++;
+            match_team_tallies[0].rounds_won++;
         if ((winners & 2) != 0)
-            dat_16dcff[1].rounds_won++;
+            match_team_tallies[1].rounds_won++;
         if ((winners & 4) != 0)
-            dat_16dcff[2].rounds_won++;
+            match_team_tallies[2].rounds_won++;
         if ((winners & 8) != 0)
-            dat_16dcff[3].rounds_won++;
+            match_team_tallies[3].rounds_won++;
     }
-    dat_16dcc3 = 1;
-    sub_127e98();
-    dat_1721d0 = dat_33706a.controls_locked;
-    dat_33706a.controls_locked = 1;
-    dat_33706a.unlock_wait = 0;
-    if (dat_17206b == -1 || dat_17278c != 0) {
-        if (dat_17278c != 0)
-            dat_171cb8 = 5;
-        sub_120d73();
+    menu_overlay_open = 1;
+    menu_pointer_reset();
+    menu_saved_controls_locked = game_state.controls_locked;
+    game_state.controls_locked = 1;
+    game_state.unlock_wait = 0;
+    if (match_round_time_left == -1 || demo_running != 0) {
+        if (demo_running != 0)
+            menu_demo_delay = 5;
+        menu_open_main();
     } else {
-        switch (dat_1721c8) {
+        switch (match_round_result) {
         case 1:
-            sub_124dea(winners);
+            menu_round_drawn_open(winners);
             break;
         case 2:
-            sub_125572(winners);
+            menu_round_result_open(winners);
             break;
         case 3:
-            sub_12577d(winners);
+            menu_match_result_open(winners);
             break;
         }
     }
-    sub_1204f8();
+    pal_fade_to_dim();
     return 0;
 }
 
 /* 0x127a63: clears what the front end counts for a screen that is opened. */
-void sub_127a63(void)
+void menu_replay_cancel(void)
 {
-    dat_16f6c8 = 0;
-    dat_172244 = 0;
-    dat_17223c = 0;
-    dat_172248 = 0;
-    dat_16f6bc = -16;
+    replay_state = 0;
+    replay_recording = 0;
+    replay_playing = 0;
+    replay_pos = 0;
+    replay_worms_out = -16;
 }
 
 /* 0x127a8d: the front end's part of a tick of the game: counts the turn, opens
  * the menu of a round for Esc (a key in a demonstration ends it), starts a
  * match or a round that a screen has asked for by its number -1 to -3, ticks
  * the screen shown and the wait for a demonstration. */
-void sub_127a8d(void)
+void menu_game_tick(void)
 {
     int key;
 
-    dat_1721b4 = 0;
-    sub_127338();
-    dat_1719ac = dat_16dcc7 != 0;
-    if (dat_17278c != 0 && (key = sub_11634e()) != 0) {
-        dat_171cb8 = 30;
-        dat_342bd8[1] = 1;
+    menu_name_changed = 0;
+    turn_track_change();
+    opt_action_replay = game_action_replay_on != 0;
+    if (demo_running != 0 && (key = input_get_key()) != 0) {
+        menu_demo_delay = 30;
+        input_keys[1] = 1;
     }
-    if (dat_171d1d == 0 && dat_171cf4 >= 168 && dat_171cd4 == 255) {
-        if (dat_16dcc3 != 0) {
-            dat_33706a.controls_locked = dat_1721d0;
-            dat_16dcc3 = 0;
-            dat_33706a.unlock_wait = dat_1721d4;
+    if (menu_screen == 0 && menu_slide_pos >= 168 && pal_fade_level == 255) {
+        if (menu_overlay_open != 0) {
+            game_state.controls_locked = menu_saved_controls_locked;
+            menu_overlay_open = 0;
+            game_state.unlock_wait = menu_saved_unlock_wait;
         }
-        if (dat_342bd8[1] != 0 && dat_16dccb == 0 && dat_16f6b8 == 0
-            && dat_16f6c8 != 3) {
-            dat_33706a.typing_code = 0;
-            dat_16dcc3 = 1;
-            dat_17211f = dat_33706a.choosing_point;
-            sub_127e98();
-            dat_1721d0 = dat_33706a.controls_locked;
-            dat_33706a.controls_locked = 1;
-            dat_1721d4 = dat_33706a.unlock_wait;
-            dat_33706a.unlock_wait = 0;
-            if (dat_17278c != 0)
-                sub_120d73();
+        if (input_keys[1] != 0 && match_preview_ticks == 0 && match_decided == 0
+            && replay_state != 3) {
+            game_state.typing_code = 0;
+            menu_overlay_open = 1;
+            menu_saved_choosing_point = game_state.choosing_point;
+            menu_pointer_reset();
+            menu_saved_controls_locked = game_state.controls_locked;
+            game_state.controls_locked = 1;
+            menu_saved_unlock_wait = game_state.unlock_wait;
+            game_state.unlock_wait = 0;
+            if (demo_running != 0)
+                menu_open_main();
             else
-                sub_12503f();
-            sub_1204f8();
+                menu_quit_options_open();
+            pal_fade_to_dim();
         } else {
-            sub_12789e();
+            match_check_round_over();
         }
     }
-    if (dat_171d1d == -1 && dat_171cf4 >= 168 && dat_171cd4 == 0) {
-        sub_1152d1();
-        sub_1270df();
-        dat_16dcc3 = 0;
-        dat_33706a.controls_locked = 0;
-        dat_33706a.unlock_wait = 0;
-        dat_171d1d = 0;
+    if (menu_screen == -1 && menu_slide_pos >= 168 && pal_fade_level == 0) {
+        view_draw_frame();
+        match_start();
+        menu_overlay_open = 0;
+        game_state.controls_locked = 0;
+        game_state.unlock_wait = 0;
+        menu_screen = 0;
     }
-    if (dat_171d1d == -2 && dat_171cf4 >= 168 && dat_171cd4 == 0) {
-        sub_1152d1();
-        sub_126def();
-        dat_16dcc3 = 0;
-        dat_33706a.controls_locked = 0;
-        dat_33706a.unlock_wait = 0;
-        dat_171d1d = 0;
+    if (menu_screen == -2 && menu_slide_pos >= 168 && pal_fade_level == 0) {
+        view_draw_frame();
+        match_round_start();
+        menu_overlay_open = 0;
+        game_state.controls_locked = 0;
+        game_state.unlock_wait = 0;
+        menu_screen = 0;
     }
-    if (dat_171d1d == -3 && dat_171cf4 >= 168 && dat_171cd4 == dat_171cd8) {
-        sub_1152d1();
-        dat_16dcc3 = 0;
-        dat_33706a.controls_locked = 0;
-        dat_33706a.unlock_wait = 0;
-        dat_171d1d = 0;
+    if (menu_screen == -3 && menu_slide_pos >= 168 && pal_fade_level == pal_fade_goal) {
+        view_draw_frame();
+        menu_overlay_open = 0;
+        game_state.controls_locked = 0;
+        game_state.unlock_wait = 0;
+        menu_screen = 0;
     }
-    if (dat_16dcc3 != 0)
-        sub_127ebd();
-    sub_122299();
-    dat_16dcc7 = dat_1719ac != 0;
-    sub_12721c();
+    if (menu_overlay_open != 0)
+        menu_slide_tick();
+    menu_check_cheat_codes();
+    game_action_replay_on = opt_action_replay != 0;
+    menu_demo_idle_tick();
 }
 
-/* 0x127cb1: clears the highlights of dat_343cfc, and copies the 320x168
+/* 0x127cb1: clears the highlights of menu_labels, and copies the 320x168
  * picture at 0x1dcf50 over the view. */
-void sub_127cb1(void)
+void menu_draw_background(void)
 {
     int i;
 
-    sub_120cc6();
-    dat_171d15 = 0;
-    dat_171d19 = 0;
-    dat_171d29 = 0;
+    screen_clear_highlights();
+    menu_highlighted = 0;
+    menu_cleared_word = 0;
+    menu_typing_line = 0;
     for (i = 0; i < 168 * 320; i += 4)
-        *(int32_t *)(dat_34a3bc + i) = *(const int32_t *)(dat_1dcf50 + i);
+        *(int32_t *)(menu_text_view + i) = *(const int32_t *)(menu_background + i);
 }
 
-/* 0x127ce5: unless dat_16dd3f is set, moves the front end's pointer by what
+/* 0x127ce5: unless menu_pointer_frozen is set, moves the front end's pointer by what
  * the mouse has moved, within 0 to 317 and 0 to 167, and notes whether the
  * mouse moved or a button is held. */
-void sub_127ce5(void)
+void menu_pointer_move(void)
 {
     int x, y;
 
-    if (dat_16dd3f != 0)
+    if (menu_pointer_frozen != 0)
         return;
-    x = dat_3354f4 - dat_335504;
-    y = dat_3354f0 - dat_335508;
-    if (x != 0 || y != 0 || dat_3354e0 != 0 || dat_3354dc != 0)
-        dat_171ccc = 1;
+    x = input_mouse_x - input_mouse_prev_x;
+    y = input_mouse_y - input_mouse_prev_y;
+    if (x != 0 || y != 0 || input_mouse_left != 0 || input_mouse_right != 0)
+        menu_input_seen = 1;
     else
-        dat_171ccc = 0;
-    dat_171cc4 += x;
-    dat_171cc8 += y;
-    if (dat_171cc4 < 0)
-        dat_171cc4 = 0;
-    if (dat_171cc8 < 0)
-        dat_171cc8 = 0;
-    if (dat_171cc8 > 167)
-        dat_171cc8 = 167;
-    if (dat_171cc4 > 317)
-        dat_171cc4 = 317;
+        menu_input_seen = 0;
+    menu_pointer_x += x;
+    menu_pointer_y += y;
+    if (menu_pointer_x < 0)
+        menu_pointer_x = 0;
+    if (menu_pointer_y < 0)
+        menu_pointer_y = 0;
+    if (menu_pointer_y > 167)
+        menu_pointer_y = 167;
+    if (menu_pointer_x > 317)
+        menu_pointer_x = 317;
 }
 
 
 /* Nine lines of the credits, 40 characters and a terminator each. */
-extern char dat_163f60[9][41];
+extern char menu_credit_lines[9][41];
 
 /* Copies `rows` lines of 320 pixels (inferred from its callers). */
-extern void sub_148ab2(const uint8_t *src, uint8_t *dst, int rows);
+extern void gfx_overlay_rows(const uint8_t *src, uint8_t *dst, int rows);
 
-uint32_t sub_127ddc(const char *text);
+uint32_t menu_text_checksum(const char *text);
 
 /* 0x127dac: draws the front end's pointer, 16x14 pixels, where it is. */
-void sub_127dac(void)
+void menu_pointer_draw(void)
 {
-    sub_118117(dat_201db0[545] + 272, dat_25b2f0, dat_171cc4, dat_171cc8, 16, 14, 320, 320);
+    gfx_blit_masked_clipped(gfx_sprite_sheet[545] + 272, gfx_screen_buffer, menu_pointer_x, menu_pointer_y, 16, 14, 320, 320);
 }
 
 /* 0x127ddc: a checksum of a string: each character is exclusive-ored in and the
  * sum turned right by a bit. */
-uint32_t sub_127ddc(const char *text)
+uint32_t menu_text_checksum(const char *text)
 {
     uint32_t sum;
 
@@ -5112,80 +5112,80 @@ uint32_t sub_127ddc(const char *text)
 
 /* 0x127dff: exits with status 1 if the nine lines of the credits are not the
  * ones their checksums were made from. */
-void sub_127dff(void)
+void menu_credits_verify(void)
 {
-    if (sub_127ddc(dat_163f60[0]) + sub_127ddc(dat_163f60[1])
-            + sub_127ddc(dat_163f60[2]) + sub_127ddc(dat_163f60[3])
-            + sub_127ddc(dat_163f60[4]) + sub_127ddc(dat_163f60[5])
-            + sub_127ddc(dat_163f60[6]) + sub_127ddc(dat_163f60[7])
-            + sub_127ddc(dat_163f60[8])
+    if (menu_text_checksum(menu_credit_lines[0]) + menu_text_checksum(menu_credit_lines[1])
+            + menu_text_checksum(menu_credit_lines[2]) + menu_text_checksum(menu_credit_lines[3])
+            + menu_text_checksum(menu_credit_lines[4]) + menu_text_checksum(menu_credit_lines[5])
+            + menu_text_checksum(menu_credit_lines[6]) + menu_text_checksum(menu_credit_lines[7])
+            + menu_text_checksum(menu_credit_lines[8])
         != 0x685d4392) {
-        sub_116a7f(3);
-        sub_1164ee();
-        sub_11630c();
-        sub_13b093();
+        gfx_set_bios_mode(3);
+        input_remove_keyboard();
+        input_remove_timer();
+        snd_shutdown();
         exit(1);
     }
 }
 
 /* 0x127e98: clears choosing_point and puts the front end's pointer at
  * (160, 100). */
-void sub_127e98(void)
+void menu_pointer_reset(void)
 {
-    dat_33706a.choosing_point = 0;
-    dat_171cc4 = 160;
-    dat_171cc8 = 100;
+    game_state.choosing_point = 0;
+    menu_pointer_x = 160;
+    menu_pointer_y = 100;
 }
 
 /* 0x127ebd: one tick of the front end: its screen slides in by 5 lines a tick
- * while dat_171cf8 is set, and then is ticked; or slides out, and then the next
+ * while menu_screen_shown is set, and then is ticked; or slides out, and then the next
  * is opened. */
-void sub_127ebd(void)
+void menu_slide_tick(void)
 {
-    sub_127a63();
-    dat_171cfc = dat_33706a.tick_count;
-    if (dat_171cf8 != 0) {
-        if (dat_171cf4 < 0) {
-            dat_171cf4 += 5;
-            if (dat_171cf4 > 0)
-                dat_171cf4 = 0;
+    menu_replay_cancel();
+    menu_screen_opened_tick = game_state.tick_count;
+    if (menu_screen_shown != 0) {
+        if (menu_slide_pos < 0) {
+            menu_slide_pos += 5;
+            if (menu_slide_pos > 0)
+                menu_slide_pos = 0;
         }
-        if (dat_171cf4 == 0) {
-            sub_127ce5();
-            sub_126a11();
+        if (menu_slide_pos == 0) {
+            menu_pointer_move();
+            menu_screen_tick();
         }
-    } else if (dat_171cf4 < 168) {
-        sub_120b92(dat_171d15);
-        dat_171cf4 += 5;
-        if (dat_171cf4 > 168) {
-            dat_3354c8 = 0;
-            dat_171cf4 = 168;
+    } else if (menu_slide_pos < 168) {
+        screen_draw_label(menu_highlighted);
+        menu_slide_pos += 5;
+        if (menu_slide_pos > 168) {
+            menu_pointer_on_label = 0;
+            menu_slide_pos = 168;
         }
     } else {
-        sub_126bac();
+        menu_screen_open();
     }
 }
 
-/* 0x127f59: while dat_16dcc3 is set, copies what of the front end's screen has
+/* 0x127f59: while menu_overlay_open is set, copies what of the front end's screen has
  * slid into the view, and draws the pointer once it is all there. */
-void sub_127f59(void)
+void menu_slide_blit(void)
 {
     int rows;
 
-    if (dat_16dcc3 == 0)
+    if (menu_overlay_open == 0)
         return;
-    if (dat_171cf8 != 0) {
-        if (dat_171cf4 < 0)
-            rows = dat_171cf4 + 168;
+    if (menu_screen_shown != 0) {
+        if (menu_slide_pos < 0)
+            rows = menu_slide_pos + 168;
         else
             rows = 168;
         if (rows > 0)
-            sub_148ab2(dat_34a3bc + (168 - rows) * 320, dat_25b2f0, rows);
-        if (dat_171cf4 == 0 && dat_16dd3f == 0)
-            sub_127dac();
-    } else if (dat_171cf4 < 168) {
-        rows = 168 - dat_171cf4;
+            gfx_overlay_rows(menu_text_view + (168 - rows) * 320, gfx_screen_buffer, rows);
+        if (menu_slide_pos == 0 && menu_pointer_frozen == 0)
+            menu_pointer_draw();
+    } else if (menu_slide_pos < 168) {
+        rows = 168 - menu_slide_pos;
         if (rows > 0)
-            sub_148ab2(dat_34a3bc, dat_25b2f0 + dat_171cf4 * 320, rows);
+            gfx_overlay_rows(menu_text_view, gfx_screen_buffer + menu_slide_pos * 320, rows);
     }
 }

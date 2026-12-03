@@ -6,6 +6,18 @@ linker knows function starts, not their insides. A module's code is contiguous,
 so a jump from function A into the body of function B puts A, B and everything
 between them in one translation unit.
 
+## Names
+
+Functions and globals carry names for what they do (`worm_move_all`,
+`msg_queue_state`), by area prefix: `game_`, `turn_`, `match_`, `worm_`,
+`weapon_`, `crate_`, `rope_`, `ai_`, `menu_`, `panel_`, `msg_`, `view_`, `gfx_`,
+`pal_`, `landscape_`, `snd_`, `cd_`, `net_`, `dpmi_`, `input_`, `file_`, `rng_`,
+`challenge_`, `opt_`, `replay_`, `rt_` (the C runtime). Each name is listed with its
+linear address in `reconstruct/symbols.txt`, which the judge reads; the address stays in the comment above
+each function. A name that is not certain says what the code visibly does; the
+meaning of a few is inferred (`docs/structures.md`). `game_state` is the state
+at 0x33706a.
+
 ## The files and their objects
 
 Each file under `reconstruct/src` is one original object, or the part of one
@@ -175,7 +187,7 @@ file's other functions match either way), `view.c` with the default
 (docs/bytematching.md). The counts and byte differences under "What merging
 did" and below were measured with the flags the files had then, `-oax` for all
 but `frontend.c`.
-`dat_3435e4`, which the timer interrupt advances, is `volatile` for every unit.
+`input_timer_ticks`, which the timer interrupt advances, is `volatile` for every unit.
 
 Compared function by function with the separate files, the first merges (to
 0x11a431) lost no match and gained seven: 0x11561e, 0x11666b, 0x116a7f,
@@ -245,7 +257,7 @@ lists none of 0x125ff1 (reached by a jump from 0x126bac), 0x126141, 0x12639c
 and 0x1275e1 (no caller found). The file is compiled with `-ox`, without `-oa`:
 0x120a30, 0x120aa3, 0x120c75 and 0x121ca1 match only so, and the retrace and
 palette routines of 0x120417-0x1204e4 match under it as they do under `-oax`.
-0x120842 first matched only with `-oax`, in a form that multiplied `dat_171d11`
+0x120842 first matched only with `-oax`, in a form that multiplied `menu_font_sheet`
 by a sheet's size before the loop. With the sheet's number in the local and the
 product in the loop's expression, `-ox` hoists the product into the same stack
 slot and matches. Besides 0x1205b1's jumps forward to 0x12118d, 0x123e51 and
@@ -558,7 +570,7 @@ sets and clears the reset port as `outp` does, 0x13a594 keeps a local on the
 stack), so these are C with assembly macros (inferred), and they are kept as
 C with `asm.h`'s `asm_dsp_write`, `asm_dsp_wait`, `asm_out`, `asm_pushf_cli`
 and `asm_popf` (docs/bytematching.md, Rules). The DSP's wait and write load
-their ports, dat_37bc14 and dat_37bc0c, inside: the original sets AH, or keeps
+their ports, snd_dsp_write_port and snd_dsp_ack_port, inside: the original sets AH, or keeps
 the byte read, before it loads the port, which 10.0a does not with the port
 as a parameter. `asm_out` loads its port ahead of the value, where `outp`
 loads the value first. 0x13a0d5, 0x13a138, 0x13a500, 0x13a594 and 0x13aa9a
@@ -567,8 +579,8 @@ ECX, two bytes shorter. 0x13adca matches with `asm_out`, `asm_out_w` (two
 bytes through one load, `mov al, ah`), `asm_in` (a read with EAX not cleared)
 and, for the shifted count, `asm_pass_eax`, `asm_pass_ecx` and `asm_shl_cl`.
 0x13a900, the interrupt handler, has the ordinary `__interrupt` frame and no
-loop; with the same macros, `asm_xor_ah_1` for the toggle of dat_37bc4c and
-`dat_37bc00` `volatile` (the increment in memory) it reads `SHAPE`, the
+loop; with the same macros, `asm_xor_ah_1` for the toggle of snd_buffer_index and
+`snd_irq_count` `volatile` (the increment in memory) it reads `SHAPE`, the
 counter's load and the constant 1 in other registers. The mixers 0x13c473 and
 0x13c586 are hand-written: `pushfd; pushad`, and they write their addresses and
 increments into their own instructions. 0x13b7f1 locks 0x13c470 to 0x13c672

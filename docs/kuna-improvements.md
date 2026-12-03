@@ -45,7 +45,7 @@ time or was wrong: what was seen, the evidence, the workaround, the idea.
 - Seen at 0x110a38: the argument arrives in EAX (`mov ebx, eax; cmp eax,
   [0x16dd83]`), and kuna prints two parameters `a0, a1` (neither is it) and an
   unassigned `v1; // eax | ebx | ram`. All twelve calls `mov edx, DEST; mov eax,
-  NAME; call 0x11666b` print as the same `sub_11666b(a1)`, so every case of the
+  NAME; call 0x11666b` print as the same `file_load(a1)`, so every case of the
   switch looks alike and both operands are gone. At 0x110b94 the calls to
   0x110a38, 0x110b0a and 0x110010 lose all arguments, and the result of 0x13c459
   (`call; mov ebx, eax`, later `mov edx, ebx`) disappears with them, although
@@ -106,7 +106,7 @@ time or was wrong: what was seen, the evidence, the workaround, the idea.
   compiled code, which never reads one a callee clobbered. With no assertion at
   all 0x110a38, 0x11118a, 0x111245 (argument order) and 0x11147f come out right.
   What remains: a caller can be shown passing registers the callee does not take
-  (`sub_110a38(1,0x1ea290,v1)` at 0x110b94, `sub_13d13e(sub_13c3ad(),0,v1)`).
+  (`landscape_load_back_layers(1,0x1ea290,v1)` at 0x110b94, `input_tick_restore(cd_pause(),0,v1)`).
 - Idea: ship that spec and take it by `--target ...:watcom`; settle a callee's
   arity from the callee, which is in the image.
 
@@ -136,7 +136,7 @@ time or was wrong: what was seen, the evidence, the workaround, the idea.
 ## 11. A leftover in EAX becomes a return value
 
 - Seen at 0x111989, with the Watcom spec of entry 8: it prints `int
-  sub_111989(...)` returning the quotient `idiv` left in EAX, in a function
+  msg_enqueue(...)` returning the quotient `idiv` left in EAX, in a function
   that only fills a four-entry ring.
 - Workaround: look at whether any caller reads EAX.
 - Idea: infer a return from the callers, which are in the image.
@@ -144,9 +144,9 @@ time or was wrong: what was seen, the evidence, the workaround, the idea.
 ## 12. A register's known value is printed by another name
 
 - Seen at 0x111c5c: `mov [0x33550c], ecx`, reached only where `ecx =
-  [0x3354fc]` has tested as zero, prints `dat_33550c = dat_3354fc;`. At
+  [0x3354fc]` has tested as zero, prints `msg_scroll = msg_time_left;`. At
   0x11191b-0x111954, `xor ebx, esi` where the loop leaves only when the two are
-  equal prints `dat_3354ec = v3 ^ a1 + 0x140;`. Both store 0, and the source
+  equal prints `msg_unread_value = v3 ^ a1 + 0x140;`. Both store 0, and the source
   wrote 0.
 - Cost: reads as a dependence between globals, or as arithmetic.
 - Idea: print the constant where the path or the loop exit proves it.
@@ -171,8 +171,8 @@ time or was wrong: what was seen, the evidence, the workaround, the idea.
 ## 14. Stack-argument runtime calls under the register convention (extends 5, 8)
 
 - Seen at 0x112d10 and 0x112e3c: `push ...; call 0x14a29d; add esp,0xc` (a
-  variadic runtime function) prints with no argument, `sub_14a29d();`, or with
-  whatever registers are live (`sub_14a29d(0x280,a0,0x10)`), with the stock
+  variadic runtime function) prints with no argument, `rt_sprintf();`, or with
+  whatever registers are live (`rt_sprintf(0x280,a0,0x10)`), with the stock
   cspec and with that of entry 8.
 - Workaround: add a second prototype to the spec of entry 8, `<prototype
   name="__cdecl" extrapop="4" stackshift="4">` with a stack-only input `pentry`,
@@ -211,7 +211,7 @@ disassembly past the `ret` shows it.
 ## 18. A callee that passes EAX through loses the value (extends 5, 16)
 
 - Seen at 0x115b73: `xor eax,eax; call 0x14a3ff; call 0x13fd6a; mov edx,eax`
-  prints `sub_14a3ff(0); v1 = sub_13fd6a();`. 0x13fd6a is `cmp [flag],0; je L;
+  prints `rt_time(0); v1 = net_seed_or();`. 0x13fd6a is `cmp [flag],0; je L;
   mov eax,[value]; L: ret`: its argument is its result on one path, so the
   first call's result reaches the seed through it.
 - Cost: reads as if the first call's result were thrown away; written so, the
@@ -222,10 +222,10 @@ disassembly past the `ret` shows it.
 ## 19. A far function pointer argument makes parameters out of nothing
 
 - Seen at 0x115e1e: `mov eax,0x11609b; mov edx,cs; call 0x14a486` prints
-  `v4 = (a1 & 0xffff0000) | (v6 & 0xffff); sub_14a486(0x11609b,v4);`, and the
+  `v4 = (a1 & 0xffff0000) | (v6 & 0xffff); rt_harderr(0x11609b,v4);`, and the
   function, which takes nothing, gets three parameters `a0, a1, a2`: the
   upper half of EDX counts as input, then travels as `v4`, `v5` into the later
-  calls (`sub_116820(v4,v5)`, `sub_11628d(v4,v5,a2)`).
+  calls (`input_mouse_require(v4,v5)`, `input_install_timer(v4,v5,a2)`).
 - Workaround: read `mov edx, cs` as the segment of a `__far` pointer
   (`_harderr`).
 - Idea: take a 32-bit `mov` from a segment register as writing all of the
@@ -234,7 +234,7 @@ disassembly past the `ret` shows it.
 ## 20. `retf` goes unremarked
 
 - Seen at 0x11609b, which ends both paths in `retf`: prints as an ordinary
-  `unsigned int sub_11609b(unsigned short a0)`.
+  `unsigned int game_critical_error_handler(unsigned short a0)`.
 - Cost: nothing says the function must be `__far`; compiled as printed it
   returns with `ret`.
 - Idea: mark the function far in its prototype.
@@ -254,13 +254,13 @@ disassembly past the `ret` shows it.
 
 - Seen at 0x116210, Watcom's `__interrupt` function (`pushal; push ds; push es;
   push fs; push gs; mov ebp,esp; cld; call __GETDS` ... `pop gs` ... `popal;
-  iretd`): prints `unsigned int sub_116210(unsigned int a0,unsigned int a1)`
+  iretd`): prints `unsigned int input_timer_isr(unsigned int a0,unsigned int a1)`
   with `sub_14a830();` for `__GETDS`, `return a0;`, and
-  `sub_14a846(dat_34360c, (a1 & 0xffff0000) | (uint16_t)dat_343610)` for
+  `sub_14a846(input_timer_old_handler, (a1 & 0xffff0000) | (uint16_t)dat_343610)` for
   `_chain_intr` of a 6-byte far pointer.
 - Cost: two parameters, a return value and half of a pointer that are not
   there. The same at 0x11628d, where the far pointer `_dos_getvect` returns in
-  DX:EAX prints as `dat_34360c = sub_14a85f(8); dat_343610 =
+  DX:EAX prints as `input_timer_old_handler = sub_14a85f(8); dat_343610 =
   (unsigned short)a1;`, `a1` being a parameter invented for DX.
 - Workaround: write `void __interrupt __far f(void)` with `<dos.h>`; 0x11628d
   then matches.
@@ -274,7 +274,7 @@ disassembly past the `ret` shows it.
   never set: `v3 = (char *)(a0 + v9);`.
 - Its caller 0x116c1f moves its own third and fourth arguments into those
   registers (`mov edx,ebx; mov ebx,ecx`, 0x116c25) and prints
-  `sub_116b3b(a0);`, with two parameters of its own instead of four. 0x116c8f
+  `file_pcx_palette(a0);`, with two parameters of its own instead of four. 0x116c8f
   the same.
 - Workaround: take the signature from the callee's reads and the moves before
   each call.
@@ -347,7 +347,7 @@ disassembly past the `ret` shows it.
   source order, which the order of the code gives, is lost.
 - In the case for 11, `call 0x12ba66` at 0x119d54 follows only compares of EAX:
   EAX holds 11, and 0x12ba66 reads it (`mov edx,eax` at 0x12ba6c, `mov
-  [0x338196],eax` at 0x12ba84). It prints as `v4 = sub_12ba66();`.
+  [0x338196],eax` at 0x12ba84). It prints as `v4 = weapon_fire_timed();`.
 - Cost: the argument is a constant the program passes and the output does not
   show; case 56 passes its value with an explicit `mov eax,0x38`, which does
   come out.
@@ -361,14 +361,14 @@ disassembly past the `ret` shows it.
 - Seen at 0x11b1ae: it loads EBX 255, ECX the worm and EDX the result of
   0x118357, adds 32 to 0x128021's result and ends in `jmp 0x119781`, the `call
   0x13b472` of 0x11969a. kuna prints
-  `sub_13b472(sub_128021(0,1,0xff,a0) + 0x20,v3)`: two arguments of four, EBX
-  and ECX handed to 0x128021, and `sub_118357(a0,1,0xff)` for a function of
+  `snd_play(random_range(0,1,0xff,a0) + 0x20,v3)`: two arguments of four, EBX
+  and ECX handed to 0x128021, and `snd_pan_for_worm(a0,1,0xff)` for a function of
   one.
 - The other side, at 0x11a51b, 0x11a56f and 0x11a588 (`push ebx; push ecx; push
   edx; mov ...; jmp` into a `call 0x11a431; pop; pop; pop; ret` shared by the
   routines that choose a weapon): each takes nothing, and prints as
-  `sub_11a51b(unsigned int a0,unsigned int a1,unsigned int a2)` calling
-  `sub_11a431(0x32,0,0,0x164374,a1,a2)`, six arguments for a callee of four.
+  `weapon_choose_bazooka(unsigned int a0,unsigned int a1,unsigned int a2)` calling
+  `weapon_choose(0x32,0,0,0x164374,a1,a2)`, six arguments for a callee of four.
 - Workaround: follow every `jmp` out of the function to its `call` in the
   disassembly.
 - Idea: decompile a tail jump into another function as that function's code from
@@ -412,7 +412,7 @@ disassembly past the `ret` shows it.
 - Seen at 0x11e664-0x11e679 in 0x11e490: `mov eax,esi; lea ebx,[ebp+0xa]; lea
   edx,[edi+8]; mov [0x33896c],ecx; call 0x11e41c; mov eax,esi; call 0x12a374`.
   0x11e41c reads EAX alone and preserves EDX and EBX, which are for 0x12a374.
-  Kuna prints `sub_11e41c(a0,v3 + 8,v4 + 10); ... sub_12a374(a0)`.
+  Kuna prints `weapon_drill_carve(a0,v3 + 8,v4 + 10); ... worm_pixel_solid_for(a0)`.
 - Cost: both signatures wrong at once, and plausibly so.
 - Workaround: read both callees' entries; a register a callee saves and
   overwrites is not its parameter.
@@ -425,7 +425,7 @@ disassembly past the `ret` shows it.
   `ret 0x10`. After the call at 0x11ef23 the code adds the locals at
   `[esp+0x20]` and `[esp+0x18]` to the position and tests the one at
   `[esp+0x1c]` (0x11ef28-0x11ef42). kuna prints `v12 += v10; if (!a1) v12 +=
-  4; ... sub_12a374(a0,v8 + v7,v12)`: it reads each slot 0x10 lower, so a
+  4; ... worm_pixel_solid_for(a0,v8 + v7,v12)`: it reads each slot 0x10 lower, so a
   local added to the position is the sheet pointer, and the test of the slope
   is a test of the second parameter. `v8` is a slot never set to that.
 - Cost: the worst kind. The expression is plausible and names a real
@@ -461,37 +461,37 @@ disassembly past the `ret` shows it.
 
 - 0x11a3d5 (of entry 27): EBX, where the 12 bytes are written, is an unset
   `v3` and the function prints with two parameters of three.
-- 0x11969a: `sub_13b472(50, sub_118357(worm), 255, worm)` prints as
-  `sub_13b472(0x32,sub_118357(dat_3388e0,v3,0xff))`.
-- 0x11941c: the two `sub_13b472` calls print as one `sub_13b472(v2,v1)` after
+- 0x11969a: `snd_play(50, snd_pan_for_worm(worm), 255, worm)` prints as
+  `snd_play(0x32,snd_pan_for_worm(dat_3388e0,v3,0xff))`.
+- 0x11941c: the two `snd_play` calls print as one `snd_play(v2,v1)` after
   the `if`, with EBX and ECX gone. ECX is where the arms differ: the current
-  worm in one (`mov ecx,[0x3388e0]` at 0x11945b), `dat_16f6b0 * 4` left there
-  from the array index in the other. At 0x118e53 `sub_13b472(66, pan, 64,
-  worm)` prints as `sub_13b472(0x42,sub_118357(dat_3388e0,v2,0x40,v1))`; its
-  `sub_11a30c` call there loses the third argument (EBX, entry 27); and
+  worm in one (`mov ecx,[0x3388e0]` at 0x11945b), `match_last_team * 4` left there
+  from the array index in the other. At 0x118e53 `snd_play(66, pan, 64,
+  worm)` prints as `snd_play(0x42,snd_pan_for_worm(dat_3388e0,v2,0x40,v1))`; its
+  `msg_queue` call there loses the third argument (EBX, entry 27); and
   0x118b57, which takes nothing, gets three parameters.
-- 0x11849f: each of the four `sub_118357(worm)` calls gets four arguments,
-  `(a0,a1,0xff,a0)`, which are what `sub_13b472` takes after it (EBX 255, ECX
-  the worm); `sub_13b472` itself prints with two, and the function gets a
+- 0x11849f: each of the four `snd_pan_for_worm(worm)` calls gets four arguments,
+  `(a0,a1,0xff,a0)`, which are what `snd_play` takes after it (EBX 255, ECX
+  the worm); `snd_play` itself prints with two, and the function gets a
   second parameter.
-- 0x114de0: `sub_114847(v3,v1,v4);` for a call of a function without
+- 0x114de0: `panel_take_entry(v3,v1,v4);` for a call of a function without
   arguments.
-- 0x115477: `sub_118053(a1,0xa0000,a1,a0,a2);` for a two-argument copy, which
+- 0x115477: `gfx_copy_screen(a1,0xa0000,a1,a0,a2);` for a two-argument copy, which
   also gives 0x115477 a third parameter it does not have.
-- 0x1152d1: `sub_1169a1(v1);` for the argumentless page flip.
+- 0x1152d1: `gfx_flip_page(v1);` for the argumentless page flip.
 - 0x116aa0: nearly every call gets leftover registers as arguments, among them
-  `sub_13d13e(sub_116086(),v1,0x100);`. Its `xor ah,1` on the byte
-  `dat_335510` prints as a `CONCAT11` of the previous call's result `^ 0x100`.
+  `input_tick_restore(input_mouse_drop_motion(),v1,0x100);`. Its `xor ah,1` on the byte
+  `gfx_planar_mode` prints as a `CONCAT11` of the previous call's result `^ 0x100`.
 - 0x116cd4: `sub_14b263(v6,v5)` for `_dos_findnext(&found)`.
-- 0x11bafe: `sub_13b472(0x12,sub_118357(dat_3388e0,v1,0xff))`, three times,
-  for `sub_13b472(18, sub_118357(worm), 255, worm)`; its `sub_11a326(dat_3389ec,
+- 0x11bafe: `snd_play(0x12,snd_pan_for_worm(dat_3388e0,v1,0xff))`, three times,
+  for `snd_play(18, snd_pan_for_worm(worm), 255, worm)`; its `msg_show(dat_3389ec,
   v2,0)` passes two leftovers to a function of one argument.
 - 0x11a431 (four register arguments) prints with three and an unassigned
   `v1; // ebx`.
 - 0x11bfa1: the calls of 0x11bafe, 0x11bd19 and 0x11be4d, which take nothing,
-  print nested, `v3 = sub_11be4d(sub_11bd19(),a1,v9);`; the sound after the
-  one-of-three choice prints as `sub_13b472(v11);` after a
-  `sub_118357(dat_3388e0,2,0xff);` whose result is dropped.
+  print nested, `v3 = weapon_homing_take_target(weapon_airstrike_tick(),a1,v9);`; the sound after the
+  one-of-three choice prints as `snd_play(v11);` after a
+  `snd_pan_for_worm(dat_3388e0,2,0xff);` whose result is dropped.
 - 0x11ca4c (of entry 27, four register parameters): EBX, the worm's column, is
   an unset `v7`, and the function prints with three parameters. The `abs()` of
   the comparison `field_14 > 64` at 0x11cade-0x11caeb (`setg al; and; cdq; xor;
@@ -500,127 +500,127 @@ disassembly past the `ret` shows it.
 - 0x11dbf1 (of entry 27): EBX, the vertical direction, is an unset `v2`, while
   ECX, which the function only computes in, prints as a third parameter.
 - 0x11dddb: its call of 0x119612, which takes nothing, prints as
-  `sub_119612(v4,0x32)`, 0x32 being what EDX holds for the store after it; the
+  `view_aim_at_current_worm_free(v4,0x32)`, 0x32 being what EDX holds for the store after it; the
   switch of 25 values is a tree (entry 29).
-- 0x11e77f: `sub_12d870`, which takes four register arguments, prints with
+- 0x11e77f: `weapon_box_hits_other_worm`, which takes four register arguments, prints with
   three, the height in ECX lost; the sound after it is
-  `sub_13b472(0xb,sub_118357(dat_3388e0,0x1e,0x80))`. 0x11eb40 and 0x11f4d7
+  `snd_play(0xb,snd_pan_for_worm(dat_3388e0,0x1e,0x80))`. 0x11eb40 and 0x11f4d7
   lose the same ECX.
-- 0x11f6a8 (of entry 23): `sub_11f4d7(v1 field_18)` loses the second argument,
+- 0x11f6a8 (of entry 23): `weapon_fire_punch_hit(v1 field_18)` loses the second argument,
   `field_1c`, which `mov edx` loaded for the store to `field_24` before it and
   which is still there at the call at 0x11f6ff.
-- 0x11f7e4: `sub_128021(0,1,v2)` for a function of two arguments, `v2` being
+- 0x11f7e4: `random_range(0,1,v2)` for a function of two arguments, `v2` being
   what the function keeps in EBX.
 
 - 0x11fc4a (of entry 34): `mov edx, edi` or `ebp` at 0x11fc71/0x11fc82 sets
-  the second argument of `sub_11129c` before the call of `sub_11138d`, which
-  takes one and preserves EDX. kuna prints `sub_11138d(v3,v4);
-  *(...) = 0x9600; sub_11129c(v3);`: the amount goes to the wrong call.
+  the second argument of `worm_draw_damage_label` before the call of `worm_draw_energy_label`, which
+  takes one and preserves EDX. kuna prints `worm_draw_energy_label(v3,v4);
+  *(...) = 0x9600; worm_draw_damage_label(v3);`: the amount goes to the wrong call.
 - 0x11f943: two parameters invented for a function without arguments;
-  `sub_11825b(v1,a1)` for a call without arguments. The ECX of three
-  `sub_13b472` calls, loaded ahead of `sub_118357` (0x11fb4e), is that call's
-  fourth argument: `sub_118357(dat_3388e0,a1,0xff,dat_16f6f8)`.
+  `turn_clear_event_flags(v1,a1)` for a call without arguments. The ECX of three
+  `snd_play` calls, loaded ahead of `snd_pan_for_worm` (0x11fb4e), is that call's
+  fourth argument: `snd_pan_for_worm(dat_3388e0,a1,0xff,worm_remark_last_victim)`.
 - 0x12043c (of entry 27): BL, the third of four parameters, is an unset
   `v1; // al | bl`, and a return value `CONCAT11(a1,a2)` is invented (entry
-  11). 0x120453 likewise prints `v1 = sub_120435() & 0xffffff00` for a call of
+  11). 0x120453 likewise prints `v1 = gfx_wait_retrace() & 0xffffff00` for a call of
   a function without a result followed by `xor al, al`, and returns it.
 - 0x1202d9: `a1 = v2 * 0x200`, a half of the division idiom, is stored to an
   invented parameter in the middle of an `if` condition.
-- 0x120579: `sub_1204e4(0xff,0)` for a function of one argument, the 0 being
+- 0x120579: `pal_fade_start(0xff,0)` for a function of one argument, the 0 being
   what EDX holds for the store before it.
 
-- 0x120842: `sub_14a1db(src,dst,10)` loses the fourth argument, `xor ecx,ecx`
+- 0x120842: `gfx_blit_glyph10(src,dst,10)` loses the fourth argument, `xor ecx,ecx`
   at 0x1208d6, which the callee tests (`or ecx,ecx` at 0x14a1e9). The signed
   `/ 32` and `% 32` print as `(v3 + (v3 >> 0x1f) * -0x20) - (unsigned
-  int)((v3 >> 0x1f) << 4 < 0)) >> 5`, and `sub_1207ed` gets an invented second
+  int)((v3 >> 0x1f) << 4 < 0)) >> 5`, and `gfx_font_glyph` gets an invented second
   argument.
-- 0x120f49: the first `sub_120aa3(0x90,0x5a)` loses its third argument, the
+- 0x120f49: the first `screen_add_label_at(0x90,0x5a)` loses its third argument, the
   string loaded into EBX at 0x120f59, before the call of 0x1208f1, which takes
   two and preserves it; that call is given the string as an invented third.
-- 0x120d73 (of entry 34): `sub_13d102(dat_338b84,0xff);
-  sub_13d13e(sub_110096(0x10),0xff,0x1615a1)` for `sub_13d102();
-  sub_110096(0x10,0xff); sub_13d13e();`: EDX, set at 0x120f09 for 0x110096
+- 0x120d73 (of entry 34): `input_tick_save(dat_338b84,0xff);
+  input_tick_restore(cd_change_track(0x10),0xff,0x1615a1)` for `input_tick_save();
+  cd_change_track(0x10,0xff); input_tick_restore();`: EDX, set at 0x120f09 for 0x110096
   across a call that preserves it, goes to the wrong call, and the result of a
   function without one is nested as an argument. 0x1213e0 does the same with
-  `sub_120cc6(sub_12128d(),0)` for two calls without arguments.
+  `screen_clear_highlights(menu_draw_team_select(),0)` for two calls without arguments.
 
-- 0x12145d (of entry 34): `sub_120510(0xffffffff,0x80,0xff)` for a function
+- 0x12145d (of entry 34): `pal_fade_out(0xffffffff,0x80,0xff)` for a function
   without arguments; EDX and EBX are loaded at 0x12165a-0x121661 for the
-  `sub_13b472` after it. `sub_120c75` and `sub_120d09` each gain an argument.
+  `snd_play` after it. `screen_label_highlight` and `screen_redraw_label` each gain an argument.
 - 0x12194a (of entry 27): the third parameter, EBX, is an unset local `v2`
   that every test reads, and the signature has two parameters.
-- 0x121ca1: `sub_127cb1(sub_121a2b(),0)` for two calls without arguments, 0
+- 0x121ca1: `menu_draw_background(menu_team_names_to_lines(),0)` for two calls without arguments, 0
   being what EDX holds for the store after them.
-- 0x1223c2, 0x122701: nothing new; at 0x122701 `sub_13d102()` prints as
-  `sub_13d102(8,v1)`.
-- 0x122519: two invented parameters, and `sub_121c51`, which takes two
+- 0x1223c2, 0x122701: nothing new; at 0x122701 `input_tick_save()` prints as
+  `input_tick_save(8,v1)`.
+- 0x122519: two invented parameters, and `menu_right_align_name`, which takes two
   arguments, gets six.
-- 0x122aa6: `sub_122a31(v1,v2)` for a call of one argument.
+- 0x122aa6: `menu_video_line_value(v1,v2)` for a call of one argument.
 - 0x122c34: nothing new; the 9-byte `name[9]` prints as `char v6 [8]` and a
   separate `char v8; // stack - 0x14`, its terminator at +8, so the string
-  passed to `sub_12092c` looks unterminated.
+  passed to `screen_draw_text_at` looks unterminated.
 - 0x122d5e (of entry 14): the two stack-argument `sprintf` calls (`push; push;
-  call 0x14a29d; add esp, 8`) print as `sub_14a29d(v1,v3,v2)`: both pushed
+  call 0x14a29d; add esp, 8`) print as `rt_sprintf(v1,v3,v2)`: both pushed
   strings are gone and three registers are invented.
 - 0x122b48 (of entry 7): a byte `mov`, `xor dl,1` and store back on the
-  `int32_t` at 0x335510 print as `dat_335510 = CONCAT31(dat_335511,(char)v2)`,
+  `int32_t` at 0x335510 print as `gfx_planar_mode = CONCAT31(dat_335511,(char)v2)`,
   with a symbol one byte into it.
 - 0x122f40: `sub_14acfe(v1,0x161703)` gives `fclose` the mode string left in
   EDX. (The parameter passed through to `fopen` in EAX is right here.)
-- 0x122f5b: `sub_13d13e(sub_13c425(v1 / 10,v2),v2,10)` for
-  `sub_13c425(v1 / 10); sub_13d13e();`: the divisor and the remainder become
+- 0x122f5b: `input_tick_restore(cd_set_volume(v1 / 10,v2),v2,10)` for
+  `cd_set_volume(v1 / 10); input_tick_restore();`: the divisor and the remainder become
   arguments (entry 34), and the result of a function without one is nested.
-- 0x123037: `sub_122f5b(sub_11666b(v1,0x1709e0),0x1709e0)` for two calls, the
+- 0x123037: `menu_apply_status(file_load(v1,0x1709e0),0x1709e0)` for two calls, the
   second without arguments. Its `rep movsd` prints rightly as one
   `builtin_memcpy` of 0x12d8 bytes.
 - 0x123212, 0x12356b, 0x1235c8: right as far as their calls go.
-- 0x121fb1: `sub_121df5(v1,v3,v2)` for a call without arguments.
-- 0x12204e: `sub_122021` gets a third argument, `dat_16f700`, which EBX holds
+- 0x121fb1: `menu_clear_team(v1,v3,v2)` for a call without arguments.
+- 0x12204e: `menu_format_stock` gets a third argument, `menu_cheat_on`, which EBX holds
   for the test at 0x122058; the callee takes two. Its sparse `switch` prints
   as nested branches (entry 29).
-- 0x1220a0: the second `sub_120aa3(0xf0)` of the loop loses two of its three
-  arguments, and `sub_12204e`, which takes one, gets three.
-- 0x12364a: `sub_1208f1(0x4e,0x16177b,0x1615bb)` gives a two-argument call the
-  string that `mov ebx` (0x12367c) loads for the next `sub_120aa3`, which
-  then loses it. 0x1236c3: `sub_120fde(1,v1)` for a call without arguments.
-- 0x1238e2, 0x123d95 and 0x124127: the call of `sub_120aa3` in the loop prints
-  as `sub_120aa3(0xa0)`, with the line's y (EDX) and string (EBX) both gone,
-  while `sub_123755`, `sub_123d01` and `sub_124011`, which take one argument,
+- 0x1220a0: the second `screen_add_label_at(0xf0)` of the loop loses two of its three
+  arguments, and `menu_weapon_line_stock`, which takes one, gets three.
+- 0x12364a: `screen_draw_text_centred(0x4e,0x16177b,0x1615bb)` gives a two-argument call the
+  string that `mov ebx` (0x12367c) loads for the next `screen_add_label_at`, which
+  then loses it. 0x1236c3: `menu_clear_league_stats(1,v1)` for a call without arguments.
+- 0x1238e2, 0x123d95 and 0x124127: the call of `screen_add_label_at` in the loop prints
+  as `screen_add_label_at(0xa0)`, with the line's y (EDX) and string (EBX) both gone,
+  while `menu_game_option_value`, `menu_game_options2_format_line` and `menu_game_options3_format_line`, which take one argument,
   get the y and the string of the previous round as a second and third.
 - 0x123c02, 0x123c31 and 0x123c75 (of entry 27): EBX, the line's number, is an
   unset `v2` and each prints with two parameters; `--assert 'param
   0x123c02::2 EBX int line'` puts it right.
-- 0x123e51: `sub_120b1c(dat_171cc4,dat_171cc8,v3,v2)` for two arguments.
+- 0x123e51: `screen_label_at_point(menu_pointer_x,menu_pointer_y,v3,v2)` for two arguments.
 - 0x124300, 0x124426 (of entry 14): each `push; push; call 0x14a29d; add esp,
-  8` loses both pushed strings, `sub_14a29d()` at 0x124426 and
-  `sub_14a29d(v2,0x34399c,v3)` with leftovers at 0x124300, where the
-  `sub_120aa3` calls also lose the line (EBX). Its inline `strcat` prints as
+  8` loses both pushed strings, `rt_sprintf()` at 0x124426 and
+  `rt_sprintf(v2,0x34399c,v3)` with leftovers at 0x124300, where the
+  `screen_add_label_at` calls also lose the line (EBX). Its inline `strcat` prints as
   in entry 15.
-- 0x124808: `sub_13d13e(sub_110096(dat_171f20,v2),v2,v1)` for
-  `sub_110096(dat_171f20, v2); sub_13d13e();`.
+- 0x124808: `input_tick_restore(cd_change_track(dat_171f20,v2),v2,v1)` for
+  `cd_change_track(dat_171f20, v2); input_tick_restore();`.
 
-- 0x1250c5: `sub_113d7b`, which takes nothing, prints as
-  `sub_113d7b(v1,0)` nested in `sub_13d13e(...)`, and `sub_13d102` and
-  `sub_12056c` get leftovers.
+- 0x1250c5: `cd_volume_restore`, which takes nothing, prints as
+  `cd_volume_restore(v1,0)` nested in `input_tick_restore(...)`, and `input_tick_save` and
+  `pal_fade_in` get leftovers.
 - 0x125572 (of entry 23): EAX, the parameter, reaches `call 0x125370`
-  (0x1255c5) untouched; the function prints as `void sub_125572(void)` and the
-  call as `sub_125370()`.
-- 0x125636 (of entry 31): `dat_171cf8 = dat_16dd07;` is printed ahead of the
+  (0x1255c5) untouched; the function prints as `void menu_round_result_open(void)` and the
+  call as `menu_round_result_draw()`.
+- 0x125636 (of entry 31): `menu_screen_shown = dat_16dd07;` is printed ahead of the
   test of `dat_16dd07`; the original stores that register only on the arm where
   it is 0 (0x1256b3).
 - 0x125fa7 (of entry 30): the function ends in `jmp 0x125f22` (0x125fec), two
   instructions ahead of 0x125edd's last call. It prints with three parameters
-  it does not have, and the call as `sub_120aa3(0xa0,0x96,0x161611,v1,a1,a2)`.
-- 0x1261ba: `sub_126189(sub_121c0d(),v2,v1)` for two calls without arguments,
-  and `sub_121be1(v3,v2,v1)` there and at 0x1261f9. 0x126423 assigns the
-  result of `sub_126256`, which has none, and carries it to its stores of
-  `dat_171d25`. 0x126783 prints `sub_120d4b(v2,v1)` for a call without
-  arguments, and 0x126a11 `sub_120cdd(v2,v2,dat_171d1d)` for one argument and
+  it does not have, and the call as `screen_add_label_at(0xa0,0x96,0x161611,v1,a1,a2)`.
+- 0x1261ba: `menu_team_edit_end_typing(menu_hide_name_exists(),v2,v1)` for two calls without arguments,
+  and `menu_show_name_exists(v3,v2,v1)` there and at 0x1261f9. 0x126423 assigns the
+  result of `menu_team_edit_type_key`, which has none, and carries it to its stores of
+  `menu_repeat_tick`. 0x126783 prints `menu_enough_teams(v2,v1)` for a call without
+  arguments, and 0x126a11 `screen_move_highlight(v2,v2,menu_screen)` for one argument and
   leftovers for the screens' ticks, which take none.
 - 0x12605b (of entry 12): `mov [0x16dd3f], ebp` (0x126136), on the arm where
-  EBP, loaded from 0x171d29, is 0, prints as `dat_16dd3f = dat_171d29;`.
-- 0x126d38: `sub_126d38` prints with three parameters it does not have, which
-  it passes to the call of `sub_126cee`, a function without any.
+  EBP, loaded from 0x171d29, is 0, prints as `menu_pointer_frozen = menu_typing_line;`.
+- 0x126d38: `match_setup_sides` prints with three parameters it does not have, which
+  it passes to the call of `match_set_worm_energy`, a function without any.
 
 ## 36. A tail call that was turned into running on hides the callee
 
@@ -658,9 +658,9 @@ disassembly past the `ret` shows it.
 
 - Seen at 0x124456: the loop keeps `strcmp`'s result in EAX, and both exits
   are conditional jumps into the epilogue of 0x123755 (`jge 0x1238de` at
-  0x124465, `je 0x1238de` at 0x12446d). It prints as `void sub_124456(void)`
+  0x124465, `je 0x1238de` at 0x12446d). It prints as `void menu_password_find_mission(void)`
   with the result in a local `v2` that nothing reads after the loop, although
-  the caller printed from 0x124499 tests it (`if (!sub_124456())`, `test eax,
+  the caller printed from 0x124499 tests it (`if (!menu_password_find_mission())`, `test eax,
   eax` at 0x124547).
 - Cost: the function reads as having no result.
 - Workaround: `--assert 'return 0x124456::EAX int'`, which gives `return v2;`.
@@ -671,7 +671,7 @@ disassembly past the `ret` shows it.
 
 - Seen at 0x124bba and 0x124cac: `idiv 50`, then the quotient copied to EDX,
   `sar edx, 0x1f` and `idiv 60`, and the same again from the saved copy. It
-  prints `v1 = (long long)dat_17206f / 0x32; v3 = (int)v1 >> 0x1f;` and then
+  prints `v1 = (long long)match_round_ticks / 0x32; v3 = (int)v1 >> 0x1f;` and then
   `(long long)((unsigned long long)v3 << 0x20 | v1 & 0xffffffff) / 0x3c` and
   `% 0x3c`.
 - Cost: three lines that are `total = x / 50; total / 60; total % 60` have to
@@ -692,8 +692,8 @@ disassembly past the `ret` shows it.
 
 - Seen at 0x126256: 0x359098 holds a pointer (0x126083 stores a line's address
   plus 13 there) and 0x171d2d an index into it. The additions (0x1262ac,
-  0x1262e9-0x1262f1) print as `v4 = &dat_171d2d[dat_359098]` and
-  `v1 = &dat_171d2d[-1]; dat_171d2d = v1; v1[dat_359098] = ' ';`: the index is
+  0x1262e9-0x1262f1) print as `v4 = &menu_cursor[menu_name_text]` and
+  `v1 = &menu_cursor[-1]; menu_cursor = v1; v1[menu_name_text] = ' ';`: the index is
   a `char *`, so is every local that holds it, and the byte read from the
   keyboard is compared as `(char *)0x20 <= v4`.
 - Cost: every use of the cursor reads as pointer arithmetic on the wrong
@@ -704,9 +704,9 @@ disassembly past the `ret` shows it.
 ## 42. A conditional jump to another function prints as that function's body
 
 - Seen at 0x126bac: its last test is `cmp [0x171d1d], 0x2e; je 0x125ff1; ret`
-  (0x126ce0-0x126cec), a tail call. It prints as `if (dat_171d1d != 0x2e)
+  (0x126ce0-0x126cec), a tail call. It prints as `if (menu_screen != 0x2e)
   return;` followed by all of 0x125ff1's body: eight stores and the call of
-  `sub_125fa7`.
+  `menu_artists_draw`.
 - Cost: the function reads as setting up a screen itself, and 0x125ff1, which
   the code map did not list, is not named anywhere.
 - Idea: a jump to an address that opens with a prologue, from outside the
@@ -732,19 +732,19 @@ disassembly past the `ret` shows it.
 - 0x128183 and 0x12808b (of 27): both take `sy` in EBX and save only ESI, EDI
   (and EBP). The source address prints with an unset `v5` or `v4` in it
   (`v8 = (char *)(a7 * v5 + a0 + a1);`), and one parameter fewer.
-- 0x127f59 (of 27, at a call): `sub_148ab2` takes the number of lines in EBX
+- 0x127f59 (of 27, at a call): `gfx_overlay_rows` takes the number of lines in EBX
   (`mov ebx, 0xa8` ahead of 0x127fa9) and prints with two arguments, so the
   local that is tested before the call is used for nothing else.
-- 0x127dff (of 16): each of the nine `sub_127ddc` calls but the first gets the
+- 0x127dff (of 16): each of the nine `menu_text_checksum` calls but the first gets the
   sum so far as a second argument, which is only live in EDX; the two calls
-  without arguments print as `sub_13b093(sub_11630c(),v1)`, and 0x127ebd's as
-  `sub_126a11(sub_127ce5(),v2)`.
+  without arguments print as `snd_shutdown(input_remove_timer(),v1)`, and 0x127ebd's as
+  `menu_screen_tick(menu_pointer_move(),v2)`.
 
 ## Recurrence of 11
 
-- 0x1276dd: `if (seconds && dat_17206b % 50 >= 25)` skips the drawing by `jge
+- 0x1276dd: `if (seconds && match_round_time_left % 50 >= 25)` skips the drawing by `jge
   0x12118a` (0x127776), the epilogue of another function. It prints as `if
-  (0x19 <= v4) return dat_17206b / 0x32;` in an `unsigned int` function: the
+  (0x19 <= v4) return match_round_time_left / 0x32;` in an `unsigned int` function: the
   quotient left in EAX is made a result, which no caller reads (0x11041d's
   units call it as `void`), and the other exits return leftovers too.
 
@@ -753,7 +753,7 @@ disassembly past the `ret` shows it.
 - 0x128258 (of 6, 10): the `width / 4` of 0x128318-0x128326 (`sar edx, 31;
   shl edx, 2; sbb eax, edx; sar eax, 2`) prints as `(int)((v1 + (v1 >> 0x1f)
   * -4) - (unsigned int)((v1 >> 0x1f) << 1 < 0)) >> 2`.
-- 0x128258 (of 16): `sub_128021`, which takes two registers, prints with three
+- 0x128258 (of 16): `random_range`, which takes two registers, prints with three
   or four arguments, and its result is assigned to the leftover that is later
   returned (of 11) from a function whose callers read nothing.
 - 0x1286bc (of 27): the byte to store arrives in BL, and the function does not
@@ -762,7 +762,7 @@ disassembly past the `ret` shows it.
 
 ## 44. A call shared by two sites prints once, in a loop, with its arguments as variables
 
-- At 0x128bd8: the second call of `sub_12808b` in 0x128a7b and the call in the
+- At 0x128bd8: the second call of `gfx_blit_behind` in 0x128a7b and the call in the
   loop after it are one instruction (`jmp 0x128bd8` at 0x128c1c). The two are
   printed as a single call inside `while (true)`, with the picture's x and
   height as variables (`v5 = 0xe0; v9 = 0x19;` ahead of the loop, `v9 = 9; v5 =
@@ -778,8 +778,8 @@ disassembly past the `ret` shows it.
 
 - 0x128cbe (of 27): the third parameter, in EBX, which the function does not
   save, prints as an unset `v6` in `if (v6)`.
-- 0x12871f (of 16): `sub_128021` gets a third argument of a leftover in most
-  calls (`sub_128021(0xfa,0x15e,0xffffffff)`).
+- 0x12871f (of 16): `random_range` gets a third argument of a leftover in most
+  calls (`random_range(0xfa,0x15e,0xffffffff)`).
 - 0x128813-0x12881f (of 39): the remainder of 360 and then of 180 prints as a
   `long long` with a 64-bit division whose dividend is spelled out of both
   halves.
@@ -788,7 +788,7 @@ disassembly past the `ret` shows it.
 
 ## Recurrences in the placing of worms and the picture copies
 
-- 0x129217 (of 16): `sub_129062` takes the column in EAX (`inc eax; mov
+- 0x129217 (of 16): `landscape_column_top` takes the column in EAX (`inc eax; mov
   [esp+4], eax; call`) and prints without an argument.
 - 0x1294c8 and 0x129555 (of 24): `xor eax, esi` after a loop that ends with the
   two equal is a zero, and prints as `(unsigned int)v3 ^ (unsigned int)v2`,
@@ -798,23 +798,23 @@ disassembly past the `ret` shows it.
 
 - 0x1295a1 (of 34): ECX, the file's length set at 0x1295f5 (`mov ecx, eax`),
   is the fourth argument of 0x116c8f at 0x12962a. Kuna gives it to
-  `sub_116752` at 0x12960e, which takes three, as `sub_116752(0x1fcf90,
-  0x176350,0x10000,v2)`, and prints `sub_116c8f` with three. The second time
+  `file_load_raw` at 0x12960e, which takes three, as `file_load_raw(0x1fcf90,
+  0x176350,0x10000,v2)`, and prints `file_pcx_decode` with three. The second time
   round (0x12968b-0x1296aa) it does the same.
 - 0x1295a1, 0x129753 (of 14): the `push; push; call 0x14a29d; add esp, 8`
-  calls print as `sub_14a29d()`, or with live registers
-  (`sub_14a29d(0,0x30c8b0,0x10000,v2,v2,0x16197c)`).
+  calls print as `rt_sprintf()`, or with live registers
+  (`rt_sprintf(0,0x30c8b0,0x10000,v2,v2,0x16197c)`).
 - 0x1296fe (of 27): the third parameter, in EBX, which the function does not
   save, is an unset `v1`, and the signature has two parameters; the call at
   0x129876 passes three.
-- 0x129753 (of 16): `sub_129eb7(sub_129401(&v7),&v7)` and
-  `sub_1290fc(&v7,0,v4)`: none of the three routines takes an argument.
+- 0x129753 (of 16): `worm_cellmap_clear(landscape_clear_bottom(&v7),&v7)` and
+  `landscape_place_worms(&v7,0,v4)`: none of the three routines takes an argument.
 
 ## 45. A register parameter pushed to serve as a local is lost (extends 27)
 
 - At 0x129ee9-0x129eea: `push eax; push ebx` after `sub esp, 0x1c` store the
   first and third parameters as the two lowest locals (`add esp, 0x24` drops
-  all of it, and nothing pops them). Kuna prints `sub_129ee3(int a0,char
+  all of it, and nothing pops them). Kuna prints `worm_cellmap_add(int a0,char
   *a1,int a2)`: `a2` is ECX, the fourth, and EBX, the x the routine draws at,
   is an unset `v3` in `dat_x = v3` and in every clipping test.
 - Cost: the signature is a parameter short and the picture's x reads as junk.
@@ -824,25 +824,25 @@ disassembly past the `ret` shows it.
 ## Recurrences in the landscape made from a number
 
 - 0x129a13 (of 44): the arms of its switch enter two shared calls of
-  `sub_128258` at different places. The one printed as
-  `sub_128258(v3,v2,v4,v1)` takes its first argument from `v3` and its fourth
+  `landscape_scatter_objects` at different places. The one printed as
+  `landscape_scatter_objects(v3,v2,v4,v1)` takes its first argument from `v3` and its fourth
   from `v1`; the one at 0x129b37, shared by cases 2 and 9, prints as
-  `sub_128258(v1,4,v4,v3)`, and case 13 as a copy of it marked
+  `landscape_scatter_objects(v1,4,v4,v3)`, and case 13 as a copy of it marked
   `crossjump-dupe`. Which constant is which argument is read from the
   registers at each jump.
 - 0x129ad4-0x129ae8 (of 34): EDX = 0x81, loaded ahead of the call of 0x128517,
   which takes one argument, is the second of 0x128598 after it; kuna prints
-  `sub_128517(0x1ea290,0x81); sub_128598(0x1f4290)`.
-- 0x129a13 (of 16): `sub_128003(a0,a1)`, `sub_129401(v2)`,
-  `sub_12871f(v3,v6,v5)`: one argument, none and none.
-- 0x129e1b, 0x129e61 (of 16): `sub_118357` and `sub_1183b9`, which take one,
+  `landscape_fill_texture(0x1ea290,0x81); landscape_draw_edge(0x1f4290)`.
+- 0x129a13 (of 16): `random_seed(a0,a1)`, `landscape_clear_bottom(v2)`,
+  `landscape_draw_outline(v3,v6,v5)`: one argument, none and none.
+- 0x129e1b, 0x129e61 (of 16): `snd_pan_for_worm` and `snd_pan_at_x`, which take one,
   print with four and five, and 0x129e1b gets three parameters for two.
 
 ## 46. A local left unset on some path becomes a parameter
 
 - At 0x12a1eb: `y` lives in ECX and is set only when the worm's x is not 0
   (0x12a25d); the comparison at 0x12a2cc reads it on both paths. The function
-  takes EAX alone (it pushes ECX at 0x12a1ec). Kuna prints `sub_12a1eb(int
+  takes EAX alone (it pushes ECX at 0x12a1ec). Kuna prints `worm_cellmap_update(int
   a0,unsigned int a1,int a2)` with `a2` as that y, and `a1`, which is unused.
 - Cost: two parameters invented; every caller seems to pass too few.
 - Workaround: a register the function saves and pops is not its parameter.
@@ -857,7 +857,7 @@ disassembly past the `ret` shows it.
   as five.
 - 0x12a346, 0x12a406 (of 14, 36 and 38): both forward arguments, two and three
   of them on the stack, to one call and return its EAX. They print as `void`,
-  with `sub_1116ed(a1)` of five arguments and `sub_12b02a(a1)` of six.
+  with `worm_ground_slope(a1)` of five arguments and `landscape_trace_line(a1)` of six.
 
 ## Recurrences in the replay's routines
 
@@ -868,9 +868,9 @@ disassembly past the `ret` shows it.
   `dat_338b98 = -0x120; ... dat_338b98 = a1 * 4 + dat_338b98;`: a store of
   -0x120 to the global that the program never makes, with a `goto` over it.
 - 0x12ae97-0x12aec5 (of 32): `abs` prints as `(v ^ v >> 0x1f) - (v >> 0x1f)`.
-- 0x12acc2 (of 16): `sub_120718(0,a1)` and `sub_1152d1(sub_11147f(),1)` give
+- 0x12acc2 (of 16): `pal_fade_wait(0,a1)` and `view_draw_frame(worm_draw_name_labels(),1)` give
   one- and no-argument routines more, and the function two parameters for
-  none; `sub_118357` gets two and three for one.
+  none; `snd_pan_for_worm` gets two and three for one.
 
 ## 47. A local kept in a register is printed as stores to a global
 
@@ -891,8 +891,8 @@ disassembly past the `ret` shows it.
 
 - Seen at 0x12b335 (of 4 and 16): `mov ebx,0x40; mov edx,[0x3389d0]; mov
   ecx,[0x3388e0]; ...; call 0x1183b9; mov edx,eax; mov eax,0x37; call
-  0x13b472` is `sub_13b472(55, sub_1183b9(x), 64, worm)`. It prints as
-  `sub_13b472(0x37,sub_1183b9(a0,dat_3389d0,0x40,dat_3388e0))`: the outer
+  0x13b472` is `snd_play(55, snd_pan_at_x(x), 64, worm)`. It prints as
+  `snd_play(0x37,snd_pan_at_x(a0,dat_3389d0,0x40,dat_3388e0))`: the outer
   call's third and fourth arguments, loaded ahead of the inner call, go to the
   inner one, with a stale EDX.
 - Workaround: take each call's arguments from the registers the callee reads.
@@ -904,7 +904,7 @@ disassembly past the `ret` shows it.
 - 0x12b02a (of 27): old_x, in EBX, which the function does not save, is an
   unset `v7`; five parameters of six print.
 - 0x12b335 (of 27): the same for strength, EBX: an unset `v3`.
-- 0x12b4f5, 0x12b558 (of 16): `sub_128021(low, high)` gets the loop's byte
+- 0x12b4f5, 0x12b558 (of 16): `random_range(low, high)` gets the loop's byte
   offset in EBX as a third argument.
 - 0x12b62c, 0x12b6be (of 31): `x / 4` prints as `(int)((v + (v >> 0x1f) * -4)
   - (unsigned int)((v >> 0x1f) << 1 < 0)) >> 2`.
@@ -932,7 +932,7 @@ disassembly past the `ret` shows it.
 - 0x12c038 (of 39): `vy = -vy * 30 / 100; if (slow) vy /= 3;` prints with a
   `long long` temporary and `(long long)(...) / 3` over a 32-bit concatenation,
   where each is one 32-bit `idiv` after `sar edx,0x1f`.
-- 0x12ba66 (of 48): `sub_1183b9(v1, 0xfa, 0xff, worm)` takes the arguments of
+- 0x12ba66 (of 48): `snd_pan_at_x(v1, 0xfa, 0xff, worm)` takes the arguments of
   the 0x13b472 that follows.
 - 0x12bc9f: its jump table, which no listing names, came out as a `switch` with
   the right four cases.
@@ -950,10 +950,10 @@ disassembly past the `ret` shows it.
 
 ## Recurrences in the shot's tick and the bullets
 
-- 0x12ca71 (of 48): `v4 = sub_1183b9(dat_35b8f8,2,0xff,dat_35b8dc);
-  sub_13b472(0x10,v4);` is one nested call with four arguments for the outer.
-- 0x12ca71 (of 16): `sub_128021(0,2,0)`.
-- 0x12d136 (of 16, 44 and 48): `sub_1395ad(0,dat_3388fc)` for a callee that
+- 0x12ca71 (of 48): `v4 = snd_pan_at_x(weapon_cry_x,2,0xff,weapon_cry_worm);
+  snd_play(0x10,v4);` is one nested call with four arguments for the outer.
+- 0x12ca71 (of 16): `random_range(0,2,0)`.
+- 0x12d136 (of 16, 44 and 48): `ai_seed_shot_no_advance(0,dat_3388fc)` for a callee that
   reads EAX only; the call of 0x13b472 that cases 1 and 56 share prints once
   with variables, and case 56's volume and worm are given to 0x1183b9.
 - 0x12ca71, 0x12d03b, 0x12d136: a record at index 0 whose later accesses go
@@ -976,9 +976,9 @@ disassembly past the `ret` shows it.
   prints as an unassigned local, three parameters for four, and `a2` is the
   height in ECX.
 - 0x12def3 (of 27): the direction in EBX is an unassigned `v2`.
-- 0x12def3, 0x12df80 (of 16): `sub_128021(0xfffffe00,0x600,v3)`,
-  `sub_11f494(dat_338928,v3,0)`.
-- 0x12df80 (of 48): `sub_13b472(0x29,sub_1183b9(v3,4,0x80,dat_3388e0))` is the
+- 0x12def3, 0x12df80 (of 16): `random_range(0xfffffe00,0x600,v3)`,
+  `worm_add_damage(dat_338928,v3,0)`.
+- 0x12df80 (of 48): `snd_play(0x29,snd_pan_at_x(v3,4,0x80,dat_3388e0))` is the
   inner call's one argument and the outer's other three.
 - 0x12df80 (of 50): the pixel x, whose address is passed to 0x13956d and
   0x12a406, is an `int *`, and `(x + 4) * 0x200` prints as `(int)&v12[1] *
@@ -988,9 +988,9 @@ disassembly past the `ret` shows it.
 
 - 0x12e78f (of 27 and 14): the radius in EBX is an unassigned `v11`, and the
   stack argument prints as `a3` of four parameters, ECX's being `a2`.
-- 0x12e78f (of 16): `sub_11f494(v13,v8,v8)`, and `sub_134d25(v3,v10,v4)` for
+- 0x12e78f (of 16): `worm_add_damage(v13,v8,v8)`, and `rope_bungee_release(v3,v10,v4)` for
   a routine that writes EAX, EBX and EDX before it reads them.
-- 0x12e78f (of 48): `sub_13b472(sub_128021(0,2,0xff,v13) + 6,v10)` is two
+- 0x12e78f (of 48): `snd_play(random_range(0,2,0xff,v13) + 6,v10)` is two
   arguments of the inner call and four of the outer.
 
 ## 52. A global read in a loop's body is printed in its condition
@@ -1018,9 +1018,9 @@ disassembly past the `ret` shows it.
 - 0x12f20d, 0x12f32a, 0x12f422 (of 27): the size in EBX is an unassigned local
   and two parameters of three are declared; 0x12f526's x in EBX and 0x12f62b's
   and 0x12f9ca's set in EBX likewise.
-- 0x12f6c3, 0x12f9ca (of 16): `sub_128021(0xfffffc00,0x400,v2)` for two
+- 0x12f6c3, 0x12f9ca (of 16): `random_range(0xfffffc00,0x400,v2)` for two
   arguments.
-- 0x12feca (of 48): `sub_13b472(0x11,sub_1183b9(0x3c000,7,0xff,dat_3388e0))`
+- 0x12feca (of 48): `snd_play(0x11,snd_pan_at_x(0x3c000,7,0xff,dat_3388e0))`
   is one argument of the inner call, whose other three printed are the outer's
   (and 7, a leftover of the call before).
 
@@ -1032,7 +1032,7 @@ disassembly past the `ret` shows it.
   addresses were passed as x and y (`v13`, `v14`; `[esp+0x14]`, `[esp+0x10]`).
   `v11` is the unused fourth output's name, so the code reads as another
   program. 0x130fef, the same shape, keeps its names.
-- 0x1304ea, 0x130fef (of 48): `sub_13b472(0x28,sub_1183b9(v10,v9,0xff,
+- 0x1304ea, 0x130fef (of 48): `snd_play(0x28,snd_pan_at_x(v10,v9,0xff,
   dat_3388e0))` is one argument of the inner call and four of the outer.
 - 0x13131b (of 14, 27): the picture's offset in EBX is an unassigned `v4`, and
   the fifth argument, on the stack, is not among the four parameters.
@@ -1041,7 +1041,7 @@ disassembly past the `ret` shows it.
 
 - Seen at 0x132ba8: `and ebx,0x1fffff` (0x132ccf), later `test ebx,ebx; jl
   0x132d24; cmp ebx,0x180000; jle ...; cmp [0x17221c],0; jge ...` (0x132d0f).
-  It prints `if (0x180001 <= v2 && dat_17221c <= -1)`: the `v2 < 0 ||` is gone.
+  It prints `if (0x180001 <= v2 && rope_angle_speed <= -1)`: the `v2 < 0 ||` is gone.
 - Cost: behaviour the same, but the source tested it: C without the first
   operand compiles to other bytes.
 - Workaround: read the branches after a mask in the listing.
@@ -1060,9 +1060,9 @@ disassembly past the `ret` shows it.
   call of 0x12d987 all take the wrong pair, and the names of the table at
   `[esp+0x18]` print as `v16`, the old x. 0x12da8b's arguments, after the
   paths join, are right.
-- 0x131c49 (of 48): `sub_13b472(0x42,sub_1183b9(0x3c000,0x32,0x80,v2))` is the
+- 0x131c49 (of 48): `snd_play(0x42,snd_pan_at_x(0x3c000,0x32,0x80,v2))` is the
   inner call's one argument and the outer's last two; (of 16)
-  `sub_118a3e(0x32,500,v5 * 9)` for a routine that takes nothing.
+  `turn_next_worm(0x32,500,v5 * 9)` for a routine that takes nothing.
 - 0x1327ba (of 21): `sub_14a3e2(v2 * v2)` between the `SQRT` and the store.
 - 0x131533, 0x131677 (of 14, 27): the picture in EDX and x in EBX are lost
   from the parameters.
@@ -1108,17 +1108,17 @@ disassembly past the `ret` shows it.
   `v7` that nothing sets and that is added to the x and negates a speed, which
   reads as a local the original forgot to set. Take the parameters from which
   of the four the prologue does not push.
-- 0x133007 (of 48): `sub_1197ab(v10,1)` and `sub_132db2(v7,v10)` for routines
-  that take nothing; at 0x1335fe and 0x13364c `sub_1183b9(dat_338a0c,3,0xff,
+- 0x133007 (of 48): `weapon_use_up(v10,1)` and `rope_abort(v7,v10)` for routines
+  that take nothing; at 0x1335fe and 0x13364c `snd_pan_at_x(dat_338a0c,3,0xff,
   dat_3388e0)` is the inner call's one argument with the outer's volume and
-  worm (the 3 is the EDX of the call of 0x128021 before), and `sub_13b472`
+  worm (the 3 is the EDX of the call of 0x128021 before), and `snd_play`
   keeps two of its four. 0x133e79 is the same.
 - 0x1357f1 (of the dropped parameters): the third parameter, in EBX, is lost;
   the limit it is compared with prints as an unset `v4`. 0x13591b passes its
   caller's EBX on to 0x135635 as that routine's third argument: the call prints
-  as `sub_135635()` and the function has two parameters.
-- 0x1348c4, 0x134f12 (of 48): `sub_1197ab(v2,0x11)` for a routine that takes
-  nothing, `sub_134d25(1,v6 * 0x200,v1)` likewise.
+  as `ai_nearest_worm_dist2()` and the function has two parameters.
+- 0x1348c4, 0x134f12 (of 48): `weapon_use_up(v2,0x11)` for a routine that takes
+  nothing, `rope_bungee_release(1,v6 * 0x200,v1)` likewise.
 
 ## Recurrences after 0x135974
 
@@ -1128,9 +1128,9 @@ disassembly past the `ret` shows it.
   where the third is; 0x135aa3 as two, with an unset `v2` compared with
   `dat_338a04`. 0x1362ab takes four (EAX, EDX, EBX, ECX): printed as three,
   the third the ECX one, and an unset `v3` for the EBX one.
-- 0x13631d: `sub_135992(0,1,v3)` and `sub_135992(0,v6,v3)` for a routine of two
+- 0x13631d: `ai_rng_range(0,1,v3)` and `ai_rng_range(0,v6,v3)` for a routine of two
   arguments, v3 being what the caller keeps in EBX; 0x1364ac the same with
-  `dat_35ba58`. 0x1364ac is also printed as returning an `int`, built from a
+  `ai_weapon`. 0x1364ac is also printed as returning an `int`, built from a
   parameter it does not read; it saves EDX and not EAX, and no caller reads a
   result.
 - 0x1362ab: one variable serves as the loop's condition and as the two
@@ -1216,11 +1216,11 @@ disassembly past the `ret` shows it.
   0x13a900, an `__interrupt` function, prints as taking and returning a value.
 - 0x13b1d3: `mov edx,0x1619f1` (the mode `"rb"`) is loaded ahead of the call of
   0x1165c5, which keeps EDX, for the `fopen` after it. kuna prints
-  `sub_1165c5(a0,0x1619f1)` and `sub_14aafa(a0)`.
+  `file_unpacked_length(a0,0x1619f1)` and `sub_14aafa(a0)`.
 - 0x13b6c0, 0x13b326 (varargs): `sprintf`'s two pushed arguments and `printf`'s
   format and arguments are lost; registers that happen to live print instead.
 - 0x13b006-0x13b0c1, 0x13b7f1: calls print arguments that are only registers a
-  call before them kept (`sub_139fe5(0x202,v4)` for a function of none).
+  call before them kept (`snd_gus_detect(0x202,v4)` for a function of none).
 
 ## 62. Stores into a frame array between two calls that take it vanish
 
@@ -1247,7 +1247,7 @@ disassembly past the `ret` shows it.
 ## Recurrences in the CD audio's end, the serial driver and IPX (0x13be93-0x13ded3)
 
 - 0x13da2b, 0x13daf9 (of 18): the calls of 0x13d603, `mov edx,ecx` (or `ebx`)
-  `; mov eax,ebp; call`, print with one argument, `sub_13d603(v6)`. At
+  `; mov eax,ebp; call`, print with one argument, `net_ipx_is_sender(v6)`. At
   0x13de64 `strstr` takes both of the function's parameters through untouched
   and prints with none (of 23).
 - 0x13cd7d (of the dropped parameters, 14 and 35): four register and four stack
@@ -1261,16 +1261,16 @@ disassembly past the `ret` shows it.
   given to a call prints as `char v1[16]` and loose locals, whose stores look
   dead.
 - 0x13c019, 0x13c2a4, 0x13bf70 (of 16): calls print extra arguments that are
-  registers an earlier call kept (`sub_13bd68(v3,a0,v3)` for a function of
+  registers an earlier call kept (`cd_read_track_info(v3,a0,v3)` for a function of
   one).
 - 0x13c087 (of 7): `cmp eax,0x8102` of a word zero-extended prints as
-  `dat_37bd57 != -0x7efe`.
+  `cd_status != -0x7efe`.
 
 ## 64. A call's result and the next argument go to the call after
 
 - Seen at 0x13ee9b-0x13eea7: `xor edx,edx; call 0x13c459; call 0x110010; call
   0x13c408`. 0x110010 takes 0x13c459's result in EAX and 0 in EDX, and 0x13c408
-  takes nothing. kuna prints `sub_13c459(); sub_13c408(sub_110010(),0);`: both
+  takes nothing. kuna prints `cd_get_volume(); cd_stop(cd_fade_volume(),0);`: both
   arguments have moved one call on.
 - Workaround: read what each callee reads before it writes.
 - Idea: take a call's arguments from the callee's own live-in registers, and
@@ -1280,7 +1280,7 @@ disassembly past the `ret` shows it.
 
 - Seen at 0x13ee5d: two tests, `sprintf`, `add esp,8`, and no `ret`: it runs on
   into 0x13ee81, which shuts the game down and exits. kuna prints the tests and
-  `sub_14a29d()`, with the warning `funcboundflow: fall-through reached the
+  `rt_sprintf()`, with the warning `funcboundflow: fall-through reached the
   next function entry; truncating flow here`: what the function is for is gone,
   and so are the call's arguments.
 - Workaround: read the end of the listing wherever the warning shows.
@@ -1289,7 +1289,7 @@ disassembly past the `ret` shows it.
 ## 66. A store of a register known to be zero prints as the global tested
 
 - Seen at 0x13f86a: `mov [0x17282c],edx`, where EDX is `[0x16dcc3]`, tested and
-  found 0 at 0x13f444. kuna prints `dat_17282c = dat_16dcc3;`, which reads as a
+  found 0 at 0x13f444. kuna prints `net_talk_step = menu_overlay_open;`, which reads as a
   copy of one variable to another that has nothing to do with it.
 - Workaround: look for the test that made the register 0.
 - Idea: on the edge where a value is known to be a constant, print the constant.
@@ -1297,8 +1297,8 @@ disassembly past the `ret` shows it.
 ## Recurrences in the network game's end (0x13ded3-0x13fd79)
 
 - 0x13df69 (of 23): `mov edx,0x161c7f; call getenv; call 0x13de64`, EDX being
-  0x13de64's second argument, prints as `sub_14a42c(0x161c77,0x161c7f);
-  dat_1727c8 = sub_13de64();`, ten times over.
+  0x13de64's second argument, prints as `rt_getenv(0x161c77,0x161c7f);
+  net_config_file = net_info_get_value();`, ten times over.
 - 0x13e283, 0x13e2fd, 0x13ed16 (varargs): `printf`'s formats and pushed
   arguments are lost or replaced by live registers.
 - 0x13ea65 (of 14 and 40): the 0x32-byte register block prints as `int v7[4]`
@@ -1314,18 +1314,18 @@ disassembly past the `ret` shows it.
 
 - Seen at 0x13fe80: the byte loop at 0x1400bb-0x1400fc ends, and then 0x1400fe
   loads EAX from 0x171d3c (the side's team, for the store at 0x14010f and the
-  call at 0x140116). kuna prints `v6 = dat_171d3c;` as the last statement of
+  call at 0x140116). kuna prints `v6 = match_side_teams;` as the last statement of
   the loop's body. It gives the same value here, but reads as part of the loop.
 - Workaround: place a statement by its address in the disassembly.
 - Idea: do not sink a load from a loop's exit block into the body.
 
 ## Recurrences in the saved settings and missions (0x13fd79-0x1402c9)
 
-- 0x13fe80 (of 16 and 66): `sub_120fde(sub_13fd91(),v5)`, two calls of
-  functions that take and return nothing; `dat_172938 = v5` is the 0 of the
+- 0x13fe80 (of 16 and 66): `menu_clear_league_stats(challenge_restore_settings(),v5)`, two calls of
+  functions that take and return nothing; `challenge_points = v5` is the 0 of the
   register just tested.
 - 0x140223 (of 16): the function prints with two parameters and
-  `sub_12300b(v3,a1,0)`; neither function takes any. The bytes copied through
+  `file_save_kept_status(v3,a1,0)`; neither function takes any. The bytes copied through
   DL print as merges into the invented `a1`.
 - 0x13fd79, 0x13fd91: both `rep movsd`s, the second of which is reached by a
   jump into the first, print as the right `builtin_memcpy` each.
@@ -1347,14 +1347,14 @@ disassembly past the `ret` shows it.
 - 0x11017c (of 14): both `sprintf`s print with no arguments, and the two
   `spawnlp`s (nine and eight dwords on the stack) as `sub_14a2cd(v4,0,a1)`; of
   the frame's 128 and 64 bytes only one array of 64 is printed.
-- 0x110010 (of 16): `sub_13c425(a0,a0)` and its result kept, and
-  `sub_13d13e(v1,a0,v3)`; the first takes EAX alone, the second nothing.
+- 0x110010 (of 16): `cd_set_volume(a0,a0)` and its result kept, and
+  `input_tick_restore(v1,a0,v3)`; the first takes EAX alone, the second nothing.
 - 0x110356 (of 11 and 16): the quotient of the `div` becomes the return value,
-  and `sub_11017c` is given six arguments for its two.
+  and `cd_play_film` is given six arguments for its two.
 
 ## Values a branch fixes
 
-- 0x112762 (0x1126f3): `dat_16dcb3 = dat_16dcc3`, where the store is of EBX on
+- 0x112762 (0x1126f3): `view_top_bar_slide = menu_overlay_open`, where the store is of EBX on
   the path on which `test ebx, ebx; jne` has fallen through, so the value is 0.
 
 ## In use here

@@ -26,14 +26,14 @@ void asm_pushf_cli(void);
 void asm_popf(void);
 #pragma aux asm_popf = "popfd";
 
-/* The DSP's wait and write: up to 0xffff reads of its write port dat_37bc14
+/* The DSP's wait and write: up to 0xffff reads of its write port snd_dsp_write_port
  * until bit 7 is clear, then value written to it. C's loop compiles to a
  * count and a branch, never to loopne, and no header has the wait. The port
  * is loaded inside: passed in EDX, under either order of the parameters,
  * 10.0a loads it ahead of a value read from memory or a register into AH. */
 void asm_dsp_write(uint8_t value);
 #pragma aux asm_dsp_write = \
-    "mov edx,dat_37bc14" \
+    "mov edx,snd_dsp_write_port" \
     "mov ecx,0ffffh" \
     "again: in al,dx" \
     "test al,80h" \
@@ -43,12 +43,12 @@ void asm_dsp_write(uint8_t value);
     parm [ah] modify [eax ecx edx];
 
 /* The DSP's wait for a byte to read: up to 0xffff reads of its read status
- * port dat_37bc0c until bit 7 is set (loope). The read itself is inp's. The
+ * port snd_dsp_ack_port until bit 7 is set (loope). The read itself is inp's. The
  * port is loaded inside: passed in EDX, 10.0a loads it ahead of a copy of the
  * byte read before. */
 void asm_dsp_wait(void);
 #pragma aux asm_dsp_wait = \
-    "mov edx,dat_37bc0c" \
+    "mov edx,snd_dsp_ack_port" \
     "mov ecx,0ffffh" \
     "again: in al,dx" \
     "test al,80h" \
