@@ -4,8 +4,11 @@
 
     uv run python tools/bytematch.py [UNIT ...] [--only NAME] [--diff] [--json]
 
-With no unit named, every .c and .cpp in reconstruct/src: C++ units are built by
-WPP386, their functions declared extern "C". A function is found by its
+With no unit named, every .c, .cpp and .S in reconstruct/src: C++ units are built by
+WPP386, their functions declared extern "C". A .S is hand-written assembly
+(GNU as, Intel syntax), linked at the address of its first routine: each global
+label named in reconstruct/symbols.txt is a routine, compared with the bytes
+of the original from its address to the next label. A function is found by its
 public name: sub_<linear address in hex>, or a name listed in
 reconstruct/symbols.txt. Data is named the same way, dat_<address>.
 
@@ -66,7 +69,7 @@ UNLISTED = (0x110e85, 0x111ea0, 0x113d25, 0x115477, 0x115502, 0x115591, 0x115a95
             0x13a591, 0x13a900, 0x13b13f, 0x13b1b7, 0x13b326, 0x13b94f,
             0x13c237, 0x13c23d, 0x13c28d, 0x13c370,
             0x13c770, 0x13d062, 0x13d526,
-            0x110356)
+            0x110356, 0x14a28a)
 
 # Data in the code object, {address: bytes}: no part of the routine it follows.
 DATA = {0x1203b1: 0x120417 - 0x1203b1,      # initial values of automatic arrays
@@ -853,7 +856,48 @@ def compile_unit(path, text, flags, extra=""):
         return omf.load(obj), None
 
 
+def check_asm_unit(path, only, image, table, sizes):
+    """A hand-written assembly unit: bytes only. Its routines are its global
+    labels, placed where the table says; each is compared with the original
+    over the routine's length."""
+    with tempfile.TemporaryDirectory(prefix="bm") as tmp:
+        obj, elf, flat = (str(Path(tmp) / n) for n in ("unit.o", "unit.elf", "unit.bin"))
+        rc = subprocess.run(["as", "--32", "-msyntax=intel", "-mnaked-reg", "-mx86-used-note=no", "-o", obj, str(path)],
+                            capture_output=True, text=True)
+        if rc.returncode:
+            return [{"unit": str(path), "name": "*", "status": "ERROR", "why": rc.stderr.strip()}]
+        names = [(table[n], n) for n in re.findall(r"^\s*\.globl\s+(\w+)", Path(path).read_text(), re.M) if n in table]
+        if not names:
+            return [{"unit": str(path), "name": "*", "status": "ERROR", "why": "no global label is in symbols.txt"}]
+        names.sort()
+        base = names[0][0]
+        ld = ["ld", "-m", "elf_i386", "-e", "0", f"-Ttext={base:#x}"]
+        for cmd in (ld + ["-o", elf, obj], ld + ["--oformat", "binary", "-o", flat, obj]):
+            rc = subprocess.run(cmd, capture_output=True, text=True)
+            if rc.returncode:
+                return [{"unit": str(path), "name": "*", "status": "ERROR", "why": rc.stderr.strip()}]
+        code = Path(flat).read_bytes()
+        nm = subprocess.run(["nm", elf], capture_output=True, text=True).stdout
+        placed = {m.group(2): int(m.group(1), 16) for m in re.finditer(r"^([0-9a-f]+) [TtDd] (\S+)$", nm, re.M)}
+    results = []
+    for k, (addr, name) in enumerate(names):
+        if placed.get(name) != addr:
+            r = {"status": "ERROR", "why": f"{name} is at {placed.get(name, 0):#x}, not {addr:#x}"}
+        else:
+            want = sizes.get(addr)
+            end = names[k + 1][0] if k + 1 < len(names) else base + len(code)
+            ours = code[addr - base:end - base]
+            theirs = bytes(image[addr:addr + (want or len(ours))])
+            differing = sum(a != b for a, b in zip(ours, theirs)) + abs(len(ours) - len(theirs))
+            r = {"status": "MATCH" if not differing else ("LENGTH" if ours == theirs[:len(ours)] else "DIFF"),
+                 "size": len(ours), "original_size": len(theirs), "differing": differing, "code": ours}
+        results.append({"unit": str(path), "name": name, "address": addr, **r})
+    return [r for r in results if not only or r["name"] in only]
+
+
 def check_unit(path, only, image, table, sizes):
+    if str(path).endswith(".S"):
+        return check_asm_unit(path, only, image, table, sizes)
     tables = jump_tables()
     text = Path(path).read_text()
     for pattern in BANNED:
@@ -940,8 +984,8 @@ def require_targets(results):
 
 
 def all_units():
-    """Every unit: C in .c files, C++ in .cpp ones."""
-    return sorted(str(p) for pattern in ("*.c", "*.cpp") for p in SRC.glob(pattern))
+    """Every unit: C in .c files, C++ in .cpp ones, assembly in .S ones."""
+    return sorted(str(p) for pattern in ("*.c", "*.cpp", "*.S") for p in SRC.glob(pattern))
 
 
 def listing(code, base):

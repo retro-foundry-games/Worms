@@ -7,6 +7,12 @@ at its address. `tools/bytematch.py` is the judge:
 uv run python tools/bytematch.py reconstruct/src/UNIT.c --diff
 ```
 
+A hand-written routine is assembly, not C: a `.S` unit (GNU as, Intel syntax)
+is linked at its first routine's address and each global label is compared
+with the original (`reconstruct/src/gfx.S`). The source dictates the bytes, so
+its MATCH shows the bytes and the labels, and says nothing of the routine's
+meaning; STATUS.md counts these apart.
+
 A unit is C (`.c`, built by wcc386) unless the bytes show otherwise; a `.cpp`
 unit is built by 10.0a's WPP386, its text from the `worms.h` include on inside
 `extern "C"`. Which language a unit is takes evidence, as its flags do: tried on

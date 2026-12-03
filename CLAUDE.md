@@ -74,7 +74,7 @@ address (`docs/executable.md`). Every tool reaches the emulator through
 | `tools/run.py` | the reference; `--control-socket out/ctl.sock` to drive it |
 | `tools/wcc.py [-I DIR] FLAGS SRC.c -fo=OBJ` | compile with Watcom 10.0a (`--version 10.5`, `10.6`) through `tools/pe_run`; needs `~/git/compilers` and a built `~/git/win32_layer` |
 | `tools/kuna.sh ADDR` | decompile one function with kuna (the code object as a raw image) |
-| `tools/bytematch.py [UNIT] --diff` | compile reconstructed units and compare each function with the binary |
+| `tools/bytematch.py [UNIT] --diff` | compile reconstructed units (`.c`, `.cpp`, and `.S` assembled with GNU as) and compare each function with the binary |
 | `tools/matchq.py add\|worker\|status\|stop` | the queue for the one Kimi byte matcher |
 | `tools/omf.py` | Watcom's object files, for `bytematch.py` |
 | `tools/mscdex.py`, `tools/sb16.py` | what the reference adds to `dos_emulator` |

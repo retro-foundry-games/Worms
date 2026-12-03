@@ -4,12 +4,12 @@
 
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
-| Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **818** | 190,510 | 97.8% | 80.4% |
+| Game functions in total (runtime library excluded) | **836** | 237,077 | 100.0% | 100.0% |
+| Byte-matched (identical to the original) | **830** | 231,404 | 99.3% | 97.6% |
 | Bytes agree, some references unchecked | **1** | 1,505 | 0.1% | 0.6% |
 | Same shape, only registers, copies and spills differ | **3** | 3,654 | 0.4% | 1.5% |
 | Reconstructed, not matched | **0** | 0 | 0.0% | 0.0% |
-| Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
+| Not reconstructed yet | **2** | 514 | 0.2% | 0.2% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
 - No reconstructed C is part of either machine: the game runs on its original code. No reconstructed function has been run against the original.
@@ -81,8 +81,11 @@ landscape preview, play.
 The counts are in the table at the top. The C covers `0x110010`-`0x1402c9`
 but for the two hand-written mixers (*Routines with no C* in `docs/units.md`,
 which also has what is known of the translation units). From `0x1402cc` to the
-runtime library are 12 more routines of hand-written assembly (inferred). The
-table counts these 14 as not reconstructed: 41,427 of its bytes. What does not match was reconstructed
+runtime library are 12 more routines of hand-written assembly (inferred), in
+`reconstruct/src/gfx.S`: all 12 are byte-identical and are counted as matches,
+**as assembly source, not C**: the source dictates the bytes, the routines'
+meaning is not documented yet, and three instructions are written as bytes. The
+table counts the two mixers as not reconstructed. What does not match was reconstructed
 from the disassembly, so its behaviour is a reading. 0x112a53 matched with a
 wrong prototype.
 

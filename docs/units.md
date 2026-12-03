@@ -783,7 +783,7 @@ with nothing to do with the network. Three zeros follow 0x1402c8, up to
 0x1402cc. Its flags do not tell either: `-ox`, as the network object's, and
 `-oax` both match all eight. `-oneatx` loses six.
 
-**0x1402cc-0x14a28a is hand-written assembly** (inferred), and is left out.
+**0x1402cc-0x14a28a is hand-written assembly** (inferred), in `reconstruct/src/gfx.S`.
 Cut after each `ret`, every piece but one starts a routine with `pushad`
 (0x1402cc, 0x142cf0, 0x1474d9, 0x1475a1 and 0x14748d after a `push ebp; mov
 ebp, esp` frame); the one, 0x147555, is the rest of 0x1474d9. 0x1402cc and
@@ -795,4 +795,14 @@ them `__cdecl`. 0x1474d9 is not in the code map. A linear disassembly of the
 range has no call or jump that leaves it, and it holds no run of 12 or more
 printable bytes, so no text names who wrote it. The runtime starts at
 0x14a28a, so **no compiled code of the game follows 0x1402c9**.
+
+`gfx.S` is one file for the whole run: the 12 routines are back to back, with
+no padding or alignment between them, so no object boundary shows. It is GNU
+as (Intel syntax) linked at 0x1402cc; the judge compares each global label with
+the original (`tools/bytematch.py`). The code map folds the 19 bytes at
+0x14a28a, a runtime routine, into 0x14a1db; `UNLISTED` splits them. Where gas has
+two encodings, `{load}`, `{disp32}` and `{disp8}` select the original's; three
+instructions are bytes (`a16 lea` at 0x14030a, a cs-prefixed `mov eax, eax`,
+an `add esi, 0x66` with a 32-bit immediate). The stores of 0x1402cc and
+0x142cf0 into their own instructions name the instruction as `Lxxxxxx+offset`.
 
