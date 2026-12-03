@@ -3657,27 +3657,29 @@ void sub_1257b7(void)
  * has one: its name and a number. A tie goes to the later worm. Unless a
  * switch of the table's screen or dat_17278c is set, the match's counts are
  * added to the teams' records. A fifth value is looked for and never used.
- * Differs: some locals and temporaries are in other frame slots. It ends in
- * a jump to the epilogue at 0x12118d. */
+ * Differs: five of the eight products hoisted out of the second loop (a
+ * worm's index times 16 and times 48) are in each other's frame slots. It
+ * ends in a jump to the epilogue at 0x12118d. */
 void sub_125821(void)
 {
-    char name[17];
+    int count, best_value, useless_worm, violent_worm, violent_value;
     text7_t kills;
-    int last, useless_value, unused_value, v3, j, shot_value, k, useless_worm,
-        best_value, best_worm, count, v1, violent_value, v5, c, i, v2, v4,
-        violent_worm, shot_worm, n;
+    int n;
+    char name[17];
+    int v2, v5, shot_value, best_worm, k, v1, useless_value, i, last, j,
+        shot_worm, v4, c, unused_value, v3;
 
     best_value = 0;
     shot_value = 0;
     violent_value = 0;
     useless_value = 0x7fffffff;
+    kills = dat_1203fd;
     best_worm = 0;
+    count = dat_16dcd3 * 4;
     shot_worm = 0;
     violent_worm = 0;
-    unused_value = 0;
-    kills = dat_1203fd;
     useless_worm = 0;
-    count = dat_16dcd3 * 4;
+    unused_value = 0;
     for (i = 0; i < count; i++) {
         if (dat_34369c[i].field_18 != 0 && dat_34369c[i].field_2c != 0) {
             v1 = ((dat_34369c[i].field_24 - dat_34369c[i].field_20) << 16)
@@ -3697,7 +3699,8 @@ void sub_125821(void)
                 shot_worm = i;
                 shot_value = v3;
             }
-            v4 = (dat_34369c[i].field_04 << 16) + dat_34369c[i].field_24;
+            v4 = dat_34369c[i].field_04;
+            v4 = (v4 << 16) + dat_34369c[i].field_24;
             if (v4 >= violent_value) {
                 violent_worm = i;
                 violent_value = v4;

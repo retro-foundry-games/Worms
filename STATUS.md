@@ -5,10 +5,10 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **817** | 188,878 | 97.7% | 79.7% |
+| Byte-matched (identical to the original) | **818** | 190,510 | 97.8% | 80.4% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
 | Same shape, only registers, copies and spills differ | **2** | 1,999 | 0.2% | 0.8% |
-| Reconstructed, not matched | **3** | 4,792 | 0.4% | 2.0% |
+| Reconstructed, not matched | **2** | 3,160 | 0.2% | 1.3% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -108,11 +108,11 @@ wrong prototype.
   `xor eax, eax`). C gives a `mov` and a `sub` for the first two, and places the `xor` after a
   copy that the next statement makes. A function of five statements and three macros: the
   macros give its instruction order and the C gives the rest.
-- **6 matches rely on a jump's offset instead of its distance:** the jump
+- **5 matches rely on a jump's offset instead of its distance:** the jump
   lands at the original's offset in the original's function, but code in
   between still has another length, so the distance differs. Each counts only
   while the function it lands in matches (`docs/bytematching.md`):
-  `0x12d03b`, `0x12feca`, `0x130989`, `0x133007`, `0x1339da` and `0x1345ae`.
+  `0x12d03b`, `0x12feca`, `0x130989`, `0x133007` and `0x1339da`.
 - **5 matches use a form the project allows for it** (`docs/bytematching.md`,
   Rules); no such form shows how the original was written. A comparison
   written negated: `0x126256`, `0x12b335` and `0x13ea65`. `switch` cases each
@@ -121,6 +121,9 @@ wrong prototype.
 - **6 matches need a conditional that does nothing,** `(i == 6 ? 6 : i)` in
   `0x12261c`: `0x12261c` itself, and `0x12128d`, `0x122aa6`, `0x1238e2`,
   `0x124127` and `0x124300`, which share its end.
+- **1 match writes its sums column-first,** by the user's approval for that function:
+  `0x133f4e`, four `SOLID` tests through `SOLID_COLUMN_FIRST` (the operands of the cell's
+  address in the order the original's code shows).
 - **2 matches need a dead store,** `prev2 = prev;` (once in `0x116d51`, twice in
   `0x117290`), by the user's approval for those two functions: it reads a column
   nothing uses later and gives the original's frame.

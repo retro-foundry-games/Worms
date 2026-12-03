@@ -4352,6 +4352,13 @@ extern int32_t dat_16e818;
 
 void sub_1348c4(int fall);
 
+/* SOLID with the cell's address added up column first, as the two pairs of
+ * tests in 0x133f4e show. */
+#define SOLID_COLUMN_FIRST(x, y)                                              \
+    ((y) > 0 && (uint32_t)(x) < 960 &&                                        \
+     ((dat_2addb0[(y) * 960 + (x)] != 128) |                                  \
+      (*(dat_196350[0] + (x) / 2 + (y) / 2 * 480) & dat_33706a.field_1864)))
+
 /* 0x133f4e: a tick of the entry of field_1768 at (x, y), in pixels, after
  * 0x133b27. Solid 4 above, it is turned downwards, to 2/3 of its speed if that
  * is over 0x200, and put at the height it had, 2 lower if that is free. With
@@ -4359,13 +4366,10 @@ void sub_1348c4(int fall);
  * something 3 above, and follows the ground: up while it is in it, else down
  * up to 3 pixels. Else it flies, and hitting something 4 above turns it back,
  * at half its speed if that was over 0x100. field_1b02, set to 4 by a turn,
- * keeps the next one off for 4 ticks. Differs: 1636 bytes for 1632. Ours has i
- * and a cell's column in each other's stack slots, adds up the cells'
- * addresses in another order in several SOLID tests, and uses other registers
- * around the two loops that follow the ground. */
+ * keeps the next one off for 4 ticks. */
 void sub_133f4e(int x, int y)
 {
-    int n, i = 0;
+    int i = 0, n;
 
     if (SOLID(x, y - 4)) {
         if (dat_33706a.field_1768[i].field_0c < 0) {
@@ -4378,16 +4382,17 @@ void sub_133f4e(int x, int y)
         y = dat_33706a.field_1768[i].field_1c / 512;
         if (!SOLID(x, y + 2))
             y += 2;
-        dat_33706a.field_1768[i].field_04 = y << 9;
-        dat_33706a.field_1768[i].field_1c = y << 9;
+        dat_33706a.field_1768[i].field_1c =
+            dat_33706a.field_1768[i].field_04 = y << 9;
     }
     if (dat_33706a.field_1768[i].field_14 == 0) {
         dat_33706a.field_1768[i].field_24 =
             (dat_33706a.field_1768[i].field_24 + 4) % 48;
         dat_33706a.field_1768[i].field_00 +=
             dat_33706a.field_1768[i].field_10 << 9;
-        if (SOLID(x, y - 3)
-            || SOLID(x + dat_33706a.field_1768[i].field_10, y - 3)) {
+        if (SOLID_COLUMN_FIRST(x, y - 3)
+            || SOLID_COLUMN_FIRST(x + dat_33706a.field_1768[i].field_10,
+                                  y - 3)) {
             if (dat_33706a.field_1b02 == 0) {
                 dat_33706a.field_1b02 = 4;
                 dat_33706a.field_1768[i].field_10 =
@@ -4414,8 +4419,9 @@ void sub_133f4e(int x, int y)
             dat_33706a.field_1768[i].field_24 = 16;
         else
             dat_33706a.field_1768[i].field_24 = 32;
-        if (SOLID(x, y - 4)
-            || SOLID(x + dat_33706a.field_1768[i].field_10, y - 4)) {
+        if (SOLID_COLUMN_FIRST(x, y - 4)
+            || SOLID_COLUMN_FIRST(x + dat_33706a.field_1768[i].field_10,
+                                  y - 4)) {
             if (dat_33706a.field_1b02 == 0) {
                 dat_33706a.field_1b02 = 4;
                 dat_33706a.field_1768[i].field_08 =
