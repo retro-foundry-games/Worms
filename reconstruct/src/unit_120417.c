@@ -3657,51 +3657,54 @@ void sub_1257b7(void)
  * has one: its name and a number. A tie goes to the later worm. Unless a
  * switch of the table's screen or dat_17278c is set, the match's counts are
  * added to the teams' records. A fifth value is looked for and never used.
- * The body differs: the winners and their values take other stack slots and
- * registers; the original keeps "shown" in the slot of the name's last
- * position and tests it there, where ours knows it in a register, shares more
- * of the four cases and is 49 bytes shorter; and it ends in a jump to the
- * epilogue at 0x12118d. */
+ * Differs: some locals and temporaries are in other frame slots. It ends in
+ * a jump to the epilogue at 0x12118d. */
 void sub_125821(void)
 {
     char name[17];
-    text7_t kills = dat_1203fd;
-    int best_value = 0, best_worm = 0;
-    int useless_value = 0x7fffffff, useless_worm = 0;
-    int shot_value = 0, shot_worm = 0;
-    int violent_value = 0, violent_worm = 0;
-    int unused_value = 0;
-    int title_y, line_y, gap;
-    int i, j, k, value, last, shown, c;
+    text7_t kills;
+    int shot_value, k, best_worm, useless_value, v4, n, best_value,
+        useless_worm, v1, v3, v2, v5, last, ly, violent_value, c, unused_value,
+        i, j, violent_worm, shot_worm;
 
+    violent_value = 0;
+    best_value = 0;
+    shot_value = 0;
+    useless_value = 0x7fffffff;
+    best_worm = 0;
+    shot_worm = 0;
+    kills = dat_1203fd;
+    violent_worm = 0;
+    useless_worm = 0;
+    unused_value = 0;
     for (i = 0; i < dat_16dcd3 * 4; i++) {
         if (dat_34369c[i].field_18 != 0 && dat_34369c[i].field_2c != 0) {
-            value = ((dat_34369c[i].field_24 - dat_34369c[i].field_20) << 16)
+            v1 = ((dat_34369c[i].field_24 - dat_34369c[i].field_20) << 16)
                     + dat_34369c[i].field_24;
-            if (value >= best_value) {
+            if (v1 >= best_value) {
                 best_worm = i;
-                best_value = value;
+                best_value = v1;
             }
-            value = dat_34369c[i].field_24 << 8
-                    | (1 - dat_33706a.field_04d8[i].field_7c);
-            if (value <= useless_value) {
+            v2 = (1 - dat_33706a.field_04d8[i].field_7c)
+                    | dat_34369c[i].field_24 << 8;
+            if (v2 <= useless_value) {
                 useless_worm = i;
-                useless_value = value;
+                useless_value = v2;
             }
-            value = (dat_34369c[i].field_1c << 16) + dat_34369c[i].field_24;
-            if (value >= shot_value) {
+            v3 = (dat_34369c[i].field_1c << 16) + dat_34369c[i].field_24;
+            if (v3 >= shot_value) {
                 shot_worm = i;
-                shot_value = value;
+                shot_value = v3;
             }
-            value = (dat_34369c[i].field_04 << 16) + dat_34369c[i].field_24;
-            if (value >= violent_value) {
+            v4 = (dat_34369c[i].field_04 << 16) + dat_34369c[i].field_24;
+            if (v4 >= violent_value) {
                 violent_worm = i;
-                violent_value = value;
+                violent_value = v4;
             }
-            value = (dat_34369c[i].field_08 << 16)
-                    + (0xffff - dat_34369c[i].field_24);
-            if (value >= unused_value)
-                unused_value = value;
+            v5 = dat_34369c[i].field_08 << 16;
+            v5 += 0xffff - dat_34369c[i].field_24;
+            if (v5 >= unused_value)
+                unused_value = v5;
             if (dat_1719a8 == 0 && dat_17278c == 0) {
                 dat_1709e0[dat_171d3c[i / 4]].field_6e[i % 4 + 1] +=
                     dat_34369c[i].field_28;
@@ -3712,10 +3715,7 @@ void sub_125821(void)
         }
     }
 
-    title_y = 24;
-    line_y = 36;
-    gap = 0;
-    for (k = 0; k < 4; k++) {
+    for (k = 0, n = 0; k < 4; k++) {
         last = 0;
         for (j = 0; j < 16; j++) {
             switch (k) {
@@ -3745,55 +3745,54 @@ void sub_125821(void)
             name[j] = c;
         }
         name[last + 1] = 0;
-        shown = 0;
+        last = 0;
         switch (k) {
         case 0:
             if (best_value != 0) {
                 sub_121013(kills.text + 1, dat_34369c[best_worm].field_04, 2);
-                shown = 1;
+                last = 1;
             }
             break;
         case 1:
             if (shot_value != 0) {
                 sub_121013(kills.text + 1, dat_34369c[shot_worm].field_1c, 2);
-                shown = 1;
+                last = 1;
             }
             break;
         case 2:
             if (violent_value != 0) {
                 sub_121013(kills.text + 1, dat_34369c[violent_worm].field_04,
                            2);
-                shown = 1;
+                last = 1;
             }
             break;
         case 3:
             if (useless_value != 0x7fffffff) {
                 sub_121013(kills.text + 1, dat_34369c[useless_worm].field_04,
                            2);
-                shown = 1;
+                last = 1;
             }
             break;
         }
-        if (shown != 0) {
+        if (last != 0) {
             switch (k) {
             case 0:
-                sub_1208f1(title_y + gap, dat_161909);
+                sub_1208f1(24 + n * 24 + n * 6, dat_161909);
                 break;
             case 1:
-                sub_1208f1(title_y + gap, dat_16191c);
+                sub_1208f1(24 + n * 24 + n * 6, dat_16191c);
                 break;
             case 2:
-                sub_1208f1(title_y + gap, dat_161927);
+                sub_1208f1(24 + n * 24 + n * 6, dat_161927);
                 break;
             case 3:
-                sub_1208f1(title_y + gap, dat_161935);
+                sub_1208f1(24 + n * 24 + n * 6, dat_161935);
                 break;
             }
-            sub_12092c(90, line_y + gap, name);
-            sub_12092c(260, line_y + gap, kills.text);
-            title_y += 24;
-            line_y += 24;
-            gap += 6;
+            ly = 36 + n * 24 + n * 6;
+            sub_12092c(90, ly, name);
+            sub_12092c(260, ly, kills.text);
+            n++;
         }
     }
 }
