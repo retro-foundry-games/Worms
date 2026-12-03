@@ -133,6 +133,11 @@ function is `MATCH`: the result names it in `relies_on`.
   and the compiled code has no instruction for it; it is a move into ESI
   inside `count`'s range, which makes ESI win over EBP for `count` on
   savings. It extends to no other code.
+- **One dead store in two functions,** by the user's approval of 2026-12-03:
+  `prev2 = prev;` ahead of the fourth strip's `prev = scroll;` in 0x116d51 and
+  in 0x117290 (twice there: ahead of the fourth and fifth strips). It reads
+  the column from two strips back, which nothing uses later; it gives the
+  original's frame (0x60 for 0x116d51). It extends to no other code.
 - **One test written out,** by the user's approval: the fourth `SOLID` test of
   0x133b27, with its row index cast to `uint32_t` (the row is above 0 there,
   so the value is the same). Both the second spelling and the cast are there
