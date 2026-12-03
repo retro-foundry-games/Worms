@@ -3558,11 +3558,7 @@ extern char dat_164c34[];
  * kind there from 128 higher, no higher than line 8, or from line 8 with
  * field_1b1e other than 0x10000. Sets the time of the next drop either way.
  * With all of those in use the search reads one entry further, which with 5
- * is past the array, in field_1208. Differs (700 of 702 bytes): ours keeps
- * the count of entries in EBP, where the original has it in ESI after reading
- * dat_171b74 into it, and from there other registers hold the constants of
- * the new entry, with one zero for all its zeros, and what is read to set the
- * next time. */
+ * is past the array, in field_1208. */
 void sub_131c49(int time)
 {
     int found, tries, x, y, i, count, spread;
@@ -3573,6 +3569,8 @@ void sub_131c49(int time)
         dat_33706a.field_1a96 = 0;
         for (tries = 0; tries < 16 && !found; tries++) {
             x = sub_128021(0x40, 0x380);
+            /* Redundant: it decides count's register. */
+            found = 0;
             for (y = 0; y < 366 && !found; y++)
                 found = SOLID(x, y);
             if (found && (sub_128fcb(x << 9, y << 9) || sub_131b8c(x, y)
@@ -3599,18 +3597,18 @@ void sub_131c49(int time)
                     y = 8;
                 dat_33706a.field_1154[i].field_00 = x << 9;
                 dat_33706a.field_1154[i].field_04 = y << 9;
-                dat_33706a.field_1154[i].field_0c = 0x155;
                 dat_33706a.field_1154[i].field_10 = 0;
                 dat_33706a.field_1154[i].field_08 = 0;
+                dat_33706a.field_1154[i].field_0c = 0x155;
                 dat_33706a.field_1154[i].field_14 = sub_128021(0, 23);
                 dat_33706a.field_1154[i].field_18 = 0;
-                dat_33706a.field_1154[i].field_20 = 175;
                 dat_33706a.field_1154[i].field_1c = 100;
+                dat_33706a.field_1154[i].field_20 = 175;
                 sub_11a326(dat_164c34);
                 dat_33706a.field_1b12 = 50;
+                dat_33706a.field_187e = 500;
                 dat_33706a.field_18ce = 0;
                 dat_172250 = 0;
-                dat_33706a.field_187e = 500;
                 dat_33706a.field_199e = 1;
                 sub_13b472(66, sub_1183b9(0x3c000), 128, sub_118a3e());
                 sub_12ae82(dat_172684, dat_172688, 0x78000, 0);

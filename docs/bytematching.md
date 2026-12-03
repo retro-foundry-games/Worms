@@ -128,6 +128,11 @@ function is `MATCH`: the result names it in `relies_on`.
   the loop written `i = 0; while (i < 7) { ...; i++; }` and `y` set in a
   statement of its own, 0x12261c matches too. Those are counted apart. It
   extends to no other code.
+- **One redundant store,** by the user's approval of 2026-12-03:
+  `found = 0;` ahead of the `y` loop in 0x131c49. `found` is already 0 there
+  and the compiled code has no instruction for it; it is a move into ESI
+  inside `count`'s range, which makes ESI win over EBP for `count` on
+  savings. It extends to no other code.
 - **One test written out,** by the user's approval: the fourth `SOLID` test of
   0x133b27, with its row index cast to `uint32_t` (the row is above 0 there,
   so the value is the same). Both the second spelling and the cast are there

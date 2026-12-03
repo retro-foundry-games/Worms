@@ -5,10 +5,10 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **814** | 184,810 | 97.4% | 77.9% |
+| Byte-matched (identical to the original) | **815** | 185,512 | 97.5% | 78.2% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
 | Same shape, only registers, copies and spills differ | **1** | 921 | 0.1% | 0.4% |
-| Reconstructed, not matched | **7** | 9,938 | 0.8% | 4.2% |
+| Reconstructed, not matched | **6** | 9,236 | 0.7% | 3.9% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -108,12 +108,12 @@ wrong prototype.
   `xor eax, eax`). C gives a `mov` and a `sub` for the first two, and places the `xor` after a
   copy that the next statement makes. A function of five statements and three macros: the
   macros give its instruction order and the C gives the rest.
-- **8 matches rely on a jump's offset instead of its distance:** the jump
+- **9 matches rely on a jump's offset instead of its distance:** the jump
   lands at the original's offset in the original's function, but code in
   between still has another length, so the distance differs. Each counts only
   while the function it lands in matches (`docs/bytematching.md`):
-  `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`,
-  `0x12feca`, `0x130989`, `0x131f32` and `0x1345ae`.
+  `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`, `0x12feca`, `0x130989`,
+  `0x133007`, `0x1339da` and `0x1345ae`.
 - **5 matches use a form the project allows for it** (`docs/bytematching.md`,
   Rules); no such form shows how the original was written. A comparison
   written negated: `0x126256`, `0x12b335` and `0x13ea65`. `switch` cases each
@@ -122,6 +122,9 @@ wrong prototype.
 - **6 matches need a conditional that does nothing,** `(i == 6 ? 6 : i)` in
   `0x12261c`: `0x12261c` itself, and `0x12128d`, `0x122aa6`, `0x1238e2`,
   `0x124127` and `0x124300`, which share its end.
+- **1 match needs a redundant store,** `found = 0;` in `0x131c49`: `found` is
+  already 0 there; the statement gives `count` its register and compiles to
+  nothing.
 - **12 routines are C with assembly macros** (inferred): the timer, seven of
   the Sound Blaster driver and four of the serial driver. `pushfd; cli`,
   `popfd`, the DSP waits, port writes and a byte rotate are `#pragma aux`
