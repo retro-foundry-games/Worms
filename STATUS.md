@@ -108,11 +108,11 @@ wrong prototype.
   `xor eax, eax`). C gives a `mov` and a `sub` for the first two, and places the `xor` after a
   copy that the next statement makes. A function of five statements and three macros: the
   macros give its instruction order and the C gives the rest.
-- **10 matches rely on a jump's offset instead of its distance:** the jump
+- **9 matches rely on a jump's offset instead of its distance:** the jump
   lands at the original's offset in the original's function, but code in
   between still has another length, so the distance differs. Each counts only
   while the function it lands in matches (`docs/bytematching.md`):
-  `0x11267e`, `0x114f76`, `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`,
+  `0x114f76`, `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`,
   `0x12feca`, `0x130989`, `0x131f32` and `0x1345ae`.
 - **5 matches use a form the project allows for it** (`docs/bytematching.md`,
   Rules); no such form shows how the original was written. A comparison
