@@ -6,9 +6,9 @@
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
 | Byte-matched (identical to the original) | **818** | 190,510 | 97.8% | 80.4% |
-| Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Same shape, only registers, copies and spills differ | **2** | 1,999 | 0.2% | 0.8% |
-| Reconstructed, not matched | **2** | 3,160 | 0.2% | 1.3% |
+| Bytes agree, some references unchecked | **1** | 1,505 | 0.1% | 0.6% |
+| Same shape, only registers, copies and spills differ | **3** | 3,654 | 0.4% | 1.5% |
+| Reconstructed, not matched | **0** | 0 | 0.0% | 0.0% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -17,7 +17,7 @@
 
 <!-- end of the generated table -->
 
-*Last updated 2026-12-01.*
+*Last updated 2026-12-04.*
 
 Reconstruction of **Worms** (Team17, 1995) from `game/BIN/WRMS.EXE`, as a
 hybrid native runner.
@@ -96,11 +96,15 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`cd_audio.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **2 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
+- **3 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
   Rules), an interim stage on the way to a match and not counted as one: `0x12bc9f` (six
-  instructions, registers only) and `0x125821` (frame slots only). Their instructions agree with
+  instructions, registers only), `0x125821` (frame slots only) and `0x1365b1` (three instructions: one
+  tie between the squares of the two speeds; it shares two scratch locals across unrelated values). Their instructions agree with
   the original's in order, once copies between registers, spills to frame slots and `push`/`pop`
   of registers are left out. No instruction is reordered.
+- **1 function is unverified:** `0x138ecc` (`ai_turn_step`). Its bytes and its jump table
+  agree with the original's; the judge leaves its reference to the table of words unchecked
+  (by hand 0x3948 + 0x1354cc = 0x138e14, the original's).
 - **7 matches use short instruction macros, register pins or products written as shifts and adds, by the user's widening of 2026-12-02:** `0x13ba27` (both products written as the shifts and adds the original shows, by the user's decision of 2026-12-02, with four register pins), `0x116420` (the keyboard interrupt: one ten-instruction macro, `asm_kbd_read`, for its whole port read, by the user's decision of 2026-12-02; its logic stays C), `0x13cd7d` (six instruction-free register pins and nothing else; the user's 'pin the registers' of 2026-12-02), `0x13a900` (13 macro and pin uses in a 266-byte function: the closest to the Rules' limit on a function that is mostly macros; three of them are instruction-free pins, one on the value of `counter++`), `0x13adca`
   (nine kinds of macro, among them two instruction-free register pins, by the user's decision of 2026-12-02: they make 10.0a fold an `or ecx, [mem]`), `0x13cc00`
   with one (`and eax, 0Fh` for the checksum's low nibble, which gives the original's `cmp` order), and `0x1388df`,

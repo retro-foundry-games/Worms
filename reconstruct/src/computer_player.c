@@ -674,15 +674,16 @@ void ai_spoil_fuse(void)
  * the target then, flown over the landscape with 0x12b02a, weapon 0 with the
  * wind. The one that comes nearest is kept, or of two as near the one at the
  * target of more value. Returns its time, 0 for none. energy is read unset if
- * no shot is kept, here as in the original. Differs in registers, stack slots
- * (the original has time at [esp] and margin at [esp+0x2c]), the order some
- * operands are loaded in and the layout of the flight loop; it ends in a jump
- * to the epilogue at 0x138449, in a later routine. */
+ * no shot is kept, here as in the original. a and b hold every short-lived
+ * value in turn. Differs in the sum of the two speeds' squares only: ours
+ * squares vy from EAX and vx in EDX, the original reloads vy and squares it in
+ * EDX after vx in EAX, 4 bytes more; it ends in a jump to the epilogue at
+ * 0x138449, in a later routine. */
 int ai_find_ballistic_shot(int weapon)
 {
-    int time, i, team, tx, ty, vx, vy, power, margin, energy;
-    int x, y, dx, dy, ix, iy, old_x, old_y, ticks, hit, d, ex, ey;
-    int out0, out1;
+    int time, i, tx, ty, vx, vy, a, b, margin, energy;
+    int x, y, dx, dy, ix, iy, old_x, old_y, ticks, hit, d;
+    int out1, out0;
 
     ai_weapon = weapon;
     ai_shot_miss = 0x7fffffff;
@@ -705,17 +706,19 @@ int ai_find_ballistic_shot(int weapon)
     }
     ai_shot_accel_y = game.gravity;
     game.cell_mask = (1 << ai_worm) ^ 0xffff;
-    for (time = 10; time <= 250; time += 10) {
+    time = 10;
+    for (; time <= 250; time += 10) {
         if (ai_weapon == 0
             || (time >= 40 && (time % 50 <= 10 || time % 50 >= 40))) {
-            for (i = 0; i < 16; i++) {
+            i = 0;
+            for (; i < 16; i++) {
                 if (i / 4 != ai_worm / 4
                     && game.worms[i].x != 0) {
                     tx = game.worms[i].x;
                     ty = game.worms[i].y;
                     ai_spoil_aim_point(&tx, &ty);
-                    ex = (tx - ai_shot_x) / 512;
-                    if (ex * ex < 0x900) {
+                    a = (tx - ai_shot_x) / 512;
+                    if (a * a < 0x900) {
                         if (tx < ai_shot_x)
                             tx += 0x200;
                         else
@@ -725,22 +728,22 @@ int ai_find_ballistic_shot(int weapon)
                         tx += 0x200;
                     if (tx > 0x76000)
                         tx -= 0x200;
-                    vx = ((tx - ai_shot_x) * 2 - ai_shot_accel_x * time * time)
-                         / (time * 2);
-                    vy = ((ty - ai_shot_y) * 2 - ai_shot_accel_y * time * time)
-                         / (time * 2);
-                    power = (ai_int_sqrt(vx * vx + vy * vy) << 3) / 349 + 15;
-                    if (power > 17 && power < 142) {
+                    b = tx - ai_shot_x;
+                    a = ty - ai_shot_y;
+                    vx = (b * 2 - ai_shot_accel_x * time * time) / (time * 2);
+                    vy = (a * 2 - ai_shot_accel_y * time * time) / (time * 2);
+                    b = (ai_int_sqrt(vx * vx + vy * vy) << 3) / 349 + 15;
+                    if (b > 17 && b < 142) {
                         dx = vx;
                         dy = vy;
-                        hit = 0;
                         x = ai_shot_x;
                         y = ai_shot_y;
-                        game.cell_mask ^= 1 << i;
-                        old_x = x;
                         old_y = y;
-                        ticks = ai_fly_clear_of_start(&x, &y, &dx, &dy);
-                        while (ticks < time && !hit) {
+                        old_x = x;
+                        hit = 0;
+                        game.cell_mask ^= 1 << i;
+                        for (ticks = ai_fly_clear_of_start(&x, &y, &dx, &dy);
+                             ticks < time && !hit; ticks++) {
                             old_x = x;
                             old_y = y;
                             x += dx;
@@ -754,21 +757,20 @@ int ai_find_ballistic_shot(int weapon)
                                                  old_y / 512, &out1, &out0);
                             if (x < 0x800 || x > 0x77800 || dy >= 0x4000)
                                 hit = 2;
-                            ticks++;
                         }
                         game.cell_mask ^= 1 << i;
                         if (hit) {
                             x = old_x;
                             y = old_y;
                         }
-                        ex = (tx - x) / 512;
-                        ey = (ty - y) / 512;
-                        d = ex * ex + ey * ey;
+                        b = (tx - x) / 512;
+                        a = (ty - y) / 512;
+                        d = b * b + a * a;
                         if (hit < 2
                             && (d < 0x400 || ai_blast_spares_allies(x, y, 0x1000))) {
                             if (d < ai_shot_miss
                                 || (d <= ai_shot_miss + 0x40
-                                    && ai_shot_value < ai_worm_values[i])) {
+                                    && ai_worm_values[i] > ai_shot_value)) {
                                 if (ai_weapon == 0
                                     || (ticks >= 40
                                         && (ticks % 50 <= 10
@@ -1728,12 +1730,10 @@ int ai_key_fire_at_pointer(void)
  * and 4; where both miss by more than 0x400 (92), 0x138bee (700 and 710 fire
  * it) or 0x1389af with divisor 2 (110) may be used; else 0x137437 picks one
  * for 100, or 800 and then 500, at which it stays, choose weapon 0x3d and
- * press space. Differs only in the jump table's first entry, which goes to
- * 0x138449 in 0x1383eb: the table is aligned from the object's start, so with
- * 0x1365b1 10 bytes too long ours is 2 bytes off. The judge refuses an entry
- * outside the function and leaves the reference to the table of words
- * unchecked; compared apart, the 30 words and the other 30 entries are the
- * original's. */
+ * press space. No byte differs. The jump table's first entry goes to 0x138449
+ * in 0x1383eb: the table is aligned from the object's start, and with
+ * 0x1365b1 4 bytes short the entry is the original's. The judge leaves the
+ * reference to the table of words unchecked, so this reads UNVERIFIED. */
 void ai_turn_step(void)
 {
     switch (ai_state) {

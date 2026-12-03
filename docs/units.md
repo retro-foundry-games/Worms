@@ -517,13 +517,11 @@ the second table and not the first, so `bytematch.py` ends 0x138d93 where the
 original's `DATA` follows it and ours runs on with the same bytes, and leaves
 0x138ecc's reference to the words unchecked. 0x138ecc has the original's length
 and code; entry 0 of its jump table reaches 0x1383eb's epilogue at the
-original's offset (0x1383eb matches) but 2 bytes nearer to 0x138ecc: the
-table is aligned from the object's start and 0x1365b1 is 10 bytes too long
-(0x137d29, 0x1388df and 0x1389af match; with the excess ahead of it made a
-multiple of 4, in a scratch copy, the entry is the original's), and `bytematch.py` takes a table's
-entry only inside its own function. With entries into another function taken
-by their offset in it, as jumps are, 0x138ecc reads `UNVERIFIED`: the reference
-to the words stays unchecked.
+original's offset (0x1383eb matches). The table is aligned from the object's
+start, so the entry is the original's when the code ahead of it is the
+original's length or off by a multiple of 4: 0x1365b1 is 4 bytes short
+(0x137d29, 0x1388df and 0x1389af match). 0x138ecc reads `UNVERIFIED`: the
+reference to the words stays unchecked.
 
 `bytematch.py` has the 60 bytes in `DATA`, without which 0x134f12's length
 reads 1466 for 1406, and 0x1356bd, 0x13575a, 0x135887, 0x135974, 0x13615e and
