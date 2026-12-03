@@ -14,8 +14,8 @@
  * it) from one 32-bit number. */
 void random_seed(uint32_t seed)
 {
-    game_state.random_state = seed & 0xffff;
-    game_state.random_addend = (seed >> 16) & 0xffff;
+    game.random_state = seed & 0xffff;
+    game.random_addend = (seed >> 16) & 0xffff;
 }
 
 
@@ -23,10 +23,10 @@ void random_seed(uint32_t seed)
  * random_state and scales them to the range. */
 int random_range(int low, int high)
 {
-    game_state.random_state =
-        (game_state.random_state * 0x6255 + 0x3619 + game_state.random_addend)
+    game.random_state =
+        (game.random_state * 0x6255 + 0x3619 + game.random_addend)
         & 0xffff;
-    return low + ((uint32_t)((high - low + 1) * game_state.random_state) >> 16);
+    return low + ((uint32_t)((high - low + 1) * game.random_state) >> 16);
 }
 
 /* 0x128055: a number from the first 16 characters of a string: for each, the

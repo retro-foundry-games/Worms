@@ -1677,7 +1677,7 @@ gfx_planar_mode 0x335510
 gfx_page_offset 0x335514
 cd_track_ticks_left 0x335518
 game_replay_start 0x33551c
-game_state 0x33706a
+game 0x33706a
 input_remote_keys 0x338bb8
 input_typed_keys 0x338bc8
 file_read_buffer 0x338bd8

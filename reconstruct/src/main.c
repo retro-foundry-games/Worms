@@ -314,7 +314,7 @@ void cd_play_film(const char *name, int fade)
     match_preview_ticks = 1;
     view_top_bar_slide = 40;
     menu_overlay_open = 1;
-    game_state.turn_clock_stopped = 1;
+    game.turn_clock_stopped = 1;
     input_mouse_init();
     input_mouse_poll();
     view_draw_bottom_panel();
@@ -330,7 +330,7 @@ void cd_play_film(const char *name, int fade)
     pal_fade_colours = 0xb0;
     match_preview_ticks = 0;
     menu_overlay_open = 0;
-    game_state.turn_clock_stopped = 0;
+    game.turn_clock_stopped = 0;
     input_timer_ticks = cd_film_saved_ticks;
 }
 
@@ -343,7 +343,7 @@ void cd_play_cinadd_film(void)
     }
     game_after_film_flag = 1;
     cd_play_film(game_film_cinadd, 1);
-    cd_film_index = game_state.random_state % 10u;
+    cd_film_index = game.random_state % 10u;
 }
 
 /* 0x1103a0: if one is due, plays the next of the films. */
@@ -364,13 +364,13 @@ void cd_play_next_film(void)
 /* 0x11041d */
 void match_replay_save_state(void)
 {
-    game_replay_start = game_state;
+    game_replay_start = game;
 }
 
 /* 0x110437 */
 void match_replay_restore_state(void)
 {
-    game_state = game_replay_start;
+    game = game_replay_start;
     worm_cellmap_update_all();
 }
 
@@ -380,9 +380,9 @@ void weapon_clear_strong_bonuses(void)
     int i;
 
     for (i = 0; i < 4; i++) {
-        game_state.team_bonuses[i].strong_shell = 0;
-        game_state.team_bonuses[i].strong_bomblets = 0;
-        game_state.team_bonuses[i].strong_walker = 0;
+        game.team_bonuses[i].strong_shell = 0;
+        game.team_bonuses[i].strong_bomblets = 0;
+        game.team_bonuses[i].strong_walker = 0;
     }
 }
 
@@ -390,19 +390,19 @@ void weapon_clear_strong_bonuses(void)
 void game_init_state(void)
 {
     weapon_clear_strong_bonuses();
-    game_state.retreat_ticks = 0;
-    game_state.acted_this_turn = 0;
-    game_state.zoom_change = 0;
-    game_state.wind_change_pending = 0;
+    game.retreat_ticks = 0;
+    game.acted_this_turn = 0;
+    game.zoom_change = 0;
+    game.wind_change_pending = 0;
     landscape_undo_on = 0;
-    game_state.worm_in_blast = 0;
-    game_state.cell_mask = 0xffff;
+    game.worm_in_blast = 0;
+    game.cell_mask = 0xffff;
     gfx_planar_mode = 0;
     gfx_page_offset = 0;
-    game_state.view_target_qx = 0;
-    game_state.view_qx = 0;
-    game_state.view_target_qy = 0;
-    game_state.view_qy = 0;
+    game.view_target_qx = 0;
+    game.view_qx = 0;
+    game.view_target_qy = 0;
+    game.view_qy = 0;
     input_mouse_x = 0x200;
     input_mouse_y = 0x200;
     input_mouse_left = 0;
@@ -414,182 +414,182 @@ void game_init_state(void)
     view_sprite_count = 0;
     landscape_theme = 0;
     landscape_theme_loaded = 0;
-    game_state.random_state = 0;
-    game_state.random_addend = 0;
-    game_state.tick_count = 0;
-    game_state.unused_186e = 0;
-    game_state.turn_ticks_left = 0x1356;
-    game_state.current_worm = 0;
-    game_state.current_team = 0;
-    game_state.arrow_wait = 150;
-    game_state.arrow_speed_y = 0;
-    game_state.arrow_y = 0;
-    game_state.shot_power = 16;
-    game_state.aim_dx = 0;
-    game_state.aim_dy = 0;
-    game_state.aim_angle = 0;
-    game_state.fuse_ticks = 150;
-    game_state.idle_ticks = 500;
-    game_state.typing_code = 0;
-    game_state.code_cursor = 0;
-    game_state.wind = 0;
-    game_state.wind_shown = 0;
-    game_state.wind_bar_start = 0;
-    game_state.power_shown = 16;
-    game_state.power_bar_start = 16;
-    game_state.found_worm = 0;
-    game_state.acted_this_tick = 0;
-    game_state.power_drawn = 16;
-    game_state.wind_drawn = 16;
-    game_state.view_follow_mode = 0;
-    game_state.settle_ticks = 0;
-    game_state.turn_actions_left = 0;
-    game_state.turn_ticks = 0x513;
-    game_state.round_running = 1;
-    game_state.dig_ticks = 0;
-    game_state.choosing_point = 0;
-    game_state.pointer_qx = 0;
-    game_state.pointer_qy = 0;
-    game_state.impact_x = 0;
-    game_state.impact_y = 0;
-    game_state.impact_frame = 0;
-    game_state.impact_picture = 0;
-    game_state.kamikaze_flying = 0;
-    game_state.dig_step_x = 0;
-    game_state.dig_step_y = 0;
-    game_state.aim_step_wait = 0;
-    game_state.slope_frame_offset = 0;
-    game_state.zoom = 0x10000;
-    game_state.view_x = 0;
-    game_state.view_y = 0;
-    game_state.kamikaze_state = 0;
-    game_state.kamikaze_ticks = 0;
-    game_state.death_wait = 0;
-    game_state.teleport_out_ticks = 0;
-    game_state.teleport_in_ticks = 0;
-    game_state.airstrike_wait = 0;
-    game_state.burst_ticks = 0;
-    game_state.homing_target_x = 0;
-    game_state.homing_target_y = 0;
-    game_state.homing_target_set = 0;
-    game_state.line_length = 150;
-    game_state.rope_state = 0;
-    game_state.bungee_state = 0;
-    game_state.bungee_length = 0;
-    game_state.homing_unread_1946 = 4;
-    game_state.homing_ticks = 64;
-    game_state.homing_unread_194e = 0;
-    game_state.gravity = 61;
-    game_state.ground_friction = 230;
-    game_state.wind_max = 16;
-    game_state.burst_hit_x = 0;
-    game_state.burst_hit_y = 0;
-    game_state.shake_size = 0;
-    game_state.shake_dy = 0;
-    game_state.shake_dx = 0;
-    game_state.shake_phase = 0;
-    game_state.girder_shape = 0;
-    game_state.placing_girder = 0;
-    game_state.stock_index = 0;
-    game_state.weapon_line = 0;
-    game_state.drop_turns = 0;
-    game_state.pan_phase = 0;
-    game_state.pan_zooming = 0;
-    game_state.controls_locked = 0;
-    game_state.teleport_pointer = 0;
-    game_state.mine_pushed = 0;
-    game_state.bounce = 0;
-    game_state.turn_clock_stopped = 0;
-    game_state.line_x = 0;
-    game_state.line_y = 0;
-    game_state.line_end_x = 0;
-    game_state.line_end_y = 0;
-    game_state.line_anchor_x = 0;
-    game_state.line_anchor_y = 0;
-    game_state.line_prev_x = 0;
-    game_state.line_prev_y = 0;
-    game_state.line_step_x = 0;
-    game_state.line_step_y = 0;
-    game_state.current_worm_blasted = 0;
-    game_state.damage_dealt = 0;
-    game_state.reset_weapon = 0;
-    game_state.fire_punch_rising = 0;
-    game_state.airstrike_started = 0;
-    game_state.one_shot_used = 0;
-    game_state.fire_punch_used = 0;
-    game_state.fall_check_worm = 0;
-    game_state.walk_step_wait = 0;
-    game_state.sight_hidden = 0;
-    game_state.jump_stall_ticks = 0;
-    game_state.fire_key_held = 1;
-    game_state.fkey_pressed = 0;
-    game_state.fkey_prev = 0;
-    game_state.fkey_last = 0;
-    game_state.squash_dx = 0;
-    game_state.squash_dy = 0;
-    game_state.squash_ticks = 0;
-    game_state.worm_killed = 0;
-    game_state.dying_worm = 0;
-    game_state.fkey_toggle_f1 = 0;
-    game_state.fkey_toggle_f2 = 0;
-    game_state.fkey_toggle_f3 = 0;
-    game_state.fkey_toggle_f4 = 0;
-    game_state.fkey_toggle_f5 = 0;
-    game_state.fkey_toggle_f6 = 0;
-    game_state.fkey_toggle_f7 = 0;
-    game_state.fkey_toggle_f8 = 0;
-    game_state.fkey_toggle_f9 = 0;
-    game_state.fkey_toggle_f10 = 0;
-    game_state.fkey_toggle_f11 = 0;
-    game_state.fkey_toggle_spare1 = 0;
-    game_state.fkey_toggle_spare2 = 0;
-    game_state.unused_1a5a = 0;
-    game_state.unused_1a5e = 0;
-    game_state.farewell_ticks = 0;
-    game_state.dig_stop_requested = 0;
-    game_state.released_from_line = 0;
-    game_state.turn_ended = 0;
-    game_state.punch_piece_phase = 0;
-    game_state.drill_piece_phase = 0;
-    game_state.blink_phase = 0;
-    game_state.time_out_handled = 0;
-    game_state.self_move_weapon_used = 0;
-    game_state.end_turn_choice = 0;
-    game_state.changing_worm = 0;
-    game_state.unlock_wait = 0;
-    game_state.mine_drop_ticks = 0;
-    game_state.shotgun_shots = 0;
-    game_state.shotgun_paid = 0;
-    game_state.weapon_locked = 0;
-    game_state.long_shot_hit = 0;
-    game_state.long_shot_wait = -1;
-    game_state.full_damage_hit = 0;
-    game_state.first_worm_out = 0;
-    game_state.hurt_self = 0;
-    game_state.hurt_own_team = 0;
-    game_state.nearby_cry_ticks = 0;
-    game_state.first_blood = 0;
-    game_state.worm_left_landscape = 0;
-    game_state.hurt_enemy = 0;
-    game_state.near_miss_own = 0;
-    game_state.near_miss_other = 0;
-    game_state.revenge_hit = 0;
-    game_state.same_victim_again = 0;
-    game_state.last_victim = 16;
-    game_state.teams_left = 0;
-    game_state.team_out_announced[0] = 0;
-    game_state.team_out_announced[1] = 0;
-    game_state.team_out_announced[2] = 0;
-    game_state.team_out_announced[3] = 0;
-    game_state.team_last_worm[0] = 3;
-    game_state.team_last_worm[1] = 3;
-    game_state.team_last_worm[2] = 3;
-    game_state.team_last_worm[3] = 3;
-    game_state.walker_turn_wait = 0;
-    game_state.walker_jump_sound_wait = 0;
-    game_state.walker_hold_frame = 0;
-    game_state.fall_damage_done = 0;
-    game_state.turns_played = 0;
+    game.random_state = 0;
+    game.random_addend = 0;
+    game.tick_count = 0;
+    game.unused_186e = 0;
+    game.turn_ticks_left = 0x1356;
+    game.current_worm = 0;
+    game.current_team = 0;
+    game.arrow_wait = 150;
+    game.arrow_speed_y = 0;
+    game.arrow_y = 0;
+    game.shot_power = 16;
+    game.aim_dx = 0;
+    game.aim_dy = 0;
+    game.aim_angle = 0;
+    game.fuse_ticks = 150;
+    game.idle_ticks = 500;
+    game.typing_code = 0;
+    game.code_cursor = 0;
+    game.wind = 0;
+    game.wind_shown = 0;
+    game.wind_bar_start = 0;
+    game.power_shown = 16;
+    game.power_bar_start = 16;
+    game.found_worm = 0;
+    game.acted_this_tick = 0;
+    game.power_drawn = 16;
+    game.wind_drawn = 16;
+    game.view_follow_mode = 0;
+    game.settle_ticks = 0;
+    game.turn_actions_left = 0;
+    game.turn_ticks = 0x513;
+    game.round_running = 1;
+    game.dig_ticks = 0;
+    game.choosing_point = 0;
+    game.pointer_qx = 0;
+    game.pointer_qy = 0;
+    game.impact_x = 0;
+    game.impact_y = 0;
+    game.impact_frame = 0;
+    game.impact_picture = 0;
+    game.kamikaze_flying = 0;
+    game.dig_step_x = 0;
+    game.dig_step_y = 0;
+    game.aim_step_wait = 0;
+    game.slope_frame_offset = 0;
+    game.zoom = 0x10000;
+    game.view_x = 0;
+    game.view_y = 0;
+    game.kamikaze_state = 0;
+    game.kamikaze_ticks = 0;
+    game.death_wait = 0;
+    game.teleport_out_ticks = 0;
+    game.teleport_in_ticks = 0;
+    game.airstrike_wait = 0;
+    game.burst_ticks = 0;
+    game.homing_target_x = 0;
+    game.homing_target_y = 0;
+    game.homing_target_set = 0;
+    game.line_length = 150;
+    game.rope_state = 0;
+    game.bungee_state = 0;
+    game.bungee_length = 0;
+    game.homing_unread_1946 = 4;
+    game.homing_ticks = 64;
+    game.homing_unread_194e = 0;
+    game.gravity = 61;
+    game.ground_friction = 230;
+    game.wind_max = 16;
+    game.burst_hit_x = 0;
+    game.burst_hit_y = 0;
+    game.shake_size = 0;
+    game.shake_dy = 0;
+    game.shake_dx = 0;
+    game.shake_phase = 0;
+    game.girder_shape = 0;
+    game.placing_girder = 0;
+    game.stock_index = 0;
+    game.weapon_line = 0;
+    game.drop_turns = 0;
+    game.pan_phase = 0;
+    game.pan_zooming = 0;
+    game.controls_locked = 0;
+    game.teleport_pointer = 0;
+    game.mine_pushed = 0;
+    game.bounce = 0;
+    game.turn_clock_stopped = 0;
+    game.line_x = 0;
+    game.line_y = 0;
+    game.line_end_x = 0;
+    game.line_end_y = 0;
+    game.line_anchor_x = 0;
+    game.line_anchor_y = 0;
+    game.line_prev_x = 0;
+    game.line_prev_y = 0;
+    game.line_step_x = 0;
+    game.line_step_y = 0;
+    game.current_worm_blasted = 0;
+    game.damage_dealt = 0;
+    game.reset_weapon = 0;
+    game.fire_punch_rising = 0;
+    game.airstrike_started = 0;
+    game.one_shot_used = 0;
+    game.fire_punch_used = 0;
+    game.fall_check_worm = 0;
+    game.walk_step_wait = 0;
+    game.sight_hidden = 0;
+    game.jump_stall_ticks = 0;
+    game.fire_key_held = 1;
+    game.fkey_pressed = 0;
+    game.fkey_prev = 0;
+    game.fkey_last = 0;
+    game.squash_dx = 0;
+    game.squash_dy = 0;
+    game.squash_ticks = 0;
+    game.worm_killed = 0;
+    game.dying_worm = 0;
+    game.fkey_toggle_f1 = 0;
+    game.fkey_toggle_f2 = 0;
+    game.fkey_toggle_f3 = 0;
+    game.fkey_toggle_f4 = 0;
+    game.fkey_toggle_f5 = 0;
+    game.fkey_toggle_f6 = 0;
+    game.fkey_toggle_f7 = 0;
+    game.fkey_toggle_f8 = 0;
+    game.fkey_toggle_f9 = 0;
+    game.fkey_toggle_f10 = 0;
+    game.fkey_toggle_f11 = 0;
+    game.fkey_toggle_spare1 = 0;
+    game.fkey_toggle_spare2 = 0;
+    game.unused_1a5a = 0;
+    game.unused_1a5e = 0;
+    game.farewell_ticks = 0;
+    game.dig_stop_requested = 0;
+    game.released_from_line = 0;
+    game.turn_ended = 0;
+    game.punch_piece_phase = 0;
+    game.drill_piece_phase = 0;
+    game.blink_phase = 0;
+    game.time_out_handled = 0;
+    game.self_move_weapon_used = 0;
+    game.end_turn_choice = 0;
+    game.changing_worm = 0;
+    game.unlock_wait = 0;
+    game.mine_drop_ticks = 0;
+    game.shotgun_shots = 0;
+    game.shotgun_paid = 0;
+    game.weapon_locked = 0;
+    game.long_shot_hit = 0;
+    game.long_shot_wait = -1;
+    game.full_damage_hit = 0;
+    game.first_worm_out = 0;
+    game.hurt_self = 0;
+    game.hurt_own_team = 0;
+    game.nearby_cry_ticks = 0;
+    game.first_blood = 0;
+    game.worm_left_landscape = 0;
+    game.hurt_enemy = 0;
+    game.near_miss_own = 0;
+    game.near_miss_other = 0;
+    game.revenge_hit = 0;
+    game.same_victim_again = 0;
+    game.last_victim = 16;
+    game.teams_left = 0;
+    game.team_out_announced[0] = 0;
+    game.team_out_announced[1] = 0;
+    game.team_out_announced[2] = 0;
+    game.team_out_announced[3] = 0;
+    game.team_last_worm[0] = 3;
+    game.team_last_worm[1] = 3;
+    game.team_last_worm[2] = 3;
+    game.team_last_worm[3] = 3;
+    game.walker_turn_wait = 0;
+    game.walker_jump_sound_wait = 0;
+    game.walker_hold_frame = 0;
+    game.fall_damage_done = 0;
+    game.turns_played = 0;
 }
 
 /* 0x11099e: clears the first byte of each of 176 four-byte entries and scales
@@ -834,28 +834,28 @@ void file_load_resident_data(void)
 /* 0x110fe9 */
 void worm_arrow_reset(void)
 {
-    game_state.worms[game_state.current_worm].moved_this_turn = 0;
-    game_state.worms[game_state.current_worm].last_facing = 0;
-    game_state.arrow_y = game_state.worms[game_state.current_worm].y - 0x4000;
-    game_state.arrow_speed_y = 1;
-    game_state.arrow_wait = 0;
+    game.worms[game.current_worm].moved_this_turn = 0;
+    game.worms[game.current_worm].last_facing = 0;
+    game.arrow_y = game.worms[game.current_worm].y - 0x4000;
+    game.arrow_speed_y = 1;
+    game.arrow_wait = 0;
 }
 
 /* 0x11103b */
 void worm_arrow_bounce(void)
 {
-    if (game_state.arrow_wait == 0 && game_state.arrow_y > -0xa000) {
-        if (game_state.worms[game_state.current_worm].moved_this_turn != 0 || match_preview_ticks != 0) {
-            game_state.arrow_speed_y -= 85;
-            if (game_state.arrow_y < 0)
-                game_state.arrow_wait = 0;
+    if (game.arrow_wait == 0 && game.arrow_y > -0xa000) {
+        if (game.worms[game.current_worm].moved_this_turn != 0 || match_preview_ticks != 0) {
+            game.arrow_speed_y -= 85;
+            if (game.arrow_y < 0)
+                game.arrow_wait = 0;
         }
-        game_state.arrow_y += game_state.arrow_speed_y;
-        game_state.arrow_speed_y += game_state.gravity;
-        if (game_state.arrow_y > game_state.worms[game_state.current_worm].y) {
-            game_state.arrow_speed_y = game_state.gravity * 24;
-            game_state.arrow_speed_y = -game_state.arrow_speed_y;
-            game_state.arrow_y = game_state.worms[game_state.current_worm].y;
+        game.arrow_y += game.arrow_speed_y;
+        game.arrow_speed_y += game.gravity;
+        if (game.arrow_y > game.worms[game.current_worm].y) {
+            game.arrow_speed_y = game.gravity * 24;
+            game.arrow_speed_y = -game.arrow_speed_y;
+            game.arrow_y = game.worms[game.current_worm].y;
         }
     }
 }
@@ -863,9 +863,9 @@ void worm_arrow_bounce(void)
 /* 0x1110f9 */
 void worm_arrow_draw(void)
 {
-    if (game_state.arrow_wait == 0 && game_state.worms[game_state.current_worm].x != 0)
-        view_queue_sprite(gfx_sprite_sheet[545] + 304, game_state.worms[game_state.current_worm].x / 512 - 8,
-                   game_state.arrow_y / 512 - 38, 16, 16);
+    if (game.arrow_wait == 0 && game.worms[game.current_worm].x != 0)
+        view_queue_sprite(gfx_sprite_sheet[545] + 304, game.worms[game.current_worm].x / 512 - 8,
+                   game.arrow_y / 512 - 38, 16, 16);
 }
 
 /* 0x11115c */
@@ -880,7 +880,7 @@ void view_draw_turn_timer(void)
     int value;
     int row;
 
-    value = game_state.turn_ticks_left / 50;
+    value = game.turn_ticks_left / 50;
     if (value < 0)
         value = 0;
     if ((opt_turn_seconds != 70 || match_preview_ticks != 0) && (match_preview_ticks & 15) < 8) {
@@ -926,7 +926,7 @@ void worm_draw_damage_label(int n, int value)
         gfx_draw_small_glyph(c, view_worm_labels + n / 3 * 3840 + n % 3 * 100 + 1940 + i * 5, font);
         divisor /= 10;
     }
-    game_state.worms[n].damage_digits = digits;
+    game.worms[n].damage_digits = digits;
 }
 
 /* 0x11138d: the same for worm n's energy, 20 pixels further left. */
@@ -943,7 +943,7 @@ void worm_draw_energy_label(int n)
     divisor = 100;
     i = 0;
     while (i < 3) {
-        c = game_state.worms[n].energy / divisor % 10 + '0';
+        c = game.worms[n].energy / divisor % 10 + '0';
         if (c == '0' && digits == 0 && i < 2)
             c = ' ';
         else
@@ -952,7 +952,7 @@ void worm_draw_energy_label(int n)
         divisor /= 10;
         i++;
     }
-    game_state.worms[n].energy_digits = digits;
+    game.worms[n].energy_digits = digits;
 }
 
 /* 0x11147f: measures the sixteen worm names and draws them on the name sheet. */
@@ -966,7 +966,7 @@ void worm_draw_name_labels(void)
     while (n < 16) {
         for (i = 15; worm_names[n * 16 + i] == ' '; i--)
             ;
-        game_state.worms[n].name_length = i + 1;
+        game.worms[n].name_length = i + 1;
         n++;
     }
     for (i = 0; i < 7200; )
@@ -978,7 +978,7 @@ void worm_draw_name_labels(void)
             gfx_draw_small_glyph(ch, view_worm_labels + n / 3 * 3840 + n % 3 * 100 + i * 5,
                 gfx_team_fonts + n / 4 * 1776);
         }
-        if (game_state.worms[n].x != 0)
+        if (game.worms[n].x != 0)
             worm_draw_energy_label(n);
         n++;
     }
@@ -1085,23 +1085,23 @@ void msg_show_next(void)
     msg_queue_state.shown++;
     if (text == msg_get_em) {
         row = n * 16;
-        pos = (40 - (game_state.worms[n].name_length + 8)) / 2;
+        pos = (40 - (game.worms[n].name_length + 8)) / 2;
         for (i = 0; i < 40; i++)
             text[i] = ' ';
         for (i = 0; i < 9; i++)
             text[pos + i] = msg_get_em_part[i];
-        for (i = 0; i < game_state.worms[n].name_length; i++)
+        for (i = 0; i < game.worms[n].name_length; i++)
             text[pos + 8 + i] = worm_names[row + i];
     }
     if (text == msg_ex_worm) {
         row = n * 16;
-        pos = (40 - (game_state.worms[n].name_length + 14)) / 2;
+        pos = (40 - (game.worms[n].name_length + 14)) / 2;
         for (i = 0; i < 40; i++)
             text[i] = ' ';
-        for (i = 0; i < game_state.worms[n].name_length; i++)
+        for (i = 0; i < game.worms[n].name_length; i++)
             text[pos + i] = worm_names[row + i];
         for (i = 0; i < 14; i++)
-            *(text + pos + 1 + i + game_state.worms[n].name_length) = msg_ex_worm_part[i];
+            *(text + pos + 1 + i + game.worms[n].name_length) = msg_ex_worm_part[i];
     }
     if (text == msg_team_no_more) {
         /* team_name_widths is a team name's width in pixels, 5 a character. */
@@ -1141,7 +1141,7 @@ void msg_tick(void)
     if (msg_time_left == -1)
         msg_queue_state.showing = 0;
     if (msg_queue_state.showing && msg_time_left != -1)
-        game_state.settle_ticks = 50;
+        game.settle_ticks = 50;
     if (msg_state == 1 && msg_time_left > 0)
         msg_time_left--;
     if (msg_time_left != 0 && msg_state == 0) {
@@ -1167,11 +1167,11 @@ void view_draw_power_bar(const uint8_t *src, uint8_t *dst)
     int end;
     int y, x;
 
-    if (game_state.shot_power != game_state.power_drawn && game_state.shot_power != 17
-        && game_state.turn_actions_left != 0) {
-        game_state.power_drawn = game_state.power_shown;
-        start = game_state.power_bar_start - 16;
-        end = (game_state.power_shown - 16) * 150 / 134;
+    if (game.shot_power != game.power_drawn && game.shot_power != 17
+        && game.turn_actions_left != 0) {
+        game.power_drawn = game.power_shown;
+        start = game.power_bar_start - 16;
+        end = (game.power_shown - 16) * 150 / 134;
         if (end > 149)
             end = 149;
         dst += 0xea65;
@@ -1294,7 +1294,7 @@ void view_step_energy_bar(int32_t *shown, int32_t *total, int slot, uint8_t *dst
             if (*shown < *total)
                 *shown = *total;
         }
-        game_state.settle_ticks = 50;
+        game.settle_ticks = 50;
         width = 133 - *shown * 133 / (full * 4);
         if (width < 0)
             width = 0;
@@ -1320,14 +1320,14 @@ void match_total_team_energy(void)
     match_team_tallies[3].bar_total = 0;
     i = 0;
     while (i < 4) {
-        if (game_state.worms[i].x != 0)
-            match_team_tallies[0].bar_total += game_state.worms[i].energy;
-        if (game_state.worms[i + 4].x != 0)
-            match_team_tallies[1].bar_total += game_state.worms[i + 4].energy;
-        if (game_state.worms[i + 8].x != 0)
-            match_team_tallies[2].bar_total += game_state.worms[i + 8].energy;
-        if (game_state.worms[i + 12].x != 0)
-            match_team_tallies[3].bar_total += game_state.worms[i + 12].energy;
+        if (game.worms[i].x != 0)
+            match_team_tallies[0].bar_total += game.worms[i].energy;
+        if (game.worms[i + 4].x != 0)
+            match_team_tallies[1].bar_total += game.worms[i + 4].energy;
+        if (game.worms[i + 8].x != 0)
+            match_team_tallies[2].bar_total += game.worms[i + 8].energy;
+        if (game.worms[i + 12].x != 0)
+            match_team_tallies[3].bar_total += game.worms[i + 12].energy;
         i++;
     }
     if (match_team_tallies[0].bar_total != 0 && match_team_tallies[0].bar_total < 10)
@@ -1345,8 +1345,8 @@ void view_update_energy_bars(uint8_t *dst, int pitch)
 {
     int rate;
 
-    rate = game_state.tick_count - view_bars_last_tick;
-    view_bars_last_tick = game_state.tick_count;
+    rate = game.tick_count - view_bars_last_tick;
+    view_bars_last_tick = game.tick_count;
     if (rate > 4)
         rate = 4;
     else if (rate == 0)
@@ -1366,13 +1366,13 @@ void view_update_energy_bars(uint8_t *dst, int pitch)
 /* 0x1124be */
 void turn_change_wind(void)
 {
-    if (game_state.wind_change_pending != 0) {
+    if (game.wind_change_pending != 0) {
         if (menu_overlay_open != 0)
-            game_state.wind = 0;
+            game.wind = 0;
         else
-            game_state.wind = ai_rng_range(-game_state.wind_max, game_state.wind_max);
-        game_state.wind_drawn = -400;
-        game_state.wind_change_pending = 0;
+            game.wind = ai_rng_range(-game.wind_max, game.wind_max);
+        game.wind_drawn = -400;
+        game.wind_change_pending = 0;
     }
 }
 
@@ -1402,13 +1402,13 @@ void view_draw_wind_bar(const uint8_t *src, uint8_t *dst)
     int start;
     int value;
 
-    if (game_state.wind != game_state.wind_drawn) {
-        game_state.wind_drawn = game_state.wind_shown;
-        start = game_state.wind_bar_start;
-        if (game_state.wind_max == 0)
+    if (game.wind != game.wind_drawn) {
+        game.wind_drawn = game.wind_shown;
+        start = game.wind_bar_start;
+        if (game.wind_max == 0)
             value = 0;
         else
-            value = game_state.wind_shown * 58 / game_state.wind_max;
+            value = game.wind_shown * 58 / game.wind_max;
         dst += 0xdc00;
         if (value <= 0) {
             value = -value;
@@ -1451,10 +1451,10 @@ void view_slide_energy_strip(void)
     uint16_t *d16;
     const uint16_t *s16;
 
-    ticks = game_state.tick_count - view_top_bar_last_tick;
+    ticks = game.tick_count - view_top_bar_last_tick;
     if (ticks < 0 || ticks > 50)
         ticks = 0;
-    view_top_bar_last_tick = game_state.tick_count;
+    view_top_bar_last_tick = game.tick_count;
     if (menu_overlay_open != 0 || match_preview_ticks != 0) {
         view_top_bar_slide += ticks;
         if (view_top_bar_slide > 40)
@@ -1464,7 +1464,7 @@ void view_slide_energy_strip(void)
         if (view_top_bar_slide < 0)
             view_top_bar_slide = 0;
     }
-    top = game_state.view_y / 5 + view_top_bar_slide;
+    top = game.view_y / 5 + view_top_bar_slide;
     top = 16 - top;
     view_draw_round_timer(top + 2);
     view_draw_round_wins(top);
@@ -1539,14 +1539,14 @@ void view_reset_power_wind_bars(void)
         gfx_copy_rows_58(panel_power_bar_picture, gfx_screen_buffer + 0xdca5);
         gfx_copy_rows_58(panel_power_bar_picture, gfx_screen_buffer + 0xdcff);
     }
-    game_state.shot_power = 16;
-    game_state.power_shown = 16;
-    game_state.power_bar_start = 16;
-    game_state.wind_change_pending = 0;
-    game_state.wind = 0;
-    game_state.wind_shown = 0;
-    game_state.wind_bar_start = 0;
-    game_state.wind_drawn = 0;
+    game.shot_power = 16;
+    game.power_shown = 16;
+    game.power_bar_start = 16;
+    game.wind_change_pending = 0;
+    game.wind = 0;
+    game.wind_shown = 0;
+    game.wind_bar_start = 0;
+    game.wind_drawn = 0;
     panel_bar_reset_a = 2;
     panel_bar_reset_b = 1;
 }
@@ -1577,7 +1577,7 @@ void gfx_present_buffer_set_mode(void)
 /* 0x112a53: `text` stays in EAX, where 0x11a21b reads it. */
 void panel_write_weapon_stock(char *text, int weapon)
 {
-    game_state.stock_index = weapon;
+    game.stock_index = weapon;
     weapon_line_write_stock(text);
 }
 
@@ -1635,7 +1635,7 @@ void panel_init_weapon_lines(void)
     panel_write_weapon_stock(panel_weapon_lines[20], 14);
     panel_write_weapon_stock(panel_weapon_lines[24], 19);
     panel_write_weapon_stock(panel_weapon_lines[12], 21);
-    game_state.stock_index = 0;
+    game.stock_index = 0;
 }
 
 /* 0x112ce8: counts the records in use. */
@@ -1645,7 +1645,7 @@ void match_count_worms(void)
 
     match_worms_present = 0;
     for (i = 0; i < 16; i++) {
-        if (game_state.worms[i].x != 0)
+        if (game.worms[i].x != 0)
             match_worms_present++;
     }
 }
@@ -1702,33 +1702,33 @@ void match_setup_round(int seed)
     pal_overscan_black();
     pal_fade_wait(0);
     crate_restore_all_under();
-    game_state.burst_ticks = 0;
-    game_state.dig_ticks = 0;
-    game_state.fire_punch_rising = 0;
-    game_state.teleport_in_ticks = 0;
-    game_state.impact_frame = 0;
-    game_state.mine_drop_ticks = 0;
-    game_state.death_wait = 0;
-    game_state.shake_size = 0;
-    game_state.kamikaze_flying = 0;
+    game.burst_ticks = 0;
+    game.dig_ticks = 0;
+    game.fire_punch_rising = 0;
+    game.teleport_in_ticks = 0;
+    game.impact_frame = 0;
+    game.mine_drop_ticks = 0;
+    game.death_wait = 0;
+    game.shake_size = 0;
+    game.kamikaze_flying = 0;
     match_clear_round();
     turn_reset_state();
     replay_sign_blink = 0;
     menu_pointer_on_label = 0;
     match_decided = 0;
-    game_state.aim_angle = 0;
-    game_state.round_running = 1;
-    game_state.turn_actions_left = 1;
-    game_state.acted_this_tick = 0;
-    game_state.settle_ticks = 0;
-    game_state.view_follow_mode = 0;
-    game_state.current_worm = 0;
-    game_state.current_team = 0;
-    game_state.pan_zooming = 0;
-    game_state.pan_phase = 0;
-    game_state.zoom = 0x20000;
-    game_state.zoom_change = 0;
-    game_state.turn_ticks_left = game_state.turn_ticks;
+    game.aim_angle = 0;
+    game.round_running = 1;
+    game.turn_actions_left = 1;
+    game.acted_this_tick = 0;
+    game.settle_ticks = 0;
+    game.view_follow_mode = 0;
+    game.current_worm = 0;
+    game.current_team = 0;
+    game.pan_zooming = 0;
+    game.pan_phase = 0;
+    game.zoom = 0x20000;
+    game.zoom_change = 0;
+    game.turn_ticks_left = game.turn_ticks;
     panel_pointer_qx = 640;
     panel_pointer_qy = 16;
     worm_init_all();
@@ -1749,13 +1749,13 @@ void match_setup_round(int seed)
     if (flag == 0 || landscape_failed != 0) {
         landscape_generate(seed);
         if (landscape_theme == 1 || landscape_theme == 6 || landscape_theme == 9)
-            game_state.ground_friction = 248;
+            game.ground_friction = 248;
         else
-            game_state.ground_friction = 230;
+            game.ground_friction = 230;
     }
     snd_reload_team_banks();
     cd_check_disc();
-    landscape_slippery = game_state.ground_friction == 248;
+    landscape_slippery = game.ground_friction == 248;
     match_setup_sides();
     match_count_worms();
     match_team_tallies[0].bar_shown = match_team_energies[0] * 4;
@@ -1773,16 +1773,16 @@ void match_setup_round(int seed)
     view_slide_energy_strip();
     view_draw_bottom_panel();
     view_reset_power_wind_bars();
-    game_state.view_target_qx = 0x500;
-    game_state.view_target_qy = 0x3a0;
-    game_state.view_qx = 0x500;
-    game_state.view_qy = 0x3a0;
+    game.view_target_qx = 0x500;
+    game.view_target_qy = 0x3a0;
+    game.view_qx = 0x500;
+    game.view_qy = 0x3a0;
     gfx_present_buffer_set_mode();
     match_total_team_energy();
-    game_state.zoom_change = 0;
-    game_state.zoom = 0x20000;
-    game_state.arrow_wait = 1;
-    game_state.arrow_y = -0xa000;
+    game.zoom_change = 0;
+    game.zoom = 0x20000;
+    game.arrow_wait = 1;
+    game.arrow_y = -0xa000;
     if (game_cheat_on != 0)
         match_cheat_on();
     else
@@ -1836,32 +1836,32 @@ void landscape_code_key(void)
     int c;
     int i;
 
-    if (game_state.typing_code == 0)
+    if (game.typing_code == 0)
         return;
     c = input_get_key();
     if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || c == 1 || c == ' ') {
         if (c != 1) {
-            if (game_state.code_cursor >= 10)
-                game_state.code_cursor = 9;
-            landscape_code_prompt_line[26 + game_state.code_cursor] = c;
-            if (game_state.code_cursor < 10)
-                game_state.code_cursor++;
+            if (game.code_cursor >= 10)
+                game.code_cursor = 9;
+            landscape_code_prompt_line[26 + game.code_cursor] = c;
+            if (game.code_cursor < 10)
+                game.code_cursor++;
         }
         msg_render_line(landscape_code_prompt_line, msg_strip + 20 * 320);
     }
-    if (c == 8 && game_state.code_cursor != 0) {
-        if (game_state.code_cursor != 9 || (uint8_t)landscape_code_prompt_line[26 + game_state.code_cursor] == ' ')
-            game_state.code_cursor--;
-        landscape_code_prompt_line[26 + game_state.code_cursor] = ' ';
+    if (c == 8 && game.code_cursor != 0) {
+        if (game.code_cursor != 9 || (uint8_t)landscape_code_prompt_line[26 + game.code_cursor] == ' ')
+            game.code_cursor--;
+        landscape_code_prompt_line[26 + game.code_cursor] = ' ';
         msg_render_line(landscape_code_prompt_line, msg_strip + 20 * 320);
     }
     if (c == '\n') {
         menu_pointer_frozen = 0;
         landscape_forced_theme = -1;
-        game_state.typing_code = 0;
+        game.typing_code = 0;
         landscape_generating = 1;
-        landscape_code_prompt_line[26 + game_state.code_cursor] = 0;
-        landscape_code_shown_line[26 + game_state.code_cursor] = 0;
+        landscape_code_prompt_line[26 + game.code_cursor] = 0;
+        landscape_code_shown_line[26 + game.code_cursor] = 0;
         match_clear_round();
         landscape_seed = rng_hash_code(landscape_code_prompt_line + 26);
         if (!rt_strcmp(landscape_code_forest, landscape_code_prompt_line + 26)) {
@@ -1932,9 +1932,9 @@ void landscape_code_key(void)
             match_setup_round(landscape_seed);
             if (landscape_failed != 0)
                 landscape_try_codes();
-            game_state.turn_ticks_left = 0x225;
-            game_state.controls_locked = 1;
-            game_state.unlock_wait = 0;
+            game.turn_ticks_left = 0x225;
+            game.controls_locked = 1;
+            game.unlock_wait = 0;
         } else {
             landscape_regen_pending = 1;
         }
@@ -1951,59 +1951,59 @@ void worm_init_all(void)
     int i;
 
     for (i = 0; i < 16; i++) {
-        game_state.worms[i].picture = gfx_sprite_sheet[0];
-        game_state.worms[i].picture_right = gfx_sprite_sheet[0];
-        game_state.worms[i].x = 1;
-        game_state.worms[i].draw_x = 1;
-        game_state.worms[i].draw_y = 10;
-        game_state.worms[i].anim_frame = 0;
-        game_state.worms[i].animation = 0;
-        game_state.worms[i].aim_animation = 0;
-        game_state.worms[i].y = 0;
-        game_state.worms[i].picture_dx = 0;
-        game_state.worms[i].picture_dy = 0;
-        game_state.worms[i].walk_step = 0;
-        game_state.worms[i].facing = 0;
-        game_state.worms[i].last_facing = 0;
-        game_state.worms[i].jump_phase = 0;
-        game_state.worms[i].bounce_roll = 0;
-        game_state.worms[i].walking = 0;
-        game_state.worms[i].speed_x = 0;
-        game_state.worms[i].saved_panel_entry = 0;
-        game_state.worms[i].pending_damage = 0;
-        game_state.worms[i].damage_display = 0;
-        game_state.worms[i].thrown = 0;
-        game_state.worms[i].label_hidden = 0;
-        game_state.worms[i].surrendered = 0;
-        game_state.worms[i].moved_this_turn = 0;
-        game_state.worms[i].saved_aim = 0;
-        game_state.worms[i].alt_weapon_5 = 0;
-        game_state.worms[i].alt_weapon_3 = 0;
-        game_state.worms[i].alt_weapon_9 = 0;
-        game_state.worms[i].speed_y = 0x100;
-        game_state.worms[i].weapon = 4;
-        game_state.worms[i].weapon_damage = 50;
-        game_state.worms[i].energy = match_team_energies[i / 4];
-        game_state.worms[i].refresh_ticks = 16;
-        game_state.worms[i].last_attacker = -1;
-        game_state.worms[i].saved_fuse = 150;
-        game_state.worms[i].saved_bounce = 1;
+        game.worms[i].picture = gfx_sprite_sheet[0];
+        game.worms[i].picture_right = gfx_sprite_sheet[0];
+        game.worms[i].x = 1;
+        game.worms[i].draw_x = 1;
+        game.worms[i].draw_y = 10;
+        game.worms[i].anim_frame = 0;
+        game.worms[i].animation = 0;
+        game.worms[i].aim_animation = 0;
+        game.worms[i].y = 0;
+        game.worms[i].picture_dx = 0;
+        game.worms[i].picture_dy = 0;
+        game.worms[i].walk_step = 0;
+        game.worms[i].facing = 0;
+        game.worms[i].last_facing = 0;
+        game.worms[i].jump_phase = 0;
+        game.worms[i].bounce_roll = 0;
+        game.worms[i].walking = 0;
+        game.worms[i].speed_x = 0;
+        game.worms[i].saved_panel_entry = 0;
+        game.worms[i].pending_damage = 0;
+        game.worms[i].damage_display = 0;
+        game.worms[i].thrown = 0;
+        game.worms[i].label_hidden = 0;
+        game.worms[i].surrendered = 0;
+        game.worms[i].moved_this_turn = 0;
+        game.worms[i].saved_aim = 0;
+        game.worms[i].alt_weapon_5 = 0;
+        game.worms[i].alt_weapon_3 = 0;
+        game.worms[i].alt_weapon_9 = 0;
+        game.worms[i].speed_y = 0x100;
+        game.worms[i].weapon = 4;
+        game.worms[i].weapon_damage = 50;
+        game.worms[i].energy = match_team_energies[i / 4];
+        game.worms[i].refresh_ticks = 16;
+        game.worms[i].last_attacker = -1;
+        game.worms[i].saved_fuse = 150;
+        game.worms[i].saved_bounce = 1;
     }
-    game_state.fuse_ticks = 150;
-    game_state.bounce = 1;
+    game.fuse_ticks = 150;
+    game.bounce = 1;
     match_team_loss_flags[0] = 0;
     match_team_loss_flags[1] = 0;
     match_team_loss_flags[2] = 0;
     match_team_loss_flags[3] = 0;
-    game_state.team_last_worm[0] = 3;
-    game_state.team_last_worm[1] = 3;
-    game_state.team_last_worm[2] = 3;
-    game_state.team_last_worm[3] = 3;
-    game_state.current_team = (random_range(0, match_team_count - 1) - 1) & 3;
+    game.team_last_worm[0] = 3;
+    game.team_last_worm[1] = 3;
+    game.team_last_worm[2] = 3;
+    game.team_last_worm[3] = 3;
+    game.current_team = (random_range(0, match_team_count - 1) - 1) & 3;
     turn_advance_worm();
-    game_state.worms[game_state.current_worm].weapon = 0;
-    game_state.stock_index = 0;
-    game_state.weapon_line = panel_weapon_lines[0];
+    game.worms[game.current_worm].weapon = 0;
+    game.stock_index = 0;
+    game.weapon_line = panel_weapon_lines[0];
     worm_draw_name_labels();
     view_render_team_names();
 }
@@ -2014,15 +2014,15 @@ void weapon_stock_fill(void)
     int i;
 
     for (i = 0; i < 21; i++) {
-        game_state.stock[i] = match_weapon_stocks[i];
-        game_state.stock[22 + i] = match_weapon_stocks[i];
-        game_state.stock[44 + i] = match_weapon_stocks[i];
-        game_state.stock[66 + i] = match_weapon_stocks[i];
+        game.stock[i] = match_weapon_stocks[i];
+        game.stock[22 + i] = match_weapon_stocks[i];
+        game.stock[44 + i] = match_weapon_stocks[i];
+        game.stock[66 + i] = match_weapon_stocks[i];
     }
-    game_state.stock[21] = match_extra_stock;
-    game_state.stock[43] = match_extra_stock;
-    game_state.stock[65] = match_extra_stock;
-    game_state.stock[87] = match_extra_stock;
+    game.stock[21] = match_extra_stock;
+    game.stock[43] = match_extra_stock;
+    game.stock[65] = match_extra_stock;
+    game.stock[87] = match_extra_stock;
 }
 
 /* 0x11383f: keeps the counts that are -1 and zeroes the rest. */
@@ -2036,19 +2036,19 @@ void weapon_stock_keep_infinite(void)
         n = match_weapon_stocks[i];
         if (n != -1)
             n = 0;
-        game_state.stock[i] = n;
-        game_state.stock[22 + i] = n;
-        game_state.stock[44 + i] = n;
-        game_state.stock[66 + i] = n;
+        game.stock[i] = n;
+        game.stock[22 + i] = n;
+        game.stock[44 + i] = n;
+        game.stock[66 + i] = n;
         i++;
     }
     n = match_extra_stock;
     if (n != -1)
         n = 0;
-    game_state.stock[21] = n;
-    game_state.stock[43] = n;
-    game_state.stock[65] = n;
-    game_state.stock[87] = n;
+    game.stock[21] = n;
+    game.stock[43] = n;
+    game.stock[65] = n;
+    game.stock[87] = n;
 }
 
 /* 0x113896: adds the stock counts that are not -1. */
@@ -2061,19 +2061,19 @@ void weapon_stock_add(void)
     while (i < 21) {
         n = match_weapon_stocks[i];
         if (n != -1) {
-            game_state.stock[i] += n;
-            game_state.stock[22 + i] += n;
-            game_state.stock[44 + i] += n;
-            game_state.stock[66 + i] += n;
+            game.stock[i] += n;
+            game.stock[22 + i] += n;
+            game.stock[44 + i] += n;
+            game.stock[66 + i] += n;
         }
         i++;
     }
     n = match_extra_stock;
     if (n != -1) {
-        game_state.stock[21] += n;
-        game_state.stock[43] += n;
-        game_state.stock[65] += n;
-        game_state.stock[87] += n;
+        game.stock[21] += n;
+        game.stock[43] += n;
+        game.stock[65] += n;
+        game.stock[87] += n;
     }
 }
 
@@ -2087,11 +2087,11 @@ void match_clear_round(void)
     weapon_clear_strong_bonuses();
     replay_reset_state();
     game_paused = 0;
-    game_state.last_victim = 16;
+    game.last_victim = 16;
     view_bars_last_tick = 0;
-    game_state.round_running = 1;
-    game_state.turn_actions_left = 1;
-    game_state.settle_ticks = 0;
+    game.round_running = 1;
+    game.turn_actions_left = 1;
+    game.settle_ticks = 0;
     panel_hover_refresh_ticks = 100;
     worm_cellmap_clear();
     worm_init_all();
@@ -2102,25 +2102,25 @@ void match_clear_round(void)
     game_unread_value = 0x50000;
     msg_tick();
     input_mouse_init();
-    game_state.first_blood = 0;
-    game_state.drop_turns = 0;
+    game.first_blood = 0;
+    game.drop_turns = 0;
     crate_next_drop_time = random_range(2, 5);
     crate_drop_count = 0;
-    game_state.drop_turns = 0;
-    game_state.pan_phase = 0;
-    game_state.bounce = 1;
+    game.drop_turns = 0;
+    game.pan_phase = 0;
+    game.bounce = 1;
     i = 0;
     for (; i < 4; i++)
-        game_state.team_out_announced[i] = 0;
+        game.team_out_announced[i] = 0;
     for (i = 0; i < 10; i++)
-        game_state.bomblets[i].x = 0;
+        game.bomblets[i].x = 0;
     for (i = 0; i < 8; i++)
-        game_state.shots[i].x = 0;
-    game_state.timed_shots[0].x = 0;
+        game.shots[i].x = 0;
+    game.timed_shots[0].x = 0;
     for (i = 0; i < 32; i++)
-        game_state.death_debris[i].x = 0;
+        game.death_debris[i].x = 0;
     for (i = 0; i < 5; i++)
-        game_state.crates[i].x = 0;
+        game.crates[i].x = 0;
     i = 0;
     for (; i < 8; i++)
         weapon_particle_sets[i] = 0;
@@ -2129,13 +2129,13 @@ void match_clear_round(void)
         weapon_debris_sets[i] = 0;
     for (i = 0; i < 128; i++)
         weapon_debris[i].x = 0;
-    game_state.walkers[0].x = 0;
+    game.walkers[0].x = 0;
     for (i = 0; i < 24; i++) {
-        game_state.mines[i].x = 0;
-        game_state.mines[i].speed_x = 0;
-        game_state.mines[i].speed_y = 0;
-        game_state.mines[i].spin = 0;
-        game_state.mines[i].fuse = 0;
+        game.mines[i].x = 0;
+        game.mines[i].speed_x = 0;
+        game.mines[i].speed_y = 0;
+        game.mines[i].spin = 0;
+        game.mines[i].fuse = 0;
     }
     for (i = 0; i < 1024; i++)
         weapon_particles[i].x = 0;
@@ -2150,22 +2150,22 @@ void match_clear_round(void)
 /* 0x113b27: moves two values a step towards their targets. */
 void view_step_power_wind_shown(void)
 {
-    if (game_state.shot_power != game_state.power_shown) {
-        if (game_state.power_shown > game_state.shot_power) {
-            game_state.power_shown -= 2;
-            if (game_state.power_shown < game_state.shot_power)
-                game_state.power_shown = game_state.shot_power;
+    if (game.shot_power != game.power_shown) {
+        if (game.power_shown > game.shot_power) {
+            game.power_shown -= 2;
+            if (game.power_shown < game.shot_power)
+                game.power_shown = game.shot_power;
         } else {
-            game_state.power_shown += 2;
-            if (game_state.power_shown > game_state.shot_power)
-                game_state.power_shown = game_state.shot_power;
+            game.power_shown += 2;
+            if (game.power_shown > game.shot_power)
+                game.power_shown = game.shot_power;
         }
     }
-    if (game_state.wind != game_state.wind_shown) {
-        if (game_state.wind_shown > game_state.wind)
-            game_state.wind_shown--;
+    if (game.wind != game.wind_shown) {
+        if (game.wind_shown > game.wind)
+            game.wind_shown--;
         else
-            game_state.wind_shown++;
+            game.wind_shown++;
     }
 }
 
@@ -2175,29 +2175,29 @@ void view_zoom_tick(void)
     if (input_keys[56] != 0)
         return;
     if (menu_overlay_open == 0 && match_preview_ticks == 0 && game_paused == 0) {
-        if (input_keys[50] != 0 && game_state.zoom == 0x10000 && game_state.zoom_change == 0)
-            game_state.zoom_change = 1;
-        if (input_keys[50] != 0 && game_state.zoom == 0x20000 && game_state.zoom_change == 0)
-            game_state.zoom_change = 2;
+        if (input_keys[50] != 0 && game.zoom == 0x10000 && game.zoom_change == 0)
+            game.zoom_change = 1;
+        if (input_keys[50] != 0 && game.zoom == 0x20000 && game.zoom_change == 0)
+            game.zoom_change = 2;
     }
-    if (game_state.zoom_change == 0)
+    if (game.zoom_change == 0)
         return;
-    if (game_state.zoom_change == 1) {
-        game_state.zoom += 0x600;
-        if (game_state.zoom >= 0x20000) {
-            game_state.zoom_change = 0;
-            game_state.zoom = 0x20000;
+    if (game.zoom_change == 1) {
+        game.zoom += 0x600;
+        if (game.zoom >= 0x20000) {
+            game.zoom_change = 0;
+            game.zoom = 0x20000;
         }
     } else {
-        game_state.zoom -= 0x600;
-        if (game_state.zoom <= 0x10000) {
-            game_state.zoom_change = 0;
-            game_state.zoom = 0x10000;
+        game.zoom -= 0x600;
+        if (game.zoom <= 0x10000) {
+            game.zoom_change = 0;
+            game.zoom = 0x10000;
         }
     }
     if (input_keys[50] == 0)
         view_aim_at_current_worm();
-    game_state.arrow_wait = 0;
+    game.arrow_wait = 0;
 }
 
 /* 0x113c99: a blinking 48x8 sign. */
@@ -2257,13 +2257,13 @@ void game_pause_tick(void)
     if (msg_weapon_line_wait != 0) {
         msg_weapon_line_wait--;
         if (msg_weapon_line_wait == 0) {
-            msg_show(game_state.weapon_line);
+            msg_show(game.weapon_line);
             panel_chosen_column = -1;
             if (demo_running == 0)
                 msg_time_left = -1;
         }
     }
-    if (game_state.round_running == 0 || game_state.typing_code != 0 || menu_overlay_open != 0
+    if (game.round_running == 0 || game.typing_code != 0 || menu_overlay_open != 0
         || demo_running != 0)
         return;
     if (game_pause_key_wait != 0)
@@ -2278,7 +2278,7 @@ void game_pause_tick(void)
             cd_resume();
             cd_volume_restore();
             input_tick_restore();
-            game_state.worms[game_state.current_worm].moved_this_turn = 1;
+            game.worms[game.current_worm].moved_this_turn = 1;
             msg_show(msg_worm_on);
             msg_weapon_line_wait = 50;
         } else {
@@ -2289,8 +2289,8 @@ void game_pause_tick(void)
                 msg_pause_worm_name[i] = ' ';
                 i++;
             }
-            for (i = 0; i < game_state.worms[game_state.current_worm].name_length; i++)
-                msg_pause_worm_name[i] = worm_names[game_state.current_worm * 16 + i];
+            for (i = 0; i < game.worms[game.current_worm].name_length; i++)
+                msg_pause_worm_name[i] = worm_names[game.current_worm * 16 + i];
             for (i = 0; i < 10; i++)
                 msg_pause_land_code[i] = landscape_code_shown_line[26 + i];
             msg_show(msg_pause_line);
@@ -2385,26 +2385,26 @@ void match_intermission_tick(int seed)
     }
     if (match_preview_ticks == 0 || menu_overlay_open != 0)
         return;
-    if (landscape_change_locked == 0 && input_keys[57] != 0 && game_state.typing_code == 0 && demo_running == 0) {
+    if (landscape_change_locked == 0 && input_keys[57] != 0 && game.typing_code == 0 && demo_running == 0) {
         input_flush_keys();
         menu_pointer_frozen = 1;
         landscape_reuse_state = 0;
-        game_state.typing_code = 1;
+        game.typing_code = 1;
         for (i = 26; i < 40; i++)
             landscape_code_prompt_line[i] = ' ';
         landscape_code_prompt_line[26] = '?';
         msg_render_line(landscape_code_prompt_line, msg_strip + 20 * 320);
-        game_state.code_cursor = 0;
-    } else if (game_state.typing_code == 0 && menu_overlay_open == 0 && match_round_time_left >= 0) {
+        game.code_cursor = 0;
+    } else if (game.typing_code == 0 && menu_overlay_open == 0 && match_round_time_left >= 0) {
         msg_show_long(landscape_code_shown_line);
         msg_time_left = 1;
     } else if (demo_running != 0) {
-        match_preview_ticks = game_state.turn_ticks_left = 99;
+        match_preview_ticks = game.turn_ticks_left = 99;
     } else {
-        match_preview_ticks = game_state.turn_ticks_left = 0x225;
+        match_preview_ticks = game.turn_ticks_left = 0x225;
     }
     if (landscape_change_locked == 0 && (input_keys[77] != 0 || input_mouse_right != 0 || landscape_regen_pending != 0)
-        && game_state.typing_code == 0) {
+        && game.typing_code == 0) {
         landscape_request_wait = 10;
         if (input_mouse_right != 0 && opt_same_landscape != 0 && landscape_reuse_state == 2)
             landscape_reuse_state = 0;
@@ -2429,13 +2429,13 @@ void match_intermission_tick(int seed)
         if (challenge_mode != 0)
             landscape_change_locked = 1;
         if (demo_running != 0)
-            match_preview_ticks = game_state.turn_ticks_left = 99;
+            match_preview_ticks = game.turn_ticks_left = 99;
         else
-            match_preview_ticks = game_state.turn_ticks_left = 0x225;
-        game_state.controls_locked = 1;
-        game_state.unlock_wait = 0;
+            match_preview_ticks = game.turn_ticks_left = 0x225;
+        game.controls_locked = 1;
+        game.unlock_wait = 0;
     }
-    if (game_state.typing_code != 0)
+    if (game.typing_code != 0)
         return;
     match_preview_ticks--;
     if (match_preview_ticks != 0 && input_mouse_left == 0 && input_keys[75] == 0)
@@ -2455,16 +2455,16 @@ void match_intermission_tick(int seed)
     input_tick_restore();
     landscape_change_locked = 0;
     demo_long_round = 0;
-    game_state.wind_change_pending = 1;
+    game.wind_change_pending = 1;
     match_preview_ticks = 0;
-    game_state.turn_ticks_left = game_state.turn_ticks;
-    game_state.unlock_wait = 100;
-    game_state.zoom_change = 2;
+    game.turn_ticks_left = game.turn_ticks;
+    game.unlock_wait = 100;
+    game.zoom_change = 2;
     pal_fade_to_palette(pal_match_copy);
     msg_time_left = 1;
     msg_state = 1;
     msg_queue_random_quip();
-    msg_queue(msg_get_em, game_state.current_worm, 50);
+    msg_queue(msg_get_em, game.current_worm, 50);
     for (i = 0; i < 12; i++)
         landscape_last_code[i] = landscape_code_prompt_line[26 + i];
     panel_open_wait = 25;
@@ -2476,7 +2476,7 @@ void panel_set_entry5_variant(void)
 {
     int from;
 
-    if (game_state.worms[game_state.current_worm].alt_weapon_5 != 0)
+    if (game.worms[game.current_worm].alt_weapon_5 != 0)
         from = 25;
     else
         from = 28;
@@ -2491,7 +2491,7 @@ void panel_set_entry3_variant(void)
 {
     int from;
 
-    if (game_state.worms[game_state.current_worm].alt_weapon_3 != 0)
+    if (game.worms[game.current_worm].alt_weapon_3 != 0)
         from = 24;
     else
         from = 27;
@@ -2506,7 +2506,7 @@ void panel_set_entry9_variant(void)
 {
     int from;
 
-    if (game_state.worms[game_state.current_worm].alt_weapon_9 != 0)
+    if (game.worms[game.current_worm].alt_weapon_9 != 0)
         from = 26;
     else
         from = 29;
@@ -2522,9 +2522,9 @@ void match_cheat_on(void)
     int i;
 
     for (i = 0; i < 16; i++) {
-        game_state.worms[i].alt_weapon_5 = 1;
-        game_state.worms[i].alt_weapon_3 = 1;
-        game_state.worms[i].alt_weapon_9 = 1;
+        game.worms[i].alt_weapon_5 = 1;
+        game.worms[i].alt_weapon_3 = 1;
+        game.worms[i].alt_weapon_9 = 1;
     }
     panel_set_entry3_variant();
     panel_set_entry5_variant();
@@ -2532,14 +2532,14 @@ void match_cheat_on(void)
     if (game_cheat_on == 0)
         msg_show_long(msg_cheat_on);
     game_cheat_on = 1;
-    game_state.stock[20] = -1;
-    game_state.stock[42] = -1;
-    game_state.stock[64] = -1;
-    game_state.stock[86] = -1;
-    game_state.stock[19] = -1;
-    game_state.stock[41] = -1;
-    game_state.stock[63] = -1;
-    game_state.stock[85] = -1;
+    game.stock[20] = -1;
+    game.stock[42] = -1;
+    game.stock[64] = -1;
+    game.stock[86] = -1;
+    game.stock[19] = -1;
+    game.stock[41] = -1;
+    game.stock[63] = -1;
+    game.stock[85] = -1;
 }
 
 /* 0x114662: takes the first of 19 entries whose weapon the team has, or the
@@ -2553,7 +2553,7 @@ void panel_select_first_stocked(void)
     demo_running = 1;
     i = 0;
     for (; i < 19; i++) {
-        if (game_state.stock[game_state.current_team * 22 + panel_entries[i].weapon] != 0) {
+        if (game.stock[game.current_team * 22 + panel_entries[i].weapon] != 0) {
             panel_entries[i].select();
             demo_running = saved;
             return;
@@ -2561,8 +2561,8 @@ void panel_select_first_stocked(void)
     }
     if (i == 19) {
         weapon_choose_skip_go();
-        game_state.stock_index = 61;
-        game_state.weapon_line = panel_weapon_lines[22];
+        game.stock_index = 61;
+        game.weapon_line = panel_weapon_lines[22];
     }
     demo_running = saved;
 }
@@ -2573,9 +2573,9 @@ void match_cheat_off(void)
     int i;
 
     for (i = 0; i < 16; i++) {
-        game_state.worms[i].alt_weapon_5 = 0;
-        game_state.worms[i].alt_weapon_3 = 0;
-        game_state.worms[i].alt_weapon_9 = 0;
+        game.worms[i].alt_weapon_5 = 0;
+        game.worms[i].alt_weapon_3 = 0;
+        game.worms[i].alt_weapon_9 = 0;
     }
     panel_set_entry3_variant();
     panel_set_entry5_variant();
@@ -2591,18 +2591,18 @@ void match_cheat_off(void)
 void panel_toggle(void)
 {
     if (panel_open == 0) {
-        panel_last_tick = game_state.tick_count;
-        game_state.acted_this_turn = 1;
-        game_state.worms[game_state.current_worm].walking = 0;
-        game_state.controls_locked = 1;
+        panel_last_tick = game.tick_count;
+        game.acted_this_turn = 1;
+        game.worms[game.current_worm].walking = 0;
+        game.controls_locked = 1;
         panel_slide_speed = -2;
         panel_open = 1;
         panel_page = 0;
         panel_flip_page = 0;
         panel_chosen_column = -1;
         panel_hover_column = 0;
-        game_state.placing_girder = 0;
-        game_state.choosing_point = 0;
+        game.placing_girder = 0;
+        game.choosing_point = 0;
         panel_visible = 1;
         msg_weapon_line_wait = 0;
         msg_time_left = -1;
@@ -2612,7 +2612,7 @@ void panel_toggle(void)
         panel_slide_speed = 2;
         panel_flip_page = 1;
     }
-    snd_play(30, snd_pan_for_worm(game_state.current_worm), 255, game_state.current_worm);
+    snd_play(30, snd_pan_for_worm(game.current_worm), 255, game.current_worm);
 }
 
 /* 0x114817: puts the panel away at once. */
@@ -2639,23 +2639,23 @@ void panel_take_entry(void)
         if (panel_entries[panel_page * 12 + panel_chosen_column].icon < 0)
             return;
     }
-    if (weapon != -1 && game_state.stock[game_state.current_team * 22 + weapon] == 0)
+    if (weapon != -1 && game.stock[game.current_team * 22 + weapon] == 0)
         return;
     if (panel_entries[panel_page * 12 + panel_chosen_column].weapon == 10
-        && opt_airstrike_delay * match_team_count > game_state.turns_played)
+        && opt_airstrike_delay * match_team_count > game.turns_played)
         return;
     if (panel_entries[panel_page * 12 + panel_chosen_column].weapon == 11
-        && opt_teleport_delay * match_team_count > game_state.turns_played)
+        && opt_teleport_delay * match_team_count > game.turns_played)
         return;
     if (panel_entries[panel_page * 12 + panel_chosen_column].weapon == 1
-        && opt_homing_delay * match_team_count > game_state.turns_played)
+        && opt_homing_delay * match_team_count > game.turns_played)
         return;
     msg_weapon_line_wait = 0;
     panel_slide_speed = 2;
     panel_open = 0;
-    game_state.unlock_wait = 50;
+    game.unlock_wait = 50;
     panel_flip_page = 0;
-    game_state.shot_power = 16;
+    game.shot_power = 16;
     input_mouse_left_prev = 1;
     input_mouse_left = 1;
     input_keys[57] = 0;
@@ -2663,9 +2663,9 @@ void panel_take_entry(void)
         weapon_choose_bazooka();
     } else if (panel_entries[panel_page * 12 + panel_chosen_column].icon >= 0) {
         panel_entries[panel_page * 12 + panel_chosen_column].select();
-        game_state.turn_clock_stopped = 0;
+        game.turn_clock_stopped = 0;
     }
-    snd_play(30, snd_pan_for_worm(game_state.current_worm), 255, game_state.current_worm);
+    snd_play(30, snd_pan_for_worm(game.current_worm), 255, game.current_worm);
 }
 
 /* 0x114a32: draws the page's 12 icons, the one under the cursor blinking. */
@@ -2699,8 +2699,8 @@ void panel_slide(void)
 {
     int ticks;
 
-    ticks = game_state.tick_count - panel_last_tick;
-    panel_last_tick = game_state.tick_count;
+    ticks = game.tick_count - panel_last_tick;
+    panel_last_tick = game.tick_count;
     if (ticks == 0)
         ticks = 1;
     panel_y += ticks * panel_slide_speed;
@@ -2710,24 +2710,24 @@ void panel_slide(void)
     }
     if (panel_y > 176) {
         panel_y = 176;
-        if (panel_flip_page != 0 && game_state.turn_ticks_left != 0) {
+        if (panel_flip_page != 0 && game.turn_ticks_left != 0) {
             panel_slide_speed = -2;
             panel_chosen_column = -1;
             panel_page = (panel_page + 1) & 1;
         } else {
             panel_slide_speed = 0;
             panel_visible = 0;
-            if (game_state.turn_ticks_left == 0) {
+            if (game.turn_ticks_left == 0) {
                 panel_open = 0;
                 panel_flip_page = 0;
                 panel_page = 0;
-                game_state.turn_actions_left = 0;
+                game.turn_actions_left = 0;
                 msg_queue(msg_times_up, 0, 50);
-                game_state.turn_clock_stopped = 1;
-                game_state.settle_ticks = 50;
-                game_state.time_out_handled = 1;
-                snd_play(45, snd_pan_for_worm(game_state.current_worm), 255,
-                           game_state.current_worm);
+                game.turn_clock_stopped = 1;
+                game.settle_ticks = 50;
+                game.time_out_handled = 1;
+                snd_play(45, snd_pan_for_worm(game.current_worm), 255,
+                           game.current_worm);
             }
         }
     }
@@ -2771,9 +2771,9 @@ void panel_track_pointer(void)
         panel_chosen_column = panel_hover_column;
         if (panel_entries[panel_page * 12 + panel_hover_column].no_hover_select == 0
             && panel_entries[panel_page * 12 + panel_hover_column].weapon != -1) {
-            game_state.stock_index = panel_entries[panel_page * 12 + panel_hover_column].weapon;
-            game_state.weapon_line = panel_entries[panel_page * 12 + panel_hover_column].text;
-            weapon_line_write_stock(game_state.weapon_line);
+            game.stock_index = panel_entries[panel_page * 12 + panel_hover_column].weapon;
+            game.weapon_line = panel_entries[panel_page * 12 + panel_hover_column].text;
+            weapon_line_write_stock(game.weapon_line);
         }
         msg_show_long(panel_entries[panel_page * 12 + panel_hover_column].text);
         msg_time_left = -1;
@@ -2788,19 +2788,19 @@ void panel_tick(void)
     int value;
     int moving;
 
-    value = match_side_controls[game_state.current_worm / 4];
+    value = match_side_controls[game.current_worm / 4];
     if (panel_open_wait != 0)
         panel_open_wait--;
-    if (game_state.turn_actions_left == 0 || game_paused != 0)
+    if (game.turn_actions_left == 0 || game_paused != 0)
         return;
-    moving = abs(game_state.worms[game_state.current_worm].speed_y) > 0x200;
+    moving = abs(game.worms[game.current_worm].speed_y) > 0x200;
     if (input_mouse_right != 0 && panel_open_wait == 0 && match_preview_ticks == 0 && panel_slide_speed == 0
-        && menu_overlay_open == 0 && replay_state != 3 && game_state.weapon_locked == 0
-        && game_state.shotgun_shots == 0 && game_state.shot_power == 16 && demo_running == 0
-        && ai_playing == 0 && value == 3 && game_state.rope_state != 2
-        && game_state.teleport_out_ticks == 0 && game_state.teleport_in_ticks == 0 && !moving
-        && game_state.burst_ticks == 0
-        && (game_state.retreat_ticks == 0 || game_state.acted_this_turn == 0))
+        && menu_overlay_open == 0 && replay_state != 3 && game.weapon_locked == 0
+        && game.shotgun_shots == 0 && game.shot_power == 16 && demo_running == 0
+        && ai_playing == 0 && value == 3 && game.rope_state != 2
+        && game.teleport_out_ticks == 0 && game.teleport_in_ticks == 0 && !moving
+        && game.burst_ticks == 0
+        && (game.retreat_ticks == 0 || game.acted_this_turn == 0))
         panel_toggle();
     if (panel_open != 0 || panel_slide_speed != 0)
         panel_slide();
@@ -2809,7 +2809,7 @@ void panel_tick(void)
     panel_track_pointer();
     if (input_mouse_left != 0 && menu_overlay_open == 0)
         panel_take_entry();
-    if (game_state.turn_ticks_left == 0) {
+    if (game.turn_ticks_left == 0) {
         panel_slide_speed = 2;
         panel_open = 0;
     }
@@ -2911,7 +2911,7 @@ void view_draw_frame(void)
     view_draw_objects();
     weapon_particles_draw();
     view_draw_queued();
-    if (game_state.turn_clock_stopped == 0 && menu_overlay_open == 0 && match_round_time_left >= 0)
+    if (game.turn_clock_stopped == 0 && menu_overlay_open == 0 && match_round_time_left >= 0)
         view_draw_turn_timer();
     view_draw_energy_bars();
     panel_draw_icons();
@@ -3013,7 +3013,7 @@ void game_reset_tick_count(void)
         gfx_wait_retrace();
     for (i = 0; i < 0x400;)
         pal_shown[i++] = 0;
-    game_state.tick_count = 0;
+    game.tick_count = 0;
     input_timer_ticks = 0;
 }
 
@@ -3024,30 +3024,30 @@ void input_move_pointer(void)
         panel_pointer_qx += input_mouse_x - input_mouse_prev_x;
         panel_pointer_qy += input_mouse_y - input_mouse_prev_y;
     }
-    if (game_state.choosing_point == 0 || game_state.turn_clock_stopped != 0)
+    if (game.choosing_point == 0 || game.turn_clock_stopped != 0)
         return;
-    game_state.pointer_qx += (input_mouse_x - input_mouse_prev_x) * 4;
-    game_state.pointer_qy += (input_mouse_y - input_mouse_prev_y) * 4;
-    if (game_state.pointer_qx < 0)
-        game_state.pointer_qx = 0;
-    if (game_state.pointer_qx > 0xed4)
-        game_state.pointer_qx = 0xed4;
-    if (game_state.pointer_qy < 0x20)
-        game_state.pointer_qy = 0x20;
-    if (game_state.pointer_qy > 0x600)
-        game_state.pointer_qy = 0x600;
-    if (game_state.placing_girder == 0)
+    game.pointer_qx += (input_mouse_x - input_mouse_prev_x) * 4;
+    game.pointer_qy += (input_mouse_y - input_mouse_prev_y) * 4;
+    if (game.pointer_qx < 0)
+        game.pointer_qx = 0;
+    if (game.pointer_qx > 0xed4)
+        game.pointer_qx = 0xed4;
+    if (game.pointer_qy < 0x20)
+        game.pointer_qy = 0x20;
+    if (game.pointer_qy > 0x600)
+        game.pointer_qy = 0x600;
+    if (game.placing_girder == 0)
         return;
-    if (game_state.pointer_qy < 0xa8)
-        game_state.pointer_qy = 0xa8;
-    if (game_state.pointer_qx - game_state.view_target_qx > 0x480)
-        game_state.view_target_qx = game_state.pointer_qx - 0x480;
-    if (game_state.pointer_qx - game_state.view_target_qx < 0x80)
-        game_state.view_target_qx = game_state.pointer_qx - 0x80;
-    if (game_state.pointer_qy - game_state.view_target_qy > 0x220)
-        game_state.view_target_qy = game_state.pointer_qy - 0x220;
-    if (game_state.pointer_qy - game_state.view_target_qy < 0x80)
-        game_state.view_target_qy = game_state.pointer_qy - 0x80;
+    if (game.pointer_qy < 0xa8)
+        game.pointer_qy = 0xa8;
+    if (game.pointer_qx - game.view_target_qx > 0x480)
+        game.view_target_qx = game.pointer_qx - 0x480;
+    if (game.pointer_qx - game.view_target_qx < 0x80)
+        game.view_target_qx = game.pointer_qx - 0x80;
+    if (game.pointer_qy - game.view_target_qy > 0x220)
+        game.view_target_qy = game.pointer_qy - 0x220;
+    if (game.pointer_qy - game.view_target_qy < 0x80)
+        game.view_target_qy = game.pointer_qy - 0x80;
 }
 
 /* Widens the box to take in the point. */
@@ -3085,40 +3085,40 @@ void view_follow_moving(void)
     if (opt_action_tracking == 0 || view_hold_ticks != 0)
         return;
     for (i = 0; i < 16; i++) {
-        moving = game_state.worms[i].speed_x != 0
-            || abs(game_state.worms[i].speed_y) > 0x100
-            || game_state.worms[i].thrown != 0
-            || game_state.worms[i].animation == 10;
-        if (game_state.worms[i].x != 0 && moving)
-            BOUND(game_state.worms[i].x, game_state.worms[i].y)
+        moving = game.worms[i].speed_x != 0
+            || abs(game.worms[i].speed_y) > 0x100
+            || game.worms[i].thrown != 0
+            || game.worms[i].animation == 10;
+        if (game.worms[i].x != 0 && moving)
+            BOUND(game.worms[i].x, game.worms[i].y)
     }
     i = 0;
-    if (game_state.walkers[i].x != 0)
-        BOUND(game_state.walkers[i].x, game_state.walkers[i].y)
+    if (game.walkers[i].x != 0)
+        BOUND(game.walkers[i].x, game.walkers[i].y)
     for (i = 0; i < 24; i++) {
-        if (game_state.mines[i].x != 0) {
-            if ((abs(game_state.mines[i].speed_x) & ~0x1ff) != 0
-                || (abs(game_state.mines[i].speed_y) & ~0x1ff) != 0)
+        if (game.mines[i].x != 0) {
+            if ((abs(game.mines[i].speed_x) & ~0x1ff) != 0
+                || (abs(game.mines[i].speed_y) & ~0x1ff) != 0)
                 moving = 1;
             else
                 moving = 0;
-            if (moving || game_state.mines[i].view_follow_ticks > 0) {
-                if (game_state.mines[i].view_follow_ticks == 0)
-                    game_state.mines[i].view_follow_ticks = 7;
-                BOUND(game_state.mines[i].x, game_state.mines[i].y)
+            if (moving || game.mines[i].view_follow_ticks > 0) {
+                if (game.mines[i].view_follow_ticks == 0)
+                    game.mines[i].view_follow_ticks = 7;
+                BOUND(game.mines[i].x, game.mines[i].y)
             }
         }
     }
     for (i = 0; i < 10; i++) {
-        moving = (abs(game_state.bomblets[i].speed_x) & ~0xff) != 0
-            || (abs(game_state.bomblets[i].speed_y) & ~0xff) != 0;
-        if (game_state.bomblets[i].x != 0 && moving)
-            BOUND(game_state.bomblets[i].x, game_state.bomblets[i].y)
+        moving = (abs(game.bomblets[i].speed_x) & ~0xff) != 0
+            || (abs(game.bomblets[i].speed_y) & ~0xff) != 0;
+        if (game.bomblets[i].x != 0 && moving)
+            BOUND(game.bomblets[i].x, game.bomblets[i].y)
     }
     if (left > right || top > bottom)
         return;
-    game_state.view_target_qx = (left + right) / 2 / 512 * 4 - 0x280;
-    game_state.view_target_qy = (top + bottom) / 2 / 512 * 4 - 0x1a0;
+    game.view_target_qx = (left + right) / 2 / 512 * 4 - 0x280;
+    game.view_target_qy = (top + bottom) / 2 / 512 * 4 - 0x1a0;
 }
 
 /* 0x115a95: fills the table of squares. */
@@ -3162,13 +3162,13 @@ void worm_cap_pending_damage(void)
     int i;
 
     for (i = 0; i < 16; i++) {
-        if (game_state.worms[i].x != 0 && game_state.worms[i].surrendered == 0
-            && game_state.worms[i].energy - game_state.worms[i].pending_damage > 0)
-            game_state.worms[i].pending_damage = game_state.worms[i].energy - 1;
+        if (game.worms[i].x != 0 && game.worms[i].surrendered == 0
+            && game.worms[i].energy - game.worms[i].pending_damage > 0)
+            game.worms[i].pending_damage = game.worms[i].energy - 1;
     }
     worm_deal_damage();
     match_total_team_energy();
-    game_state.damage_dealt = 0;
+    game.damage_dealt = 0;
     match_sudden_death_pending = 0;
 }
 
@@ -3193,16 +3193,16 @@ void game_tick(void)
         match_intermission_tick(landscape_seed);
     }
     if (game_paused == 0 && menu_overlay_open == 0) {
-        if (game_state.settle_ticks != 0)
-            game_state.settle_ticks--;
-        if (game_state.turn_ticks_left != 0 && game_state.turn_clock_stopped == 0
-            && game_state.pan_phase == 0 && menu_overlay_open == 0 && opt_turn_seconds != 70
-            && game_state.unlock_wait == 0)
-            game_state.turn_ticks_left--;
+        if (game.settle_ticks != 0)
+            game.settle_ticks--;
+        if (game.turn_ticks_left != 0 && game.turn_clock_stopped == 0
+            && game.pan_phase == 0 && menu_overlay_open == 0 && opt_turn_seconds != 70
+            && game.unlock_wait == 0)
+            game.turn_ticks_left--;
         if (opt_turn_seconds == 70 && match_preview_ticks != 0 && menu_overlay_open == 0)
-            game_state.turn_ticks_left--;
-        if (game_state.arrow_wait != 0)
-            game_state.arrow_wait--;
+            game.turn_ticks_left--;
+        if (game.arrow_wait != 0)
+            game.arrow_wait--;
         match_clock_tick();
         view_shake_step();
         ai_tick();
@@ -3210,7 +3210,7 @@ void game_tick(void)
         view_follow_moving();
         view_follow_target();
         msg_tick();
-        if (game_state.typing_code == 0)
+        if (game.typing_code == 0)
             turn_player_tick();
         worm_tick_all();
         worm_move_all();
@@ -3228,7 +3228,7 @@ void game_tick(void)
         rope_tick();
         rope_bungee_tick();
         weapon_sheep_tick();
-        if (game_state.typing_code == 0)
+        if (game.typing_code == 0)
             view_zoom_tick();
         turn_tick_countdowns();
         match_intermission_tick(landscape_seed);
@@ -3263,26 +3263,26 @@ void game_catch_up_ticks(void)
     uint32_t end;
     uint32_t due;
 
-    if (game_state.tick_count >= game_catchup_tick) {
-        game_catchup_tick = game_state.tick_count;
+    if (game.tick_count >= game_catchup_tick) {
+        game_catchup_tick = game.tick_count;
     } else {
-        input_timer_ticks = game_state.tick_count;
+        input_timer_ticks = game.tick_count;
         end = game_tick_limit;
-        while (end > game_state.tick_count) {
-            if ((int32_t)game_state.tick_count > input_timer_ticks)
-                input_timer_ticks = game_state.tick_count;
-            while (game_state.tick_count == input_timer_ticks)
+        while (end > game.tick_count) {
+            if ((int32_t)game.tick_count > input_timer_ticks)
+                input_timer_ticks = game.tick_count;
+            while (game.tick_count == input_timer_ticks)
                 ;
             due = input_timer_ticks;
             if (due > end)
                 due = end;
-            while (due > game_state.tick_count) {
+            while (due > game.tick_count) {
                 game_tick();
-                game_state.tick_count++;
+                game.tick_count++;
             }
             view_draw_frame();
         }
-        input_timer_ticks = game_state.tick_count;
+        input_timer_ticks = game.tick_count;
     }
 }
 
@@ -3325,7 +3325,7 @@ void game_main(void)
     input_mouse_left = 1;
     input_mouse_left = 1; /* twice: the match needs it */
     input_timer_ticks = 1;
-    game_state.tick_count = 0;
+    game.tick_count = 0;
     view_top_bar_slide = 40;
     for (i = 0; i < 0x2c0; i++) {
         pal_base[i] = 0;
@@ -3335,20 +3335,20 @@ void game_main(void)
     pal_fade_wait(0);
     gfx_video_mode_set = 0;
     while (!pal_is_faded_out() && (input_keys[56] == 0 || input_keys[25] == 0)) {
-        if (input_timer_ticks < (int32_t)game_state.tick_count)
-            input_timer_ticks = game_state.tick_count;
-        while (game_state.tick_count == input_timer_ticks)
+        if (input_timer_ticks < (int32_t)game.tick_count)
+            input_timer_ticks = game.tick_count;
+        while (game.tick_count == input_timer_ticks)
             ;
         input_mouse_poll();
         input_read_keys();
         net_tick();
-        if (LIMIT() <= game_state.tick_count)
+        if (LIMIT() <= game.tick_count)
             game_abort_exit();
         game_tick_limit = LIMIT();
-        while (game_state.tick_count < game_tick_limit) {
+        while (game.tick_count < game_tick_limit) {
             net_apply_frame();
             game_tick();
-            game_state.tick_count++;
+            game.tick_count++;
             game_catch_up_ticks();
         }
         view_draw_frame();

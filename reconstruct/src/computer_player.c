@@ -64,9 +64,9 @@ int ai_nearest_mine_dist2(int x, int y)
     int i, dx, dy, d, nearest = 0x7fffffff;
 
     for (i = 0; i < 24; i++) {
-        if (game_state.mines[i].x != 0) {
-            dx = x - game_state.mines[i].x / 512;
-            dy = y - game_state.mines[i].y / 512;
+        if (game.mines[i].x != 0) {
+            dx = x - game.mines[i].x / 512;
+            dy = y - game.mines[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < nearest)
                 nearest = d;
@@ -81,9 +81,9 @@ int ai_nearest_crate_dist2(int x, int y)
     int i, dx, dy, d, nearest = 0x7fffffff;
 
     for (i = 0; i < 5; i++) {
-        if (game_state.crates[i].x != 0) {
-            dx = x - game_state.crates[i].x / 512;
-            dy = y - game_state.crates[i].y / 512;
+        if (game.crates[i].x != 0) {
+            dx = x - game.crates[i].x / 512;
+            dy = y - game.crates[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < nearest)
                 nearest = d;
@@ -100,9 +100,9 @@ int ai_nearest_worm_dist2(int x, int y, int mask)
 
     i = 0;
     while (i < 16) {
-        if ((mask & (1 << i)) && game_state.worms[i].x != 0) {
-            dx = x - game_state.worms[i].x / 512;
-            dy = y - game_state.worms[i].y / 512;
+        if ((mask & (1 << i)) && game.worms[i].x != 0) {
+            dx = x - game.worms[i].x / 512;
+            dy = y - game.worms[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < nearest)
                 nearest = d;
@@ -119,9 +119,9 @@ int ai_nearest_enemy_dist2(int x, int y)
     int i, dx, dy, d, nearest = 0x7fffffff;
 
     for (i = 0; i < 16; i++) {
-        if (i / 4 != ai_worm / 4 && game_state.worms[i].x != 0) {
-            dx = x - game_state.worms[i].x / 512;
-            dy = y - game_state.worms[i].y / 512;
+        if (i / 4 != ai_worm / 4 && game.worms[i].x != 0) {
+            dx = x - game.worms[i].x / 512;
+            dy = y - game.worms[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < nearest)
                 nearest = d;
@@ -137,9 +137,9 @@ int ai_nearest_ally_dist2(int x, int y)
     int i, dx, dy, d, nearest = 0x7fffffff;
 
     for (i = 0; i < 16; i++) {
-        if (i / 4 == ai_worm / 4 && game_state.worms[i].x != 0) {
-            dx = x - game_state.worms[i].x / 512;
-            dy = y - game_state.worms[i].y / 512;
+        if (i / 4 == ai_worm / 4 && game.worms[i].x != 0) {
+            dx = x - game.worms[i].x / 512;
+            dy = y - game.worms[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < nearest)
                 nearest = d;
@@ -156,12 +156,12 @@ int ai_enemy_energy_in_range(int x, int y, int range)
 
     i = 0;
     for (; i < 16; i++) {
-        if (i / 4 != ai_worm / 4 && game_state.worms[i].x != 0) {
-            dx = x - game_state.worms[i].x / 512;
-            dy = y - game_state.worms[i].y / 512;
+        if (i / 4 != ai_worm / 4 && game.worms[i].x != 0) {
+            dx = x - game.worms[i].x / 512;
+            dy = y - game.worms[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < range)
-                return game_state.worms[i].energy;
+                return game.worms[i].energy;
         }
     }
     return 0;
@@ -174,12 +174,12 @@ int ai_ally_energy_in_range(int x, int y, int range)
 
     i = 0;
     for (; i < 16; i++) {
-        if (i / 4 == ai_worm / 4 && game_state.worms[i].x != 0) {
-            dx = x - game_state.worms[i].x / 512;
-            dy = y - game_state.worms[i].y / 512;
+        if (i / 4 == ai_worm / 4 && game.worms[i].x != 0) {
+            dx = x - game.worms[i].x / 512;
+            dy = y - game.worms[i].y / 512;
             d = dx * dx + dy * dy;
             if (d < range)
-                return game_state.worms[i].energy;
+                return game.worms[i].energy;
         }
     }
     return 0;
@@ -240,7 +240,7 @@ int ai_key_aim_and_fire(int angle, int facing, int power, int hold)
             power = 17;
         if (power > 150)
             power = 149;
-        if (game_state.worms[ai_worm].facing != facing) {
+        if (game.worms[ai_worm].facing != facing) {
             if (facing < 0)
                 input_keys[0x4b] = 1;
             else
@@ -249,16 +249,16 @@ int ai_key_aim_and_fire(int angle, int facing, int power, int hold)
         }
         ai_turn_wait &= 3;
         if (ai_turn_wait == 0) {
-            if (angle == game_state.aim_angle) {
-                if (power <= game_state.shot_power)
+            if (angle == game.aim_angle) {
+                if (power <= game.shot_power)
                     return 1;
                 input_keys[0x39] = 1;
                 if (ai_weapon == 6 || ai_weapon == 0x27)
                     return 1;
             } else {
-                if (angle > game_state.aim_angle)
+                if (angle > game.aim_angle)
                     input_keys[0x48] = 1;
-                if (angle < game_state.aim_angle)
+                if (angle < game.aim_angle)
                     input_keys[0x50] = 1;
             }
         }
@@ -286,15 +286,15 @@ int ai_key_select_weapon(int weapon, int fuse, int bounce)
             fuse = 50;
         if (fuse > 250)
             fuse = 250;
-        if ((fuse == game_state.fuse_ticks && bounce == game_state.bounce)
+        if ((fuse == game.fuse_ticks && bounce == game.bounce)
             || (weapon != 0x24 && weapon != 4)) {
-            if (weapon == game_state.worms[ai_worm].weapon
+            if (weapon == game.worms[ai_worm].weapon
                 || (weapon == 0x24
-                    && game_state.worms[ai_worm].weapon == 0x36)
+                    && game.worms[ai_worm].weapon == 0x36)
                 || (weapon == 0x27
-                    && game_state.worms[ai_worm].weapon == 0x2f)
+                    && game.worms[ai_worm].weapon == 0x2f)
                 || (weapon == 0x33
-                    && game_state.worms[ai_worm].weapon == 0x3e)) {
+                    && game.worms[ai_worm].weapon == 0x3e)) {
                 ai_choose_calls = 0;
                 return 1;
             }
@@ -335,7 +335,7 @@ int ai_key_select_weapon(int weapon, int fuse, int bounce)
                 break;
             }
             if (weapon == 4 || weapon == 0x24) {
-                if (fuse != game_state.fuse_ticks) {
+                if (fuse != game.fuse_ticks) {
                     switch (fuse) {
                     case 50:
                         input_keys[2] = 1;
@@ -354,7 +354,7 @@ int ai_key_select_weapon(int weapon, int fuse, int bounce)
                         break;
                     }
                 }
-                if (bounce != game_state.bounce) {
+                if (bounce != game.bounce) {
                     if (bounce)
                         input_keys[0xc] = 1;
                     else
@@ -421,14 +421,14 @@ int ai_worm_clear_of_allies(int worm, int range)
 
     if (worm / 4 == ai_worm / 4)
         return 0;
-    x = game_state.worms[worm].x;
-    y = game_state.worms[worm].y;
+    x = game.worms[worm].x;
+    y = game.worms[worm].y;
     team = ai_worm / 4;
     i = 0;
     for (; i < 16; i++) {
-        if (i / 4 == team && game_state.worms[i].x != 0) {
-            dx = (x - game_state.worms[i].x) / 512;
-            dy = (y - game_state.worms[i].y) / 512;
+        if (i / 4 == team && game.worms[i].x != 0) {
+            dx = (x - game.worms[i].x) / 512;
+            dy = (y - game.worms[i].y) / 512;
             if (dx * dx + dy * dy < range)
                 return 0;
         }
@@ -451,28 +451,28 @@ int ai_score_blast_at_worm(int worm, int range)
 
     if (worm / 4 == ai_worm / 4)
         return 0;
-    x = game_state.worms[worm].x;
-    y = game_state.worms[worm].y;
+    x = game.worms[worm].x;
+    y = game.worms[worm].y;
     team = ai_worm / 4;
     own = 16;
     enemies = 0;
     hits = 0;
     for (i = 0; i < 16; i++) {
-        if (game_state.worms[i].x != 0) {
-            dx = (x - game_state.worms[i].x) / 512;
-            dy = (y - game_state.worms[i].y) / 512;
+        if (game.worms[i].x != 0) {
+            dx = (x - game.worms[i].x) / 512;
+            dy = (y - game.worms[i].y) / 512;
             if (dx * dx + dy * dy < range) {
                 if (i / 4 == team) {
                     own -= 2;
-                    if (game_state.worms[i].energy < 25)
+                    if (game.worms[i].energy < 25)
                         own--;
-                    if (game_state.worms[i].energy < 50)
+                    if (game.worms[i].energy < 50)
                         own--;
                 } else {
                     hits += 2;
-                    if (game_state.worms[i].energy < 25)
+                    if (game.worms[i].energy < 25)
                         hits++;
-                    if (game_state.worms[i].energy < 50)
+                    if (game.worms[i].energy < 50)
                         hits++;
                     enemies++;
                 }
@@ -480,9 +480,9 @@ int ai_score_blast_at_worm(int worm, int range)
         }
     }
     for (i = 0; i < 24; i++) {
-        if (game_state.mines[i].x != 0) {
-            dx = (x - game_state.mines[i].x) / 512;
-            dy = (y - game_state.mines[i].y) / 512;
+        if (game.mines[i].x != 0) {
+            dx = (x - game.mines[i].x) / 512;
+            dy = (y - game.mines[i].y) / 512;
             d = dx * dx + dy * dy;
             if (d < range)
                 hits++;
@@ -492,9 +492,9 @@ int ai_score_blast_at_worm(int worm, int range)
     }
     i = 0;
     while (i < 5) {
-        if (game_state.crates[i].x != 0) {
-            dx = (x - game_state.crates[i].x) / 512;
-            dy = (y - game_state.crates[i].y) / 512;
+        if (game.crates[i].x != 0) {
+            dx = (x - game.crates[i].x) / 512;
+            dy = (y - game.crates[i].y) / 512;
             d = dx * dx + dy * dy;
             if (d < range)
                 hits++;
@@ -503,8 +503,8 @@ int ai_score_blast_at_worm(int worm, int range)
         }
         i++;
     }
-    cx = (x - game_state.worms[ai_worm].x) / 512;
-    cy = (y - game_state.worms[ai_worm].y) / 512;
+    cx = (x - game.worms[ai_worm].x) / 512;
+    cy = (y - game.worms[ai_worm].y) / 512;
     c = cx * cx + cy * cy;
     close = 0;
     if (c < 0x10000)
@@ -525,9 +525,9 @@ int ai_ally_within_range(int x, int y, int range)
     team = ai_worm / 4;
     i = 0;
     for (; i < 16; i++) {
-        if (game_state.worms[i].x != 0 && i / 4 == team) {
-            dx = (x - game_state.worms[i].x) / 512;
-            dy = (y - game_state.worms[i].y) / 512;
+        if (game.worms[i].x != 0 && i / 4 == team) {
+            dx = (x - game.worms[i].x) / 512;
+            dy = (y - game.worms[i].y) / 512;
             if (dx * dx + dy * dy < range)
                 return 1;
         }
@@ -541,8 +541,8 @@ int ai_self_within_range(int x, int y, int range)
 {
     int dx, dy;
 
-    dx = (x - game_state.worms[ai_worm].x) / 512;
-    dy = (y - game_state.worms[ai_worm].y) / 512;
+    dx = (x - game.worms[ai_worm].x) / 512;
+    dy = (y - game.worms[ai_worm].y) / 512;
     return dx * dx + dy * dy < range;
 }
 
@@ -557,9 +557,9 @@ int ai_blast_spares_allies(int x, int y, int range)
     own = 0;
     others = 0;
     for (i = 0; i < 16; i++) {
-        if (game_state.worms[i].x != 0) {
-            dx = (x - game_state.worms[i].x) / 512;
-            dy = (y - game_state.worms[i].y) / 512;
+        if (game.worms[i].x != 0) {
+            dx = (x - game.worms[i].x) / 512;
+            dy = (y - game.worms[i].y) / 512;
             d = dx * dx + dy * dy;
             if (d < range) {
                 if (i / 4 == team)
@@ -579,7 +579,7 @@ void ai_score_all_targets(void)
     int i;
 
     for (i = 0; i < 16; i++) {
-        if (game_state.worms[i].x != 0)
+        if (game.worms[i].x != 0)
             ai_worm_values[i] = ai_score_blast_at_worm(i, 1600);
         else
             ai_worm_values[i] = 0;
@@ -688,31 +688,31 @@ int ai_find_ballistic_shot(int weapon)
     ai_shot_miss = 0x7fffffff;
     ai_shot_time = 0;
     ai_shot_value = 0;
-    if (weapon == 4 && game_state.stock[ai_worm / 4 * 22 + 2] == 0)
+    if (weapon == 4 && game.stock[ai_worm / 4 * 22 + 2] == 0)
         ai_weapon = 0x24;
     if (ai_weapon == 0x24
-        && game_state.stock[ai_worm / 4 * 22 + 3] == 0)
+        && game.stock[ai_worm / 4 * 22 + 3] == 0)
         return 0;
     if (ai_weapon == 0
-        && game_state.stock[ai_worm / 4 * 22] == 0)
+        && game.stock[ai_worm / 4 * 22] == 0)
         return 0;
     if (ai_weapon == 0) {
-        ai_shot_accel_x = (game_state.wind * 10 / 16 << 9) / 75;
+        ai_shot_accel_x = (game.wind * 10 / 16 << 9) / 75;
         margin = 16;
     } else {
         ai_shot_accel_x = 0;
         margin = 8;
     }
-    ai_shot_accel_y = game_state.gravity;
-    game_state.cell_mask = (1 << ai_worm) ^ 0xffff;
+    ai_shot_accel_y = game.gravity;
+    game.cell_mask = (1 << ai_worm) ^ 0xffff;
     for (time = 10; time <= 250; time += 10) {
         if (ai_weapon == 0
             || (time >= 40 && (time % 50 <= 10 || time % 50 >= 40))) {
             for (i = 0; i < 16; i++) {
                 if (i / 4 != ai_worm / 4
-                    && game_state.worms[i].x != 0) {
-                    tx = game_state.worms[i].x;
-                    ty = game_state.worms[i].y;
+                    && game.worms[i].x != 0) {
+                    tx = game.worms[i].x;
+                    ty = game.worms[i].y;
                     ai_spoil_aim_point(&tx, &ty);
                     ex = (tx - ai_shot_x) / 512;
                     if (ex * ex < 0x900) {
@@ -736,7 +736,7 @@ int ai_find_ballistic_shot(int weapon)
                         hit = 0;
                         x = ai_shot_x;
                         y = ai_shot_y;
-                        game_state.cell_mask ^= 1 << i;
+                        game.cell_mask ^= 1 << i;
                         old_x = x;
                         old_y = y;
                         ticks = ai_fly_clear_of_start(&x, &y, &dx, &dy);
@@ -756,7 +756,7 @@ int ai_find_ballistic_shot(int weapon)
                                 hit = 2;
                             ticks++;
                         }
-                        game_state.cell_mask ^= 1 << i;
+                        game.cell_mask ^= 1 << i;
                         if (hit) {
                             x = old_x;
                             y = old_y;
@@ -788,7 +788,7 @@ int ai_find_ballistic_shot(int weapon)
                                     else
                                         ai_shot_side = 1;
                                     ai_shot_time = time;
-                                    energy = game_state.worms[i].energy;
+                                    energy = game.worms[i].energy;
                                 }
                             }
                         }
@@ -797,10 +797,10 @@ int ai_find_ballistic_shot(int weapon)
             }
         }
     }
-    game_state.cell_mask = 0xffff;
+    game.cell_mask = 0xffff;
     if (((ai_shot_miss < 0x1000 && ai_shot_miss >= 0x100)
          || (energy > 50 && ai_shot_miss < 0x1000))
-        && game_state.stock[ai_worm / 4 * 22 + 3] != 0
+        && game.stock[ai_worm / 4 * 22 + 3] != 0
         && ai_weapon == 4 && ai_worm_clear_of_allies(ai_shot_target, 0x4000))
         ai_weapon = 0x24;
     ai_spoil_fuse();
@@ -828,14 +828,14 @@ int ai_find_straight_shot(void)
     ai_shot_time = 0;
     ai_shot_value = 0;
     ai_weapon = 6;
-    if (game_state.stock[ai_worm / 4 * 22 + 4] == 0
-        && game_state.stock[ai_worm / 4 * 22 + 5] == 0)
+    if (game.stock[ai_worm / 4 * 22 + 4] == 0
+        && game.stock[ai_worm / 4 * 22 + 5] == 0)
         return 0;
     ai_shot_accel_x = 0;
     ai_shot_accel_y = 0;
-    none = game_state.stock[ai_worm / 4 * 22] == 0
-           && game_state.stock[ai_worm / 4 * 22 + 2] == 0
-           && game_state.stock[ai_worm / 4 * 22 + 3] == 0;
+    none = game.stock[ai_worm / 4 * 22] == 0
+           && game.stock[ai_worm / 4 * 22 + 2] == 0
+           && game.stock[ai_worm / 4 * 22 + 3] == 0;
     if (ai_limits_lifted != 0 || none) {
         max_energy = 1000;
         max_miss = 0x100000;
@@ -843,14 +843,14 @@ int ai_find_straight_shot(void)
         max_energy = limit_energy.value[ai_skill];
         max_miss = limit_miss.value[ai_skill];
     }
-    game_state.cell_mask = (1 << ai_worm) ^ 0xffff;
+    game.cell_mask = (1 << ai_worm) ^ 0xffff;
     half = max_energy / 2;
     i = 0;
     while (i < 16) {
         if (i / 4 != ai_worm / 4
-            && game_state.worms[i].x != 0) {
-            tx = game_state.worms[i].x;
-            ty = game_state.worms[i].y - 0x400;
+            && game.worms[i].x != 0) {
+            tx = game.worms[i].x;
+            ty = game.worms[i].y - 0x400;
             ai_spoil_aim_point(&tx, &ty);
             dx = (tx - ai_shot_x) / 512;
             dy = (ty - ai_shot_y) / 512;
@@ -865,12 +865,12 @@ int ai_find_straight_shot(void)
                     time = (dy << 9) / vy;
                 if (time == 0)
                     time = 50;
-                game_state.cell_mask ^= 1 << i;
+                game.cell_mask ^= 1 << i;
                 ix = tx / 512;
                 iy = ty / 512;
                 hit = landscape_trace_line(&ix, &iy, ai_shot_x / 512,
                                  ai_shot_y / 512, &out1, &out0);
-                game_state.cell_mask ^= 1 << i;
+                game.cell_mask ^= 1 << i;
                 ex = tx / 512 - out1;
                 ey = ty / 512 - out0;
                 if (vx != 0)
@@ -879,7 +879,7 @@ int ai_find_straight_shot(void)
                     end_time = ((out0 << 9) - ai_shot_y) / vy;
                 d = ex * ex + ey * ey;
                 if (d < max_miss
-                    && game_state.worms[i].energy <= max_energy
+                    && game.worms[i].energy <= max_energy
                     && !ai_ally_within_range(out1 << 9, out0 << 9, 0x240)) {
                     if (d < ai_shot_miss
                         || (d == ai_shot_miss
@@ -898,7 +898,7 @@ int ai_find_straight_shot(void)
                         else
                             ai_shot_side = 1;
                         ai_shot_time = time;
-                        if (game_state.worms[i].energy < half)
+                        if (game.worms[i].energy < half)
                             ai_target_strong = 0;
                         else
                             ai_target_strong = 1;
@@ -908,7 +908,7 @@ int ai_find_straight_shot(void)
         }
         i++;
     }
-    game_state.cell_mask = 0xffff;
+    game.cell_mask = 0xffff;
     if (ai_skill == 2 && ai_limits_lifted == 0 && ai_rng_range(0, 1))
         ai_shot_time = 0;
     return ai_shot_time;
@@ -981,9 +981,9 @@ int ai_plan_straight_shot(int forced)
         ai_w6_fuse = ai_shot_fuse;
         ai_w6_miss = ai_shot_miss;
         ai_w6_side = ai_shot_side;
-        ai_w6_is_w39 = game_state.stock[ai_worm / 4 * 22 + 4] == 0;
-        if (game_state.stock[ai_worm / 4 * 22 + 4] != 0
-            && game_state.stock[ai_worm / 4 * 22 + 5] != 0) {
+        ai_w6_is_w39 = game.stock[ai_worm / 4 * 22 + 4] == 0;
+        if (game.stock[ai_worm / 4 * 22 + 4] != 0
+            && game.stock[ai_worm / 4 * 22 + 5] != 0) {
             if (ai_target_strong != 0)
                 ai_w6_is_w39 = 0;
             else
@@ -1084,14 +1084,14 @@ int ai_pick_better_shot(void)
  * four). */
 int ai_has_close_weapon(void)
 {
-    if (game_state.stock[ai_worm / 4 * 22 + 6] != 0)
+    if (game.stock[ai_worm / 4 * 22 + 6] != 0)
         return 1;
-    if (game_state.stock[ai_worm / 4 * 22 + 7] != 0)
+    if (game.stock[ai_worm / 4 * 22 + 7] != 0)
         return 1;
-    if (game_state.stock[ai_worm / 4 * 22 + 19] == 0
-        && game_state.stock[ai_worm / 4 * 22 + 9] != 0)
+    if (game.stock[ai_worm / 4 * 22 + 19] == 0
+        && game.stock[ai_worm / 4 * 22 + 9] != 0)
         return 1;
-    if (game_state.stock[ai_worm / 4 * 22 + 8] != 0)
+    if (game.stock[ai_worm / 4 * 22 + 8] != 0)
         return 1;
     return 0;
 }
@@ -1103,17 +1103,17 @@ int ai_close_weapon_fits(void)
 {
     int limit = ai_skill * 40;
 
-    if (game_state.stock[ai_worm / 4 * 22 + 6] != 0
+    if (game.stock[ai_worm / 4 * 22 + 6] != 0
         && limit + 20 > ai_target_energy)
         return 1;
-    if (game_state.stock[ai_worm / 4 * 22 + 7] != 0
+    if (game.stock[ai_worm / 4 * 22 + 7] != 0
         && limit + 30 > ai_target_energy)
         return 1;
-    if (game_state.stock[ai_worm / 4 * 22 + 19] == 0
-        && game_state.stock[ai_worm / 4 * 22 + 9] != 0
+    if (game.stock[ai_worm / 4 * 22 + 19] == 0
+        && game.stock[ai_worm / 4 * 22 + 9] != 0
         && limit + 50 > ai_target_energy)
         return 1;
-    if (game_state.stock[ai_worm / 4 * 22 + 8] != 0
+    if (game.stock[ai_worm / 4 * 22 + 8] != 0
         && limit + 70 > ai_target_energy)
         return 1;
     return 0;
@@ -1125,7 +1125,7 @@ int ai_key_use_close_weapon(void)
 {
     int limit = ai_skill * 40;
 
-    if (game_state.stock[ai_worm / 4 * 22 + 6] != 0
+    if (game.stock[ai_worm / 4 * 22 + 6] != 0
         && limit + 20 > ai_target_energy) {
         if (ai_key_select_weapon(0x19, 50, 1)) {
             input_keys[0x39] = 1;
@@ -1133,7 +1133,7 @@ int ai_key_use_close_weapon(void)
         }
         return 0;
     }
-    if (game_state.stock[ai_worm / 4 * 22 + 7] != 0
+    if (game.stock[ai_worm / 4 * 22 + 7] != 0
         && limit + 30 > ai_target_energy) {
         if (ai_key_select_weapon(0x22, 50, 1)) {
             input_keys[0x39] = 1;
@@ -1141,8 +1141,8 @@ int ai_key_use_close_weapon(void)
         }
         return 0;
     }
-    if (game_state.stock[ai_worm / 4 * 22 + 19] == 0
-        && game_state.stock[ai_worm / 4 * 22 + 9] != 0
+    if (game.stock[ai_worm / 4 * 22 + 19] == 0
+        && game.stock[ai_worm / 4 * 22 + 9] != 0
         && limit + 50 > ai_target_energy) {
         if (ai_key_select_weapon(0x33, 50, 1)) {
             input_keys[0x39] = 1;
@@ -1150,7 +1150,7 @@ int ai_key_use_close_weapon(void)
         }
         return 0;
     }
-    if (game_state.stock[ai_worm / 4 * 22 + 8] != 0
+    if (game.stock[ai_worm / 4 * 22 + 8] != 0
         && limit + 70 > ai_target_energy) {
         if (ai_key_select_weapon(0xb, 50, 1)) {
             input_keys[0x39] = 1;
@@ -1175,15 +1175,15 @@ int ai_plan_walk_to_enemy(int dir)
 
     if (!ai_has_close_weapon())
         return 0;
-    x = game_state.worms[ai_worm].x / 512;
-    y = game_state.worms[ai_worm].y / 512;
-    count = game_state.turn_ticks * 3 / 4;
+    x = game.worms[ai_worm].x / 512;
+    y = game.worms[ai_worm].y / 512;
+    count = game.turn_ticks * 3 / 4;
     ai_step_last_x = x;
     ai_walk_target_x = x;
     ai_step_stuck_count = 8;
     ai_step_rest_count = 8;
     ai_target_energy = -1;
-    game_state.cell_mask = (1 << ai_worm) ^ 0xffff;
+    game.cell_mask = (1 << ai_worm) ^ 0xffff;
     state = 1;
     while (state != 0 && x > 0 && x < 960 && y < 378
            && ai_nearest_mine_dist2(x, y - 8) > 0x400 && count > 0) {
@@ -1215,7 +1215,7 @@ int ai_plan_walk_to_enemy(int dir)
             state = 0;
         count--;
     }
-    game_state.cell_mask = 0xffff;
+    game.cell_mask = 0xffff;
     if (ai_target_energy >= 0) {
         ai_walk_end_x = x;
         d = ai_walk_target_x - x;
@@ -1238,10 +1238,10 @@ int ai_key_walk_to(int target, int dir)
     int x;
 
     if (ai_step_stuck_count <= 0) {
-        if (game_state.worms[ai_worm].jump_phase == 0
-            && game_state.worms[ai_worm].speed_x == 0
-            && game_state.worms[ai_worm].speed_y == 0
-            && game_state.worms[ai_worm].walk_step == 0) {
+        if (game.worms[ai_worm].jump_phase == 0
+            && game.worms[ai_worm].speed_x == 0
+            && game.worms[ai_worm].speed_y == 0
+            && game.worms[ai_worm].walk_step == 0) {
             if (ai_step_rest_count-- <= 0) {
                 ai_step_stuck_count = 8;
                 ai_step_rest_count = 8;
@@ -1252,7 +1252,7 @@ int ai_key_walk_to(int target, int dir)
             return 0;
         }
     } else {
-        x = game_state.worms[ai_worm].x / 512;
+        x = game.worms[ai_worm].x / 512;
         if (dir > 0) {
             if (x <= ai_step_last_x)
                 ai_step_stuck_count--;
@@ -1282,7 +1282,7 @@ int ai_key_walk_to(int target, int dir)
 #define SOLID_MASK_FIRST(x, y)                                            \
     ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
      ((landscape_pixels[(y) * 960 + (x)] != 128) |                              \
-      (game_state.cell_mask & landscape_cells[(y) / 2][(x) / 2])))
+      (game.cell_mask & landscape_cells[(y) / 2][(x) / 2])))
 
 /* 0x137d29: walks the ground in thought from ai_worm's worm towards dir,
  * as 0x1378bf does, with a jump where the ground 16 pixels ahead is too steep
@@ -1300,8 +1300,8 @@ void ai_plan_safe_walk(int dir)
 {
     int x, y, py, vy, vx, jumping, px, count, state, t, top_y, score, u, colour;
 
-    x = game_state.worms[ai_worm].x;
-    y = game_state.worms[ai_worm].y;
+    x = game.worms[ai_worm].x;
+    y = game.worms[ai_worm].y;
     if (ai_walk_drawing == 0 && dir < 0) {
         ai_walk_last_x = x / 512;
         ai_walk_best_x = x / 512;
@@ -1309,7 +1309,7 @@ void ai_plan_safe_walk(int dir)
         ai_walk_stand_count = 8;
         ai_walk_rest_count = 8;
     }
-    count = game_state.turn_ticks * 3 / 4;
+    count = game.turn_ticks * 3 / 4;
     if (ai_walk_drawing != 0) {
         count = 1024;
         x = ai_walk_from_x;
@@ -1324,7 +1324,7 @@ void ai_plan_safe_walk(int dir)
     y /= 512;
     px -= x << 9;
     py -= y << 9;
-    game_state.cell_mask = (1 << ai_worm) ^ 0xffff;
+    game.cell_mask = (1 << ai_worm) ^ 0xffff;
     jumping = 0;
     state = 1;
     while (state != 0 && x > 0 && x < 960 && y < 378
@@ -1333,7 +1333,7 @@ void ai_plan_safe_walk(int dir)
             if (ai_walk_drawing == 0) {
                 if (ai_nearest_crate_dist2(x, y) < 0x40)
                     ai_walk_best_score = 0;
-                score = ai_nearest_hazard_dist2(x, y, game_state.cell_mask);
+                score = ai_nearest_hazard_dist2(x, y, game.cell_mask);
                 if (ai_open_sky_above(x, y - 8))
                     score += 0x10000000;
                 if (ai_count_clear_rows_above(x, y - 8) > 32)
@@ -1369,7 +1369,7 @@ void ai_plan_safe_walk(int dir)
             }
         } else {
             py += vy;
-            vy += game_state.gravity;
+            vy += game.gravity;
             px += vx;
             x = px / 512;
             y = py / 512;
@@ -1389,8 +1389,8 @@ void ai_plan_safe_walk(int dir)
         }
         count--;
         if (ai_walk_drawing != 0) {
-            t = x - game_state.view_qx / 4;
-            u = y - game_state.view_qy / 4;
+            t = x - game.view_qx / 4;
+            u = y - game.view_qy / 4;
             colour = 0xff;
             if (dir < 0 && x <= ai_walk_best_x)
                 colour = 0xfe;
@@ -1400,7 +1400,7 @@ void ai_plan_safe_walk(int dir)
                 gfx_screen_buffer[u * 320 + t] = colour;
         }
     }
-    game_state.cell_mask = 0xffff;
+    game.cell_mask = 0xffff;
 }
 
 /* 0x1383c2: draws 0x137d29's walk both ways. No caller was found. */
@@ -1424,10 +1424,10 @@ int ai_key_safe_walk(void)
     int x, y;
 
     if (ai_walk_stand_count <= 0) {
-        if (game_state.worms[ai_worm].jump_phase == 0
-            && game_state.worms[ai_worm].speed_x == 0
-            && game_state.worms[ai_worm].speed_y == 0
-            && game_state.worms[ai_worm].walk_step == 0) {
+        if (game.worms[ai_worm].jump_phase == 0
+            && game.worms[ai_worm].speed_x == 0
+            && game.worms[ai_worm].speed_y == 0
+            && game.worms[ai_worm].walk_step == 0) {
             if (ai_walk_rest_count-- <= 0)
                 return 1;
             return 0;
@@ -1436,14 +1436,14 @@ int ai_key_safe_walk(void)
             return 0;
         }
     } else {
-        x = game_state.worms[ai_worm].x / 512;
-        y = game_state.worms[ai_worm].y / 512;
-        if (game_state.worms[ai_worm].jump_phase != 0) {
+        x = game.worms[ai_worm].x / 512;
+        y = game.worms[ai_worm].y / 512;
+        if (game.worms[ai_worm].jump_phase != 0) {
             if (ai_walk_side > 0) {
-                if (game_state.worms[ai_worm].speed_x < 0)
+                if (game.worms[ai_worm].speed_x < 0)
                     ai_walk_stand_count = 0;
             } else {
-                if (game_state.worms[ai_worm].speed_x > 0)
+                if (game.worms[ai_worm].speed_x > 0)
                     ai_walk_stand_count = 0;
             }
             ai_walk_last_x = x;
@@ -1502,15 +1502,15 @@ int ai_plan_air_drop(void)
     int i, x, y, value, half;
     int best = 0, target = -1;
 
-    if (opt_airstrike_delay * match_team_count > game_state.turns_played
-        || game_state.stock[ai_worm / 4 * 22 + 10] == 0)
+    if (opt_airstrike_delay * match_team_count > game.turns_played
+        || game.stock[ai_worm / 4 * 22 + 10] == 0)
         return 0;
     i = 0;
     for (; i < 16; i++) {
-        if (game_state.worms[i].x != 0
+        if (game.worms[i].x != 0
             && i / 4 != ai_worm / 4) {
-            x = game_state.worms[i].x / 512;
-            y = game_state.worms[i].y / 512;
+            x = game.worms[i].x / 512;
+            y = game.worms[i].y / 512;
             if (ai_open_sky_above(x, y - 8)
                 && !ai_ally_within_range(x << 9, y << 9, range.value[ai_skill])) {
                 value = ai_worm_values[i] & 0xffff;
@@ -1523,10 +1523,10 @@ int ai_plan_air_drop(void)
     }
     if (best >= 0x200) {
         ai_weapon = 0x26;
-        ai_aim_x = game_state.worms[target].x;
-        ai_aim_y = game_state.worms[target].y;
+        ai_aim_x = game.worms[target].x;
+        ai_aim_y = game.worms[target].y;
         ai_spoil_aim_point(&ai_aim_x, &ai_aim_y);
-        ai_shot_accel_y = game_state.gravity;
+        ai_shot_accel_y = game.gravity;
         ai_fire_wait = 50;
         ai_shot_speed_y = 1;
         ai_shot_y = -0x5000;
@@ -1598,12 +1598,12 @@ int ai_find_safe_spot(int divisor)
     int best;
     uint8_t *q;
 
-    if (opt_teleport_delay * match_team_count > game_state.turns_played)
+    if (opt_teleport_delay * match_team_count > game.turns_played)
         return 0;
-    if (game_state.stock[ai_worm / 4 * 22 + 11] == 0)
+    if (game.stock[ai_worm / 4 * 22 + 11] == 0)
         return 0;
-    if (ai_nearest_worm_dist2(game_state.worms[ai_worm].x / 512,
-                   game_state.worms[ai_worm].y / 512,
+    if (ai_nearest_worm_dist2(game.worms[ai_worm].x / 512,
+                   game.worms[ai_worm].y / 512,
                    (1 << ai_worm) ^ 0xffff)
             >= apart.value[ai_skill] / 2
         && divisor == 1)
@@ -1659,18 +1659,18 @@ int ai_plan_open_sky_target(void)
     int i;
     int best = 0, target = -1;
 
-    if (opt_homing_delay * match_team_count > game_state.turns_played
-        || game_state.stock[ai_worm / 4 * 22 + 1] == 0)
+    if (opt_homing_delay * match_team_count > game.turns_played
+        || game.stock[ai_worm / 4 * 22 + 1] == 0)
         return 0;
-    if (!ai_open_sky_above(game_state.worms[ai_worm].x / 512,
-                    game_state.worms[ai_worm].y / 512 - 5))
+    if (!ai_open_sky_above(game.worms[ai_worm].x / 512,
+                    game.worms[ai_worm].y / 512 - 5))
         return 0;
     i = 0;
     while (i < 16) {
-        if (game_state.worms[i].x != 0
+        if (game.worms[i].x != 0
             && i / 4 != ai_worm / 4) {
-            if (ai_open_sky_above(game_state.worms[i].x / 512,
-                           game_state.worms[i].y / 512 - 16)
+            if (ai_open_sky_above(game.worms[i].x / 512,
+                           game.worms[i].y / 512 - 16)
                 && ai_worm_values[i] >= best) {
                 target = i;
                 best = ai_worm_values[i];
@@ -1680,8 +1680,8 @@ int ai_plan_open_sky_target(void)
     }
     if (target >= 0) {
         ai_weapon = 0x2b;
-        ai_aim_x = game_state.worms[target].x;
-        ai_aim_y = game_state.worms[target].y;
+        ai_aim_x = game.worms[target].x;
+        ai_aim_y = game.worms[target].y;
         ai_spoil_aim_point(&ai_aim_x, &ai_aim_y);
         ai_aim_x /= 512;
         ai_aim_y /= 512;
@@ -1700,8 +1700,8 @@ int ai_key_fire_at_pointer(void)
 {
     if (!ai_key_select_weapon(ai_weapon, 50, 1))
         return 0;
-    game_state.pointer_qx = ai_aim_x << 2;
-    game_state.pointer_qy = ai_aim_y << 2;
+    game.pointer_qx = ai_aim_x << 2;
+    game.pointer_qy = ai_aim_y << 2;
     input_mouse_x = input_mouse_prev_x;
     input_mouse_y = input_mouse_prev_y;
     if (ai_fire_wait) {
@@ -1760,16 +1760,16 @@ void ai_turn_step(void)
     case 8:
         if (ai_key_safe_walk()) {
             ai_aim_delay = 8;
-            ai_shot_x = game_state.worms[ai_worm].x - 0x200;
-            ai_shot_y = game_state.worms[ai_worm].y - 0xc00;
+            ai_shot_x = game.worms[ai_worm].x - 0x200;
+            ai_shot_y = game.worms[ai_worm].y - 0xc00;
             ai_state = 9;
         }
         break;
     case 9:
         if (ai_find_safe_spot(1)) {
             ai_aim_delay = 8;
-            ai_shot_x = game_state.worms[ai_worm].x - 0x200;
-            ai_shot_y = game_state.worms[ai_worm].y - 0xc00;
+            ai_shot_x = game.worms[ai_worm].x - 0x200;
+            ai_shot_y = game.worms[ai_worm].y - 0xc00;
             ai_state = 110;
         } else {
             ai_state = 10;
@@ -1804,18 +1804,18 @@ void ai_turn_step(void)
         if (ai_w4_miss > 0x400 && ai_w0_miss > 0x400) {
             if (ai_plan_open_sky_target()) {
                 ai_aim_delay = 8;
-                ai_shot_x = game_state.worms[ai_worm].x
+                ai_shot_x = game.worms[ai_worm].x
                              - 0x200;
-                ai_shot_y = game_state.worms[ai_worm].y
+                ai_shot_y = game.worms[ai_worm].y
                              - 0xc00;
                 ai_state = 700;
                 break;
             }
             if (ai_find_safe_spot(2)) {
                 ai_aim_delay = 8;
-                ai_shot_x = game_state.worms[ai_worm].x
+                ai_shot_x = game.worms[ai_worm].x
                              - 0x200;
-                ai_shot_y = game_state.worms[ai_worm].y
+                ai_shot_y = game.worms[ai_worm].y
                              - 0xc00;
                 ai_state = 110;
                 break;
@@ -1841,7 +1841,7 @@ void ai_turn_step(void)
             ai_state = 205;
         break;
     case 205:
-        if (game_state.settle_ticks == 0 && game_state.turn_actions_left != 0)
+        if (game.settle_ticks == 0 && game.turn_actions_left != 0)
             ai_state = 210;
         break;
     case 210:
@@ -1855,8 +1855,8 @@ void ai_turn_step(void)
     case 230:
         if (ai_key_safe_walk()) {
             ai_aim_delay = 8;
-            ai_shot_x = game_state.worms[ai_worm].x - 0x200;
-            ai_shot_y = game_state.worms[ai_worm].y - 0xc00;
+            ai_shot_x = game.worms[ai_worm].x - 0x200;
+            ai_shot_y = game.worms[ai_worm].y - 0xc00;
             ai_state = 240;
         }
         break;
@@ -1895,7 +1895,7 @@ void ai_turn_step(void)
             ai_state = 905;
         break;
     case 905:
-        if (abs(game_state.worms[ai_worm].x / 512
+        if (abs(game.worms[ai_worm].x / 512
                 - ai_walk_target_x) > 2)
             ai_state = 5;
         else if (ai_key_use_close_weapon())
@@ -1910,7 +1910,7 @@ void ai_turn_step(void)
             ai_state = 955;
         break;
     case 955:
-        if (abs(game_state.worms[ai_worm].x / 512
+        if (abs(game.worms[ai_worm].x / 512
                 - ai_walk_target_x) > 2)
             ai_state = 5;
         else if (ai_key_use_close_weapon())
@@ -1928,29 +1928,29 @@ void ai_turn_step(void)
  * ticks left of its ai_shot_fuse. */
 void ai_seed_timed_shot(int i)
 {
-    game_state.timed_shots[i].x = ai_shot_x;
-    game_state.timed_shots[i].y = ai_shot_y;
-    game_state.timed_shots[i].speed_x = ai_shot_speed_x;
-    game_state.timed_shots[i].speed_y = ai_shot_speed_y;
-    game_state.timed_shots[i].kind_or_fuse =
-        ai_shot_fuse - ai_fly_clear_of_start(&game_state.timed_shots[i].x,
-                                &game_state.timed_shots[i].y,
-                                &game_state.timed_shots[i].speed_x,
-                                &game_state.timed_shots[i].speed_y);
+    game.timed_shots[i].x = ai_shot_x;
+    game.timed_shots[i].y = ai_shot_y;
+    game.timed_shots[i].speed_x = ai_shot_speed_x;
+    game.timed_shots[i].speed_y = ai_shot_speed_y;
+    game.timed_shots[i].kind_or_fuse =
+        ai_shot_fuse - ai_fly_clear_of_start(&game.timed_shots[i].x,
+                                &game.timed_shots[i].y,
+                                &game.timed_shots[i].speed_x,
+                                &game.timed_shots[i].speed_y);
 }
 
 /* 0x13950f: as 0x1394ad, for entry i of shots, but leaves its ticks in
  * ai_flight_left. */
 void ai_seed_shot(int i)
 {
-    game_state.shots[i].x = ai_shot_x;
-    game_state.shots[i].y = ai_shot_y;
-    game_state.shots[i].speed_x = ai_shot_speed_x;
-    game_state.shots[i].speed_y = ai_shot_speed_y;
-    ai_fly_clear_of_start(&game_state.shots[i].x,
-               &game_state.shots[i].y,
-               &game_state.shots[i].speed_x,
-               &game_state.shots[i].speed_y);
+    game.shots[i].x = ai_shot_x;
+    game.shots[i].y = ai_shot_y;
+    game.shots[i].speed_x = ai_shot_speed_x;
+    game.shots[i].speed_y = ai_shot_speed_y;
+    ai_fly_clear_of_start(&game.shots[i].x,
+               &game.shots[i].y,
+               &game.shots[i].speed_x,
+               &game.shots[i].speed_y);
     ai_flight_left = ai_shot_fuse;
 }
 
@@ -1971,10 +1971,10 @@ int ai_shot_timer_expired(int *x, int *y, int *hit_x, int *hit_y)
 /* 0x1395ad: 0x13950f's four stores alone. */
 void ai_seed_shot_no_advance(int i)
 {
-    game_state.shots[i].x = ai_shot_x;
-    game_state.shots[i].y = ai_shot_y;
-    game_state.shots[i].speed_x = ai_shot_speed_x;
-    game_state.shots[i].speed_y = ai_shot_speed_y;
+    game.shots[i].x = ai_shot_x;
+    game.shots[i].y = ai_shot_y;
+    game.shots[i].speed_x = ai_shot_speed_x;
+    game.shots[i].speed_y = ai_shot_speed_y;
 }
 
 /* 0x1395eb: counts the ticks of the computer's turn in ai_turn_ticks and returns
@@ -1994,7 +1994,7 @@ int ai_turn_tick_limit(void)
  * (inferred: the computer plays that team, at that skill). */
 int ai_team_is_computer(void)
 {
-    return match_side_controls[game_state.current_worm / 4] < 3;
+    return match_side_controls[game.current_worm / 4] < 3;
 }
 
 /* 0x139653: the computer player's tick, while the game is not held (replay_playing,
@@ -2006,9 +2006,9 @@ int ai_team_is_computer(void)
  * (0x13555c). */
 void ai_tick(void)
 {
-    if (replay_playing == 0 && menu_overlay_open == 0 && game_state.controls_locked == 0
-        && game_state.turn_actions_left != 0) {
-        if (ai_playing != 0 && game_state.current_worm != ai_worm) {
+    if (replay_playing == 0 && menu_overlay_open == 0 && game.controls_locked == 0
+        && game.turn_actions_left != 0) {
+        if (ai_playing != 0 && game.current_worm != ai_worm) {
             ai_release_keys();
             ai_playing = 0;
         }
@@ -2017,11 +2017,11 @@ void ai_tick(void)
             ai_release_keys();
             if (ai_turn_tick_limit())
                 ai_turn_step();
-        } else if (match_side_controls[game_state.current_worm / 4] < 3) {
+        } else if (match_side_controls[game.current_worm / 4] < 3) {
             ai_release_keys();
             ai_playing = 1;
-            ai_skill = match_side_controls[game_state.current_worm / 4];
-            ai_worm = game_state.current_worm;
+            ai_skill = match_side_controls[game.current_worm / 4];
+            ai_worm = game.current_worm;
             ai_shot_time = 0;
             ai_score_all_targets();
             ai_state = 1;

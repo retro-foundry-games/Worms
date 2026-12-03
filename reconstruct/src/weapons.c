@@ -60,11 +60,11 @@ void snd_splash_at_worm(int worm, int volume)
 void snd_splash_at_x(int x, int volume)
 {
     if (landscape_theme == 2)
-        snd_play(65, snd_pan_at_x(x), volume, game_state.current_worm);
+        snd_play(65, snd_pan_at_x(x), volume, game.current_worm);
     else if (landscape_theme == 3)
-        snd_play(64, snd_pan_at_x(x), volume, game_state.current_worm);
+        snd_play(64, snd_pan_at_x(x), volume, game.current_worm);
     else
-        snd_play(14, snd_pan_at_x(x), volume, game_state.current_worm);
+        snd_play(14, snd_pan_at_x(x), volume, game.current_worm);
 }
 
 /* 0x129eb7: clears the cell map and the 16 pictures' entries. */
@@ -205,29 +205,29 @@ void worm_cellmap_update(int worm)
     const uint8_t *picture;
 
     shown = 0;
-    if (game_state.worms[worm].x != 0) {
-        if (game_state.worms[worm].facing > 0)
-            dx = 3 - game_state.worms[worm].picture_dx;
+    if (game.worms[worm].x != 0) {
+        if (game.worms[worm].facing > 0)
+            dx = 3 - game.worms[worm].picture_dx;
         else
-            dx = game_state.worms[worm].picture_dx + 13;
-        x = game_state.worms[worm].draw_x / 512 - dx;
-        y = game_state.worms[worm].draw_y / 512 - 12
-            + game_state.worms[worm].picture_dy;
-        if (worm != game_state.current_worm || game_state.teleport_in_ticks == 0) {
+            dx = game.worms[worm].picture_dx + 13;
+        x = game.worms[worm].draw_x / 512 - dx;
+        y = game.worms[worm].draw_y / 512 - 12
+            + game.worms[worm].picture_dy;
+        if (worm != game.current_worm || game.teleport_in_ticks == 0) {
             if (x < 960 && x + 16 > 0 && y < 400 && y + 16 > 0) {
                 shown = 1;
-                picture = game_state.worms[worm].picture;
+                picture = game.worms[worm].picture;
             }
         }
     }
     if (shown != worm_cell_pictures[worm].used || picture != worm_cell_pictures[worm].picture
         || x != worm_cell_pictures[worm].x || y != worm_cell_pictures[worm].y) {
         worm_cellmap_remove(worm);
-        if (shown != 0 && game_state.worms[worm].thrown == 0)
+        if (shown != 0 && game.worms[worm].thrown == 0)
             worm_cellmap_add(worm, picture, x, y);
     }
     for (i = 0; i < 16; i++) {
-        if (worm_cell_pictures[i].used != 0 && game_state.worms[i].x == 0)
+        if (worm_cell_pictures[i].used != 0 && game.worms[i].x == 0)
             worm_cellmap_remove(i);
     }
 }
@@ -247,9 +247,9 @@ int worm_ground_step_no_cells(int worm, int x, int y, int *out0, int *out1, int 
 {
     int result;
 
-    game_state.cell_mask = 0;
+    game.cell_mask = 0;
     result = worm_ground_slope(x, y, out0, out1, direction);
-    game_state.cell_mask = 0xffff;
+    game.cell_mask = 0xffff;
     return result;
 }
 
@@ -259,12 +259,12 @@ int worm_pixel_solid_for(int worm, int x, int y)
 {
     int result;
 
-    game_state.cell_mask = (1 << worm) ^ 0xffff;
+    game.cell_mask = (1 << worm) ^ 0xffff;
     if (SOLID(x, y))
         result = 1;
     else
         result = 0;
-    game_state.cell_mask = 0xffff;
+    game.cell_mask = 0xffff;
     return result;
 }
 
@@ -274,9 +274,9 @@ int worm_trace_line_for(int worm, int *x, int *y, int old_x, int old_y, int *out
 {
     int result;
 
-    game_state.cell_mask = (1 << worm) ^ 0xffff;
+    game.cell_mask = (1 << worm) ^ 0xffff;
     result = landscape_trace_line(x, y, old_x, old_y, out1, out0);
-    game_state.cell_mask = 0xffff;
+    game.cell_mask = 0xffff;
     return result;
 }
 
@@ -290,37 +290,37 @@ void worm_pass_on_push(void)
     int i, j, found;
     uint16_t *cell;
 
-    if (game_state.kamikaze_flying != 0)
+    if (game.kamikaze_flying != 0)
         return;
     i = 0;
     while (i < 16) {
-        if (game_state.worms[i].thrown != 0
-            && game_state.worms[i].speed_x != 0) {
-            game_state.cell_mask = (1 << i) ^ 0xffff;
-            cell = &landscape_cells[game_state.worms[i].y / 512 / 2]
-                              [game_state.worms[i].x / 512 / 2];
-            found = (cell[-2] & game_state.cell_mask)
-                    | (cell[0] & game_state.cell_mask)
-                    | (cell[2] & game_state.cell_mask);
+        if (game.worms[i].thrown != 0
+            && game.worms[i].speed_x != 0) {
+            game.cell_mask = (1 << i) ^ 0xffff;
+            cell = &landscape_cells[game.worms[i].y / 512 / 2]
+                              [game.worms[i].x / 512 / 2];
+            found = (cell[-2] & game.cell_mask)
+                    | (cell[0] & game.cell_mask)
+                    | (cell[2] & game.cell_mask);
             if (found != 0) {
                 j = 0;
                 while (!(found & 1) && j++ < 16)
                     found >>= 1;
-                if (game_state.worms[j].thrown == 0
-                    && game_state.worms[j].speed_x == 0
-                    && game_state.worms[j].speed_y == 0
-                    && game_state.worms[j].animation == 0) {
-                    game_state.worms[j].speed_x =
-                        game_state.worms[i].speed_x;
-                    game_state.worms[j].speed_y =
-                        game_state.worms[i].speed_y;
-                    game_state.worms[j].thrown = 1;
+                if (game.worms[j].thrown == 0
+                    && game.worms[j].speed_x == 0
+                    && game.worms[j].speed_y == 0
+                    && game.worms[j].animation == 0) {
+                    game.worms[j].speed_x =
+                        game.worms[i].speed_x;
+                    game.worms[j].speed_y =
+                        game.worms[i].speed_y;
+                    game.worms[j].thrown = 1;
                 }
             }
         }
         i++;
     }
-    game_state.cell_mask = 0xffff;
+    game.cell_mask = 0xffff;
 }
 
 /* 0x12a58e: empties the stack of what is drawn over, and sets landscape_undo_on, with
@@ -562,7 +562,7 @@ void input_replay_record_tick(void)
     keys = input_replay_keys_mask();
     if (keys != input_record_keys || input_mouse_x != input_record_mouse_x
         || input_mouse_y != input_record_mouse_y || input_mouse_left != input_record_mouse_left) {
-        input_replay_record[replay_pos++] = game_state.tick_count & 0xfffffff;
+        input_replay_record[replay_pos++] = game.tick_count & 0xfffffff;
         if (input_mouse_x != input_record_mouse_x)
             input_replay_record[replay_pos++] = input_mouse_x | 0x10000000;
         if (input_mouse_y != input_record_mouse_y)
@@ -586,7 +586,7 @@ void input_replay_play_tick(void)
 {
     input_replay_release_keys();
     if (replay_pos < replay_length) {
-        if ((game_state.tick_count & 0xfffffff) == input_replay_record[replay_pos]) {
+        if ((game.tick_count & 0xfffffff) == input_replay_record[replay_pos]) {
             replay_pos++;
             if ((input_replay_record[replay_pos] & 0xf0000000) == 0x10000000)
                 input_record_mouse_x = input_replay_record[replay_pos++] & 0xfffffff;
@@ -622,7 +622,7 @@ void input_replay_tick(void)
         input_record_mouse_x = -1;
         input_record_mouse_y = -1;
         input_record_mouse_left = -1;
-        replay_recording = game_state.tick_count;
+        replay_recording = game.tick_count;
     }
     if (replay_state == 2) {
         replay_sign_blink = 3;
@@ -647,16 +647,16 @@ void input_replay_tick(void)
             worm_draw_name_labels();
             view_draw_frame();
             pal_fade_wait(255);
-            if (game_state.stock_index == 0 || game_state.stock_index == 1)
-                snd_play(43, snd_pan_for_worm(game_state.current_worm), 255,
-                           game_state.current_worm);
-            if (game_state.stock_index == 19)
-                snd_play(38, snd_pan_for_worm(game_state.current_worm), 255,
-                           game_state.current_worm);
-            if (game_state.stock_index == 7)
-                snd_play(22, snd_pan_for_worm(game_state.current_worm), 255,
-                           game_state.current_worm);
-            input_timer_ticks = game_state.tick_count + 2;
+            if (game.stock_index == 0 || game.stock_index == 1)
+                snd_play(43, snd_pan_for_worm(game.current_worm), 255,
+                           game.current_worm);
+            if (game.stock_index == 19)
+                snd_play(38, snd_pan_for_worm(game.current_worm), 255,
+                           game.current_worm);
+            if (game.stock_index == 7)
+                snd_play(22, snd_pan_for_worm(game.current_worm), 255,
+                           game.current_worm);
+            input_timer_ticks = game.tick_count + 2;
         }
     }
     if (replay_playing != 0)
@@ -682,43 +682,43 @@ void view_follow_point(int x, int y, int dx, int dy)
         || abs((input_mouse_prev_y - input_mouse_y) * 8) > abs(dy))
         view_hold_ticks = 1500;
     if (view_hold_ticks != 0) {
-        game_state.view_follow_mode = 0;
+        game.view_follow_mode = 0;
         view_hold_ticks--;
     } else {
         if (dx == 0x78000 && dy == 0) {
-            game_state.view_target_qx = x * 4 - 640;
-            game_state.view_target_qy = y * 4 - 448;
-            game_state.view_follow_mode = 1;
-            game_state.settle_ticks = 50;
+            game.view_target_qx = x * 4 - 640;
+            game.view_target_qy = y * 4 - 448;
+            game.view_follow_mode = 1;
+            game.settle_ticks = 50;
         } else if (dx != 0 || dy != 0) {
-            left = game_state.view_target_qx / 4;
-            top = game_state.view_target_qy / 4;
+            left = game.view_target_qx / 4;
+            top = game.view_target_qy / 4;
             if (dx > 0) {
                 if (x - 192 > left)
-                    game_state.view_target_qx = (x - 192) * 4;
+                    game.view_target_qx = (x - 192) * 4;
             } else {
                 if (x - 128 < left)
-                    game_state.view_target_qx = (x - 128) * 4;
+                    game.view_target_qx = (x - 128) * 4;
             }
             if (dy > 0) {
                 if (y - 72 > top)
-                    game_state.view_target_qy = (y - 72) * 4;
+                    game.view_target_qy = (y - 72) * 4;
             } else {
                 if (y - 96 < top)
-                    game_state.view_target_qy = (y - 64) * 4;
+                    game.view_target_qy = (y - 64) * 4;
             }
-            if (game_state.view_target_qx < 0)
-                game_state.view_target_qx = 0;
-            if (game_state.view_target_qx > 0xf00)
-                game_state.view_target_qy = 0xf00;
-            if (game_state.view_target_qy < 0)
-                game_state.view_target_qy = 0;
-            if (game_state.view_target_qy > 0x640)
-                game_state.view_target_qy = 0x640;
+            if (game.view_target_qx < 0)
+                game.view_target_qx = 0;
+            if (game.view_target_qx > 0xf00)
+                game.view_target_qy = 0xf00;
+            if (game.view_target_qy < 0)
+                game.view_target_qy = 0;
+            if (game.view_target_qy > 0x640)
+                game.view_target_qy = 0x640;
         }
-        game_state.view_follow_mode = 1;
+        game.view_follow_mode = 1;
     }
-    game_state.settle_ticks = 50;
+    game.settle_ticks = 50;
 }
 
 /* 0x12b02a: moves from (old_x, old_y) towards (*x, *y), a pixel at a time
@@ -805,51 +805,51 @@ void weapon_blast_add(int x, int y, int strength, int arg3, int arg4)
 
     if (y < 0x2fc00 && y > -0x4000) {
         i = 0;
-        while (i < 8 && game_state.blasts[i].x != 0)
+        while (i < 8 && game.blasts[i].x != 0)
             i++;
-        if (game_state.blasts[i].x == 0 && i < 8) {
+        if (game.blasts[i].x == 0 && i < 8) {
             if (x == 0)
                 x = -1;
-            game_state.blasts[i].x = x;
-            game_state.blasts[i].y = y;
-            game_state.blasts[i].age = 0;
+            game.blasts[i].x = x;
+            game.blasts[i].y = y;
+            game.blasts[i].age = 0;
             if (opt_banzai != 0) {
                 strength = strength * 3 / 2;
                 if (strength > 90)
                     strength = 90;
             }
-            game_state.blasts[i].radius = strength;
-            game_state.blasts[i].damage = arg3;
-            game_state.blasts[i].centre_drop = arg4;
+            game.blasts[i].radius = strength;
+            game.blasts[i].damage = arg3;
+            game.blasts[i].centre_drop = arg4;
             if (strength > 40) {
                 snd_play(55, snd_pan_at_x(x - 0x14000), 255,
-                           game_state.current_worm);
+                           game.current_worm);
                 snd_play(55, snd_pan_at_x(x + 0x14000), 255,
-                           game_state.current_worm);
+                           game.current_worm);
             } else {
                 snd_play(55, snd_pan_at_x(x), strength * 3 + 32,
-                           game_state.current_worm);
+                           game.current_worm);
             }
-            game_state.view_follow_mode = 0;
+            game.view_follow_mode = 0;
             if (strength > 40)
-                game_state.shake_size += 0xe00;
+                game.shake_size += 0xe00;
             else if (strength >= 32)
-                game_state.shake_size += 0xa00;
+                game.shake_size += 0xa00;
             else
-                game_state.shake_size += 0x400;
+                game.shake_size += 0x400;
         }
     } else if (y <= 0 || !(x <= 0x78000)) {
-        game_state.shake_size += 0x200;
-        snd_play(55, snd_pan_at_x(x), 64, game_state.current_worm);
+        game.shake_size += 0x200;
+        snd_play(55, snd_pan_at_x(x), 64, game.current_worm);
     }
 }
 
 /* 0x12b4d2: takes 250 from turn_ticks_left, leaving at least 1. */
 void turn_take_time(void)
 {
-    game_state.turn_ticks_left -= 250;
-    if (game_state.turn_ticks_left <= 0)
-        game_state.turn_ticks_left = 1;
+    game.turn_ticks_left -= 250;
+    if (game.turn_ticks_left <= 0)
+        game.turn_ticks_left = 1;
 }
 
 /* 0x12b4f5: starts the first five entries of bomblets at 8 above (x, y),
@@ -860,13 +860,13 @@ void weapon_cluster_bomblets(int x, int y)
     int i;
 
     for (i = 0; i < 5; i++) {
-        game_state.bomblets[i].speed_x = random_range(-0x300, 0x300);
-        game_state.bomblets[i].speed_y = random_range(-0x800, -0x400);
-        game_state.bomblets[i].x = x;
-        game_state.bomblets[i].y = y - 8;
-        game_state.bomblets[i].spin = 0;
-        game_state.bomblets[i].fuse = 0;
-        game_state.bomblets[i].weapon = 0;
+        game.bomblets[i].speed_x = random_range(-0x300, 0x300);
+        game.bomblets[i].speed_y = random_range(-0x800, -0x400);
+        game.bomblets[i].x = x;
+        game.bomblets[i].y = y - 8;
+        game.bomblets[i].spin = 0;
+        game.bomblets[i].fuse = 0;
+        game.bomblets[i].weapon = 0;
     }
 }
 
@@ -876,13 +876,13 @@ void weapon_banana_bomblets(int x, int y)
     int i;
 
     for (i = 0; i < 5; i++) {
-        game_state.bomblets[i].x = x;
-        game_state.bomblets[i].y = y - 8;
-        game_state.bomblets[i].speed_x = random_range(-0x200, 0x200);
-        game_state.bomblets[i].speed_y = random_range(-0xc00, -0x800);
-        game_state.bomblets[i].spin = 0;
-        game_state.bomblets[i].fuse = 0;
-        game_state.bomblets[i].weapon = 54;
+        game.bomblets[i].x = x;
+        game.bomblets[i].y = y - 8;
+        game.bomblets[i].speed_x = random_range(-0x200, 0x200);
+        game.bomblets[i].speed_y = random_range(-0xc00, -0x800);
+        game.bomblets[i].spin = 0;
+        game.bomblets[i].fuse = 0;
+        game.bomblets[i].weapon = 54;
     }
 }
 
@@ -892,13 +892,13 @@ void weapon_banana2_bomblets(int x, int y)
     int i;
 
     for (i = 0; i < 5; i++) {
-        game_state.bomblets[i].x = x;
-        game_state.bomblets[i].y = y - 8;
-        game_state.bomblets[i].speed_x = random_range(-0x100, 0x100);
-        game_state.bomblets[i].speed_y = random_range(-0xa00, -0x600);
-        game_state.bomblets[i].spin = 0;
-        game_state.bomblets[i].fuse = 0;
-        game_state.bomblets[i].weapon = 67;
+        game.bomblets[i].x = x;
+        game.bomblets[i].y = y - 8;
+        game.bomblets[i].speed_x = random_range(-0x100, 0x100);
+        game.bomblets[i].speed_y = random_range(-0xa00, -0x600);
+        game.bomblets[i].spin = 0;
+        game.bomblets[i].fuse = 0;
+        game.bomblets[i].weapon = 67;
     }
 }
 
@@ -909,7 +909,7 @@ void weapon_airstrike_start(void)
 {
     int i, x, y, dx, step;
 
-    x = game_state.pointer_qx / 4;
+    x = game.pointer_qx / 4;
     y = 0;
     if (x < 480) {
         x = (x + 112) << 9;
@@ -921,13 +921,13 @@ void weapon_airstrike_start(void)
         step = 0x2000;
     }
     for (i = 0; i < 8; i++) {
-        game_state.bomblets[i].x = x;
-        game_state.bomblets[i].y = y;
-        game_state.bomblets[i].speed_x = dx;
-        game_state.bomblets[i].speed_y = 1;
-        game_state.bomblets[i].spin = 0;
-        game_state.bomblets[i].fuse = 0;
-        game_state.bomblets[i].weapon = 0;
+        game.bomblets[i].x = x;
+        game.bomblets[i].y = y;
+        game.bomblets[i].speed_x = dx;
+        game.bomblets[i].speed_y = 1;
+        game.bomblets[i].spin = 0;
+        game.bomblets[i].fuse = 0;
+        game.bomblets[i].weapon = 0;
         y -= 0x1400;
         x += step;
     }
@@ -940,17 +940,17 @@ void weapon_airstrike_start(void)
  * by teleport_pointer. */
 void weapon_draw_target_pointer(void)
 {
-    if (game_state.choosing_point != 0 && panel_open == 0
-        && game_state.turn_clock_stopped == 0) {
-        game_state.view_target_qx = game_state.pointer_qx - 640;
-        game_state.view_target_qy = game_state.pointer_qy - 308;
-        game_state.view_follow_mode = 0;
-        if (game_state.teleport_pointer != 0)
-            view_queue_sprite(gfx_sprite_sheet[559] + 256, game_state.pointer_qx / 4,
-                       game_state.pointer_qy / 4, 16, 14);
+    if (game.choosing_point != 0 && panel_open == 0
+        && game.turn_clock_stopped == 0) {
+        game.view_target_qx = game.pointer_qx - 640;
+        game.view_target_qy = game.pointer_qy - 308;
+        game.view_follow_mode = 0;
+        if (game.teleport_pointer != 0)
+            view_queue_sprite(gfx_sprite_sheet[559] + 256, game.pointer_qx / 4,
+                       game.pointer_qy / 4, 16, 14);
         else
-            view_queue_sprite(gfx_sprite_sheet[545] + 256, game_state.pointer_qx / 4,
-                       game_state.pointer_qy / 4, 16, 14);
+            view_queue_sprite(gfx_sprite_sheet[545] + 256, game.pointer_qx / 4,
+                       game.pointer_qy / 4, 16, 14);
     }
 }
 
@@ -963,73 +963,73 @@ void weapon_draw_sight(void)
 {
     int worm, facing, x, y;
 
-    worm = game_state.current_worm;
-    if (game_state.controls_locked == 0 && game_state.turn_actions_left != 0
-        && game_state.sight_hidden == 0 && worm_sight_off == 0
-        && game_state.worms[worm].jump_phase == 0 && game_state.dig_ticks == 0
-        && game_state.worms[worm].speed_x == 0
-        && abs(game_state.worms[worm].speed_y) < 0x100
-        && game_state.worms[worm].animation == 0
-        && (game_state.worms[worm].weapon == 0
-            || game_state.worms[worm].weapon == 43
-            || game_state.worms[worm].weapon == 4
-            || game_state.worms[worm].weapon == 11
-            || game_state.worms[worm].weapon == 36
-            || game_state.worms[worm].weapon == 54
-            || game_state.worms[worm].weapon == 67
-            || game_state.worms[worm].weapon == 16
-            || game_state.worms[worm].weapon == 31
-            || game_state.worms[worm].weapon == 39
-            || game_state.worms[worm].weapon == 47
-            || (game_state.worms[worm].weapon == 56
-                && game_state.rope_state == 1)
-            || game_state.worms[worm].weapon == 6)) {
-        facing = game_state.worms[worm].facing;
+    worm = game.current_worm;
+    if (game.controls_locked == 0 && game.turn_actions_left != 0
+        && game.sight_hidden == 0 && worm_sight_off == 0
+        && game.worms[worm].jump_phase == 0 && game.dig_ticks == 0
+        && game.worms[worm].speed_x == 0
+        && abs(game.worms[worm].speed_y) < 0x100
+        && game.worms[worm].animation == 0
+        && (game.worms[worm].weapon == 0
+            || game.worms[worm].weapon == 43
+            || game.worms[worm].weapon == 4
+            || game.worms[worm].weapon == 11
+            || game.worms[worm].weapon == 36
+            || game.worms[worm].weapon == 54
+            || game.worms[worm].weapon == 67
+            || game.worms[worm].weapon == 16
+            || game.worms[worm].weapon == 31
+            || game.worms[worm].weapon == 39
+            || game.worms[worm].weapon == 47
+            || (game.worms[worm].weapon == 56
+                && game.rope_state == 1)
+            || game.worms[worm].weapon == 6)) {
+        facing = game.worms[worm].facing;
         if (facing == 0)
             facing = -1;
-        if (game_state.worms[worm].weapon == 16) {
-            game_state.aim_dy =
-                math_sines_256[game_state.aim_angle & 0xe0] * 30 / 0x10000;
-            game_state.aim_dx =
-                math_sines_256[(game_state.aim_angle + 64) & 0xe0] * 30 / 0x10000
+        if (game.worms[worm].weapon == 16) {
+            game.aim_dy =
+                math_sines_256[game.aim_angle & 0xe0] * 30 / 0x10000;
+            game.aim_dx =
+                math_sines_256[(game.aim_angle + 64) & 0xe0] * 30 / 0x10000
                 * facing;
         } else {
-            game_state.aim_dy =
-                math_sines_256[game_state.aim_angle & 0xff] * 30 / 0x10000;
-            game_state.aim_dx =
-                math_sines_256[(game_state.aim_angle + 64) & 0xff] * 30 / 0x10000
+            game.aim_dy =
+                math_sines_256[game.aim_angle & 0xff] * 30 / 0x10000;
+            game.aim_dx =
+                math_sines_256[(game.aim_angle + 64) & 0xff] * 30 / 0x10000
                 * facing;
         }
-        x = game_state.worms[worm].x / 512 + 4;
-        y = game_state.worms[worm].y / 512 - 6;
-        if (game_state.worms[worm].facing <= 0)
+        x = game.worms[worm].x / 512 + 4;
+        y = game.worms[worm].y / 512 - 6;
+        if (game.worms[worm].facing <= 0)
             x -= 8;
-        x += game_state.aim_dx;
-        y -= game_state.aim_dy;
+        x += game.aim_dx;
+        y -= game.aim_dy;
         view_queue_sprite(gfx_sprite_sheet[310] + 256, x - 3, y, 6, 6);
     }
-    game_state.sight_hidden = 0;
+    game.sight_hidden = 0;
 }
 
 /* 0x12b991: with homing_target_set and homing_target_x set, draws a 6 by 6
  * picture at (homing_target_x, homing_target_y). */
 void weapon_draw_homing_target(void)
 {
-    if (game_state.homing_target_set != 0 && game_state.homing_target_x != 0)
-        view_queue_sprite(gfx_sprite_sheet[310] + 264, game_state.homing_target_x,
-                   game_state.homing_target_y, 6, 6);
+    if (game.homing_target_set != 0 && game.homing_target_x != 0)
+        view_queue_sprite(gfx_sprite_sheet[310] + 264, game.homing_target_x,
+                   game.homing_target_y, 6, 6);
 }
 
 /* 0x12b9c7: while impact_frame is not 0, counts it up by 2, setting
  * settle_ticks to 50; past 64 it goes back to 0, with turn_actions_left. */
 void weapon_impact_tick(void)
 {
-    if (game_state.impact_frame != 0) {
-        game_state.settle_ticks = 50;
-        game_state.impact_frame += 2;
-        if (game_state.impact_frame > 64) {
-            game_state.impact_frame = 0;
-            game_state.turn_actions_left = 0;
+    if (game.impact_frame != 0) {
+        game.settle_ticks = 50;
+        game.impact_frame += 2;
+        if (game.impact_frame > 64) {
+            game.impact_frame = 0;
+            game.turn_actions_left = 0;
         }
     }
 }
@@ -1039,9 +1039,9 @@ void weapon_impact_tick(void)
  * impact_frame. */
 void weapon_impact_draw(void)
 {
-    if (game_state.impact_frame != 0)
-        view_queue_sprite(game_state.impact_picture + game_state.impact_frame / 16 * 16,
-                   game_state.impact_x / 512, game_state.impact_y / 512,
+    if (game.impact_frame != 0)
+        view_queue_sprite(game.impact_picture + game.impact_frame / 16 * 16,
+                   game.impact_x / 512, game.impact_y / 512,
                    16, 5);
 }
 
@@ -1056,45 +1056,45 @@ void weapon_fire_timed(int weapon)
     int i;
 
     i = 0;
-    if (game_state.timed_shots[i].x != 0)
+    if (game.timed_shots[i].x != 0)
         return;
-    game_state.timed_shots[i].life_or_kind = weapon;
+    game.timed_shots[i].life_or_kind = weapon;
     if (WORM.facing == 1)
-        game_state.timed_shots[i].x = WORM.x + 0xc00;
+        game.timed_shots[i].x = WORM.x + 0xc00;
     else
-        game_state.timed_shots[i].x = WORM.x - 0xc00;
-    game_state.timed_shots[i].y = WORM.y - 0x1800;
-    game_state.timed_shots[i].kind_or_fuse = game_state.fuse_ticks;
+        game.timed_shots[i].x = WORM.x - 0xc00;
+    game.timed_shots[i].y = WORM.y - 0x1800;
+    game.timed_shots[i].kind_or_fuse = game.fuse_ticks;
     if (weapon == 4)
-        game_state.long_shot_wait = 125;
+        game.long_shot_wait = 125;
     if (weapon == 11) {
         if (WORM.facing == 1)
-            game_state.timed_shots[i].x = WORM.x + 0x600;
+            game.timed_shots[i].x = WORM.x + 0x600;
         else
-            game_state.timed_shots[i].x = WORM.x - 0x600;
-        game_state.timed_shots[i].y = WORM.y - 0x800;
-        game_state.timed_shots[i].speed_x =
-            (game_state.shot_power - 15) * game_state.aim_dx * 64 / 256;
-        game_state.timed_shots[i].speed_y =
-            -((game_state.shot_power - 15) * game_state.aim_dy * 64 / 256);
-        if (game_state.timed_shots[i].speed_x > 0)
-            game_state.timed_shots[i].picture = gfx_sprite_sheet[194] + 64;
+            game.timed_shots[i].x = WORM.x - 0x600;
+        game.timed_shots[i].y = WORM.y - 0x800;
+        game.timed_shots[i].speed_x =
+            (game.shot_power - 15) * game.aim_dx * 64 / 256;
+        game.timed_shots[i].speed_y =
+            -((game.shot_power - 15) * game.aim_dy * 64 / 256);
+        if (game.timed_shots[i].speed_x > 0)
+            game.timed_shots[i].picture = gfx_sprite_sheet[194] + 64;
         else
-            game_state.timed_shots[i].picture = gfx_sprite_sheet_mirrored[194] + 64;
-        game_state.squash_ticks = 0;
-        game_state.timed_shots[i].kind_or_fuse = 250;
-        snd_play(38, snd_pan_at_x(game_state.timed_shots[i].x), 255,
-                   game_state.current_worm);
+            game.timed_shots[i].picture = gfx_sprite_sheet_mirrored[194] + 64;
+        game.squash_ticks = 0;
+        game.timed_shots[i].kind_or_fuse = 250;
+        snd_play(38, snd_pan_at_x(game.timed_shots[i].x), 255,
+                   game.current_worm);
     } else {
-        game_state.timed_shots[i].picture = gfx_sprite_sheet[310] + 240;
+        game.timed_shots[i].picture = gfx_sprite_sheet[310] + 240;
         if (ai_playing != 0) {
             ai_seed_timed_shot(i);
         } else {
-            game_state.timed_shots[i].speed_x =
-                (game_state.shot_power - 15) * game_state.aim_dx * 349
+            game.timed_shots[i].speed_x =
+                (game.shot_power - 15) * game.aim_dx * 349
                 / 256;
-            game_state.timed_shots[i].speed_y =
-                -((game_state.shot_power - 15) * game_state.aim_dy * 349
+            game.timed_shots[i].speed_y =
+                -((game.shot_power - 15) * game.aim_dy * 349
                   / 256);
         }
     }
@@ -1243,8 +1243,8 @@ void weapon_dynamite_explode(int x, int y)
 {
     WORM.walking = 0;
     WORM.jump_phase = 0;
-    game_state.controls_locked = 1;
-    game_state.turn_actions_left = 0;
+    game.controls_locked = 1;
+    game.turn_actions_left = 0;
     weapon_blast_add((x - 24) * 512, (y - 24) * 512, 75, WORM.weapon_damage, 2);
 }
 
@@ -1255,17 +1255,17 @@ void weapon_timed_shot_near_cry(int n)
 {
     int i, x, y, dx, dy;
 
-    x = game_state.timed_shots[n].x;
-    y = game_state.timed_shots[n].y;
+    x = game.timed_shots[n].x;
+    y = game.timed_shots[n].y;
     for (i = 0; i < 16; i++) {
-        if (game_state.worms[i].x != 0) {
-            dx = (game_state.worms[i].x - x) / 512;
-            dy = (game_state.worms[i].y - y) / 512;
+        if (game.worms[i].x != 0) {
+            dx = (game.worms[i].x - x) / 512;
+            dy = (game.worms[i].y - y) / 512;
             if (dx * dx + dy * dy < 0x4000) {
                 weapon_cry_worm = i;
                 weapon_cry_x = x;
-                game_state.nearby_cry_ticks =
-                    game_state.timed_shots[n].kind_or_fuse - 33;
+                game.nearby_cry_ticks =
+                    game.timed_shots[n].kind_or_fuse - 33;
             }
         }
     }
@@ -1283,7 +1283,7 @@ void weapon_timed_shot_tick(void)
 {
     int i, kind, x, y, old_x, old_y, vx, vy, out1, out0, hit;
 
-    if (game_state.nearby_cry_ticks != 0 && --game_state.nearby_cry_ticks == 0) {
+    if (game.nearby_cry_ticks != 0 && --game.nearby_cry_ticks == 0) {
         kind = random_range(0, 2);
         if (kind == 0)
             snd_play(16, snd_pan_at_x(weapon_cry_x), 255, weapon_cry_worm);
@@ -1293,132 +1293,132 @@ void weapon_timed_shot_tick(void)
             snd_play(31, snd_pan_at_x(weapon_cry_x), 255, weapon_cry_worm);
     }
     for (i = 0; i < 1; i++) {
-        if (game_state.timed_shots[i].x != 0) {
-            game_state.timed_shots[i].old_y =
-                game_state.timed_shots[i].y;
-            game_state.timed_shots[i].old_x =
-                game_state.timed_shots[i].x;
-            game_state.timed_shots[i].x +=
-                game_state.timed_shots[i].speed_x;
-            game_state.timed_shots[i].y +=
-                game_state.timed_shots[i].speed_y;
+        if (game.timed_shots[i].x != 0) {
+            game.timed_shots[i].old_y =
+                game.timed_shots[i].y;
+            game.timed_shots[i].old_x =
+                game.timed_shots[i].x;
+            game.timed_shots[i].x +=
+                game.timed_shots[i].speed_x;
+            game.timed_shots[i].y +=
+                game.timed_shots[i].speed_y;
             if (ai_playing != 0) {
-                game_state.timed_shots[i].speed_y =
-                    game_state.timed_shots[i].speed_y
-                    + game_state.gravity;
-            } else if (game_state.timed_shots[i].speed_y < 0x4000
-                       && (game_state.timed_shots[i].speed_y != 0
-                           || game_state.timed_shots[i].speed_x != 0)) {
-                game_state.timed_shots[i].speed_y =
-                    (game_state.timed_shots[i].speed_y
-                     + game_state.gravity)
+                game.timed_shots[i].speed_y =
+                    game.timed_shots[i].speed_y
+                    + game.gravity;
+            } else if (game.timed_shots[i].speed_y < 0x4000
+                       && (game.timed_shots[i].speed_y != 0
+                           || game.timed_shots[i].speed_x != 0)) {
+                game.timed_shots[i].speed_y =
+                    (game.timed_shots[i].speed_y
+                     + game.gravity)
                     | 1;
             }
-            x = game_state.timed_shots[i].x / 512;
-            y = game_state.timed_shots[i].y / 512;
-            old_x = game_state.timed_shots[i].old_x / 512;
-            old_y = game_state.timed_shots[i].old_y / 512;
-            game_state.timed_shots[i].kind_or_fuse--;
-            if (game_state.timed_shots[i].life_or_kind == 11) {
-                if ((game_state.timed_shots[i].kind_or_fuse & 0xf) == 0)
+            x = game.timed_shots[i].x / 512;
+            y = game.timed_shots[i].y / 512;
+            old_x = game.timed_shots[i].old_x / 512;
+            old_y = game.timed_shots[i].old_y / 512;
+            game.timed_shots[i].kind_or_fuse--;
+            if (game.timed_shots[i].life_or_kind == 11) {
+                if ((game.timed_shots[i].kind_or_fuse & 0xf) == 0)
                     snd_play(29, snd_pan_at_x(x << 9), 48,
-                               game_state.current_worm);
-                game_state.settle_ticks = 50;
-                hit = worm_trace_line_for(game_state.current_worm, &x, &y,
+                               game.current_worm);
+                game.settle_ticks = 50;
+                hit = worm_trace_line_for(game.current_worm, &x, &y,
                                  old_x, old_y, &out1, &out0);
             } else {
-                view_follow_point(x, y, game_state.timed_shots[i].speed_x,
-                           game_state.timed_shots[i].speed_y);
+                view_follow_point(x, y, game.timed_shots[i].speed_x,
+                           game.timed_shots[i].speed_y);
                 if (y > 8)
-                    hit = worm_trace_line_for(game_state.current_worm, &x, &y,
+                    hit = worm_trace_line_for(game.current_worm, &x, &y,
                                      old_x, old_y, &out1, &out0);
                 else
                     hit = 0;
             }
-            if (game_state.nearby_cry_ticks == 0 && weapon_cry_x == 0
-                && game_state.timed_shots[i].speed_x == 0
-                && game_state.timed_shots[i].speed_y == 0
-                && game_state.timed_shots[i].kind_or_fuse > 37
-                && game_state.timed_shots[i].life_or_kind == 4)
+            if (game.nearby_cry_ticks == 0 && weapon_cry_x == 0
+                && game.timed_shots[i].speed_x == 0
+                && game.timed_shots[i].speed_y == 0
+                && game.timed_shots[i].kind_or_fuse > 37
+                && game.timed_shots[i].life_or_kind == 4)
                 weapon_timed_shot_near_cry(i);
-            if (game_state.squash_ticks != 0) {
-                if (game_state.squash_ticks > 0) {
-                    game_state.squash_ticks--;
-                    game_state.timed_shots[i].picture = gfx_sprite_sheet[310] + 272;
-                    game_state.squash_dx = 0;
-                    game_state.squash_dy = -1;
-                } else if (game_state.squash_ticks < 0) {
-                    game_state.squash_ticks++;
-                    game_state.timed_shots[i].picture = gfx_sprite_sheet[310] + 280;
-                    game_state.squash_dx = -1;
-                    game_state.squash_dy = 1;
+            if (game.squash_ticks != 0) {
+                if (game.squash_ticks > 0) {
+                    game.squash_ticks--;
+                    game.timed_shots[i].picture = gfx_sprite_sheet[310] + 272;
+                    game.squash_dx = 0;
+                    game.squash_dy = -1;
+                } else if (game.squash_ticks < 0) {
+                    game.squash_ticks++;
+                    game.timed_shots[i].picture = gfx_sprite_sheet[310] + 280;
+                    game.squash_dx = -1;
+                    game.squash_dy = 1;
                 }
-                if (game_state.squash_ticks == 0) {
-                    game_state.timed_shots[i].picture = gfx_sprite_sheet[310] + 240;
-                    game_state.squash_dx = 0;
-                    game_state.squash_dy = 0;
+                if (game.squash_ticks == 0) {
+                    game.timed_shots[i].picture = gfx_sprite_sheet[310] + 240;
+                    game.squash_dx = 0;
+                    game.squash_dy = 0;
                 }
             }
             if (hit != 0) {
-                game_state.timed_shots[i].x = x << 9;
-                game_state.timed_shots[i].y = y << 9;
-                vx = game_state.timed_shots[i].speed_x;
-                vy = game_state.timed_shots[i].speed_y;
-                weapon_bounce(x, y, &vx, &vy, game_state.bounce);
-                if (game_state.timed_shots[i].life_or_kind == 11) {
+                game.timed_shots[i].x = x << 9;
+                game.timed_shots[i].y = y << 9;
+                vx = game.timed_shots[i].speed_x;
+                vy = game.timed_shots[i].speed_y;
+                weapon_bounce(x, y, &vx, &vy, game.bounce);
+                if (game.timed_shots[i].life_or_kind == 11) {
                     vx /= 2;
                     vy /= 2;
-                    game_state.timed_shots[i].x += vx;
-                    game_state.timed_shots[i].y += vy;
-                    game_state.timed_shots[i].speed_x = vx;
-                    game_state.timed_shots[i].speed_y = vy;
+                    game.timed_shots[i].x += vx;
+                    game.timed_shots[i].y += vy;
+                    game.timed_shots[i].speed_x = vx;
+                    game.timed_shots[i].speed_y = vy;
                 } else {
-                    game_state.timed_shots[i].x += vx;
-                    game_state.timed_shots[i].y += vy;
-                    if (game_state.timed_shots[i].life_or_kind == 4) {
-                        if (game_state.timed_shots[i].speed_x != vx
+                    game.timed_shots[i].x += vx;
+                    game.timed_shots[i].y += vy;
+                    if (game.timed_shots[i].life_or_kind == 4) {
+                        if (game.timed_shots[i].speed_x != vx
                             && abs(vx) > 256)
-                            game_state.squash_ticks = 4;
-                        if (game_state.timed_shots[i].speed_y != vy
+                            game.squash_ticks = 4;
+                        if (game.timed_shots[i].speed_y != vy
                             && abs(vy) > 256)
-                            game_state.squash_ticks = -4;
+                            game.squash_ticks = -4;
                     }
-                    game_state.timed_shots[i].speed_x = vx;
-                    game_state.timed_shots[i].speed_y = vy;
+                    game.timed_shots[i].speed_x = vx;
+                    game.timed_shots[i].speed_y = vy;
                 }
             }
-            if (game_state.timed_shots[i].kind_or_fuse <= 0) {
-                if (game_state.timed_shots[i].life_or_kind == 54)
+            if (game.timed_shots[i].kind_or_fuse <= 0) {
+                if (game.timed_shots[i].life_or_kind == 54)
                     weapon_banana_explode(x, y);
-                else if (game_state.timed_shots[i].life_or_kind == 67)
+                else if (game.timed_shots[i].life_or_kind == 67)
                     weapon_banana2_explode(x, y);
-                else if (game_state.timed_shots[i].life_or_kind == 36)
+                else if (game.timed_shots[i].life_or_kind == 36)
                     weapon_cluster_explode(x, y);
-                else if (game_state.timed_shots[i].life_or_kind == 11)
+                else if (game.timed_shots[i].life_or_kind == 11)
                     weapon_dynamite_explode(x, y);
-                else if (game_state.team_bonuses[game_state.current_worm / 4]
+                else if (game.team_bonuses[game.current_worm / 4]
                              .strong_shell != 0)
                     weapon_blast_add((x - 24) << 9, (y - 24) << 9, 75,
                                WORM.weapon_damage * 2, 2);
                 else
                     weapon_blast_add((x - 16) << 9, (y - 24) << 9, 45,
                                WORM.weapon_damage, 5);
-                game_state.timed_shots[i].x = 0;
+                game.timed_shots[i].x = 0;
             }
             if (y > 382 || (uint32_t)x > 960) {
-                if ((game_state.timed_shots[i].life_or_kind == 4
-                     || game_state.timed_shots[i].life_or_kind == 36)
+                if ((game.timed_shots[i].life_or_kind == 4
+                     || game.timed_shots[i].life_or_kind == 36)
                     && random_range(0, 4) == 0)
                     snd_play(41, snd_pan_at_x(x << 9), 128,
-                               game_state.current_worm);
+                               game.current_worm);
                 else if (y > 382)
                     snd_splash_at_x(x << 9, 128);
-                game_state.timed_shots[i].x = 0;
-                if (game_state.timed_shots[i].life_or_kind == 11) {
+                game.timed_shots[i].x = 0;
+                if (game.timed_shots[i].life_or_kind == 11) {
                     WORM.walking = 0;
                     WORM.jump_phase = 0;
-                    game_state.controls_locked = 1;
-                    game_state.turn_actions_left = 0;
+                    game.controls_locked = 1;
+                    game.turn_actions_left = 0;
                 }
             }
         }
@@ -1434,25 +1434,25 @@ void weapon_timed_shot_draw(void)
     int i, frame, x;
 
     for (i = 0; i < 1; i++) {
-        if (game_state.timed_shots[i].x != 0) {
-            if (game_state.timed_shots[i].life_or_kind == 11) {
-                frame = 8 - game_state.timed_shots[i].kind_or_fuse / 50 * 2
-                        + (game_state.timed_shots[i].kind_or_fuse / 4 & 1);
+        if (game.timed_shots[i].x != 0) {
+            if (game.timed_shots[i].life_or_kind == 11) {
+                frame = 8 - game.timed_shots[i].kind_or_fuse / 50 * 2
+                        + (game.timed_shots[i].kind_or_fuse / 4 & 1);
                 if (frame < 0)
                     frame += 2;
-                x = game_state.timed_shots[i].x / 512;
-                if (game_state.timed_shots[i].picture
+                x = game.timed_shots[i].x / 512;
+                if (game.timed_shots[i].picture
                     == gfx_sprite_sheet_mirrored[194] + 64)
                     x -= 14;
-                view_queue_sprite(game_state.timed_shots[i].picture + frame * 16, x,
-                           game_state.timed_shots[i].y / 512 - 11, 16,
+                view_queue_sprite(game.timed_shots[i].picture + frame * 16, x,
+                           game.timed_shots[i].y / 512 - 11, 16,
                            13);
             } else {
-                view_queue_sprite(game_state.timed_shots[i].picture,
-                           game_state.timed_shots[i].x / 512
-                               + game_state.squash_dx,
-                           game_state.timed_shots[i].y / 512 - 3
-                               + game_state.squash_dy,
+                view_queue_sprite(game.timed_shots[i].picture,
+                           game.timed_shots[i].x / 512
+                               + game.squash_dx,
+                           game.timed_shots[i].y / 512 - 3
+                               + game.squash_dy,
                            6, 6);
             }
         }
@@ -1469,96 +1469,96 @@ void weapon_fire_shot(int weapon)
     int i, facing;
 
     i = 0;
-    if (game_state.shots[i].x != 0)
+    if (game.shots[i].x != 0)
         return;
-    game_state.shots[i].x = WORM.draw_x;
-    game_state.shots[i].y = WORM.draw_y - 0xa00;
+    game.shots[i].x = WORM.draw_x;
+    game.shots[i].y = WORM.draw_y - 0xa00;
     if (WORM.facing > 0)
-        game_state.shots[i].x += 0x600;
+        game.shots[i].x += 0x600;
     else
-        game_state.shots[i].x -= 0xa00;
-    game_state.shots[i].x += game_state.aim_dx * 0xc00 / 30;
-    game_state.shots[i].y -= game_state.aim_dy * 0xc00 / 30;
-    game_state.shots[i].kind_or_fuse = weapon;
-    game_state.shots[i].life_or_kind = 32;
+        game.shots[i].x -= 0xa00;
+    game.shots[i].x += game.aim_dx * 0xc00 / 30;
+    game.shots[i].y -= game.aim_dy * 0xc00 / 30;
+    game.shots[i].kind_or_fuse = weapon;
+    game.shots[i].life_or_kind = 32;
     switch (weapon) {
     case 0:
-        game_state.shots[i].picture = gfx_sprite_sheet[325];
+        game.shots[i].picture = gfx_sprite_sheet[325];
         if (ai_playing != 0) {
             ai_seed_shot(i);
         } else {
-            game_state.shots[i].speed_x =
-                (game_state.shot_power - 15) * game_state.aim_dx * 349
+            game.shots[i].speed_x =
+                (game.shot_power - 15) * game.aim_dx * 349
                 / 256;
-            game_state.shots[i].speed_y =
-                -((game_state.shot_power - 15) * game_state.aim_dy * 349
+            game.shots[i].speed_y =
+                -((game.shot_power - 15) * game.aim_dy * 349
                   / 256);
-            game_state.shots[i].x -=
-                game_state.shots[i].speed_x * 2 / 3;
-            game_state.shots[i].y -=
-                game_state.shots[i].speed_y * 2 / 3;
+            game.shots[i].x -=
+                game.shots[i].speed_x * 2 / 3;
+            game.shots[i].y -=
+                game.shots[i].speed_y * 2 / 3;
         }
-        game_state.long_shot_wait = 75;
+        game.long_shot_wait = 75;
         break;
     case 2:
-        game_state.shots[i].y -= 0x400;
-        game_state.shots[i].picture = gfx_sprite_sheet[325];
-        game_state.shots[i].speed_x =
-            (game_state.shot_power - 15) * game_state.aim_dx * 349 / 256;
-        game_state.shots[i].speed_y =
-            -((game_state.shot_power - 15) * game_state.aim_dy * 349
+        game.shots[i].y -= 0x400;
+        game.shots[i].picture = gfx_sprite_sheet[325];
+        game.shots[i].speed_x =
+            (game.shot_power - 15) * game.aim_dx * 349 / 256;
+        game.shots[i].speed_y =
+            -((game.shot_power - 15) * game.aim_dy * 349
               / 256);
-        game_state.long_shot_wait = 75;
-        game_state.homing_ticks = 1;
-        game_state.shots[i].x -=
-            game_state.shots[i].speed_x / 2;
-        game_state.shots[i].y -=
-            game_state.shots[i].speed_y / 2;
+        game.long_shot_wait = 75;
+        game.homing_ticks = 1;
+        game.shots[i].x -=
+            game.shots[i].speed_x / 2;
+        game.shots[i].y -=
+            game.shots[i].speed_y / 2;
         break;
     case 1:
-        game_state.shots[i].speed_x = game_state.aim_dx * 400;
-        game_state.shots[i].speed_y = -(game_state.aim_dy * 400);
-        game_state.shots[i].y += 0x200;
+        game.shots[i].speed_x = game.aim_dx * 400;
+        game.shots[i].speed_y = -(game.aim_dy * 400);
+        game.shots[i].y += 0x200;
         if (ai_playing != 0)
             ai_seed_shot_no_advance(i);
-        game_state.long_shot_wait = 24;
-        snd_play(13, snd_pan_at_x(game_state.shots[i].x), 255,
-                   game_state.current_worm);
+        game.long_shot_wait = 24;
+        snd_play(13, snd_pan_at_x(game.shots[i].x), 255,
+                   game.current_worm);
         break;
     case 56:
         rope_let_go = 0;
-        game_state.shots[i].picture = gfx_sprite_sheet[310] + 240;
+        game.shots[i].picture = gfx_sprite_sheet[310] + 240;
         facing = WORM.facing;
         if (facing == 0)
             facing = -1;
-        game_state.aim_dy =
-            math_sines_256[game_state.aim_angle & 0xff] * 30 / 0x10000;
-        game_state.aim_dx =
-            math_sines_256[(game_state.aim_angle + 64) & 0xff] * 30 / 0x10000
+        game.aim_dy =
+            math_sines_256[game.aim_angle & 0xff] * 30 / 0x10000;
+        game.aim_dx =
+            math_sines_256[(game.aim_angle + 64) & 0xff] * 30 / 0x10000
             * facing;
-        game_state.shots[i].speed_x = game_state.aim_dx * 150;
-        game_state.shots[i].speed_y = -(game_state.aim_dy * 150);
-        snd_play(13, snd_pan_at_x(game_state.shots[i].x), 32,
-                   game_state.current_worm);
+        game.shots[i].speed_x = game.aim_dx * 150;
+        game.shots[i].speed_y = -(game.aim_dy * 150);
+        snd_play(13, snd_pan_at_x(game.shots[i].x), 32,
+                   game.current_worm);
         break;
     case 34:
-        game_state.shots[i].x = WORM.draw_x;
+        game.shots[i].x = WORM.draw_x;
         if (WORM.facing > 0)
-            game_state.shots[i].x += 0x600;
+            game.shots[i].x += 0x600;
         else
-            game_state.shots[i].x -= 0xa00;
+            game.shots[i].x -= 0xa00;
         if (WORM.facing >= 0) {
-            game_state.shots[i].picture = gfx_sprite_sheet[441] + 192;
-            game_state.shots[i].x -= 0x400;
-            game_state.shots[i].speed_x = 0x600;
+            game.shots[i].picture = gfx_sprite_sheet[441] + 192;
+            game.shots[i].x -= 0x400;
+            game.shots[i].speed_x = 0x600;
         } else {
-            game_state.shots[i].picture = gfx_sprite_sheet[432] + 192;
-            game_state.shots[i].x += 0x400;
-            game_state.shots[i].speed_x = -0x600;
+            game.shots[i].picture = gfx_sprite_sheet[432] + 192;
+            game.shots[i].x += 0x400;
+            game.shots[i].speed_x = -0x600;
         }
-        game_state.shots[i].life_or_kind = 20;
-        game_state.shots[i].y = WORM.draw_y - 0x600;
-        game_state.shots[i].speed_y = 0;
+        game.shots[i].life_or_kind = 20;
+        game.shots[i].y = WORM.draw_y - 0x600;
+        game.shots[i].speed_y = 0;
         break;
     }
 }
@@ -1571,30 +1571,30 @@ void weapon_fire_bullet(void)
     int i = 0, spread, up, along;
 
     for (; i < 8; i++) {
-        if (game_state.shots[i].x == 0) {
-            game_state.shots[i].x = WORM.draw_x;
-            game_state.shots[i].y = WORM.draw_y - 0xa00;
+        if (game.shots[i].x == 0) {
+            game.shots[i].x = WORM.draw_x;
+            game.shots[i].y = WORM.draw_y - 0xa00;
             if (WORM.facing > 0)
-                game_state.shots[i].x += 0x600;
+                game.shots[i].x += 0x600;
             else
-                game_state.shots[i].x -= 0xa00;
-            game_state.shots[i].x +=
-                game_state.aim_dx * 0xc00 / 30;
-            game_state.shots[i].y +=
-                -(game_state.aim_dy * 0xc00) / 30;
-            game_state.shots[i].y += 0x200;
-            game_state.shots[i].kind_or_fuse = WORM.weapon;
-            game_state.shots[i].life_or_kind = 0;
+                game.shots[i].x -= 0xa00;
+            game.shots[i].x +=
+                game.aim_dx * 0xc00 / 30;
+            game.shots[i].y +=
+                -(game.aim_dy * 0xc00) / 30;
+            game.shots[i].y += 0x200;
+            game.shots[i].kind_or_fuse = WORM.weapon;
+            game.shots[i].life_or_kind = 0;
             if (WORM.weapon == 39)
                 spread = random_range(-2, 2);
             else
                 spread = random_range(-4, 4);
-            up = math_sines_256[(game_state.aim_angle + spread) & 0xff] * 30
+            up = math_sines_256[(game.aim_angle + spread) & 0xff] * 30
                  / 0x10000;
-            along = math_sines_256[(game_state.aim_angle + 64 + spread) & 0xff]
+            along = math_sines_256[(game.aim_angle + 64 + spread) & 0xff]
                     * 30 / 0x10000;
-            game_state.shots[i].speed_x = along * WORM.facing * 400;
-            game_state.shots[i].speed_y = -(up * 400);
+            game.shots[i].speed_x = along * WORM.facing * 400;
+            game.shots[i].speed_y = -(up * 400);
             if (ai_playing != 0)
                 ai_seed_shot_no_advance(i);
             i = 8;
@@ -1607,23 +1607,23 @@ void weapon_fire_bullet(void)
  * fourth one. When it gets to 0, turn_actions_left is cleared. */
 void weapon_burst_tick(void)
 {
-    if (game_state.burst_ticks != 0) {
-        game_state.burst_ticks--;
+    if (game.burst_ticks != 0) {
+        game.burst_ticks--;
         if (WORM.weapon == 39) {
-            if (game_state.burst_ticks % 6 == 0)
+            if (game.burst_ticks % 6 == 0)
                 weapon_fire_bullet();
-            if ((game_state.burst_ticks & 3) == 3)
-                snd_play(21, snd_pan_for_worm(game_state.current_worm), 255,
-                           game_state.current_worm);
+            if ((game.burst_ticks & 3) == 3)
+                snd_play(21, snd_pan_for_worm(game.current_worm), 255,
+                           game.current_worm);
         } else {
-            if (game_state.burst_ticks % 3 == 0)
+            if (game.burst_ticks % 3 == 0)
                 weapon_fire_bullet();
-            if (game_state.burst_ticks % 2 == 1)
-                snd_play(21, snd_pan_for_worm(game_state.current_worm), 255,
-                           game_state.current_worm);
+            if (game.burst_ticks % 2 == 1)
+                snd_play(21, snd_pan_for_worm(game.current_worm), 255,
+                           game.current_worm);
         }
-        if (game_state.burst_ticks == 0)
-            game_state.turn_actions_left = 0;
+        if (game.burst_ticks == 0)
+            game.turn_actions_left = 0;
     }
 }
 
@@ -1639,12 +1639,12 @@ int weapon_box_hits_other_worm(int x, int y, int width, int height)
     int right = width + 0x2000;
 
     for (i = 0; i < 16 && !hit; i++) {
-        if (game_state.worms[i].x != 0
-            && i != game_state.current_worm
-            && game_state.worms[i].thrown == 0
-            && game_state.worms[i].animation == 0) {
-            dx = game_state.worms[i].x - left - x;
-            dy = game_state.worms[i].y - top - y;
+        if (game.worms[i].x != 0
+            && i != game.current_worm
+            && game.worms[i].thrown == 0
+            && game.worms[i].animation == 0) {
+            dx = game.worms[i].x - left - x;
+            dy = game.worms[i].y - top - y;
             if (dx > 0) {
                 if (dx < right)
                     hit++;
@@ -1659,7 +1659,7 @@ int weapon_box_hits_other_worm(int x, int y, int width, int height)
                         hit++;
                 }
                 if (hit == 2)
-                    game_state.found_worm = i;
+                    game.found_worm = i;
                 else
                     hit = 0;
             }
@@ -1679,9 +1679,9 @@ int weapon_box_hits_worm(int x, int y, int width, int height)
     int right = width + 0x2000;
 
     for (i = 0; i < 16 && !hit; i++) {
-        if (game_state.worms[i].x != 0) {
-            dx = game_state.worms[i].x - left - x;
-            dy = game_state.worms[i].y - top - y;
+        if (game.worms[i].x != 0) {
+            dx = game.worms[i].x - left - x;
+            dy = game.worms[i].y - top - y;
             if (dx > 0) {
                 if (dx < right)
                     hit++;
@@ -1696,10 +1696,10 @@ int weapon_box_hits_worm(int x, int y, int width, int height)
                         hit++;
                 }
                 if (hit == 2)
-                    game_state.found_worm = i;
+                    game.found_worm = i;
                 else
                     hit = 0;
-                if (crate_pickup_only_current != 0 && hit != 0 && i != game_state.current_worm)
+                if (crate_pickup_only_current != 0 && hit != 0 && i != game.current_worm)
                     hit = 0;
             }
         }
@@ -1715,9 +1715,9 @@ int weapon_box_hits_sheep(int x, int y, int width, int height)
     int top = -0x200 - height / 2;
     int hit = 0, dx, dy;
 
-    if (game_state.walkers[0].x != 0) {
-        dx = game_state.walkers[0].x - left - x;
-        dy = game_state.walkers[0].y - top - y;
+    if (game.walkers[0].x != 0) {
+        dx = game.walkers[0].x - left - x;
+        dy = game.walkers[0].y - top - y;
         if (dx > 0) {
             if (dx < width + 0x2000)
                 hit++;
@@ -1732,7 +1732,7 @@ int weapon_box_hits_sheep(int x, int y, int width, int height)
                     hit++;
             }
             if (hit == 2)
-                game_state.found_worm = game_state.current_worm;
+                game.found_worm = game.current_worm;
             else
                 hit = 0;
         }
@@ -1747,22 +1747,22 @@ void weapon_shot_fall(int n)
 {
     int across, turn;
 
-    game_state.shots[n].speed_y += game_state.gravity;
-    game_state.shots[n].speed_x +=
-        game_state.wind * 10 / 16 * 512 / 75;
-    across = abs(game_state.shots[n].speed_x);
+    game.shots[n].speed_y += game.gravity;
+    game.shots[n].speed_x +=
+        game.wind * 10 / 16 * 512 / 75;
+    across = abs(game.shots[n].speed_x);
     if (across == 0)
         across = 1;
-    turn = game_state.shots[n].speed_y * 2 / across;
+    turn = game.shots[n].speed_y * 2 / across;
     if (turn > 4)
         turn = 4;
     if (turn < -4)
         turn = -4;
-    if (game_state.shots[n].speed_x <= 0)
+    if (game.shots[n].speed_x <= 0)
         turn = -turn;
     else
         turn += 8;
-    game_state.shots[n].picture = gfx_sprite_sheet[325] + (turn & 15) * 16;
+    game.shots[n].picture = gfx_sprite_sheet[325] + (turn & 15) * 16;
 }
 
 /* 0x12dc03: the greater of the two magnitudes. */
@@ -1781,18 +1781,18 @@ int weapon_larger_abs(int a, int b)
  * 0x161994-0x1619a8. */
 void weapon_homing_steer(int n)
 {
-    int x = game_state.shots[n].x / 512;
-    int y = game_state.shots[n].y / 512;
+    int x = game.shots[n].x / 512;
+    int y = game.shots[n].y / 512;
     int across, turn;
 
-    game_state.homing_ticks++;
-    if (game_state.homing_ticks > 25 && game_state.homing_ticks < 250) {
+    game.homing_ticks++;
+    if (game.homing_ticks > 25 && game.homing_ticks < 250) {
         float distance, vx, vy, dx, dy;
 
-        vx = game_state.shots[n].speed_x * (1.0f / 512);
-        vy = game_state.shots[n].speed_y * (1.0f / 512);
-        dx = game_state.homing_target_x - x;
-        dy = game_state.homing_target_y - y;
+        vx = game.shots[n].speed_x * (1.0f / 512);
+        vy = game.shots[n].speed_y * (1.0f / 512);
+        dx = game.homing_target_x - x;
+        dy = game.homing_target_y - y;
         distance = ai_int_sqrt((int)(dx * dx + dy * dy));
 
         if (distance != 0) {
@@ -1822,25 +1822,25 @@ void weapon_homing_steer(int n)
                 if (limit_y != new_y)
                     vx = limit_y * new_x / new_y;
             }
-            game_state.shots[n].speed_x = (int)(vx * 512.0f);
-            game_state.shots[n].speed_y = (int)(limit_y * 512.0f);
+            game.shots[n].speed_x = (int)(vx * 512.0f);
+            game.shots[n].speed_y = (int)(limit_y * 512.0f);
         }
     } else {
-        game_state.shots[n].speed_y += game_state.gravity;
+        game.shots[n].speed_y += game.gravity;
     }
-    across = abs(game_state.shots[n].speed_x);
+    across = abs(game.shots[n].speed_x);
     if (across == 0)
         across = 1;
-    turn = game_state.shots[n].speed_y * 2 / across;
+    turn = game.shots[n].speed_y * 2 / across;
     if (turn > 4)
         turn = 4;
     if (turn < -4)
         turn = -4;
-    if (game_state.shots[n].speed_x <= 0)
+    if (game.shots[n].speed_x <= 0)
         turn = -turn;
     else
         turn += 8;
-    game_state.shots[n].picture = gfx_sprite_sheet[325] + (turn & 15) * 16;
+    game.shots[n].picture = gfx_sprite_sheet[325] + (turn & 15) * 16;
 }
 
 /* 0x12def3: starts the first 42 particles at (x, y), going up, and to the
@@ -1874,160 +1874,160 @@ void weapon_shots_tick(void)
     int i, x, y, old_x, old_y, hit, replayed, hit_x, hit_y;
 
     weapon_burst_tick();
-    if (game_state.long_shot_wait > 0)
-        game_state.long_shot_wait--;
+    if (game.long_shot_wait > 0)
+        game.long_shot_wait--;
     for (i = 0; i < 8; i++) {
-        if (game_state.shots[i].x != 0) {
-            game_state.shots[i].old_x =
-                game_state.shots[i].x;
-            game_state.shots[i].old_y =
-                game_state.shots[i].y;
-            game_state.shots[i].x +=
-                game_state.shots[i].speed_x;
-            game_state.shots[i].y +=
-                game_state.shots[i].speed_y;
-            if (game_state.shots[i].kind_or_fuse == 0)
+        if (game.shots[i].x != 0) {
+            game.shots[i].old_x =
+                game.shots[i].x;
+            game.shots[i].old_y =
+                game.shots[i].y;
+            game.shots[i].x +=
+                game.shots[i].speed_x;
+            game.shots[i].y +=
+                game.shots[i].speed_y;
+            if (game.shots[i].kind_or_fuse == 0)
                 weapon_shot_fall(i);
-            else if (game_state.shots[i].kind_or_fuse == 2)
+            else if (game.shots[i].kind_or_fuse == 2)
                 weapon_homing_steer(i);
-            old_x = game_state.shots[i].old_x / 512;
-            old_y = game_state.shots[i].old_y / 512;
-            x = game_state.shots[i].x / 512;
-            y = game_state.shots[i].y / 512 - 1;
-            game_state.shots[i].life_or_kind--;
-            if (game_state.shots[i].kind_or_fuse == 0
-                || game_state.shots[i].kind_or_fuse == 2) {
+            old_x = game.shots[i].old_x / 512;
+            old_y = game.shots[i].old_y / 512;
+            x = game.shots[i].x / 512;
+            y = game.shots[i].y / 512 - 1;
+            game.shots[i].life_or_kind--;
+            if (game.shots[i].kind_or_fuse == 0
+                || game.shots[i].kind_or_fuse == 2) {
                 y++;
-                view_follow_point(x, y, game_state.shots[i].speed_x,
-                           game_state.shots[i].speed_y);
+                view_follow_point(x, y, game.shots[i].speed_x,
+                           game.shots[i].speed_y);
             }
             if (y > 16) {
                 replayed = ai_shot_timer_expired(&x, &y, &hit_x, &hit_y);
                 hit = replayed
-                      | worm_trace_line_for(game_state.current_worm, &x, &y, old_x, old_y,
+                      | worm_trace_line_for(game.current_worm, &x, &y, old_x, old_y,
                                    &hit_x, &hit_y);
             } else {
                 hit = 0;
-                if (game_state.shots[i].kind_or_fuse == 1
-                    || game_state.shots[i].kind_or_fuse == 39
-                    || game_state.shots[i].kind_or_fuse == 47)
-                    game_state.shots[i].x = 0;
+                if (game.shots[i].kind_or_fuse == 1
+                    || game.shots[i].kind_or_fuse == 39
+                    || game.shots[i].kind_or_fuse == 47)
+                    game.shots[i].x = 0;
             }
-            if (game_state.shots[i].kind_or_fuse == 34) {
-                if (weapon_box_hits_other_worm(game_state.shots[i].x + 0x400,
-                               game_state.shots[i].y + 0x400,
+            if (game.shots[i].kind_or_fuse == 34) {
+                if (weapon_box_hits_other_worm(game.shots[i].x + 0x400,
+                               game.shots[i].y + 0x400,
                                0x1000, 0x1000)) {
-                    game_state.worms[game_state.found_worm].facing =
+                    game.worms[game.found_worm].facing =
                         WORM.facing;
-                    game_state.worms[game_state.found_worm].speed_x =
+                    game.worms[game.found_worm].speed_x =
                         WORM.facing * 1331;
-                    game_state.worms[game_state.found_worm].speed_y =
+                    game.worms[game.found_worm].speed_y =
                         -0x300;
-                    game_state.worms[game_state.found_worm].y -=
+                    game.worms[game.found_worm].y -=
                         0x200;
-                    game_state.worms[game_state.found_worm].thrown = 1;
+                    game.worms[game.found_worm].thrown = 1;
                     hit = 1;
-                    worm_add_damage(game_state.found_worm, WORM.weapon_damage);
-                    game_state.shots[i].x = 0;
-                    snd_play(11, snd_pan_for_worm(game_state.found_worm), 255,
-                               game_state.found_worm);
+                    worm_add_damage(game.found_worm, WORM.weapon_damage);
+                    game.shots[i].x = 0;
+                    snd_play(11, snd_pan_for_worm(game.found_worm), 255,
+                               game.found_worm);
                 }
-                weapon_push_mines(game_state.shots[i].x - 0x400,
-                           game_state.shots[i].y - 0x400, 16);
-                if (game_state.mine_pushed != 0)
-                    game_state.shots[i].x = 0;
+                weapon_push_mines(game.shots[i].x - 0x400,
+                           game.shots[i].y - 0x400, 16);
+                if (game.mine_pushed != 0)
+                    game.shots[i].x = 0;
             }
-            if (game_state.shots[i].kind_or_fuse == 56) {
+            if (game.shots[i].kind_or_fuse == 56) {
                 int dx, dy;
 
-                game_state.line_end_x = game_state.shots[i].x;
-                game_state.line_end_y = game_state.shots[i].y;
-                dx = (game_state.line_end_x - WORM.x) / 512;
-                dy = (game_state.line_end_y - WORM.y) / 512;
+                game.line_end_x = game.shots[i].x;
+                game.line_end_y = game.shots[i].y;
+                dx = (game.line_end_x - WORM.x) / 512;
+                dy = (game.line_end_y - WORM.y) / 512;
                 dx *= dx;
                 dy *= dy;
-                if (dx + dy > 150 * 150 || game_state.line_end_y < 8
-                    || game_state.line_end_y > 0x2f400
-                    || game_state.line_end_x > 0x78000
-                    || game_state.line_end_x < 0x200) {
+                if (dx + dy > 150 * 150 || game.line_end_y < 8
+                    || game.line_end_y > 0x2f400
+                    || game.line_end_x > 0x78000
+                    || game.line_end_x < 0x200) {
                     rope_retry_wait = 25;
-                    game_state.rope_state = 1;
-                    game_state.shots[i].x = 0;
-                    game_state.line_end_x = 0;
-                    game_state.line_end_y = 0;
-                    game_state.line_x = 0;
-                    game_state.line_y = 0;
-                    game_state.turn_clock_stopped = 0;
-                    game_state.turn_actions_left = 1;
+                    game.rope_state = 1;
+                    game.shots[i].x = 0;
+                    game.line_end_x = 0;
+                    game.line_end_y = 0;
+                    game.line_x = 0;
+                    game.line_y = 0;
+                    game.turn_clock_stopped = 0;
+                    game.turn_actions_left = 1;
                     weapon_choose_ninja_rope();
                 } else if (hit != 0) {
-                    game_state.line_end_x = hit_x << 9;
-                    game_state.line_end_y = hit_y << 9;
+                    game.line_end_x = hit_x << 9;
+                    game.line_end_y = hit_y << 9;
                     rope_attach();
                 }
             }
             if (hit != 0
-                || (game_state.shots[i].kind_or_fuse == 34
-                    && game_state.shots[i].life_or_kind == 0)) {
-                if (game_state.shots[i].kind_or_fuse == 34) {
-                    game_state.impact_x = (x + 4) << 9;
-                    game_state.impact_y = (y + 1) << 9;
-                    game_state.impact_frame = 1;
-                    if (game_state.shots[i].speed_x > 0)
-                        game_state.impact_picture = gfx_sprite_sheet[441] + 208;
+                || (game.shots[i].kind_or_fuse == 34
+                    && game.shots[i].life_or_kind == 0)) {
+                if (game.shots[i].kind_or_fuse == 34) {
+                    game.impact_x = (x + 4) << 9;
+                    game.impact_y = (y + 1) << 9;
+                    game.impact_frame = 1;
+                    if (game.shots[i].speed_x > 0)
+                        game.impact_picture = gfx_sprite_sheet[441] + 208;
                     else
-                        game_state.impact_picture = gfx_sprite_sheet[432] + 208;
-                } else if (game_state.shots[i].kind_or_fuse == 39
-                           || game_state.shots[i].kind_or_fuse == 47) {
-                    if (game_state.burst_ticks != 0) {
+                        game.impact_picture = gfx_sprite_sheet[432] + 208;
+                } else if (game.shots[i].kind_or_fuse == 39
+                           || game.shots[i].kind_or_fuse == 47) {
+                    if (game.burst_ticks != 0) {
                         int solid;
 
-                        if (game_state.burst_hit_x == 0) {
-                            game_state.burst_hit_x = hit_x;
-                            game_state.burst_hit_y = hit_y;
+                        if (game.burst_hit_x == 0) {
+                            game.burst_hit_x = hit_x;
+                            game.burst_hit_y = hit_y;
                         }
-                        game_state.cell_mask = 0;
+                        game.cell_mask = 0;
                         solid = SOLID(hit_x, hit_y);
-                        game_state.cell_mask = 0xffff;
+                        game.cell_mask = 0xffff;
                         weapon_bullet_hit(x << 9, y << 9,
-                                   game_state.shots[i].speed_x,
-                                   game_state.shots[i].speed_y, solid);
+                                   game.shots[i].speed_x,
+                                   game.shots[i].speed_y, solid);
                     }
-                } else if (game_state.shots[i].kind_or_fuse == 1) {
+                } else if (game.shots[i].kind_or_fuse == 1) {
                     int solid;
 
-                    game_state.cell_mask = 0;
+                    game.cell_mask = 0;
                     solid = SOLID(hit_x, hit_y);
-                    game_state.cell_mask = 0xffff;
+                    game.cell_mask = 0xffff;
                     weapon_shotgun_hit(hit_x << 9, hit_y << 9,
-                               game_state.shots[i].speed_x,
-                               game_state.shots[i].speed_y, solid);
-                } else if (game_state.shots[i].kind_or_fuse == 56) {
-                    weapon_rope_hit_particles(game_state.shots[i].old_x,
-                               game_state.shots[i].old_y,
-                               game_state.shots[i].speed_x);
+                               game.shots[i].speed_x,
+                               game.shots[i].speed_y, solid);
+                } else if (game.shots[i].kind_or_fuse == 56) {
+                    weapon_rope_hit_particles(game.shots[i].old_x,
+                               game.shots[i].old_y,
+                               game.shots[i].speed_x);
                 } else {
-                    game_state.homing_target_set = 0;
-                    hit_x -= game_state.shots[i].speed_x / 1024;
-                    hit_y -= game_state.shots[i].speed_y / 1024;
+                    game.homing_target_set = 0;
+                    hit_x -= game.shots[i].speed_x / 1024;
+                    hit_y -= game.shots[i].speed_y / 1024;
                     weapon_blast_add((hit_x - 16) << 9, (hit_y - 24) << 9, 45,
                                WORM.weapon_damage, 0);
                 }
-                game_state.shots[i].x = 0;
-                game_state.view_follow_mode = 0;
+                game.shots[i].x = 0;
+                game.view_follow_mode = 0;
             }
             if (y > 382 || x < 1 || x > 960) {
-                if (game_state.shots[i].kind_or_fuse == 0
+                if (game.shots[i].kind_or_fuse == 0
                     && random_range(0, 4) == 0)
                     snd_play(41,
-                               snd_pan_at_x(game_state.shots[i].x),
-                               128, game_state.current_worm);
-                else if ((game_state.shots[i].kind_or_fuse == 0
-                          || game_state.shots[i].kind_or_fuse == 2)
+                               snd_pan_at_x(game.shots[i].x),
+                               128, game.current_worm);
+                else if ((game.shots[i].kind_or_fuse == 0
+                          || game.shots[i].kind_or_fuse == 2)
                          && y > 382)
                     snd_splash_at_worm(i, 128);
-                game_state.shots[i].x = 0;
-                game_state.view_follow_mode = 0;
+                game.shots[i].x = 0;
+                game.view_follow_mode = 0;
             }
         }
     }
@@ -2041,13 +2041,13 @@ void weapon_shots_draw(void)
 
     i = 0;
     while (i < 8) {
-        if (game_state.shots[i].x != 0
-            && game_state.shots[i].kind_or_fuse != 39
-            && game_state.shots[i].kind_or_fuse != 47
-            && game_state.shots[i].kind_or_fuse != 1)
-            view_queue_sprite(game_state.shots[i].picture,
-                       game_state.shots[i].x / 512 - 2,
-                       game_state.shots[i].y / 512 - 2, 16, 7);
+        if (game.shots[i].x != 0
+            && game.shots[i].kind_or_fuse != 39
+            && game.shots[i].kind_or_fuse != 47
+            && game.shots[i].kind_or_fuse != 1)
+            view_queue_sprite(game.shots[i].picture,
+                       game.shots[i].x / 512 - 2,
+                       game.shots[i].y / 512 - 2, 16, 7);
         i++;
     }
 }
@@ -2063,10 +2063,10 @@ void weapon_particles_draw(void)
         if (weapon_particle_sets[i] != 0) {
             for (j = i * 128; j < i * 128 + 128; j++) {
                 if (weapon_particles[j].x != 0) {
-                    x = weapon_particles[j].x / 512 - game_state.view_x;
-                    y = weapon_particles[j].y / 512 - game_state.view_y;
-                    x = (x << 16) / game_state.zoom;
-                    y = (y << 16) / game_state.zoom;
+                    x = weapon_particles[j].x / 512 - game.view_x;
+                    y = weapon_particles[j].y / 512 - game.view_y;
+                    x = (x << 16) / game.zoom;
+                    y = (y << 16) / game.zoom;
                     if (x > 0 && x < 320 && y > 0 && y < 168)
                         gfx_screen_buffer[y * 320 + x] = weapon_particles[j].colour;
                 }
@@ -2086,7 +2086,7 @@ void weapon_particles_draw(void)
 void weapon_blast_hurt_worms(int x, int y, int radius, int damage, int lower)
 {
     int i, most = 0, near_own = 0, near_other = 0;
-    int near_worm = game_state.current_worm;
+    int near_worm = game.current_worm;
     int distance;
 
     if (radius > 50)
@@ -2096,16 +2096,16 @@ void weapon_blast_hurt_worms(int x, int y, int radius, int damage, int lower)
     y += (radius / 2 + 6 + lower) * 512;
     i = 0;
     while (i < 16) {
-        if (game_state.worms[i].x != 0) {
+        if (game.worms[i].x != 0) {
             int amount, dx, dy;
 
-            dx = (game_state.worms[i].x - x) / 512;
-            dy = (game_state.worms[i].y - y) / 512;
+            dx = (game.worms[i].x - x) / 512;
+            dy = (game.worms[i].y - y) / 512;
             distance = dx * dx + dy * dy;
             if (distance < radius * radius) {
                 int larger, push;
 
-                game_state.worm_in_blast = 1;
+                game.worm_in_blast = 1;
                 amount = damage
                          * ((radius * radius - distance) * 235 / 256)
                          / (radius * radius);
@@ -2117,19 +2117,19 @@ void weapon_blast_hurt_worms(int x, int y, int radius, int damage, int lower)
                     amount = damage;
                 worm_add_damage(i, amount);
                 push = amount;
-                if (i == game_state.current_worm)
-                    game_state.hurt_self = 1;
+                if (i == game.current_worm)
+                    game.hurt_self = 1;
                 if (worm_hurt_most == 0) {
-                    if (i / 4 == game_state.current_team)
-                        game_state.hurt_own_team = 1;
-                    if (amount > game_state.worms[i].energy)
-                        amount = game_state.worms[i].energy;
+                    if (i / 4 == game.current_team)
+                        game.hurt_own_team = 1;
+                    if (amount > game.worms[i].energy)
+                        amount = game.worms[i].energy;
                     if (amount > worm_hurt_most_amount) {
                         most = i + 1;
                         worm_hurt_most_amount = amount;
-                        worm_hurt_most_wait = game_state.long_shot_wait;
-                        if (game_state.long_shot_wait == 0 && amount > damage / 2)
-                            game_state.long_shot_hit = 1;
+                        worm_hurt_most_wait = game.long_shot_wait;
+                        if (game.long_shot_wait == 0 && amount > damage / 2)
+                            game.long_shot_hit = 1;
                     }
                 }
                 larger = weapon_larger_abs(dx, dy);
@@ -2137,51 +2137,51 @@ void weapon_blast_hurt_worms(int x, int y, int radius, int damage, int lower)
                     larger = 512;
                     dy = -512;
                 }
-                game_state.worms[i].speed_y =
-                    game_state.worms[i].speed_y / 2;
-                game_state.worms[i].speed_x +=
+                game.worms[i].speed_y =
+                    game.worms[i].speed_y / 2;
+                game.worms[i].speed_x +=
                     push * dx * 512 / (larger * 16);
-                game_state.worms[i].speed_y +=
+                game.worms[i].speed_y +=
                     (push * dy * 512 / (larger * 16)) | 1;
-                if (game_state.worms[i].speed_x > 0)
-                    game_state.worms[i].facing = 1;
+                if (game.worms[i].speed_x > 0)
+                    game.worms[i].facing = 1;
                 else
-                    game_state.worms[i].facing = -1;
-                if (!SOLID(game_state.worms[i].x / 512,
-                           game_state.worms[i].y / 512 - 4))
-                    game_state.worms[i].y -= 0x200;
-                game_state.worms[i].jump_phase = 0;
-                if (game_state.worms[i].thrown == 0)
+                    game.worms[i].facing = -1;
+                if (!SOLID(game.worms[i].x / 512,
+                           game.worms[i].y / 512 - 4))
+                    game.worms[i].y -= 0x200;
+                game.worms[i].jump_phase = 0;
+                if (game.worms[i].thrown == 0)
                     snd_play(random_range(0, 2) + 6, snd_pan_for_worm(i), 255, i);
-                game_state.worms[i].thrown = 1;
-                if (i == game_state.current_worm) {
-                    if (game_state.rope_state == 2)
+                game.worms[i].thrown = 1;
+                if (i == game.current_worm) {
+                    if (game.rope_state == 2)
                         rope_release();
-                    if (game_state.bungee_state >= 2)
+                    if (game.bungee_state >= 2)
                         rope_bungee_release();
-                    if (game_state.worms[i].weapon == 31) {
-                        game_state.kamikaze_flying = 0;
-                        game_state.view_follow_mode = 0;
-                        game_state.shot_power = 16;
+                    if (game.worms[i].weapon == 31) {
+                        game.kamikaze_flying = 0;
+                        game.view_follow_mode = 0;
+                        game.shot_power = 16;
                     }
-                    if (game_state.dig_ticks != 0)
-                        game_state.shot_power = 16;
-                    game_state.kamikaze_flying = 0;
-                    game_state.dig_ticks = 0;
-                    game_state.teleport_out_ticks = 0;
-                    game_state.teleport_in_ticks = 0;
-                    game_state.burst_ticks = 0;
-                    game_state.current_worm_blasted = 1;
-                    if (game_state.turn_actions_left > 0) {
-                        game_state.shotgun_shots = 2;
-                        game_state.turn_actions_left = 0;
-                        game_state.turn_clock_stopped = 1;
+                    if (game.dig_ticks != 0)
+                        game.shot_power = 16;
+                    game.kamikaze_flying = 0;
+                    game.dig_ticks = 0;
+                    game.teleport_out_ticks = 0;
+                    game.teleport_in_ticks = 0;
+                    game.burst_ticks = 0;
+                    game.current_worm_blasted = 1;
+                    if (game.turn_actions_left > 0) {
+                        game.shotgun_shots = 2;
+                        game.turn_actions_left = 0;
+                        game.turn_clock_stopped = 1;
                     }
                 }
             }
             if (distance > radius * radius
                 && distance < (radius + 16) * (radius + 16)) {
-                if (i / 4 == game_state.current_team)
+                if (i / 4 == game.current_team)
                     near_own = 1;
                 else
                     near_other = 1;
@@ -2193,7 +2193,7 @@ void weapon_blast_hurt_worms(int x, int y, int radius, int damage, int lower)
     if (worm_hurt_most == 0 && most != 0) {
         worm_hurt_most = most;
         if (most - 1 == WORM.last_attacker) {
-            game_state.revenge_hit = 1;
+            game.revenge_hit = 1;
             WORM.last_attacker = -1;
         }
     }
@@ -2201,8 +2201,8 @@ void weapon_blast_hurt_worms(int x, int y, int radius, int damage, int lower)
         worm_hurt_most = -1;
         if (random_range(0, 3) == 0) {
             worm_remark_near_miss = near_worm;
-            game_state.near_miss_own = near_own;
-            game_state.near_miss_other = near_other;
+            game.near_miss_own = near_own;
+            game.near_miss_other = near_other;
         }
     }
 }
@@ -2211,7 +2211,7 @@ void weapon_blast_hurt_worms(int x, int y, int radius, int damage, int lower)
 #define SOLID_MASK_FIRST(x, y)                                            \
     ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
      ((landscape_pixels[(y) * 960 + (x)] != 128) |                              \
-      (game_state.cell_mask & landscape_cells[(y) / 2][(x) / 2])))
+      (game.cell_mask & landscape_cells[(y) / 2][(x) / 2])))
 
 /* 0x12ec91: as 0x12e78f, for a hit. The centre is moved right by half the
  * radius and down by half the radius, lower and 3. The energy lost falls off
@@ -2233,33 +2233,33 @@ void weapon_hit_hurt_worms(int x, int y, int radius, int damage, int lower)
     most = 0;
     near_other = 0;
     near_own = 0;
-    near_worm = game_state.current_worm;
+    near_worm = game.current_worm;
     x += radius / 2 * 512;
     y += (radius / 2 + lower + 3) * 512;
     i = 0;
     while (i < 16) {
-        if (game_state.worms[i].x != 0) {
+        if (game.worms[i].x != 0) {
             int dx, dy;
 
-            dx = (game_state.worms[i].x - x) / 512;
-            dy = (game_state.worms[i].y - y) / 512;
+            dx = (game.worms[i].x - x) / 512;
+            dy = (game.worms[i].y - y) / 512;
             distance = dx * dx + dy * dy;
             if (distance < radius * radius) {
                 int larger, push;
 
-                game_state.worm_in_blast = 1;
+                game.worm_in_blast = 1;
                 amount = radius * radius - distance;
                 amount = amount * damage / (radius * radius);
                 if (amount > damage * 3 / 4)
                     amount += damage / 10;
                 if (WORM.weapon == 39) {
-                    if (game_state.worms[i].pending_damage >= 50)
+                    if (game.worms[i].pending_damage >= 50)
                         amount = 0;
                     else
                         amount = WORM.weapon_damage;
                 }
                 if (WORM.weapon == 47) {
-                    if (game_state.worms[i].pending_damage >= 80)
+                    if (game.worms[i].pending_damage >= 80)
                         amount = 0;
                     else
                         amount = WORM.weapon_damage;
@@ -2268,11 +2268,11 @@ void weapon_hit_hurt_worms(int x, int y, int radius, int damage, int lower)
                     amount = damage;
                 if (WORM.weapon == 6 || WORM.weapon == 39
                     || WORM.weapon == 47) {
-                    if (game_state.worms[i].x - x >= 0)
+                    if (game.worms[i].x - x >= 0)
                         dx = radius * 512;
                     else
                         dx = -radius * 512;
-                    if (game_state.worms[i].y - y >= 0)
+                    if (game.worms[i].y - y >= 0)
                         dy = radius * 512;
                     else
                         dy = -radius * 512;
@@ -2281,17 +2281,17 @@ void weapon_hit_hurt_worms(int x, int y, int radius, int damage, int lower)
                     push = amount;
                 }
                 worm_add_damage(i, amount);
-                if (i == game_state.current_worm)
-                    game_state.hurt_self = 1;
+                if (i == game.current_worm)
+                    game.hurt_self = 1;
                 if (worm_hurt_most == 0) {
-                    if (i / 4 == game_state.current_team)
-                        game_state.hurt_own_team = 1;
-                    if (amount > game_state.worms[i].energy)
-                        amount = game_state.worms[i].energy;
+                    if (i / 4 == game.current_team)
+                        game.hurt_own_team = 1;
+                    if (amount > game.worms[i].energy)
+                        amount = game.worms[i].energy;
                     if (amount > worm_hurt_most_amount) {
                         most = i + 1;
                         worm_hurt_most_amount = amount;
-                        worm_hurt_most_wait = game_state.long_shot_wait;
+                        worm_hurt_most_wait = game.long_shot_wait;
                     }
                 }
                 larger = weapon_larger_abs(dx, dy) / 512;
@@ -2299,54 +2299,54 @@ void weapon_hit_hurt_worms(int x, int y, int radius, int damage, int lower)
                     larger = 1;
                     dy = -512;
                 }
-                game_state.worms[i].speed_y =
-                    game_state.worms[i].speed_y / 2;
-                game_state.worms[i].speed_x += push * dx / (larger * 20);
-                game_state.worms[i].speed_y +=
+                game.worms[i].speed_y =
+                    game.worms[i].speed_y / 2;
+                game.worms[i].speed_x += push * dx / (larger * 20);
+                game.worms[i].speed_y +=
                     (push * dy / (larger * 20)) | 1;
-                if (game_state.worms[i].speed_x > 0)
-                    game_state.worms[i].facing = 1;
+                if (game.worms[i].speed_x > 0)
+                    game.worms[i].facing = 1;
                 else
-                    game_state.worms[i].facing = -1;
-                if (!SOLID_MASK_FIRST(game_state.worms[i].x / 512,
-                                      game_state.worms[i].y / 512
+                    game.worms[i].facing = -1;
+                if (!SOLID_MASK_FIRST(game.worms[i].x / 512,
+                                      game.worms[i].y / 512
                                       - 4))
-                    game_state.worms[i].y -= 0x200;
-                game_state.worms[i].jump_phase = 0;
-                if (game_state.burst_ticks != 0) {
+                    game.worms[i].y -= 0x200;
+                game.worms[i].jump_phase = 0;
+                if (game.burst_ticks != 0) {
                     if (landscape_theme == 2)
-                        slow = game_state.burst_ticks / 4;
+                        slow = game.burst_ticks / 4;
                     else
-                        slow = game_state.burst_ticks / 8;
+                        slow = game.burst_ticks / 8;
                     if (slow == 0)
                         slow = 1;
-                    game_state.worms[i].speed_x /= slow;
-                    game_state.worms[i].speed_y /= slow;
+                    game.worms[i].speed_x /= slow;
+                    game.worms[i].speed_y /= slow;
                 }
-                if (game_state.worms[i].thrown == 0)
+                if (game.worms[i].thrown == 0)
                     snd_play(random_range(0, 2) + 6, snd_pan_for_worm(i), 255, i);
-                game_state.worms[i].thrown = 1;
-                if (i == game_state.current_worm) {
-                    if (game_state.rope_state == 2)
+                game.worms[i].thrown = 1;
+                if (i == game.current_worm) {
+                    if (game.rope_state == 2)
                         rope_release();
-                    if (game_state.bungee_state >= 2)
+                    if (game.bungee_state >= 2)
                         rope_bungee_release();
-                    if (game_state.worms[i].weapon == 31) {
-                        game_state.kamikaze_flying = 0;
-                        game_state.view_follow_mode = 0;
-                        game_state.shot_power = 16;
+                    if (game.worms[i].weapon == 31) {
+                        game.kamikaze_flying = 0;
+                        game.view_follow_mode = 0;
+                        game.shot_power = 16;
                     }
-                    game_state.burst_ticks = 0;
-                    game_state.current_worm_blasted = 1;
-                    if (game_state.turn_actions_left > 0) {
-                        game_state.shotgun_shots = 2;
-                        game_state.turn_actions_left = 0;
-                        game_state.turn_clock_stopped = 1;
+                    game.burst_ticks = 0;
+                    game.current_worm_blasted = 1;
+                    if (game.turn_actions_left > 0) {
+                        game.shotgun_shots = 2;
+                        game.turn_actions_left = 0;
+                        game.turn_clock_stopped = 1;
                     }
                 }
                 if (distance > radius * radius
                     && distance < (radius + 16) * (radius + 16)) {
-                    if (i / 4 == game_state.current_team)
+                    if (i / 4 == game.current_team)
                         near_own = 1;
                     else
                         near_other = 1;
@@ -2359,15 +2359,15 @@ void weapon_hit_hurt_worms(int x, int y, int radius, int damage, int lower)
     if (worm_hurt_most == 0 && most != 0) {
         worm_hurt_most = most;
         if (most - 1 == WORM.last_attacker) {
-            game_state.revenge_hit = 1;
+            game.revenge_hit = 1;
             WORM.last_attacker = -1;
         }
     }
     if (worm_hurt_most == 0 && most == 0 && (near_other != 0 || near_own != 0)) {
         worm_hurt_most = -1;
         if (random_range(0, 3) == 0) {
-            game_state.near_miss_own = near_own;
-            game_state.near_miss_other = near_other;
+            game.near_miss_own = near_own;
+            game.near_miss_other = near_other;
             worm_remark_near_miss = near_worm;
         }
     }
@@ -2383,13 +2383,13 @@ void weapon_push_mines(int x, int y, int size)
 {
     int i, dx, dy, distance, push, larger;
 
-    game_state.mine_pushed = 0;
+    game.mine_pushed = 0;
     x += size / 2 * 512;
     y += size / 2 * 512;
     for (i = 0; i < 24; i++) {
-        if (game_state.mines[i].x != 0) {
-            dx = (game_state.mines[i].x - x) / 512;
-            dy = (game_state.mines[i].y - y) / 512;
+        if (game.mines[i].x != 0) {
+            dx = (game.mines[i].x - x) / 512;
+            dy = (game.mines[i].y - y) / 512;
             distance = dx * dx;
             distance += dy * dy;
             if (distance < size * size) {
@@ -2400,12 +2400,12 @@ void weapon_push_mines(int x, int y, int size)
                     dy = -512;
                     larger = 512;
                 }
-                game_state.mines[i].speed_x =
+                game.mines[i].speed_x =
                     dx * push * 512 / (larger * 16);
-                game_state.mines[i].speed_y =
+                game.mines[i].speed_y =
                     dy * push * 512 / (larger * 16);
-                game_state.mines[i].y -= 512;
-                game_state.mine_pushed = 1;
+                game.mines[i].y -= 512;
+                game.mine_pushed = 1;
             }
         }
     }
@@ -2420,18 +2420,18 @@ void weapon_push_bomblets(int x, int y, int size)
     x += size / 2 * 512;
     y += size / 2 * 512;
     for (i = 0; i < 10; i++) {
-        if (game_state.bomblets[i].x != 0) {
-            dx = (game_state.bomblets[i].x - x) / 512;
-            dy = (game_state.bomblets[i].y - y) / 512;
+        if (game.bomblets[i].x != 0) {
+            dx = (game.bomblets[i].x - x) / 512;
+            dy = (game.bomblets[i].y - y) / 512;
             if (dx * dx + dy * dy < size * size) {
                 if (dx >= 0)
                     push = (size - abs(dx)) | 1;
                 else
                     push = -((size - abs(dx)) | 1);
-                game_state.bomblets[i].speed_x = push * 512 >> 5;
-                game_state.bomblets[i].speed_y =
+                game.bomblets[i].speed_x = push * 512 >> 5;
+                game.bomblets[i].speed_y =
                     -((size - abs(dy)) * 512 >> 6);
-                game_state.bomblets[i].y -= 512;
+                game.bomblets[i].y -= 512;
             }
         }
     }
@@ -2449,18 +2449,18 @@ void crate_blast_nearby(int x, int y, int size)
     x += size / 2 * 512;
     y += size / 2 * 512;
     for (i = 0; i < 5; i++) {
-        if (game_state.crates[i].x != 0) {
-            dx = (game_state.crates[i].x - x) / 512;
-            dy = (game_state.crates[i].y - y) / 512;
+        if (game.crates[i].x != 0) {
+            dx = (game.crates[i].x - x) / 512;
+            dy = (game.crates[i].y - y) / 512;
             if (dx * dx + dy * dy < size * size) {
-                if (game_state.crates[i].under_offset != 0)
+                if (game.crates[i].under_offset != 0)
                     crate_restore_under(i);
-                weapon_blast_add(game_state.crates[i].x - 0x3000,
-                           game_state.crates[i].y - 0x3000,
+                weapon_blast_add(game.crates[i].x - 0x3000,
+                           game.crates[i].y - 0x3000,
                            45, 50, 0);
-                game_state.crates[i].x = 0;
-                if (crate_kinds_net[game_state.crates[i].content] != 30
-                    && crate_kinds_net[game_state.crates[i].content] != 31)
+                game.crates[i].x = 0;
+                if (crate_kinds_net[game.crates[i].content] != 30
+                    && crate_kinds_net[game.crates[i].content] != 31)
                     crate_blast_sound_wait = 50;
             }
         }
@@ -2560,13 +2560,13 @@ int weapon_debris_tick(int first)
     int i, wait;
 
     if (opt_flamelets == 0)
-        return game_state.settle_ticks;
-    wait = game_state.settle_ticks;
+        return game.settle_ticks;
+    wait = game.settle_ticks;
     for (i = first; i < first + 16; i++) {
         if (weapon_debris[i].x != 0) {
             weapon_debris[i].x += weapon_debris[i].speed_x;
             weapon_debris[i].y += weapon_debris[i].speed_y;
-            weapon_debris[i].speed_y += game_state.gravity;
+            weapon_debris[i].speed_y += game.gravity;
             wait = 50;
             if (SOLID(weapon_debris[i].x / 512, weapon_debris[i].y / 512)) {
                 weapon_debris[i].speed_x = -(weapon_debris[i].speed_x / 3);
@@ -2577,8 +2577,8 @@ int weapon_debris_tick(int first)
                 weapon_debris[i].x = 0;
         }
     }
-    game_state.settle_ticks = wait;
-    return game_state.settle_ticks;
+    game.settle_ticks = wait;
+    return game.settle_ticks;
 }
 
 /* 0x12f8e5: with opt_flamelets set, draws every piece in use, 8 by 8, by its age
@@ -2631,7 +2631,7 @@ int weapon_particles_tick(int first)
 {
     int i, wait, x, y;
 
-    wait = game_state.settle_ticks;
+    wait = game.settle_ticks;
     for (i = first; i < first + 128; i++) {
         if (weapon_particles[i].x != 0) {
             x = weapon_particles[i].x / 512;
@@ -2639,7 +2639,7 @@ int weapon_particles_tick(int first)
             if (x > 0 && x < 960 && y > 0 && y < 400) {
                 weapon_particles[i].x += weapon_particles[i].speed_x;
                 weapon_particles[i].y += weapon_particles[i].speed_y;
-                weapon_particles[i].speed_y += game_state.gravity;
+                weapon_particles[i].speed_y += game.gravity;
                 wait = 50;
                 if (SOLID(weapon_particles[i].x / 512, weapon_particles[i].y / 512)) {
                     weapon_particles[i].speed_y = -(weapon_particles[i].speed_y / 3);
@@ -2653,8 +2653,8 @@ int weapon_particles_tick(int first)
             }
         }
     }
-    game_state.settle_ticks = wait;
-    return game_state.settle_ticks;
+    game.settle_ticks = wait;
+    return game.settle_ticks;
 }
 
 /* 0x12fc28: for the entry n of blasts, size 50 or more: makes its set of
@@ -2662,44 +2662,44 @@ int weapon_particles_tick(int first)
  * 61 by 61 out of the landscape. */
 void weapon_crater_large(int n)
 {
-    weapon_particles_pick_colours(game_state.blasts[n].x / 512 + 32,
-               game_state.blasts[n].y / 512, n, 61);
-    weapon_particles_start(game_state.blasts[n].x + 0x4000,
-               game_state.blasts[n].y + 0x4000, n, 64);
-    weapon_debris_start(game_state.blasts[n].x + 0x4000,
-               game_state.blasts[n].y + 0x4000, n, 16);
+    weapon_particles_pick_colours(game.blasts[n].x / 512 + 32,
+               game.blasts[n].y / 512, n, 61);
+    weapon_particles_start(game.blasts[n].x + 0x4000,
+               game.blasts[n].y + 0x4000, n, 64);
+    weapon_debris_start(game.blasts[n].x + 0x4000,
+               game.blasts[n].y + 0x4000, n, 16);
     landscape_cut_shape(gfx_sprite_sheet[573] + 256, landscape_pixels,
-               game_state.blasts[n].x / 512 - 4,
-               game_state.blasts[n].y / 512 - 4, 61, 61, 320, 960);
+               game.blasts[n].x / 512 - 4,
+               game.blasts[n].y / 512 - 4, 61, 61, 320, 960);
 }
 
 /* 0x12fd0c: the same for a size from 32 to 49: 41 by 41, and 12 pieces. */
 void weapon_crater_medium(int n)
 {
-    weapon_particles_pick_colours(game_state.blasts[n].x / 512 + 24,
-               game_state.blasts[n].y / 512, n, 47);
-    weapon_particles_start(game_state.blasts[n].x + 0x3000,
-               game_state.blasts[n].y + 0x4000, n, 64);
-    weapon_debris_start(game_state.blasts[n].x + 0x3000,
-               game_state.blasts[n].y + 0x4000, n, 12);
+    weapon_particles_pick_colours(game.blasts[n].x / 512 + 24,
+               game.blasts[n].y / 512, n, 47);
+    weapon_particles_start(game.blasts[n].x + 0x3000,
+               game.blasts[n].y + 0x4000, n, 64);
+    weapon_debris_start(game.blasts[n].x + 0x3000,
+               game.blasts[n].y + 0x4000, n, 12);
     landscape_cut_shape(gfx_sprite_sheet[545] + 200, landscape_pixels,
-               game_state.blasts[n].x / 512 - 2,
-               game_state.blasts[n].y / 512 + 6, 41, 41, 320, 960);
+               game.blasts[n].x / 512 - 2,
+               game.blasts[n].y / 512 + 6, 41, 41, 320, 960);
 }
 
 /* 0x12fdeb: the same for a size below 32: 25 by 25, half the particles and 8
  * pieces. */
 void weapon_crater_small(int n)
 {
-    weapon_particles_pick_colours(game_state.blasts[n].x / 512 + 12,
-               game_state.blasts[n].y / 512, n, 21);
-    weapon_particles_start(game_state.blasts[n].x + 0x1800,
-               game_state.blasts[n].y + 0x4000, n, 32);
-    weapon_debris_start(game_state.blasts[n].x + 0x1800,
-               game_state.blasts[n].y + 0x4000, n, 8);
+    weapon_particles_pick_colours(game.blasts[n].x / 512 + 12,
+               game.blasts[n].y / 512, n, 21);
+    weapon_particles_start(game.blasts[n].x + 0x1800,
+               game.blasts[n].y + 0x4000, n, 32);
+    weapon_debris_start(game.blasts[n].x + 0x1800,
+               game.blasts[n].y + 0x4000, n, 8);
     landscape_cut_shape(gfx_sprite_sheet[545] + 168, landscape_pixels,
-               game_state.blasts[n].x / 512 - 2,
-               game_state.blasts[n].y / 512 + 10, 25, 25, 320, 960);
+               game.blasts[n].x / 512 - 2,
+               game.blasts[n].y / 512 + 10, 25, 25, 320, 960);
 }
 
 /* 0x12feca: a tick. Counts crate_blast_sound_wait down, and as it ends plays sound 17 one
@@ -2716,7 +2716,7 @@ void weapon_blasts_tick(void)
     if (crate_blast_sound_wait != 0) {
         crate_blast_sound_wait--;
         if (crate_blast_sound_wait == 0 && random_range(0, 7) == 0)
-            snd_play(17, snd_pan_at_x(0x3c000), 255, game_state.current_worm);
+            snd_play(17, snd_pan_at_x(0x3c000), 255, game.current_worm);
     }
     i = 0;
     while (i < 8) {
@@ -2724,34 +2724,34 @@ void weapon_blasts_tick(void)
             weapon_particle_sets[i] = weapon_particles_tick(i * 128);
         if (weapon_debris_sets[i] != 0)
             weapon_particle_sets[i] = weapon_debris_tick(i * 16);
-        if (game_state.blasts[i].x != 0) {
-            game_state.settle_ticks = 50;
-            game_state.blasts[i].age++;
-            if (game_state.blasts[i].age >= 10)
-                game_state.blasts[i].x = 0;
-            if (game_state.blasts[i].age == 2) {
+        if (game.blasts[i].x != 0) {
+            game.settle_ticks = 50;
+            game.blasts[i].age++;
+            if (game.blasts[i].age >= 10)
+                game.blasts[i].x = 0;
+            if (game.blasts[i].age == 2) {
                 int size;
 
-                size = game_state.blasts[i].radius;
+                size = game.blasts[i].radius;
                 if ((opt_banzai == 0 && size != 23 && size != 56
-                     && game_state.airstrike_started == 0)
+                     && game.airstrike_started == 0)
                     || (opt_banzai != 0 && size != 34 && size != 84
-                        && game_state.airstrike_started == 0))
-                    weapon_push_bomblets(game_state.blasts[i].x,
-                               game_state.blasts[i].y, size);
-                weapon_push_mines(game_state.blasts[i].x,
-                           game_state.blasts[i].y, size);
-                crate_blast_nearby(game_state.blasts[i].x,
-                           game_state.blasts[i].y, size);
-                weapon_blast_hurt_worms(game_state.blasts[i].x,
-                           game_state.blasts[i].y, size,
-                           game_state.blasts[i].damage,
-                           game_state.blasts[i].centre_drop);
+                        && game.airstrike_started == 0))
+                    weapon_push_bomblets(game.blasts[i].x,
+                               game.blasts[i].y, size);
+                weapon_push_mines(game.blasts[i].x,
+                           game.blasts[i].y, size);
+                crate_blast_nearby(game.blasts[i].x,
+                           game.blasts[i].y, size);
+                weapon_blast_hurt_worms(game.blasts[i].x,
+                           game.blasts[i].y, size,
+                           game.blasts[i].damage,
+                           game.blasts[i].centre_drop);
             }
-            if (game_state.blasts[i].age == 5) {
-                if (game_state.blasts[i].radius >= 50)
+            if (game.blasts[i].age == 5) {
+                if (game.blasts[i].radius >= 50)
                     weapon_crater_large(i);
-                else if (game_state.blasts[i].radius >= 32)
+                else if (game.blasts[i].radius >= 32)
                     weapon_crater_medium(i);
                 else
                     weapon_crater_small(i);
@@ -2860,19 +2860,19 @@ void weapon_blasts_draw(void)
     int i, left, picture;
 
     for (i = 0; i < 8; i++) {
-        if (game_state.blasts[i].x != 0) {
-            if (game_state.blasts[i].radius < 32)
+        if (game.blasts[i].x != 0) {
+            if (game.blasts[i].radius < 32)
                 left = -12;
             else
                 left = 0;
-            if (game_state.blasts[i].radius >= 45)
-                picture = game_state.blasts[i].age;
+            if (game.blasts[i].radius >= 45)
+                picture = game.blasts[i].age;
             else
-                picture = game_state.blasts[i].age + 10;
+                picture = game.blasts[i].age + 10;
             view_queue_sprite(gfx_sprite_sheet[weapon_blast_pictures[picture].sheet]
                            + weapon_blast_pictures[picture].x,
-                       game_state.blasts[i].x / 512 + left,
-                       game_state.blasts[i].y / 512,
+                       game.blasts[i].x / 512 + left,
+                       game.blasts[i].y / 512,
                        weapon_blast_pictures[picture].width, weapon_blast_pictures[picture].height);
         }
     }
@@ -2885,18 +2885,18 @@ void weapon_mine_place(int x, int y)
     int i;
 
     i = 0;
-    while (i < 24 && game_state.mines[i].x != 0)
+    while (i < 24 && game.mines[i].x != 0)
         i++;
     if (i >= 24)
         i = 0;
-    game_state.mines[i].y = y;
-    game_state.mines[i].x = x;
-    game_state.mines[i].speed_x = 0;
-    game_state.mines[i].speed_y = 0;
-    game_state.mines[i].spin = 0;
-    game_state.mines[i].trigger_mode = 0x600;
-    game_state.mines[i].view_follow_ticks = 0;
-    game_state.mines[i].fuse = 0;
+    game.mines[i].y = y;
+    game.mines[i].x = x;
+    game.mines[i].speed_x = 0;
+    game.mines[i].speed_y = 0;
+    game.mines[i].spin = 0;
+    game.mines[i].trigger_mode = 0x600;
+    game.mines[i].view_follow_ticks = 0;
+    game.mines[i].fuse = 0;
 }
 
 /* 0x1304ea: the tick of mines. Each entry in use falls, turns its
@@ -2912,95 +2912,95 @@ void weapon_mines_tick(void)
     int i, x, y, old_x, old_y, hit_x, hit_y, speed_x, speed_y, turn;
 
     for (i = 0; i < 24; i++) {
-        if (game_state.mines[i].x != 0) {
-            game_state.mines[i].speed_y += game_state.gravity;
-            game_state.mines[i].old_x =
-                game_state.mines[i].x;
-            game_state.mines[i].old_y =
-                game_state.mines[i].y;
-            game_state.mines[i].x +=
-                game_state.mines[i].speed_x;
-            game_state.mines[i].y +=
-                game_state.mines[i].speed_y;
-            x = game_state.mines[i].x / 512;
-            y = game_state.mines[i].y / 512;
-            if (game_state.mines[i].view_follow_ticks < 0)
-                game_state.mines[i].view_follow_ticks = 0;
-            if (game_state.mines[i].view_follow_ticks != 0)
-                game_state.mines[i].view_follow_ticks--;
-            if (game_state.mines[i].speed_x != 0)
-                game_state.settle_ticks = 50;
-            old_x = game_state.mines[i].old_x / 512;
-            old_y = game_state.mines[i].old_y / 512;
-            turn = game_state.mines[i].speed_x / 64;
-            if (turn == 0 && game_state.mines[i].speed_x >= 0)
+        if (game.mines[i].x != 0) {
+            game.mines[i].speed_y += game.gravity;
+            game.mines[i].old_x =
+                game.mines[i].x;
+            game.mines[i].old_y =
+                game.mines[i].y;
+            game.mines[i].x +=
+                game.mines[i].speed_x;
+            game.mines[i].y +=
+                game.mines[i].speed_y;
+            x = game.mines[i].x / 512;
+            y = game.mines[i].y / 512;
+            if (game.mines[i].view_follow_ticks < 0)
+                game.mines[i].view_follow_ticks = 0;
+            if (game.mines[i].view_follow_ticks != 0)
+                game.mines[i].view_follow_ticks--;
+            if (game.mines[i].speed_x != 0)
+                game.settle_ticks = 50;
+            old_x = game.mines[i].old_x / 512;
+            old_y = game.mines[i].old_y / 512;
+            turn = game.mines[i].speed_x / 64;
+            if (turn == 0 && game.mines[i].speed_x >= 0)
                 turn = 1;
-            if (turn == 0 && game_state.mines[i].speed_x < 0)
+            if (turn == 0 && game.mines[i].speed_x < 0)
                 turn = -1;
-            game_state.mines[i].spin += turn;
-            game_state.mines[i].spin &= 0x7f;
+            game.mines[i].spin += turn;
+            game.mines[i].spin &= 0x7f;
             if (worm_trace_line_for(i, &x, &y, old_x, old_y, &hit_x, &hit_y)) {
-                game_state.mines[i].x =
-                    (x << 9) | (game_state.mines[i].x & 0x1ff);
-                game_state.mines[i].y =
-                    (y << 9) | (game_state.mines[i].y & 0x1ff);
-                speed_x = game_state.mines[i].speed_x;
-                speed_y = game_state.mines[i].speed_y;
+                game.mines[i].x =
+                    (x << 9) | (game.mines[i].x & 0x1ff);
+                game.mines[i].y =
+                    (y << 9) | (game.mines[i].y & 0x1ff);
+                speed_x = game.mines[i].speed_x;
+                speed_y = game.mines[i].speed_y;
                 weapon_bounce(x, y, &speed_x, &speed_y, 0);
-                game_state.mines[i].speed_x = speed_x;
-                game_state.mines[i].speed_y = speed_y;
+                game.mines[i].speed_x = speed_x;
+                game.mines[i].speed_y = speed_y;
                 if (speed_x == 0)
-                    game_state.mines[i].spin = 0;
+                    game.mines[i].spin = 0;
                 if (abs(speed_y) > 0x100 || abs(speed_x) > 0x100)
                     snd_play(40, snd_pan_at_x(x << 9), 255,
-                               game_state.current_worm);
+                               game.current_worm);
             }
             if (weapon_box_hits_worm((x - 1) * 512, (y - 2) * 512, 0x2400, 0x2c00)
-                && game_state.teleport_in_ticks == 0 && WORM.animation != 24
-                && (game_state.mine_drop_ticks == 0
-                    || (game_state.mines[i].trigger_mode == 0
-                        && game_state.mine_drop_ticks != 0))
-                && game_state.mines[i].trigger_mode != -1) {
+                && game.teleport_in_ticks == 0 && WORM.animation != 24
+                && (game.mine_drop_ticks == 0
+                    || (game.mines[i].trigger_mode == 0
+                        && game.mine_drop_ticks != 0))
+                && game.mines[i].trigger_mode != -1) {
                 if (opt_mine_delay != 0
-                    && game_state.mines[i].trigger_mode == 0) {
-                    if (game_state.mines[i].fuse == 0) {
+                    && game.mines[i].trigger_mode == 0) {
+                    if (game.mines[i].fuse == 0) {
                         if (opt_mine_delay == 4)
-                            game_state.mines[i].fuse =
+                            game.mines[i].fuse =
                                 random_range(2, 150) & ~1;
                         else
-                            game_state.mines[i].fuse =
+                            game.mines[i].fuse =
                                 opt_mine_delay * 50;
                     }
                 } else {
-                    game_state.mines[i].x = 0;
-                    game_state.worms[game_state.found_worm].x -=
-                        game_state.worms[game_state.found_worm].speed_x;
-                    game_state.worms[game_state.found_worm].y -=
-                        game_state.worms[game_state.found_worm].speed_y;
+                    game.mines[i].x = 0;
+                    game.worms[game.found_worm].x -=
+                        game.worms[game.found_worm].speed_x;
+                    game.worms[game.found_worm].y -=
+                        game.worms[game.found_worm].speed_y;
                     weapon_blast_add((x - 24) * 512, (y - 24) * 512, 45, 50, 5);
                 }
             }
-            if (game_state.mines[i].fuse != 0) {
-                int fuse = game_state.mines[i].fuse;
+            if (game.mines[i].fuse != 0) {
+                int fuse = game.mines[i].fuse;
 
                 if ((fuse & 15) == 0)
                     snd_play(30,
-                               snd_pan_at_x(game_state.mines[i].x),
-                               128, game_state.current_worm);
-                game_state.mines[i].fuse -= 2;
-                if (game_state.mines[i].fuse == 0) {
-                    game_state.mines[i].x = 0;
-                    game_state.worms[game_state.found_worm].x -=
-                        game_state.worms[game_state.found_worm].speed_x;
-                    game_state.worms[game_state.found_worm].y -=
-                        game_state.worms[game_state.found_worm].speed_y;
+                               snd_pan_at_x(game.mines[i].x),
+                               128, game.current_worm);
+                game.mines[i].fuse -= 2;
+                if (game.mines[i].fuse == 0) {
+                    game.mines[i].x = 0;
+                    game.worms[game.found_worm].x -=
+                        game.worms[game.found_worm].speed_x;
+                    game.worms[game.found_worm].y -=
+                        game.worms[game.found_worm].speed_y;
                     weapon_blast_add((x - 24) * 512, (y - 24) * 512, 45, 50, 5);
                 }
             }
             if (y > 382 || (uint32_t)x > 960) {
                 if (y > 382)
                     snd_splash_at_x(x << 9, 128);
-                game_state.mines[i].x = 0;
+                game.mines[i].x = 0;
             }
         }
     }
@@ -3013,11 +3013,11 @@ void weapon_mines_draw(void)
     int i;
 
     for (i = 0; i < 24; i++) {
-        if (game_state.mines[i].x != 0)
+        if (game.mines[i].x != 0)
             view_queue_sprite(gfx_sprite_sheet[357]
-                           + game_state.mines[i].spin / 16 * 16,
-                       game_state.mines[i].x / 512 - 4,
-                       game_state.mines[i].y / 512 - 4, 16, 7);
+                           + game.mines[i].spin / 16 * 16,
+                       game.mines[i].x / 512 - 4,
+                       game.mines[i].y / 512 - 4, 16, 7);
     }
 }
 
@@ -3034,47 +3034,47 @@ void weapon_bomblets_tick(void)
     int i, x, strength, y;
 
     for (i = 0; i < 10; i++) {
-        if (game_state.bomblets[i].x != 0) {
-            game_state.settle_ticks = 50;
-            game_state.bomblets[i].x +=
-                game_state.bomblets[i].speed_x;
-            game_state.bomblets[i].y +=
-                game_state.bomblets[i].speed_y;
-            if (game_state.bomblets[i].speed_y < 0x2000)
-                game_state.bomblets[i].speed_y += game_state.gravity;
-            if (game_state.bomblets[i].speed_x > 0)
-                game_state.bomblets[i].spin += 8;
+        if (game.bomblets[i].x != 0) {
+            game.settle_ticks = 50;
+            game.bomblets[i].x +=
+                game.bomblets[i].speed_x;
+            game.bomblets[i].y +=
+                game.bomblets[i].speed_y;
+            if (game.bomblets[i].speed_y < 0x2000)
+                game.bomblets[i].speed_y += game.gravity;
+            if (game.bomblets[i].speed_x > 0)
+                game.bomblets[i].spin += 8;
             else
-                game_state.bomblets[i].spin -= 8;
-            game_state.bomblets[i].spin &= 0x7f;
-            x = game_state.bomblets[i].x / 512;
-            y = game_state.bomblets[i].y / 512;
+                game.bomblets[i].spin -= 8;
+            game.bomblets[i].spin &= 0x7f;
+            x = game.bomblets[i].x / 512;
+            y = game.bomblets[i].y / 512;
             if (y > 8 && y < 386 && (uint32_t)x < 960) {
-                if (game_state.bomblets[i].weapon == 67) {
-                    if (game_state.bomblets[i].fuse == 0) {
+                if (game.bomblets[i].weapon == 67) {
+                    if (game.bomblets[i].fuse == 0) {
                         if (SOLID(x, y) || SOLID(x, y + 1))
-                            game_state.bomblets[i].fuse = 12;
+                            game.bomblets[i].fuse = 12;
                     }
-                    if (game_state.bomblets[i].fuse != 0) {
-                        game_state.bomblets[i].fuse--;
-                        if (game_state.bomblets[i].fuse == 0) {
-                            game_state.bomblets[i].x = 0;
+                    if (game.bomblets[i].fuse != 0) {
+                        game.bomblets[i].fuse--;
+                        if (game.bomblets[i].fuse == 0) {
+                            game.bomblets[i].x = 0;
                             weapon_blast_add((x - 8) * 512, (y - 28) * 512, 55,
                                        WORM.weapon_damage, 10);
-                        } else if ((game_state.bomblets[i].fuse & 3) == 0
-                                   || game_state.bomblets[i].speed_y > 100
-                                   || abs(game_state.bomblets[i].speed_x)
+                        } else if ((game.bomblets[i].fuse & 3) == 0
+                                   || game.bomblets[i].speed_y > 100
+                                   || abs(game.bomblets[i].speed_x)
                                       > 0x400) {
                             landscape_cut_shape(gfx_sprite_sheet[721] + 272, landscape_pixels,
                                        x, y, 11, 11, 320, 960);
                         }
                     }
                 } else if (SOLID(x, y) || SOLID(x, y + 1)) {
-                    game_state.bomblets[i].x = 0;
-                    if (game_state.bomblets[i].weapon == 54)
+                    game.bomblets[i].x = 0;
+                    if (game.bomblets[i].weapon == 54)
                         weapon_blast_add((x - 8) * 512, (y - 28) * 512, 55,
                                    WORM.weapon_damage, 10);
-                    else if (game_state.team_bonuses[game_state.current_worm / 4]
+                    else if (game.team_bonuses[game.current_worm / 4]
                                  .strong_bomblets != 0 && weapon_airstrike_bombs == 0) {
                         strength = WORM.weapon_damage;
                         weapon_blast_add((x - 8) * 512, (y - 28) * 512, 45,
@@ -3086,13 +3086,13 @@ void weapon_bomblets_tick(void)
             }
             if (y > 386 || (uint32_t)x > 960) {
                 if (y > 386) {
-                    if (game_state.bomblets[i].weapon == 54
-                        || game_state.bomblets[i].weapon == 67)
+                    if (game.bomblets[i].weapon == 54
+                        || game.bomblets[i].weapon == 67)
                         snd_splash_at_x(x << 9, 255);
                     else
                         snd_splash_at_x(x << 9, 128);
                 }
-                game_state.bomblets[i].x = 0;
+                game.bomblets[i].x = 0;
             }
         }
     }
@@ -3106,24 +3106,24 @@ void weapon_bomblets_draw(void)
     int i;
 
     for (i = 0; i < 10; i++) {
-        if (game_state.bomblets[i].x != 0) {
-            if (game_state.bomblets[i].weapon == 54)
+        if (game.bomblets[i].x != 0) {
+            if (game.bomblets[i].weapon == 54)
                 view_queue_sprite(gfx_sprite_sheet[595] + 128
-                               + game_state.bomblets[i].spin / 16 * 16,
-                           game_state.bomblets[i].x / 512 - 5,
-                           game_state.bomblets[i].y / 512 - 4,
+                               + game.bomblets[i].spin / 16 * 16,
+                           game.bomblets[i].x / 512 - 5,
+                           game.bomblets[i].y / 512 - 4,
                            16, 11);
-            else if (game_state.bomblets[i].weapon == 67)
+            else if (game.bomblets[i].weapon == 67)
                 view_queue_sprite(gfx_sprite_sheet[769] + 144
-                               + game_state.bomblets[i].spin / 32 * 16,
-                           game_state.bomblets[i].x / 512 - 3,
-                           game_state.bomblets[i].y / 512 - 6,
+                               + game.bomblets[i].spin / 32 * 16,
+                           game.bomblets[i].x / 512 - 3,
+                           game.bomblets[i].y / 512 - 6,
                            7, 16);
             else
                 view_queue_sprite(gfx_sprite_sheet[354] + 128
-                               + game_state.bomblets[i].spin / 16 * 16,
-                           game_state.bomblets[i].x / 512 - 5,
-                           game_state.bomblets[i].y / 512 - 4,
+                               + game.bomblets[i].spin / 16 * 16,
+                           game.bomblets[i].x / 512 - 5,
+                           game.bomblets[i].y / 512 - 4,
                            3, 3);
         }
     }
@@ -3140,26 +3140,26 @@ void worm_death_debris_add(int x, int y, int worm)
     int i;
 
     i = 0;
-    while (game_state.death_debris[i].x != 0 && i < 32)
+    while (game.death_debris[i].x != 0 && i < 32)
         i++;
     if (i >= 32)
         i = 0;
-    game_state.death_debris[i].x = x;
-    game_state.death_debris[i].is_flag = 0;
-    game_state.death_debris[i].y = y;
-    game_state.death_debris[i].speed_x = random_range(-0x100, 0x100);
-    game_state.death_debris[i].speed_y = random_range(-0x300, -0x200);
-    game_state.death_debris[i].picture_offset = 0;
-    while (game_state.death_debris[i].x != 0 && i < 32)
+    game.death_debris[i].x = x;
+    game.death_debris[i].is_flag = 0;
+    game.death_debris[i].y = y;
+    game.death_debris[i].speed_x = random_range(-0x100, 0x100);
+    game.death_debris[i].speed_y = random_range(-0x300, -0x200);
+    game.death_debris[i].picture_offset = 0;
+    while (game.death_debris[i].x != 0 && i < 32)
         i++;
     if (i >= 32)
         i = 1;
-    game_state.death_debris[i].x = x;
-    game_state.death_debris[i].y = y;
-    game_state.death_debris[i].is_flag = 1;
-    game_state.death_debris[i].speed_x = random_range(-0x100, 0x100);
-    game_state.death_debris[i].speed_y = random_range(-0x200, -0x100);
-    game_state.death_debris[i].picture_offset =
+    game.death_debris[i].x = x;
+    game.death_debris[i].y = y;
+    game.death_debris[i].is_flag = 1;
+    game.death_debris[i].speed_x = random_range(-0x100, 0x100);
+    game.death_debris[i].speed_y = random_range(-0x200, -0x100);
+    game.death_debris[i].picture_offset =
         menu_team_flags[match_side_teams[worm / 4]].flag << 4;
 }
 
@@ -3173,61 +3173,61 @@ void worm_death_debris_tick(void)
 {
     int i, x, y, old_x, old_y, hit_x, hit_y, speed_x, speed_y, turn;
 
-    game_state.cell_mask = 0;
+    game.cell_mask = 0;
     for (i = 0; i < 32; i++) {
-        if (game_state.death_debris[i].x != 0) {
-            game_state.death_debris[i].old_x =
-                game_state.death_debris[i].x;
-            game_state.death_debris[i].old_y =
-                game_state.death_debris[i].y;
-            game_state.death_debris[i].x +=
-                game_state.death_debris[i].speed_x;
-            game_state.death_debris[i].y +=
-                game_state.death_debris[i].speed_y;
-            x = game_state.death_debris[i].x / 512;
-            y = game_state.death_debris[i].y / 512;
-            game_state.death_debris[i].speed_y += game_state.gravity;
-            old_x = game_state.death_debris[i].old_x / 512;
-            old_y = game_state.death_debris[i].old_y / 512;
-            if (game_state.death_debris[i].is_flag == 0) {
-                turn = game_state.death_debris[i].speed_x / 16;
+        if (game.death_debris[i].x != 0) {
+            game.death_debris[i].old_x =
+                game.death_debris[i].x;
+            game.death_debris[i].old_y =
+                game.death_debris[i].y;
+            game.death_debris[i].x +=
+                game.death_debris[i].speed_x;
+            game.death_debris[i].y +=
+                game.death_debris[i].speed_y;
+            x = game.death_debris[i].x / 512;
+            y = game.death_debris[i].y / 512;
+            game.death_debris[i].speed_y += game.gravity;
+            old_x = game.death_debris[i].old_x / 512;
+            old_y = game.death_debris[i].old_y / 512;
+            if (game.death_debris[i].is_flag == 0) {
+                turn = game.death_debris[i].speed_x / 16;
                 if (turn == 0) {
-                    if (game_state.death_debris[i].speed_x >= 0)
+                    if (game.death_debris[i].speed_x >= 0)
                         turn = 1;
                     else
                         turn = -1;
                 }
-                game_state.death_debris[i].picture_offset += turn;
-                game_state.death_debris[i].picture_offset &= 0x7f;
-                if (abs(game_state.death_debris[i].speed_x) < 64)
-                    game_state.death_debris[i].picture_offset = 0;
+                game.death_debris[i].picture_offset += turn;
+                game.death_debris[i].picture_offset &= 0x7f;
+                if (abs(game.death_debris[i].speed_x) < 64)
+                    game.death_debris[i].picture_offset = 0;
             } else {
-                game_state.death_debris[i].speed_x = 0;
+                game.death_debris[i].speed_x = 0;
             }
             if (landscape_trace_line(&x, &y, old_x, old_y, &hit_x, &hit_y)) {
-                game_state.death_debris[i].x =
-                    (x << 9) | (game_state.death_debris[i].x & 0x1ff);
-                game_state.death_debris[i].y =
-                    (y << 9) | (game_state.death_debris[i].y & 0x1ff);
-                speed_x = game_state.death_debris[i].speed_x;
-                speed_y = game_state.death_debris[i].speed_y;
+                game.death_debris[i].x =
+                    (x << 9) | (game.death_debris[i].x & 0x1ff);
+                game.death_debris[i].y =
+                    (y << 9) | (game.death_debris[i].y & 0x1ff);
+                speed_x = game.death_debris[i].speed_x;
+                speed_y = game.death_debris[i].speed_y;
                 weapon_bounce(x, y, &speed_x, &speed_y, 0);
-                game_state.death_debris[i].speed_x = speed_x;
-                game_state.death_debris[i].speed_y = speed_y;
-                if (speed_x == 0 && game_state.death_debris[i].is_flag == 0)
-                    game_state.death_debris[i].picture_offset = 0;
+                game.death_debris[i].speed_x = speed_x;
+                game.death_debris[i].speed_y = speed_y;
+                if (speed_x == 0 && game.death_debris[i].is_flag == 0)
+                    game.death_debris[i].picture_offset = 0;
                 if (abs(speed_y) > 0x100 || abs(speed_x) > 0x100)
                     snd_play(30, snd_pan_at_x(x << 9), 255,
-                               game_state.current_worm);
+                               game.current_worm);
             }
             if (y > 382 || (uint32_t)x > 960) {
                 if (y > 382)
                     snd_splash_at_x(x << 9, 128);
-                game_state.death_debris[i].x = 0;
+                game.death_debris[i].x = 0;
             }
         }
     }
-    game_state.cell_mask = 0xffff;
+    game.cell_mask = 0xffff;
 }
 
 /* 0x131253: draws the entries of death_debris in use: one with is_flag 0 from
@@ -3238,16 +3238,16 @@ void worm_death_debris_draw(void)
     int i;
 
     for (i = 0; i < 32; i++) {
-        if (game_state.death_debris[i].x != 0) {
-            if (game_state.death_debris[i].is_flag == 0)
+        if (game.death_debris[i].x != 0) {
+            if (game.death_debris[i].is_flag == 0)
                 view_queue_sprite(gfx_sprite_sheet[359] + 128
-                               + game_state.death_debris[i].picture_offset / 16 * 16,
-                           game_state.death_debris[i].x / 512 - 1,
-                           game_state.death_debris[i].y / 512 - 1, 2, 2);
+                               + game.death_debris[i].picture_offset / 16 * 16,
+                           game.death_debris[i].x / 512 - 1,
+                           game.death_debris[i].y / 512 - 1, 2, 2);
             else
-                view_queue_sprite(gfx_cross_pictures + game_state.death_debris[i].picture_offset,
-                           game_state.death_debris[i].x / 512 - 5,
-                           game_state.death_debris[i].y / 512 - 8,
+                view_queue_sprite(gfx_cross_pictures + game.death_debris[i].picture_offset,
+                           game.death_debris[i].x / 512 - 5,
+                           game.death_debris[i].y / 512 - 8,
                            10, 11);
         }
     }
@@ -3274,7 +3274,7 @@ int landscape_piece_overlaps(int width, int height, int picture, int x, int y)
         if (dx > 200 * 200)
             return 1;
     }
-    game_state.cell_mask = 0xffff;
+    game.cell_mask = 0xffff;
     for (row = 0; row < height; row++) {
         for (column = 0; column < width; column++) {
             if (gfx_sprite_sheet[736][picture + column] != 128
@@ -3345,24 +3345,24 @@ void weapon_girder_place_one(int n, int picture, int x, int y)
     y += weapon_girder_pieces[n].one_y;
     if (!landscape_piece_overlaps(weapon_girder_pieces[n].width, weapon_girder_pieces[n].height, picture, x, y)) {
         snd_play(53, snd_pan_at_x(x << 9), 255,
-                   game_state.current_worm);
-        game_state.turn_clock_stopped = 1;
-        game_state.choosing_point = 0;
-        game_state.turn_actions_left = 0;
-        game_state.settle_ticks = 50;
-        game_state.reset_weapon = 1;
-        game_state.placing_girder = 0;
-        place_x = game_state.pointer_qx / 4;
-        place_y = game_state.pointer_qy / 4;
+                   game.current_worm);
+        game.turn_clock_stopped = 1;
+        game.choosing_point = 0;
+        game.turn_actions_left = 0;
+        game.settle_ticks = 50;
+        game.reset_weapon = 1;
+        game.placing_girder = 0;
+        place_x = game.pointer_qx / 4;
+        place_y = game.pointer_qy / 4;
         gfx_blit_behind(gfx_sprite_sheet[736], weapon_girder_pieces[n].src_x, weapon_girder_pieces[n].src_y,
                    weapon_girder_pieces[n].width, weapon_girder_pieces[n].height, landscape_pixels,
                    place_x, place_y, 320, 960, 400, 0);
         weapon_take_from_stock();
     } else if (weapon_girder_key_held == 0) {
-        snd_play(30, snd_pan_for_worm(game_state.current_worm), 255,
-                   game_state.current_worm);
-        snd_play(30, snd_pan_for_worm(game_state.current_worm), 255,
-                   game_state.current_worm);
+        snd_play(30, snd_pan_for_worm(game.current_worm), 255,
+                   game.current_worm);
+        snd_play(30, snd_pan_for_worm(game.current_worm), 255,
+                   game.current_worm);
     }
 }
 
@@ -3382,15 +3382,15 @@ void weapon_girder_place_two(int n, int picture, int x, int y)
     y += weapon_girder_pieces[n].second_y;
     if (!(landscape_piece_overlaps(weapon_girder_pieces[n].width, weapon_girder_pieces[n].height, picture, x, y)
           + touching)) {
-        snd_play(53, snd_pan_at_x(x << 9), 255, game_state.current_worm);
-        game_state.turn_clock_stopped = 1;
-        game_state.choosing_point = 0;
-        game_state.turn_actions_left = 0;
-        game_state.settle_ticks = 50;
-        game_state.reset_weapon = 1;
-        game_state.placing_girder = 0;
-        x = game_state.pointer_qx / 4;
-        y = game_state.pointer_qy / 4;
+        snd_play(53, snd_pan_at_x(x << 9), 255, game.current_worm);
+        game.turn_clock_stopped = 1;
+        game.choosing_point = 0;
+        game.turn_actions_left = 0;
+        game.settle_ticks = 50;
+        game.reset_weapon = 1;
+        game.placing_girder = 0;
+        x = game.pointer_qx / 4;
+        y = game.pointer_qy / 4;
         x += weapon_girder_pieces[n].first_x;
         y += weapon_girder_pieces[n].first_y;
         landscape_blit_sheet_clipped(gfx_sprite_sheet[736], weapon_girder_pieces[n].src_x, weapon_girder_pieces[n].src_y,
@@ -3403,10 +3403,10 @@ void weapon_girder_place_two(int n, int picture, int x, int y)
                    x, y);
         weapon_take_from_stock();
     } else if (weapon_girder_key_held == 0) {
-        snd_play(30, snd_pan_for_worm(game_state.current_worm), 255,
-                   game_state.current_worm);
-        snd_play(30, snd_pan_for_worm(game_state.current_worm), 255,
-                   game_state.current_worm);
+        snd_play(30, snd_pan_for_worm(game.current_worm), 255,
+                   game.current_worm);
+        snd_play(30, snd_pan_for_worm(game.current_worm), 255,
+                   game.current_worm);
     }
 }
 
@@ -3419,21 +3419,21 @@ void weapon_girder_tick(void)
 {
     int n, picture, x, y;
 
-    if (game_state.placing_girder != 0
-        && game_state.stock[game_state.current_team * 22
-                                 + game_state.stock_index] != 0) {
+    if (game.placing_girder != 0
+        && game.stock[game.current_team * 22
+                                 + game.stock_index] != 0) {
         if (input_mouse_left != 0 && input_mouse_left != input_mouse_left_prev && weapon_girder_turn_held == 0) {
-            game_state.girder_shape = (game_state.girder_shape + 1) % 8;
+            game.girder_shape = (game.girder_shape + 1) % 8;
             weapon_girder_turn_held = 1;
         }
         if (input_mouse_left == 0)
             weapon_girder_turn_held = 0;
-        n = game_state.girder_shape % 4;
+        n = game.girder_shape % 4;
         picture = weapon_girder_pieces[n].src_y * 320 + weapon_girder_pieces[n].src_x;
-        x = game_state.pointer_qx / 4;
-        y = game_state.pointer_qy / 4;
+        x = game.pointer_qx / 4;
+        y = game.pointer_qy / 4;
         if (input_keys[57] != 0) {
-            if (game_state.girder_shape < 4)
+            if (game.girder_shape < 4)
                 weapon_girder_place_one(n, picture, x, y);
             else
                 weapon_girder_place_two(n, picture, x, y);
@@ -3450,13 +3450,13 @@ void weapon_girder_draw(void)
 {
     int n, x, y;
 
-    n = game_state.girder_shape % 4;
-    if (game_state.placing_girder != 0
-        && game_state.stock[game_state.current_team * 22
-                                 + game_state.stock_index] != 0) {
-        x = game_state.pointer_qx / 4;
-        y = game_state.pointer_qy / 4;
-        if (game_state.girder_shape >= 4) {
+    n = game.girder_shape % 4;
+    if (game.placing_girder != 0
+        && game.stock[game.current_team * 22
+                                 + game.stock_index] != 0) {
+        x = game.pointer_qx / 4;
+        y = game.pointer_qy / 4;
+        if (game.girder_shape >= 4) {
             x += weapon_girder_pieces[n].first_x;
             y += weapon_girder_pieces[n].first_y;
         } else {
@@ -3465,7 +3465,7 @@ void weapon_girder_draw(void)
         }
         view_queue_sprite(gfx_sprite_sheet[736 + weapon_girder_pieces[n].src_y] + weapon_girder_pieces[n].src_x,
                    x, y, weapon_girder_pieces[n].width, weapon_girder_pieces[n].height);
-        if (game_state.girder_shape >= 4)
+        if (game.girder_shape >= 4)
             view_queue_sprite(gfx_sprite_sheet[736 + weapon_girder_pieces[n].src_y]
                            + weapon_girder_pieces[n].src_x,
                        x + weapon_girder_pieces[n].second_x,
@@ -3482,7 +3482,7 @@ void crate_save_under(int n)
     const uint8_t *from;
     uint8_t *to;
 
-    from = landscape_pixels + game_state.crates[n].under_offset;
+    from = landscape_pixels + game.crates[n].under_offset;
     to = crate_under_pixels[n][0];
     for (row = 0; row < 12; row++) {
         for (column = 0; column < 13; column++)
@@ -3500,7 +3500,7 @@ void crate_restore_under(int n)
     const uint8_t *from;
     int row, column;
 
-    to = landscape_pixels + game_state.crates[n].under_offset;
+    to = landscape_pixels + game.crates[n].under_offset;
     from = crate_under_pixels[n][0];
     if (landscape_undo_on != 0)
         gfx_drawn_over_save(from, to, 13, 12, 13, 960);
@@ -3520,8 +3520,8 @@ int weapon_mine_near(int x, int y)
 
     found = 0;
     for (i = 0; i < 24; i++)
-        if (abs(game_state.mines[i].x / 512 - x) < 24
-            && abs(game_state.mines[i].y / 512 - y) < 24)
+        if (abs(game.mines[i].x / 512 - x) < 24
+            && abs(game.mines[i].y / 512 - y) < 24)
             found = 1;
     return found;
 }
@@ -3533,8 +3533,8 @@ int crate_near(int x, int y)
 
     found = 0;
     for (i = 0; i < 5; i++)
-        if (abs(game_state.crates[i].x / 512 - x) < 24
-            && abs(game_state.crates[i].y / 512 - y) < 24)
+        if (abs(game.crates[i].x / 512 - x) < 24
+            && abs(game.crates[i].y / 512 - y) < 24)
             found = 1;
     return found;
 }
@@ -3570,7 +3570,7 @@ void crate_drop(int time)
 
     found = 0;
     if (opt_crate_drops != 0 && time >= crate_next_drop_time) {
-        game_state.shotgun_shots = 0;
+        game.shotgun_shots = 0;
         for (tries = 0; tries < 16 && !found; tries++) {
             x = random_range(0x40, 0x380);
             /* Redundant: it decides count's register. */
@@ -3589,7 +3589,7 @@ void crate_drop(int time)
                 count = 5;
             else
                 count = 3;
-            while (game_state.crates[i].x != 0 && i++ < count)
+            while (game.crates[i].x != 0 && i++ < count)
                 ;
             if (i < count) {
                 crate_drop_y = y;
@@ -3597,23 +3597,23 @@ void crate_drop(int time)
                 crate_drop_x = x;
                 if (y < 8)
                     y = 8;
-                if (game_state.zoom != 0x10000)
+                if (game.zoom != 0x10000)
                     y = 8;
-                game_state.crates[i].x = x << 9;
-                game_state.crates[i].y = y << 9;
-                game_state.crates[i].settle_count = 0;
-                game_state.crates[i].speed_x = 0;
-                game_state.crates[i].speed_y = 0x155;
-                game_state.crates[i].content = random_range(0, 23);
-                game_state.crates[i].under_offset = 0;
-                game_state.crates[i].drop_delay = 100;
-                game_state.crates[i].parachute_ticks = 175;
+                game.crates[i].x = x << 9;
+                game.crates[i].y = y << 9;
+                game.crates[i].settle_count = 0;
+                game.crates[i].speed_x = 0;
+                game.crates[i].speed_y = 0x155;
+                game.crates[i].content = random_range(0, 23);
+                game.crates[i].under_offset = 0;
+                game.crates[i].drop_delay = 100;
+                game.crates[i].parachute_ticks = 175;
                 msg_show(msg_weapon_drop);
-                game_state.settle_ticks = 50;
-                game_state.arrow_wait = 500;
-                game_state.turn_actions_left = 0;
+                game.settle_ticks = 50;
+                game.arrow_wait = 500;
+                game.turn_actions_left = 0;
                 view_hold_ticks = 0;
-                game_state.turn_clock_stopped = 1;
+                game.turn_clock_stopped = 1;
                 snd_play(66, snd_pan_at_x(0x3c000), 128, turn_next_worm());
                 view_follow_point(crate_drop_x, crate_drop_y, 0x78000, 0);
             }
@@ -3641,8 +3641,8 @@ void crate_restore_all_under(void)
     int i;
 
     for (i = 0; i < 5; i++)
-        if (game_state.crates[i].x != 0
-            && game_state.crates[i].under_offset != 0)
+        if (game.crates[i].x != 0
+            && game.crates[i].under_offset != 0)
             crate_restore_under(i);
 }
 
@@ -3664,27 +3664,27 @@ void crate_tick(void)
 
     crate_pickup_only_current = 1;
     for (i = 0; i < 5; i++) {
-        if (game_state.crates[i].x != 0) {
-            old_x = game_state.crates[i].x / 512;
-            old_y = game_state.crates[i].y / 512;
-            if (game_state.crates[i].drop_delay != 0) {
-                game_state.crates[i].drop_delay--;
+        if (game.crates[i].x != 0) {
+            old_x = game.crates[i].x / 512;
+            old_y = game.crates[i].y / 512;
+            if (game.crates[i].drop_delay != 0) {
+                game.crates[i].drop_delay--;
             } else {
-                game_state.crates[i].x +=
-                    game_state.crates[i].speed_x;
-                game_state.crates[i].y +=
-                    game_state.crates[i].speed_y;
+                game.crates[i].x +=
+                    game.crates[i].speed_x;
+                game.crates[i].y +=
+                    game.crates[i].speed_y;
             }
-            if (game_state.crates[i].parachute_ticks != 0)
-                game_state.crates[i].parachute_ticks--;
-            else if (game_state.crates[i].speed_y != 0)
-                game_state.crates[i].speed_y += game_state.gravity;
-            x = game_state.crates[i].x / 512;
-            y = game_state.crates[i].y / 512;
-            if (game_state.crates[i].speed_y != 0) {
-                game_state.turn_ticks_left = game_state.turn_ticks;
+            if (game.crates[i].parachute_ticks != 0)
+                game.crates[i].parachute_ticks--;
+            else if (game.crates[i].speed_y != 0)
+                game.crates[i].speed_y += game.gravity;
+            x = game.crates[i].x / 512;
+            y = game.crates[i].y / 512;
+            if (game.crates[i].speed_y != 0) {
+                game.turn_ticks_left = game.turn_ticks;
                 view_follow_point(crate_drop_x, crate_drop_y, 0x78000, 0);
-                game_state.self_move_weapon_used = 1;
+                game.self_move_weapon_used = 1;
             }
             if (opt_booby_traps != 0) {
                 if (net_game == 0 && net_serial == 0) {
@@ -3703,17 +3703,17 @@ void crate_tick(void)
                     holds = crate_kinds_net;
                 }
             }
-            kind = holds[game_state.crates[i].content];
+            kind = holds[game.crates[i].content];
             if (landscape_trace_line(&x, &y, old_x, old_y, &hit_x, &hit_y)) {
-                game_state.crates[i].x = x << 9;
-                game_state.crates[i].y = y << 9;
-                game_state.crates[i].speed_y =
-                    -game_state.crates[i].speed_y / 4;
-                if (abs(game_state.crates[i].speed_y) < 0x100) {
-                    game_state.crates[i].speed_y = 0;
-                    game_state.crates[i].settle_count = 4;
-                    game_state.self_move_weapon_used = 0;
-                    game_state.crates[i].under_offset =
+                game.crates[i].x = x << 9;
+                game.crates[i].y = y << 9;
+                game.crates[i].speed_y =
+                    -game.crates[i].speed_y / 4;
+                if (abs(game.crates[i].speed_y) < 0x100) {
+                    game.crates[i].speed_y = 0;
+                    game.crates[i].settle_count = 4;
+                    game.self_move_weapon_used = 0;
+                    game.crates[i].under_offset =
                         (y - 11) * 960 + (x - 6);
                     crate_save_under(i);
                     if (kind == 30 || kind == 31)
@@ -3725,12 +3725,12 @@ void crate_tick(void)
                 }
             }
             if ((weapon_box_hits_worm(x << 9, (y - 6) << 9, 0x2000, 0x1c00)
-                 && game_state.teleport_in_ticks == 0
-                 && game_state.crates[i].speed_y == 0)
+                 && game.teleport_in_ticks == 0
+                 && game.crates[i].speed_y == 0)
                 || weapon_box_hits_sheep(x << 9, (y - 6) << 9, 0x2000, 0x1c00)) {
-                if (game_state.worms[game_state.found_worm].thrown
+                if (game.worms[game.found_worm].thrown
                     == 0) {
-                    weapon = game_state.found_worm / 4 * 22 + kind;
+                    weapon = game.found_worm / 4 * 22 + kind;
                     if (kind == 0) {
                         if (opt_booby_traps == 1)
                             power = 5;
@@ -3738,81 +3738,81 @@ void crate_tick(void)
                             power = 15;
                         else
                             power = 25;
-                        weapon_blast_add(game_state.crates[i].x - 0x3000,
-                                   game_state.crates[i].y - 0x3000,
+                        weapon_blast_add(game.crates[i].x - 0x3000,
+                                   game.crates[i].y - 0x3000,
                                    45, power, 0);
                     } else {
                         if (kind == 30) {
-                            game_state.worms[game_state.found_worm]
+                            game.worms[game.found_worm]
                                 .energy += 25;
-                            worm_draw_energy_label(game_state.found_worm);
+                            worm_draw_energy_label(game.found_worm);
                         } else if (kind == 31) {
-                            game_state.worms[game_state.found_worm]
+                            game.worms[game.found_worm]
                                 .energy += 50;
-                            worm_draw_energy_label(game_state.found_worm);
+                            worm_draw_energy_label(game.found_worm);
                         } else if (kind == 32) {
-                            game_state.team_bonuses[game_state.found_worm / 4]
+                            game.team_bonuses[game.found_worm / 4]
                                 .strong_shell = 1;
                         } else if (kind == 33) {
-                            game_state.team_bonuses[game_state.found_worm / 4]
+                            game.team_bonuses[game.found_worm / 4]
                                 .strong_bomblets = 1;
                         } else {
                             if (kind == 34) {
-                                game_state.team_bonuses[game_state.found_worm
+                                game.team_bonuses[game.found_worm
                                                       / 4].strong_walker = 1;
-                                weapon = game_state.found_worm / 4 * 22 + 19;
+                                weapon = game.found_worm / 4 * 22 + 19;
                                 kind = 19;
                             }
-                            if (game_state.stock[weapon] >= 0)
-                                game_state.stock[weapon]++;
+                            if (game.stock[weapon] >= 0)
+                                game.stock[weapon]++;
                             if (kind == 18
-                                && game_state.worms[
-                                       game_state.current_worm].alt_weapon_5 == 0) {
-                                first = game_state.current_worm & ~3;
-                                game_state.worms[first].alt_weapon_5 = 1;
-                                game_state.worms[first + 1].alt_weapon_5 = 1;
-                                game_state.worms[first + 2].alt_weapon_5 = 1;
-                                game_state.worms[first + 3].alt_weapon_5 = 1;
+                                && game.worms[
+                                       game.current_worm].alt_weapon_5 == 0) {
+                                first = game.current_worm & ~3;
+                                game.worms[first].alt_weapon_5 = 1;
+                                game.worms[first + 1].alt_weapon_5 = 1;
+                                game.worms[first + 2].alt_weapon_5 = 1;
+                                game.worms[first + 3].alt_weapon_5 = 1;
                                 panel_set_entry5_variant();
-                                game_state.stock[weapon] = -1;
+                                game.stock[weapon] = -1;
                             } else if (kind == 20
-                                && game_state.worms[
-                                       game_state.current_worm].alt_weapon_3 == 0) {
-                                first = game_state.current_worm & ~3;
-                                game_state.worms[first].alt_weapon_3 = 1;
-                                game_state.worms[first + 1].alt_weapon_3 = 1;
-                                game_state.worms[first + 2].alt_weapon_3 = 1;
-                                game_state.worms[first + 3].alt_weapon_3 = 1;
+                                && game.worms[
+                                       game.current_worm].alt_weapon_3 == 0) {
+                                first = game.current_worm & ~3;
+                                game.worms[first].alt_weapon_3 = 1;
+                                game.worms[first + 1].alt_weapon_3 = 1;
+                                game.worms[first + 2].alt_weapon_3 = 1;
+                                game.worms[first + 3].alt_weapon_3 = 1;
                                 panel_set_entry3_variant();
                             } else if (kind == 19
-                                && game_state.worms[
-                                       game_state.current_worm].alt_weapon_9 == 0) {
-                                first = game_state.current_worm & ~3;
-                                game_state.worms[first].alt_weapon_9 = 1;
-                                game_state.worms[first + 1].alt_weapon_9 = 1;
-                                game_state.worms[first + 2].alt_weapon_9 = 1;
-                                game_state.worms[first + 3].alt_weapon_9 = 1;
+                                && game.worms[
+                                       game.current_worm].alt_weapon_9 == 0) {
+                                first = game.current_worm & ~3;
+                                game.worms[first].alt_weapon_9 = 1;
+                                game.worms[first + 1].alt_weapon_9 = 1;
+                                game.worms[first + 2].alt_weapon_9 = 1;
+                                game.worms[first + 3].alt_weapon_9 = 1;
                                 panel_set_entry9_variant();
                             }
                         }
                         snd_play(68,
-                                   snd_pan_at_x(game_state.crates[i]
+                                   snd_pan_at_x(game.crates[i]
                                                   .x / 512),
-                                   255, game_state.current_worm);
+                                   255, game.current_worm);
                     }
-                    if (game_state.crates[i].under_offset != 0)
+                    if (game.crates[i].under_offset != 0)
                         crate_restore_under(i);
-                    msg_queue(names[game_state.crates[i].content],
+                    msg_queue(names[game.crates[i].content],
                                0, 50);
                     msg_weapon_line_wait = 75;
-                    game_state.crates[i].x = 0;
+                    game.crates[i].x = 0;
                 }
             }
-            if (game_state.crates[i].settle_count != 0
-                && game_state.crates[i].settle_count < 0x100) {
-                game_state.crates[i].settle_count += 4;
-                if (game_state.crates[i].settle_count == 0x100)
-                    game_state.settle_ticks = 0;
+            if (game.crates[i].settle_count != 0
+                && game.crates[i].settle_count < 0x100) {
+                game.crates[i].settle_count += 4;
+                if (game.crates[i].settle_count == 0x100)
+                    game.settle_ticks = 0;
             }
         }
     }
@@ -3835,22 +3835,22 @@ void crate_draw(void)
     else
         holds = crate_kinds_net;
     for (i = 0; i < 5; i++) {
-        if (game_state.crates[i].x != 0) {
-            if (holds[game_state.crates[i].content] == 30
-                || holds[game_state.crates[i].content] == 31)
+        if (game.crates[i].x != 0) {
+            if (holds[game.crates[i].content] == 30
+                || holds[game.crates[i].content] == 31)
                 picture = gfx_sprite_sheet[67] + 240;
             else
                 picture = gfx_sprite_sheet[19] + 304;
-            if (game_state.crates[i].parachute_ticks != 0) {
-                if (game_state.crates[i].drop_delay == 0)
+            if (game.crates[i].parachute_ticks != 0) {
+                if (game.crates[i].drop_delay == 0)
                     view_queue_sprite(picture,
-                               game_state.crates[i].x / 512 - 6,
-                               game_state.crates[i].y / 512 - 22,
+                               game.crates[i].x / 512 - 6,
+                               game.crates[i].y / 512 - 22,
                                13, 23);
-            } else if (game_state.crates[i].speed_y != 0) {
+            } else if (game.crates[i].speed_y != 0) {
                 view_queue_sprite(picture + 11 * 320,
-                           game_state.crates[i].x / 512 - 6,
-                           game_state.crates[i].y / 512 - 11,
+                           game.crates[i].x / 512 - 6,
+                           game.crates[i].y / 512 - 11,
                            13, 12);
             }
         }
@@ -3866,8 +3866,8 @@ int rope_pointer_diagonal_solid(void)
     int i, x, y, found, px, py;
 
     found = 0;
-    x = game_state.pointer_qx / 4 - 2;
-    y = game_state.pointer_qy / 4 - 5;
+    x = game.pointer_qx / 4 - 2;
+    y = game.pointer_qy / 4 - 5;
     for (i = 0; i < 5 && !found; i++) {
         py = y + i;
         px = x + i;
@@ -3913,20 +3913,20 @@ void rope_attach(void)
     int dx, dy, entry;
 
     rope_angle_speed = 0;
-    game_state.rope_state = 2;
-    game_state.line_anchor_x = game_state.line_end_x;
-    game_state.line_anchor_y = game_state.line_end_y;
-    rope_line_step(game_state.line_x, game_state.line_y,
-               game_state.line_anchor_x, game_state.line_anchor_y,
-               &game_state.line_step_x, &game_state.line_step_y);
-    game_state.line_prev_x = game_state.line_x;
-    game_state.line_prev_y = game_state.line_y;
-    dx = (game_state.line_anchor_x - game_state.line_x) / 512;
-    dy = (game_state.line_anchor_y - game_state.line_y) / 512;
-    game_state.line_length = sqrt(dx * dx + dy * dy);
-    if (game_state.line_length == 0)
-        game_state.line_length = 1;
-    entry = (dy << 11) / game_state.line_length + 0x800;
+    game.rope_state = 2;
+    game.line_anchor_x = game.line_end_x;
+    game.line_anchor_y = game.line_end_y;
+    rope_line_step(game.line_x, game.line_y,
+               game.line_anchor_x, game.line_anchor_y,
+               &game.line_step_x, &game.line_step_y);
+    game.line_prev_x = game.line_x;
+    game.line_prev_y = game.line_y;
+    dx = (game.line_anchor_x - game.line_x) / 512;
+    dy = (game.line_anchor_y - game.line_y) / 512;
+    game.line_length = sqrt(dx * dx + dy * dy);
+    if (game.line_length == 0)
+        game.line_length = 1;
+    entry = (dy << 11) / game.line_length + 0x800;
     rope_angle = math_arcsines[entry];
     if (dx < 0)
         rope_angle = 0x1000 - rope_angle;
@@ -3934,15 +3934,15 @@ void rope_attach(void)
         rope_angle += 0x800;
     rope_angle <<= 9;
     rope_prev_angle = rope_angle;
-    game_state.line_length <<= 9;
+    game.line_length <<= 9;
     rope_grip_wait = 25;
     rope_swing_sound_wait = 0;
     rope_push_wait = 0;
-    if (game_state.line_length < 0x800) {
-        game_state.line_x = WORM.x;
-        game_state.line_y = WORM.y;
-        game_state.line_prev_x = game_state.line_x;
-        game_state.line_prev_y = game_state.line_y;
+    if (game.line_length < 0x800) {
+        game.line_x = WORM.x;
+        game.line_y = WORM.y;
+        game.line_prev_x = game.line_x;
+        game.line_prev_y = game.line_y;
         rope_release();
     }
     if (rope_angle == 0x17fe00)
@@ -3952,14 +3952,14 @@ void rope_attach(void)
 /* 0x13295e: forgets the line, rope_state and bungee_state. */
 void rope_forget(void)
 {
-    game_state.line_x = 0;
-    game_state.line_y = 0;
-    game_state.line_end_x = 0;
-    game_state.line_end_y = 0;
-    game_state.line_anchor_x = 0;
-    game_state.line_anchor_y = 0;
-    game_state.rope_state = 0;
-    game_state.bungee_state = 0;
+    game.line_x = 0;
+    game.line_y = 0;
+    game.line_end_x = 0;
+    game.line_end_y = 0;
+    game.line_anchor_x = 0;
+    game.line_anchor_y = 0;
+    game.rope_state = 0;
+    game.bungee_state = 0;
 }
 
 /* 0x132993: lets go: the current worm gets 17/16 of the last step of
@@ -3974,10 +3974,10 @@ void rope_release(void)
 
     x = WORM.x / 512;
     y = WORM.y / 512;
-    game_state.rope_state = 0;
-    WORM.speed_x = (game_state.line_x - game_state.line_prev_x) * 272
+    game.rope_state = 0;
+    WORM.speed_x = (game.line_x - game.line_prev_x) * 272
                     / 256;
-    WORM.speed_y = (game_state.line_y - game_state.line_prev_y) * 272
+    WORM.speed_y = (game.line_y - game.line_prev_y) * 272
                     / 256;
     if (!SOLID(x, y + 2))
         WORM.y += 0x400;
@@ -3989,17 +3989,17 @@ void rope_release(void)
     WORM.picture_dx = 0;
     WORM.picture_dy = 0;
     if (abs(rope_angle_speed) > 0x2000)
-        snd_play(63, snd_pan_for_worm(game_state.current_worm), 255,
-                   game_state.current_worm);
-    game_state.line_x = 0;
-    game_state.line_y = 0;
-    game_state.line_end_x = 0;
-    game_state.line_end_y = 0;
-    game_state.line_anchor_x = 0;
-    game_state.line_anchor_y = 0;
-    game_state.released_from_line = 1;
-    game_state.kamikaze_flying = 0;
-    game_state.turn_clock_stopped = 0;
+        snd_play(63, snd_pan_for_worm(game.current_worm), 255,
+                   game.current_worm);
+    game.line_x = 0;
+    game.line_y = 0;
+    game.line_end_x = 0;
+    game.line_end_y = 0;
+    game.line_anchor_x = 0;
+    game.line_anchor_y = 0;
+    game.released_from_line = 1;
+    game.kamikaze_flying = 0;
+    game.turn_clock_stopped = 0;
     weapon_choose_ninja_rope();
     if (rope_let_go != 0)
         turn_take_time();
@@ -4019,15 +4019,15 @@ void rope_keys(void)
 {
     int angle, way;
 
-    game_state.cell_mask = 0;
+    game.cell_mask = 0;
     if ((input_keys[77] != 0 || input_keys[75] != 0) && rope_push_wait == 0) {
         if (rope_angle_speed > 0)
             way = 1;
         else
             way = -1;
         if (abs(rope_angle_speed) < 0x200
-            && SOLID(game_state.line_x / 512,
-                     game_state.line_y / 512))
+            && SOLID(game.line_x / 512,
+                     game.line_y / 512))
             rope_angle_speed += way << 12;
         else
             rope_angle_speed += way << 5;
@@ -4040,14 +4040,14 @@ void rope_keys(void)
         }
     }
     if (input_keys[72] != 0) {
-        game_state.line_length -= 0x400;
-        if (game_state.line_length < 0x800)
-            game_state.line_length = 0x800;
+        game.line_length -= 0x400;
+        if (game.line_length < 0x800)
+            game.line_length = 0x800;
     }
     if (input_keys[80] != 0) {
-        game_state.line_length += 0x400;
-        if (game_state.line_length > 0x12c00)
-            game_state.line_length = 0x12c00;
+        game.line_length += 0x400;
+        if (game.line_length > 0x12c00)
+            game.line_length = 0x12c00;
     }
 }
 
@@ -4055,19 +4055,19 @@ void rope_keys(void)
  * and clears turn_actions_left. */
 void rope_abort(void)
 {
-    game_state.line_x = 0;
-    game_state.line_y = 0;
-    game_state.line_end_x = 0;
-    game_state.line_end_y = 0;
-    game_state.line_anchor_x = 0;
-    game_state.line_anchor_y = 0;
-    game_state.kamikaze_flying = 0;
-    game_state.turn_clock_stopped = 0;
+    game.line_x = 0;
+    game.line_y = 0;
+    game.line_end_x = 0;
+    game.line_end_y = 0;
+    game.line_anchor_x = 0;
+    game.line_anchor_y = 0;
+    game.kamikaze_flying = 0;
+    game.turn_clock_stopped = 0;
     rope_let_go = 0;
-    game_state.rope_state = 0;
-    game_state.bungee_state = 0;
-    worm_take_out(game_state.current_worm);
-    game_state.turn_actions_left = 0;
+    game.rope_state = 0;
+    game.bungee_state = 0;
+    worm_take_out(game.current_worm);
+    game.turn_actions_left = 0;
 }
 
 /* 0x132e09: whether the landscape is solid at (line_x, line_y), 4
@@ -4076,8 +4076,8 @@ int rope_end_hits_ground(void)
 {
     int x, y;
 
-    x = game_state.line_x / 512;
-    y = game_state.line_y / 512;
+    x = game.line_x / 512;
+    y = game.line_y / 512;
     if (SOLID(x, y) || SOLID(x, y - 4) || SOLID(x - 3, y - 4)
         || SOLID(x + 4, y - 4))
         return 1;
@@ -4104,63 +4104,63 @@ void rope_tick(void)
 
     if (rope_retry_wait != 0)
         rope_retry_wait--;
-    if (game_state.rope_state == 0)
+    if (game.rope_state == 0)
         return;
-    length = game_state.line_length;
+    length = game.line_length;
     if (rope_grip_wait == 0)
         rope_keys();
     t = (rope_angle / 512 & 0xfff) + 0x400;
     t &= 0xfff;
     angle = rope_angle / 512 & 0xfff;
-    if (game_state.rope_state == 2) {
+    if (game.rope_state == 2) {
         if (rope_push_wait != 0)
             rope_push_wait--;
-        game_state.turn_clock_stopped = 1;
+        game.turn_clock_stopped = 1;
         if (rope_grip_wait != 0 && --rope_grip_wait == 0)
             weapon_use_up();
-        x = game_state.line_end_x / 512;
-        y = game_state.line_end_y / 512;
+        x = game.line_end_x / 512;
+        y = game.line_end_y / 512;
         if ((input_keys[57] != 0
-             && !SOLID(game_state.line_x / 512,
-                       game_state.line_y / 512)
+             && !SOLID(game.line_x / 512,
+                       game.line_y / 512)
              && rope_grip_wait == 0)
             || (!SOLID(x, y - 1) && !SOLID(x, y) && !SOLID(x, y + 1)
                 && rope_grip_wait == 0)) {
             rope_release();
         } else {
             rope_let_go = 1;
-            game_state.line_prev_x = game_state.line_x;
-            game_state.line_prev_y = game_state.line_y;
-            game_state.line_x = game_state.line_end_x
+            game.line_prev_x = game.line_x;
+            game.line_prev_y = game.line_y;
+            game.line_x = game.line_end_x
                 + (math_sines_4096[t] << 9) / 65536
-                * (game_state.line_length / 512);
+                * (game.line_length / 512);
             dy = (math_sines_4096[angle] << 9) / 65536
-                * (game_state.line_length / 512);
-            game_state.line_y = game_state.line_end_y + dy;
+                * (game.line_length / 512);
+            game.line_y = game.line_end_y + dy;
             WORM.speed_x = 1;
             WORM.speed_y = 1;
-            WORM.x = game_state.line_x;
-            WORM.y = game_state.line_y;
-            WORM.draw_x = game_state.line_x;
-            WORM.draw_y = game_state.line_y;
-            game_state.kamikaze_flying = 1;
-            game_state.cell_mask = 0;
+            WORM.x = game.line_x;
+            WORM.y = game.line_y;
+            WORM.draw_x = game.line_x;
+            WORM.draw_y = game.line_y;
+            game.kamikaze_flying = 1;
+            game.cell_mask = 0;
             if (rope_end_hits_ground()) {
                 rope_angle = rope_prev_angle;
                 if (input_keys[75] != 0 || input_keys[77] != 0)
                     rope_angle_speed = -rope_angle_speed;
                 else
                     rope_angle_speed = -rope_angle_speed / 2;
-                game_state.line_length = length;
+                game.line_length = length;
                 rope_push_wait = 1;
                 if (input_keys[57] != 0)
                     rope_release();
             }
-            game_state.cell_mask = 0xffff;
-            rope_angle_speed += (math_sines_4096[t] << 9) * game_state.gravity
+            game.cell_mask = 0xffff;
+            rope_angle_speed += (math_sines_4096[t] << 9) * game.gravity
                           / 65536 / 128;
             rope_prev_angle = rope_angle;
-            t = game_state.line_length / 2048;
+            t = game.line_length / 2048;
             if (t < 4)
                 t = 4;
             else if (t > 50)
@@ -4175,13 +4175,13 @@ void rope_tick(void)
                     && ((t > 0x400 && u < 0x400)
                         || (t < 0x400 && u > 0x400))) {
                     rope_swing_sound_wait = 25;
-                    snd_play(62, snd_pan_at_x(game_state.line_x), 255,
-                               game_state.current_worm);
+                    snd_play(62, snd_pan_at_x(game.line_x), 255,
+                               game.current_worm);
                 } else if (t > 0x800 && u > 0x800
                            && ((t > 0xc00 && u < 0xc00)
                                || (t < 0xc00 && u > 0xc00))) {
-                    snd_play(63, snd_pan_at_x(game_state.line_x), 255,
-                               game_state.current_worm);
+                    snd_play(63, snd_pan_at_x(game.line_x), 255,
+                               game.current_worm);
                 }
             }
             u = abs(rope_angle_speed) / 256;
@@ -4216,25 +4216,25 @@ void rope_draw(void)
 {
     int dx, dy, step, x0, y0, x1, y1, x, y;
 
-    if ((game_state.rope_state == 0 && game_state.bungee_state < 2)
-        || game_state.line_x == 0)
+    if ((game.rope_state == 0 && game.bungee_state < 2)
+        || game.line_x == 0)
         return;
-    x0 = game_state.line_x / 512 - game_state.view_x;
-    x1 = game_state.line_end_x / 512 - game_state.view_x;
-    y0 = game_state.line_y / 512 - game_state.view_y;
-    y1 = game_state.line_end_y / 512 - game_state.view_y;
-    dx = game_state.line_x;
-    dx -= game_state.line_end_x;
-    dy = game_state.line_y;
-    dy -= game_state.line_end_y;
-    if (game_state.bungee_state >= 2) {
+    x0 = game.line_x / 512 - game.view_x;
+    x1 = game.line_end_x / 512 - game.view_x;
+    y0 = game.line_y / 512 - game.view_y;
+    y1 = game.line_end_y / 512 - game.view_y;
+    dx = game.line_x;
+    dx -= game.line_end_x;
+    dy = game.line_y;
+    dy -= game.line_end_y;
+    if (game.bungee_state >= 2) {
         x1 -= rope_bungee_side;
         dx += rope_bungee_side << 9;
     }
-    x1 = (x1 << 16) / game_state.zoom;
-    x0 = (x0 << 16) / game_state.zoom;
-    y1 = (y1 << 16) / game_state.zoom;
-    y0 = (y0 << 16) / game_state.zoom;
+    x1 = (x1 << 16) / game.zoom;
+    x0 = (x0 << 16) / game.zoom;
+    y1 = (y1 << 16) / game.zoom;
+    y0 = (y0 << 16) / game.zoom;
     if (abs(dx) > abs(dy)) {
         step = x1 < x0 ? 1 : -1;
         if (dx == 0)
@@ -4279,7 +4279,7 @@ void weapon_sheep_start(void)
 {
     int x, y, old_x, old_y, way, hit_x, hit_y, i = 0;
 
-    game_state.cell_mask = 0;
+    game.cell_mask = 0;
     old_x = WORM.x / 512;
     old_y = WORM.y / 512;
     old_y -= 6;
@@ -4292,22 +4292,22 @@ void weapon_sheep_start(void)
         if (landscape_trace_line(&x, &y, old_x, old_y, &hit_x, &hit_y))
             return;
     }
-    game_state.walker_turn_wait = 0;
-    game_state.walkers[i].x = x << 9;
-    game_state.walkers[i].speed_x = 0;
-    game_state.walkers[i].speed_y = 0;
-    game_state.walkers[i].frame = 0;
-    game_state.walkers[i].jump_ticks = 0;
-    game_state.walkers[i].fuse = 500;
-    game_state.walkers[i].y = (y + 6) << 9;
-    game_state.walkers[i].old_x = game_state.walkers[i].x;
-    game_state.walkers[i].old_y = game_state.walkers[i].y;
-    game_state.walker_jump_sound_wait = 12;
-    game_state.walkers[i].direction = way;
+    game.walker_turn_wait = 0;
+    game.walkers[i].x = x << 9;
+    game.walkers[i].speed_x = 0;
+    game.walkers[i].speed_y = 0;
+    game.walkers[i].frame = 0;
+    game.walkers[i].jump_ticks = 0;
+    game.walkers[i].fuse = 500;
+    game.walkers[i].y = (y + 6) << 9;
+    game.walkers[i].old_x = game.walkers[i].x;
+    game.walkers[i].old_y = game.walkers[i].y;
+    game.walker_jump_sound_wait = 12;
+    game.walkers[i].direction = way;
     if (way > 0)
-        game_state.walkers[i].picture = gfx_sprite_sheet[756] + 112;
+        game.walkers[i].picture = gfx_sprite_sheet[756] + 112;
     else
-        game_state.walkers[i].picture = gfx_sprite_sheet_mirrored[756] + 112;
+        game.walkers[i].picture = gfx_sprite_sheet_mirrored[756] + 112;
 }
 
 /* 0x133b27: what the ground does to the entry of walkers, at (x, y) in pixels,
@@ -4320,7 +4320,7 @@ void weapon_sheep_jump(int x, int y, int dx, int land)
 {
     int i = 0;
 
-    game_state.cell_mask = (1 << game_state.current_worm) ^ 0xffff;
+    game.cell_mask = (1 << game.current_worm) ^ 0xffff;
     if (y > 0) {
         if ((SOLID(x, y + 1) && !SOLID(x, y - 15)
              && (SOLID(x + dx, y - 4)
@@ -4329,24 +4329,24 @@ void weapon_sheep_jump(int x, int y, int dx, int land)
                  || ((y - 4) > 0 && (uint32_t)(x + dx / 2) < 960
                      && ((landscape_pixels[(y - 4) * 960 + (x + dx / 2)] != 128)
                          | (landscape_cells[(uint32_t)((y - 4) / 2)][(x + dx / 2) / 2]
-                            & game_state.cell_mask)))))
-            || (!SOLID(x, y + 8) && game_state.walkers[i].jump_ticks == 0)) {
-            game_state.walkers[i].speed_x = 0x251;
-            game_state.walkers[i].speed_y = -0x500;
+                            & game.cell_mask)))))
+            || (!SOLID(x, y + 8) && game.walkers[i].jump_ticks == 0)) {
+            game.walkers[i].speed_x = 0x251;
+            game.walkers[i].speed_y = -0x500;
             if (dx < 0)
-                game_state.walkers[i].speed_x =
-                    -game_state.walkers[i].speed_x;
-            game_state.walkers[i].jump_ticks = 10;
-            if (game_state.walker_jump_sound_wait == 0) {
+                game.walkers[i].speed_x =
+                    -game.walkers[i].speed_x;
+            game.walkers[i].jump_ticks = 10;
+            if (game.walker_jump_sound_wait == 0) {
                 snd_play(17, snd_pan_at_x(x << 9), 255,
-                           game_state.current_worm);
-                game_state.walker_jump_sound_wait = 50;
+                           game.current_worm);
+                game.walker_jump_sound_wait = 50;
             }
         } else if (SOLID(x, y + 1) && land > 0) {
-            game_state.walkers[i].y = y << 9;
-            game_state.walkers[i].speed_y = 0;
-            game_state.walkers[i].speed_x = 0;
-            game_state.walkers[i].jump_ticks = 0;
+            game.walkers[i].y = y << 9;
+            game.walkers[i].speed_y = 0;
+            game.walkers[i].speed_x = 0;
+            game.walkers[i].jump_ticks = 0;
         }
     }
 }
@@ -4361,7 +4361,7 @@ void rope_bungee_start(int fall);
 #define SOLID_COLUMN_FIRST(x, y)                                              \
     ((y) > 0 && (uint32_t)(x) < 960 &&                                        \
      ((landscape_pixels[(y) * 960 + (x)] != 128) |                                  \
-      (*(landscape_cells[0] + (x) / 2 + (y) / 2 * 480) & game_state.cell_mask)))
+      (*(landscape_cells[0] + (x) / 2 + (y) / 2 * 480) & game.cell_mask)))
 
 /* 0x133f4e: a tick of the entry of walkers at (x, y), in pixels, after
  * 0x133b27. Solid 4 above, it is turned downwards, to 2/3 of its speed if that
@@ -4376,37 +4376,37 @@ void weapon_sheep_walk(int x, int y)
     int i = 0, n;
 
     if (SOLID(x, y - 4)) {
-        if (game_state.walkers[i].speed_y < 0) {
-            game_state.walkers[i].speed_y =
-                -game_state.walkers[i].speed_y;
-            if (abs(game_state.walkers[i].speed_y) > 0x200)
-                game_state.walkers[i].speed_y =
-                    game_state.walkers[i].speed_y * 2 / 3;
+        if (game.walkers[i].speed_y < 0) {
+            game.walkers[i].speed_y =
+                -game.walkers[i].speed_y;
+            if (abs(game.walkers[i].speed_y) > 0x200)
+                game.walkers[i].speed_y =
+                    game.walkers[i].speed_y * 2 / 3;
         }
-        y = game_state.walkers[i].old_y / 512;
+        y = game.walkers[i].old_y / 512;
         if (!SOLID(x, y + 2))
             y += 2;
-        game_state.walkers[i].old_y =
-            game_state.walkers[i].y = y << 9;
+        game.walkers[i].old_y =
+            game.walkers[i].y = y << 9;
     }
-    if (game_state.walkers[i].jump_ticks == 0) {
-        game_state.walkers[i].frame =
-            (game_state.walkers[i].frame + 4) % 48;
-        game_state.walkers[i].x +=
-            game_state.walkers[i].direction << 9;
+    if (game.walkers[i].jump_ticks == 0) {
+        game.walkers[i].frame =
+            (game.walkers[i].frame + 4) % 48;
+        game.walkers[i].x +=
+            game.walkers[i].direction << 9;
         if (SOLID_COLUMN_FIRST(x, y - 3)
-            || SOLID_COLUMN_FIRST(x + game_state.walkers[i].direction,
+            || SOLID_COLUMN_FIRST(x + game.walkers[i].direction,
                                   y - 3)) {
-            if (game_state.walker_turn_wait == 0) {
-                game_state.walker_turn_wait = 4;
-                game_state.walkers[i].direction =
-                    -game_state.walkers[i].direction;
+            if (game.walker_turn_wait == 0) {
+                game.walker_turn_wait = 4;
+                game.walkers[i].direction =
+                    -game.walkers[i].direction;
             }
-            game_state.walkers[i].x =
-                game_state.walkers[i].old_x;
-            game_state.walkers[i].y =
-                game_state.walkers[i].old_y;
-            y = game_state.walkers[i].old_y / 512;
+            game.walkers[i].x =
+                game.walkers[i].old_x;
+            game.walkers[i].y =
+                game.walkers[i].old_y;
+            y = game.walkers[i].old_y / 512;
         }
         if (SOLID(x, y)) {
             while (SOLID(x, y))
@@ -4417,28 +4417,28 @@ void weapon_sheep_walk(int x, int y)
                 y++;
             y--;
         }
-        game_state.walkers[i].y = y << 9;
+        game.walkers[i].y = y << 9;
     } else {
-        if (game_state.walkers[i].speed_y < 0)
-            game_state.walkers[i].frame = 16;
+        if (game.walkers[i].speed_y < 0)
+            game.walkers[i].frame = 16;
         else
-            game_state.walkers[i].frame = 32;
+            game.walkers[i].frame = 32;
         if (SOLID_COLUMN_FIRST(x, y - 4)
-            || SOLID_COLUMN_FIRST(x + game_state.walkers[i].direction,
+            || SOLID_COLUMN_FIRST(x + game.walkers[i].direction,
                                   y - 4)) {
-            if (game_state.walker_turn_wait == 0) {
-                game_state.walker_turn_wait = 4;
-                game_state.walkers[i].speed_x =
-                    -game_state.walkers[i].speed_x;
-                if (abs(game_state.walkers[i].speed_x) > 0x100)
-                    game_state.walkers[i].speed_x /= 2;
+            if (game.walker_turn_wait == 0) {
+                game.walker_turn_wait = 4;
+                game.walkers[i].speed_x =
+                    -game.walkers[i].speed_x;
+                if (abs(game.walkers[i].speed_x) > 0x100)
+                    game.walkers[i].speed_x /= 2;
             }
-            game_state.walkers[i].x =
-                game_state.walkers[i].old_x;
+            game.walkers[i].x =
+                game.walkers[i].old_x;
         }
     }
-    if (game_state.walker_turn_wait != 0)
-        game_state.walker_turn_wait--;
+    if (game.walker_turn_wait != 0)
+        game.walker_turn_wait--;
 }
 
 /* 0x1345ae: the tick of the entry of walkers, if its x is not 0: it moves,
@@ -4454,53 +4454,53 @@ void weapon_sheep_tick(void)
 {
     int y, x, way, i = 0;
 
-    if (game_state.walkers[i].x == 0)
+    if (game.walkers[i].x == 0)
         return;
-    game_state.settle_ticks = 50;
-    way = game_state.walkers[i].direction;
-    game_state.walkers[i].fuse--;
-    if (game_state.walker_jump_sound_wait != 0)
-        game_state.walker_jump_sound_wait--;
-    game_state.walkers[i].old_x = game_state.walkers[i].x;
-    game_state.walkers[i].old_y = game_state.walkers[i].y;
-    game_state.walkers[i].x += game_state.walkers[i].speed_x;
-    game_state.walkers[i].y += game_state.walkers[i].speed_y;
-    game_state.walkers[i].speed_y += game_state.gravity;
-    x = game_state.walkers[i].x / 512;
-    y = game_state.walkers[i].y / 512;
-    weapon_sheep_jump(x, y, game_state.walkers[i].direction * 30,
-               game_state.walkers[i].speed_y);
+    game.settle_ticks = 50;
+    way = game.walkers[i].direction;
+    game.walkers[i].fuse--;
+    if (game.walker_jump_sound_wait != 0)
+        game.walker_jump_sound_wait--;
+    game.walkers[i].old_x = game.walkers[i].x;
+    game.walkers[i].old_y = game.walkers[i].y;
+    game.walkers[i].x += game.walkers[i].speed_x;
+    game.walkers[i].y += game.walkers[i].speed_y;
+    game.walkers[i].speed_y += game.gravity;
+    x = game.walkers[i].x / 512;
+    y = game.walkers[i].y / 512;
+    weapon_sheep_jump(x, y, game.walkers[i].direction * 30,
+               game.walkers[i].speed_y);
     weapon_sheep_walk(x, y);
-    if (input_keys[57] != 0 && game_state.walkers[i].fuse > 496) {
+    if (input_keys[57] != 0 && game.walkers[i].fuse > 496) {
         weapon_sheep_start();
-        game_state.walker_hold_frame += 4;
-        if (game_state.walker_hold_frame > 100 && game_state.walker_hold_frame < 292)
-            game_state.walkers[i].frame =
-                game_state.walker_hold_frame + 0x71c;
+        game.walker_hold_frame += 4;
+        if (game.walker_hold_frame > 100 && game.walker_hold_frame < 292)
+            game.walkers[i].frame =
+                game.walker_hold_frame + 0x71c;
     }
     if (way > 0)
-        game_state.walkers[i].picture =
+        game.walkers[i].picture =
             gfx_sprite_sheet[756] + 112
-            + game_state.walkers[i].frame / 16 * 16;
+            + game.walkers[i].frame / 16 * 16;
     else
-        game_state.walkers[i].picture =
+        game.walkers[i].picture =
             gfx_sprite_sheet_mirrored[756] + 112
-            + game_state.walkers[i].frame / 16 * 16;
-    if (game_state.walkers[i].fuse == 0
+            + game.walkers[i].frame / 16 * 16;
+    if (game.walkers[i].fuse == 0
         || (input_keys[57] != 0
-            && game_state.walkers[i].fuse <= 484)) {
-        if (game_state.team_bonuses[game_state.current_worm / 4].strong_walker != 0)
-            weapon_blast_add(game_state.walkers[i].x - 0x1800,
-                       game_state.walkers[i].y - 0x3000, 150,
+            && game.walkers[i].fuse <= 484)) {
+        if (game.team_bonuses[game.current_worm / 4].strong_walker != 0)
+            weapon_blast_add(game.walkers[i].x - 0x1800,
+                       game.walkers[i].y - 0x3000, 150,
                        WORM.weapon_damage * 2, 0);
         else
-            weapon_blast_add(game_state.walkers[i].x - 0x1800,
-                       game_state.walkers[i].y - 0x3000, 75,
+            weapon_blast_add(game.walkers[i].x - 0x1800,
+                       game.walkers[i].y - 0x3000, 75,
                        WORM.weapon_damage, 0);
-        game_state.walkers[i].x = 0;
+        game.walkers[i].x = 0;
     }
     if ((uint32_t)x > 960 || y > 386) {
-        game_state.walkers[i].x = 0;
+        game.walkers[i].x = 0;
         if (y > 386)
             snd_splash_at_x(x << 9, 128);
     }
@@ -4509,10 +4509,10 @@ void weapon_sheep_tick(void)
 /* 0x134879: draws the entry of walkers, if its x is not 0. */
 void weapon_sheep_draw(void)
 {
-    if (game_state.walkers[0].x != 0)
-        view_queue_sprite(game_state.walkers[0].picture,
-                   game_state.walkers[0].x / 512 - 8,
-                   game_state.walkers[0].y / 512 - 5, 16, 6);
+    if (game.walkers[0].x != 0)
+        view_queue_sprite(game.walkers[0].picture,
+                   game.walkers[0].x / 512 - 8,
+                   game.walkers[0].y / 512 - 5, 16, 6);
 }
 
 /* 0x1348c4: puts the line of 0x1327ba at the current worm, 2 below it, with
@@ -4522,15 +4522,15 @@ void weapon_sheep_draw(void)
  * to 0. */
 void rope_bungee_start(int fall)
 {
-    game_state.line_end_x = WORM.x;
+    game.line_end_x = WORM.x;
     rope_bungee_side = WORM.facing * 3;
-    game_state.line_end_y = WORM.y + 0x400;
-    game_state.line_x = game_state.line_end_x;
-    game_state.line_y = game_state.line_end_y;
-    game_state.line_prev_x = game_state.line_x;
-    game_state.line_prev_y = game_state.line_y;
-    game_state.line_anchor_x = game_state.line_end_x;
-    game_state.line_anchor_y = game_state.line_end_y;
+    game.line_end_y = WORM.y + 0x400;
+    game.line_x = game.line_end_x;
+    game.line_y = game.line_end_y;
+    game.line_prev_x = game.line_x;
+    game.line_prev_y = game.line_y;
+    game.line_anchor_x = game.line_end_x;
+    game.line_anchor_y = game.line_end_y;
     rope_angle_speed = 0;
     if (WORM.facing > 0)
         rope_angle = 0x40000;
@@ -4538,22 +4538,22 @@ void rope_bungee_start(int fall)
         rope_angle = 0xc0000;
     if (fall > 150)
         fall = 150;
-    game_state.line_length = 0x400;
-    game_state.bungee_length = (fall - 24) << 9;
+    game.line_length = 0x400;
+    game.bungee_length = (fall - 24) << 9;
     WORM.animation = 64;
     WORM.anim_frame = 0;
     rope_bungee_sway_div = 0x100;
     rope_bungee_growth = 0;
     rope_bungee_full = 0;
-    game_state.shot_power = 17;
-    game_state.controls_locked = 1;
-    game_state.unlock_wait = 0;
-    game_state.turn_clock_stopped = 1;
-    game_state.kamikaze_flying = 1;
-    game_state.turn_ticks_left -= 250;
-    game_state.bungee_state = 2;
-    if (game_state.turn_ticks_left < 0)
-        game_state.turn_ticks_left = 0;
+    game.shot_power = 17;
+    game.controls_locked = 1;
+    game.unlock_wait = 0;
+    game.turn_clock_stopped = 1;
+    game.kamikaze_flying = 1;
+    game.turn_ticks_left -= 250;
+    game.bungee_state = 2;
+    if (game.turn_ticks_left < 0)
+        game.turn_ticks_left = 0;
     weapon_use_up();
 }
 
@@ -4562,13 +4562,13 @@ void rope_bungee_start(int fall)
  * 0x1348c4. */
 void rope_bungee_check_fall(void)
 {
-    int x, y, fall, i = game_state.current_worm;
+    int x, y, fall, i = game.current_worm;
 
-    if (game_state.worms[i].jump_phase != 0
-        || game_state.worms[i].thrown != 0)
+    if (game.worms[i].jump_phase != 0
+        || game.worms[i].thrown != 0)
         return;
-    x = game_state.worms[i].x / 512;
-    y = game_state.worms[i].y / 512;
+    x = game.worms[i].x / 512;
+    y = game.worms[i].y / 512;
     fall = 0;
     while (!SOLID(x, y) && y < 366) {
         y++;
@@ -4586,15 +4586,15 @@ void rope_bungee_keys(void)
 {
     int way, angle;
 
-    game_state.cell_mask = 0;
+    game.cell_mask = 0;
     if (input_keys[77] != 0 || input_keys[75] != 0) {
         if (rope_angle_speed > 0)
             way = 1;
         else
             way = -1;
         if (abs(rope_angle_speed) < 0x200
-            && SOLID(game_state.line_x / 512,
-                     game_state.line_y / 512))
+            && SOLID(game.line_x / 512,
+                     game.line_y / 512))
             rope_angle_speed += way << 11;
         else
             rope_angle_speed += way << 4;
@@ -4607,11 +4607,11 @@ void rope_bungee_keys(void)
         }
     }
     if (input_keys[72] != 0
-        && game_state.bungee_length - 0xa00 < game_state.line_length)
-        game_state.line_length -= 0x200;
+        && game.bungee_length - 0xa00 < game.line_length)
+        game.line_length -= 0x200;
     if (input_keys[80] != 0
-        && game_state.bungee_length + 0xa00 > game_state.line_length)
-        game_state.line_length += 0x200;
+        && game.bungee_length + 0xa00 > game.line_length)
+        game.line_length += 0x200;
 }
 
 /* 0x134d25: the end of the hanging with bungee_state 2: the current worm gets
@@ -4620,10 +4620,10 @@ void rope_bungee_keys(void)
  * 0x11a919. */
 void rope_bungee_release(void)
 {
-    game_state.bungee_state = 0;
-    WORM.speed_x = (game_state.line_x - game_state.line_prev_x) * 272
+    game.bungee_state = 0;
+    WORM.speed_x = (game.line_x - game.line_prev_x) * 272
                     / 256;
-    WORM.speed_y = (game_state.line_y - game_state.line_prev_y) * 272
+    WORM.speed_y = (game.line_y - game.line_prev_y) * 272
                     / 256;
     if (WORM.speed_x > 0)
         WORM.facing = 1;
@@ -4632,18 +4632,18 @@ void rope_bungee_release(void)
     WORM.thrown = 1;
     WORM.picture_dx = 0;
     WORM.picture_dy = 0;
-    game_state.line_x = 0;
-    game_state.line_y = 0;
-    game_state.line_end_x = 0;
-    game_state.line_end_y = 0;
-    game_state.line_anchor_x = 0;
-    game_state.line_anchor_y = 0;
-    game_state.controls_locked = 0;
-    game_state.unlock_wait = 0;
-    game_state.shot_power = 16;
-    game_state.released_from_line = 1;
-    game_state.kamikaze_flying = 0;
-    game_state.turn_clock_stopped = 0;
+    game.line_x = 0;
+    game.line_y = 0;
+    game.line_end_x = 0;
+    game.line_end_y = 0;
+    game.line_anchor_x = 0;
+    game.line_anchor_y = 0;
+    game.controls_locked = 0;
+    game.unlock_wait = 0;
+    game.shot_power = 16;
+    game.released_from_line = 1;
+    game.kamikaze_flying = 0;
+    game.turn_clock_stopped = 0;
     weapon_choose_bungee();
 }
 
@@ -4691,40 +4691,40 @@ void rope_bungee_tick(void)
 {
     int t, length, sway, angle, speed, dy, dx;
 
-    if (game_state.bungee_state < 2)
+    if (game.bungee_state < 2)
         return;
-    length = game_state.line_length;
+    length = game.line_length;
     if (replay_playing == 0)
         rope_bungee_keys();
-    game_state.cell_mask = 0;
+    game.cell_mask = 0;
     if (rope_bungee_full == 0
-        && game_state.line_length < game_state.bungee_length) {
-        if (SOLID(game_state.line_x / 512,
-                  game_state.line_y / 512)) {
+        && game.line_length < game.bungee_length) {
+        if (SOLID(game.line_x / 512,
+                  game.line_y / 512)) {
             rope_bungee_release();
             WORM.speed_x = 0;
             WORM.speed_y = 0;
-            WORM.x = game_state.line_prev_x;
-            WORM.y = game_state.line_prev_y;
+            WORM.x = game.line_prev_x;
+            WORM.y = game.line_prev_y;
             return;
         }
-        game_state.line_length += rope_bungee_growth;
-        rope_bungee_growth += game_state.gravity;
-        if (game_state.line_length >= game_state.bungee_length) {
-            game_state.line_length = game_state.bungee_length;
+        game.line_length += rope_bungee_growth;
+        rope_bungee_growth += game.gravity;
+        if (game.line_length >= game.bungee_length) {
+            game.line_length = game.bungee_length;
             rope_bungee_full = 1;
         }
     }
     t = (rope_angle / 512 & 0xfff) + 0x400;
     t &= 0xfff;
     angle = rope_angle / 512 & 0xfff;
-    game_state.turn_clock_stopped = 1;
+    game.turn_clock_stopped = 1;
     if (input_keys[57] != 0
-        && !SOLID(game_state.line_x / 512,
-                  game_state.line_y / 512)) {
+        && !SOLID(game.line_x / 512,
+                  game.line_y / 512)) {
         rope_bungee_release();
     } else {
-        dy = game_state.line_length / 4;
+        dy = game.line_length / 4;
         if (dy == 0)
             dy = 0x200;
         sway = math_sines_4096[rope_bungee_sway_angle / 512] * dy / 65536;
@@ -4732,38 +4732,38 @@ void rope_bungee_tick(void)
         sway = (sway << 8) / rope_bungee_sway_div;
         if (rope_bungee_sway_div < 0x800)
             rope_bungee_sway_div += 2;
-        game_state.line_prev_x = game_state.line_x;
-        game_state.line_prev_y = game_state.line_y;
-        dx = ((game_state.line_length + sway) / 512)
+        game.line_prev_x = game.line_x;
+        game.line_prev_y = game.line_y;
+        dx = ((game.line_length + sway) / 512)
             * ((math_sines_4096[t] << 9) / 65536);
-        game_state.line_x = game_state.line_end_x + dx;
+        game.line_x = game.line_end_x + dx;
         dy = (math_sines_4096[angle] << 9) / 65536
-            * ((game_state.line_length + sway) / 512);
-        game_state.line_y = game_state.line_end_y + dy;
-        game_state.cell_mask = 0;
-        if (SOLID(game_state.line_x / 512,
-                  game_state.line_y / 512)) {
+            * ((game.line_length + sway) / 512);
+        game.line_y = game.line_end_y + dy;
+        game.cell_mask = 0;
+        if (SOLID(game.line_x / 512,
+                  game.line_y / 512)) {
             rope_angle = rope_prev_angle;
             if (input_keys[75] != 0 || input_keys[77] != 0)
                 rope_angle_speed = -rope_angle_speed;
             else
                 rope_angle_speed = -rope_angle_speed / 2;
-            game_state.line_length = length;
-            game_state.line_x = game_state.line_prev_x;
-            game_state.line_y = game_state.line_prev_y;
+            game.line_length = length;
+            game.line_x = game.line_prev_x;
+            game.line_y = game.line_prev_y;
             if (input_keys[57] != 0)
                 rope_bungee_release();
         }
-        game_state.cell_mask = 0xffff;
-        WORM.x = game_state.line_x;
-        WORM.y = game_state.line_y;
-        WORM.draw_x = game_state.line_x;
-        WORM.draw_y = game_state.line_y;
-        game_state.kamikaze_flying = 1;
-        rope_angle_speed += (math_sines_4096[t] << 9) * game_state.gravity
+        game.cell_mask = 0xffff;
+        WORM.x = game.line_x;
+        WORM.y = game.line_y;
+        WORM.draw_x = game.line_x;
+        WORM.draw_y = game.line_y;
+        game.kamikaze_flying = 1;
+        rope_angle_speed += (math_sines_4096[t] << 9) * game.gravity
                       / 65536 / 128;
         rope_prev_angle = rope_angle;
-        t = game_state.line_length / 2048;
+        t = game.line_length / 2048;
         if (t < 4)
             t = 4;
         else if (t > 50)
@@ -4774,7 +4774,7 @@ void rope_bungee_tick(void)
         if (speed > 8)
             speed = 8;
         rope_angle_speed = rope_angle_speed * rope_damping_factors[speed] / 65536;
-        if (game_state.bungee_state == 3)
+        if (game.bungee_state == 3)
             rope_bungee_set_picture();
     }
     if (WORM.x < 0 || WORM.x > 0x78000

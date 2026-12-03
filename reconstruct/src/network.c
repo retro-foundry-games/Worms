@@ -1263,7 +1263,7 @@ extern char net_talking_text[], net_received_text[];
  * until the one that came is shown as the weapon's name again. */
 extern int32_t net_msg_length, net_msg_to_slot, net_msg_from_slot, net_msg_receiving, net_msg_shown;
 extern char net_msg_text[41];
-/* 0x17292d: game_state.tick_count when the strip was last drawn. */
+/* 0x17292d: game.tick_count when the strip was last drawn. */
 extern uint32_t net_strip_tick;
 /* The message being typed. 0x17282c: how far it is (the cases of 0x13f3e3).
  * 0x172830: the line, the team's name and then up to column 40 what is typed;
@@ -1781,7 +1781,7 @@ void net_start(void)
         net_ipx_find_machines();
     }
     input_timer_ticks = 0;
-    net_frames[0].number = game_state.tick_count = input_timer_ticks;
+    net_frames[0].number = game.tick_count = input_timer_ticks;
     if (net_machine_count > 1) {
         file_settings_path = net_config_file;
     } else {
@@ -1927,7 +1927,7 @@ void net_assign_teams(void)
             net_input_machines = (1 << net_team_machines[0]) | (1 << net_team_machines[1])
                 | (1 << net_team_machines[2]) | (1 << net_team_machines[3]);
         } else {
-            net_input_machines = 1 << net_team_machines[game_state.current_worm / 4];
+            net_input_machines = 1 << net_team_machines[game.current_worm / 4];
         }
         net_input_free = 1;
         if (!net_option_p) {
@@ -2041,7 +2041,7 @@ void msg_net_receive(void)
         }
     }
     if (net_msg_shown && msg_state == 2) {
-        msg_queue(game_state.weapon_line, 0, -1);
+        msg_queue(game.weapon_line, 0, -1);
         net_msg_shown = 0;
     }
 }
@@ -2059,7 +2059,7 @@ void msg_strip_draw(const char *text)
         gfx_copy_glyph8(gfx_font8 + (c - 32) * 8, net_talk_strip + 0x1900 + i * 8);
     }
     net_strip_shown = net_talk_strip;
-    net_strip_tick = game_state.tick_count;
+    net_strip_tick = game.tick_count;
 }
 
 /* 0x13f3e3: scrolls the strip, a row a tick, up to where the text is, and runs
@@ -2073,8 +2073,8 @@ void msg_net_compose(void)
     uint8_t *shown;
 
     if (net_strip_shown && net_strip_shown != net_talk_strip + 0x1900) {
-        i = game_state.tick_count - net_strip_tick;
-        net_strip_tick = game_state.tick_count;
+        i = game.tick_count - net_strip_tick;
+        net_strip_tick = game.tick_count;
         if (net_strip_shown < net_talk_strip + 0x1900) {
             net_strip_shown += i * 640;
         }
@@ -2082,15 +2082,15 @@ void msg_net_compose(void)
             net_strip_shown = net_talk_strip + 0x1900;
         }
     }
-    if (menu_overlay_open || match_preview_ticks || !game_state.turn_ticks_left
-        || !game_state.turn_actions_left) {
+    if (menu_overlay_open || match_preview_ticks || !game.turn_ticks_left
+        || !game.turn_actions_left) {
         net_strip_shown = 0;
         net_talk_step = 0;
         return;
     }
     switch (net_talk_step) {
     case 0:
-        if (net_get_team_slot(net_first_machine, (game_state.current_worm / 4) & 3)
+        if (net_get_team_slot(net_first_machine, (game.current_worm / 4) & 3)
                 == net_machine_places[0]
             && input_keys[0x14]) {
             for (n = 0; n < 0x3200; n += 4) {
@@ -2192,14 +2192,14 @@ void msg_net_compose(void)
             net_talk_line[net_talk_cursor] = ' ';
             for (n = 0; n < 8; n++) {
                 net_talk_bytes[2 + n] =
-                    team_names[game_state.current_worm / 4 * 16 + n] | 0x80;
+                    team_names[game.current_worm / 4 * 16 + n] | 0x80;
             }
             for (i = 8; i < 40; i++) {
                 net_talk_bytes[2 + i] = net_talk_line[i] | 0x80;
             }
             net_talk_bytes[0] = net_talk_bytes[1] = net_talk_target | 0xf0;
             net_talk_bytes[41] = net_talk_bytes[42] = net_talk_bytes[43] =
-                (game_state.current_worm / 4) | 0x80;
+                (game.current_worm / 4) | 0x80;
             net_talk_sent = 0;
             msg_strip_draw(net_message_sent_text);
             net_talk_step = 80;
@@ -2212,7 +2212,7 @@ void msg_net_compose(void)
         }
         break;
     case 80:
-        if (net_strip_tick + 50 <= game_state.tick_count) {
+        if (net_strip_tick + 50 <= game.tick_count) {
             net_talk_step = 0;
         }
         break;
@@ -2254,7 +2254,7 @@ void net_tick(void)
         }
         return;
     }
-    if (game_state.tick_count > net_frames[net_first_machine].number) {
+    if (game.tick_count > net_frames[net_first_machine].number) {
         sprintf(net_exit_text, net_frame_error_text);
         game_abort_exit();
     }
@@ -2268,7 +2268,7 @@ void net_tick(void)
     keys = net_keys_pack();
     if (net_machine0_first) {
         net_wait_for_others();
-        while (game_state.tick_count == input_timer_ticks) {
+        while (game.tick_count == input_timer_ticks) {
             if (net_serial) {
                 net_serial_poll_frames();
             } else {
@@ -2328,7 +2328,7 @@ void net_tick(void)
         }
     } else {
         send = input_timer_ticks + net_resend_ticks;
-        while (game_state.tick_count == net_frames[net_first_machine].number) {
+        while (game.tick_count == net_frames[net_first_machine].number) {
             net_wait_start(0x3f, 0, 0);
             if (send <= input_timer_ticks) {
                 if (net_serial) {
@@ -2388,7 +2388,7 @@ void net_apply_frame(void)
     dx = 0;
     dy = 0;
     if (net_game) {
-        if ((int32_t)game_state.tick_count >= net_frame_number_taken) {
+        if ((int32_t)game.tick_count >= net_frame_number_taken) {
             net_frame_number_taken = net_frames[net_first_machine].number;
             net_remote_keys = net_frames[net_first_machine].keys;
             input_put_key(net_frames[net_first_machine].queued_key);

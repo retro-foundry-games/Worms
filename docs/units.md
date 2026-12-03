@@ -15,7 +15,7 @@ Functions and globals carry names for what they do (`worm_move_all`,
 `challenge_`, `opt_`, `replay_`, `rt_` (the C runtime). Each name is listed with its
 linear address in `reconstruct/symbols.txt`, which the judge reads; the address stays in the comment above
 each function. A name that is not certain says what the code visibly does; the
-meaning of a few is inferred (`docs/structures.md`). `game_state` is the state
+meaning of a few is inferred (`docs/structures.md`). `game` is the state
 at 0x33706a.
 
 ## The files and their objects

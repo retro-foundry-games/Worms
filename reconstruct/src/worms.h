@@ -416,7 +416,7 @@ STATIC_ASSERT(debris_t_size, sizeof(debris_t) == 0x18);
 /* 0x33551c */
 extern state_t game_replay_start;
 /* 0x33706a */
-extern state_t game_state;
+extern state_t game;
 
 /* One per team; the meaning is inferred. */
 typedef struct {
@@ -1111,7 +1111,7 @@ void weapon_blast_hurt_worms(int x, int y, int radius, int damage, int lower);
 void weapon_hit_hurt_worms(int x, int y, int radius, int damage, int lower);
 
 /* The current worm. */
-#define WORM game_state.worms[game_state.current_worm]
+#define WORM game.worms[game.current_worm]
 
 /* 0x11a431 */
 void weapon_choose(int time, int weapon, int stock, char *line);
@@ -1248,7 +1248,7 @@ void menu_draw_background(void);
 /* 0x171cc4, 0x171cc8: two int32_t that each screen sets as it is drawn. */
 extern int32_t menu_pointer_x, menu_pointer_y;
 /* 0x171cf0 to 0x171d1d: each screen sets these as it is drawn; 0x171cfc takes
- * the time, game_state.tick_count. */
+ * the time, game.tick_count. */
 extern int32_t menu_slide_rows, menu_slide_pos, menu_screen_shown, menu_screen_opened_tick;
 extern int32_t menu_screen;
 
@@ -1275,7 +1275,7 @@ extern team_t menu_teams[20];
 /* 0x171728 and 0x171778: an int32_t per team of menu_teams each. */
 extern int32_t menu_team_controls[20], menu_team_energies[20];
 /* 0x1719e4: the starting stock of each weapon, which every team's row of
- * game_state.stock is set up from. */
+ * game.stock is set up from. */
 extern int32_t match_weapon_stocks[21];
 /* 0x1145d4, 0x1146e1: turn the cheat on and off. */
 void match_cheat_on(void);
@@ -1547,11 +1547,11 @@ STATIC_ASSERT(worm_match_stats_t_size, sizeof(worm_match_stats_t) == 0x30);
 extern worm_match_stats_t match_worm_stats[16];
 
 /* A point of the 960-wide landscape is solid if its pixel is not 128 or its
- * 2x2 cell has one of the bits in game_state.cell_mask. */
+ * 2x2 cell has one of the bits in game.cell_mask. */
 #define SOLID(x, y)                                                       \
     ((y) > 0 && (uint32_t)(x) < 960 &&                                    \
      ((landscape_pixels[(y) * 960 + (x)] != 128) |                              \
-      (landscape_cells[(y) / 2][(x) / 2] & game_state.cell_mask)))
+      (landscape_cells[(y) / 2][(x) / 2] & game.cell_mask)))
 
 /* 0x14a29d: writes a formatted string; its arguments go on the stack. */
 int rt_sprintf(char *buf, const char *format, ...);

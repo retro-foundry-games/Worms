@@ -28,7 +28,7 @@ and only the IO is ours.
 
 **The runner** is dos_emulator's C runner, vendored in
 `third_party/dos_emulator` (its `README.md` names the commit), with
-`hybrid/game.c`.
+`hybrid/run.c`.
 
 **The instrument:** `dos_emulator`'s Python package at 7a1f618 or later. Its
 `src/` there is what the reference results here were taken with; the

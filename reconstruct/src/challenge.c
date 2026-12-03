@@ -46,17 +46,17 @@ void challenge_set_alt_weapons(void)
 
     if (match_weapon_stocks[20] != 0) {
         for (i = 0; i < 16; i++)
-            game_state.worms[i].alt_weapon_3 = 1;
+            game.worms[i].alt_weapon_3 = 1;
         panel_set_entry3_variant();
     }
     if (match_weapon_stocks[19] != 0) {
         for (i = 0; i < 16; i++)
-            game_state.worms[i].alt_weapon_9 = 1;
+            game.worms[i].alt_weapon_9 = 1;
         panel_set_entry9_variant();
     }
     if (match_weapon_stocks[18] != 0) {
         for (i = 0; i < 16; i++)
-            game_state.worms[i].alt_weapon_5 = 1;
+            game.worms[i].alt_weapon_5 = 1;
         panel_set_entry5_variant();
     }
 }
@@ -175,8 +175,8 @@ void challenge_add_points(void)
     if (points < challenge_missions[challenge_mission].points / 2)
         points = challenge_missions[challenge_mission].points / 2;
     for (i = 0; i < 4; i++) {
-        if (game_state.worms[i].x != 0)
-            points += game_state.worms[i].energy + 100;
+        if (game.worms[i].x != 0)
+            points += game.worms[i].energy + 100;
     }
     challenge_points += points;
 }

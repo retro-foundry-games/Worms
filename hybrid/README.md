@@ -7,7 +7,7 @@ around it - the DOS and DPMI services DOS/4GW gave it, the VGA, the timer,
 the keyboard, the mouse driver, the CD-ROM drive and its audio, and a Sound
 Blaster 16.
 
-This directory is what is particular to Worms: `game.c` (the executable, its
+This directory is what is particular to Worms: `run.c` (the executable, its
 environment, the sound card, the disc) and a makefile.
 
 ## Building and running

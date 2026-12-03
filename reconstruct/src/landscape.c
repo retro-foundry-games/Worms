@@ -425,7 +425,7 @@ void landscape_pick_spot(int *px, int *py, int below)
 {
     int x, y;
 
-    game_state.cell_mask = 0;
+    game.cell_mask = 0;
     x = ai_rng_range(0, 0x380) + 32;
     while (landscape_surface[x] < 32 || landscape_surface[x] > 334)
         x = ai_rng_range(0, 0x380) + 32;
@@ -463,8 +463,8 @@ int landscape_spot_taken(int x, int y)
     y /= 512;
     found = 0;
     for (i = 0; i < 16 && !found; i++) {
-        if ((abs(game_state.worms[i].x / 512 - x) < 24
-             && abs(game_state.worms[i].y / 512 - y) < 24)
+        if ((abs(game.worms[i].x / 512 - x) < 24
+             && abs(game.worms[i].y / 512 - y) < 24)
             || y <= 16 || y >= 374)
             found = 1;
     }
@@ -508,12 +508,12 @@ void landscape_place_worms(void)
                 below ^= 1;
             } while (landscape_spot_taken(x << 9, y << 9) && n++ < 512);
             if (n < 512) {
-                game_state.worms[i].x = x << 9;
-                game_state.worms[i].y = (y - 1) << 9;
-                game_state.worms[i].draw_x =
-                    game_state.worms[i].x;
-                game_state.worms[i].draw_y =
-                    game_state.worms[i].y;
+                game.worms[i].x = x << 9;
+                game.worms[i].y = (y - 1) << 9;
+                game.worms[i].draw_x =
+                    game.worms[i].x;
+                game.worms[i].draw_y =
+                    game.worms[i].y;
             } else {
                 landscape_failed = 1;
             }
@@ -531,8 +531,8 @@ void landscape_place_worms(void)
                     y = landscape_column_top(x);
                 }
                 if (x < 928) {
-                    game_state.worms[i * 4 + j].x = x << 9;
-                    game_state.worms[i * 4 + j].y = y << 9;
+                    game.worms[i * 4 + j].x = x << 9;
+                    game.worms[i * 4 + j].y = y << 9;
                     placed++;
                 }
                 x += 24;
@@ -560,19 +560,19 @@ void landscape_place_mines(void)
         } while ((landscape_spot_taken(x << 9, y << 9) || weapon_mine_near(x, y)
                   || SOLID(x, y)) && n++ < 512);
         if (n < 512) {
-            game_state.mines[i].speed_x = 0;
-            game_state.mines[i].speed_y = 0;
-            game_state.mines[i].spin = 0;
-            game_state.mines[i].x = x << 9;
-            game_state.mines[i].fuse = 0;
-            game_state.mines[i].y = y << 9;
+            game.mines[i].speed_x = 0;
+            game.mines[i].speed_y = 0;
+            game.mines[i].spin = 0;
+            game.mines[i].x = x << 9;
+            game.mines[i].fuse = 0;
+            game.mines[i].y = y << 9;
             if (opt_dud_mines != 0 && random_range(0, 4) == 0)
-                game_state.mines[i].trigger_mode = -1;
+                game.mines[i].trigger_mode = -1;
             else
-                game_state.mines[i].trigger_mode = 0;
-            game_state.mines[i].view_follow_ticks = 0;
+                game.mines[i].trigger_mode = 0;
+            game.mines[i].view_follow_ticks = 0;
         } else {
-            game_state.mines[i].x = 0;
+            game.mines[i].x = 0;
         }
     }
 }
@@ -730,17 +730,17 @@ void landscape_set_physics(int first, int second, int third)
         first = 0;
     if (first > 2)
         first = 2;
-    game_state.gravity = landscape_gravities[first];
+    game.gravity = landscape_gravities[first];
     if (second < 0)
         second = 0;
     if (second > 2)
         second = 2;
-    game_state.ground_friction = landscape_frictions[second];
+    game.ground_friction = landscape_frictions[second];
     if (third < 0)
         third = 0;
     if (third > 3)
         third = 3;
-    game_state.wind_max = landscape_wind_maxima[third];
+    game.wind_max = landscape_wind_maxima[third];
 }
 
 /* 0x129753: loads the landscape file named in file_name_buffer: its pictures
@@ -827,7 +827,7 @@ void landscape_load_file(void)
  * the table's entries. */
 void landscape_set_wind(void)
 {
-    game_state.wind_max = landscape_wind_maxima[opt_wind_strength];
+    game.wind_max = landscape_wind_maxima[opt_wind_strength];
 }
 
 /* 0x129a13: makes the landscape of the number `seed`, which chooses its theme
@@ -863,12 +863,12 @@ void landscape_generate(uint32_t seed)
             landscape_fill_texture(landscape_object_sheet);
             landscape_draw_edge(landscape_object_sheet + 128 * 320, 129);
             landscape_draw_edge_over(landscape_object_sheet + 128 * 320 + 32, 130);
-            game_state.gravity = 61;
+            game.gravity = 61;
             switch (landscape_theme) {
             case 2:
                 landscape_scatter_objects(48, 2, 7, 0);
                 landscape_scatter_objects(128, 4, 3, 8);
-                game_state.gravity = 40;
+                game.gravity = 40;
                 break;
             case 0:
                 landscape_scatter_objects(64, 3, 5, 12);
@@ -905,7 +905,7 @@ void landscape_generate(uint32_t seed)
             case 9:
                 landscape_scatter_objects(64, 3, 5, 105);
                 landscape_scatter_objects(12, 4, 1, 111);
-                game_state.gravity = 40;
+                game.gravity = 40;
                 break;
             case 10:
                 landscape_scatter_objects(64, 3, 6, 113);

@@ -211,7 +211,7 @@ void view_compose_zoomed(int x, int y, int zoom)
     dst = gfx_screen_buffer;
     if (rows > 168)
         rows = 168;
-    if ((game_state.zoom * rows >> 16) + y / 9 < 200) {
+    if ((game.zoom * rows >> 16) + y / 9 < 200) {
         gfx_compose_layers_scaled(land, back, far_layer, dst, land_pitch, back_pitch,
                    far_pitch, dst_pitch, rows, zoom, x, x >> 1, x / 3);
         land += src_rows * land_pitch;
@@ -220,7 +220,7 @@ void view_compose_zoomed(int x, int y, int zoom)
         rows = 168 - rows;
     } else {
         near_rows = 200 - y / 9;
-        near_out = (near_rows << 16) / game_state.zoom;
+        near_out = (near_rows << 16) / game.zoom;
         gfx_compose_layers_scaled(land, back, far_layer, dst, land_pitch, back_pitch,
                    far_pitch, dst_pitch, near_out, zoom, x, x >> 1, x / 3);
         land += near_rows * land_pitch;
@@ -326,9 +326,9 @@ void view_draw_sprite(const uint8_t *src, uint8_t *dst, int x, int y, int width,
 {
     int skip;
 
-    x -= game_state.view_x;
-    y -= game_state.view_y;
-    if (game_state.zoom == 0x10000) {
+    x -= game.view_x;
+    y -= game.view_y;
+    if (game.zoom == 0x10000) {
         if (x > 0 && x + width < 320 && y > 0 && y + height < 168) {
             gfx_blit_sprite(src, dst + x + y * 320, width, height);
         } else if (x + width > 0 && x < 320 && y + height > 0 && y < 168) {
@@ -351,32 +351,32 @@ void view_draw_sprite(const uint8_t *src, uint8_t *dst, int x, int y, int width,
             gfx_blit_sprite(src, dst + x + y * 320, width, height);
         }
     } else {
-        x = (x << 16) / game_state.zoom;
-        y = (y << 16) / game_state.zoom;
-        width = (width << 16) / game_state.zoom;
-        height = (height << 16) / game_state.zoom;
+        x = (x << 16) / game.zoom;
+        y = (y << 16) / game.zoom;
+        width = (width << 16) / game.zoom;
+        height = (height << 16) / game.zoom;
         if (x > 0 && x + width < 320 && y > 0 && y + height < 168) {
             gfx_blit_sprite_scaled(src, dst + x + y * 320, width, height,
-                       game_state.zoom);
+                       game.zoom);
         } else if (x + width > 0 && x < 320 && y + height > 0 && y < 168) {
             if (x + width > 320)
                 width -= x + width - 320;
             if (y + height > 168)
                 height -= y + height - 168;
             if (x < 0) {
-                skip = -(x * game_state.zoom >> 16);
+                skip = -(x * game.zoom >> 16);
                 width += x;
                 src += skip;
                 x = 0;
             }
             if (y < 0) {
-                skip = -(y * game_state.zoom >> 16);
+                skip = -(y * game.zoom >> 16);
                 src += skip * 320;
                 height += y;
                 y = 0;
             }
             gfx_blit_sprite_scaled(src, dst + x + y * 320, width, height,
-                       game_state.zoom);
+                       game.zoom);
         }
     }
 }
@@ -387,38 +387,38 @@ void view_clamp_position(void)
 {
     int x, y, mid_x, mid_y, right, bottom;
 
-    if (game_state.zoom < 1)
-        game_state.zoom = 1;
-    if (game_state.zoom > 0x20000)
-        game_state.zoom = 0x20000;
-    x = game_state.view_qx / 4 + game_state.shake_dx / 512;
-    y = game_state.view_qy / 4 + game_state.shake_dy / 512;
+    if (game.zoom < 1)
+        game.zoom = 1;
+    if (game.zoom > 0x20000)
+        game.zoom = 0x20000;
+    x = game.view_qx / 4 + game.shake_dx / 512;
+    y = game.view_qy / 4 + game.shake_dy / 512;
     mid_x = x + 160;
     mid_y = y + 84;
-    x = mid_x - (game_state.zoom * 160 >> 16);
-    y = mid_y - (game_state.zoom * 84 >> 16);
+    x = mid_x - (game.zoom * 160 >> 16);
+    y = mid_y - (game.zoom * 84 >> 16);
     if (x < 0)
         x = 0;
     if (y < 0)
         y = 0;
-    right = x + (game_state.zoom * 320 >> 16);
-    bottom = y + (game_state.zoom * 168 >> 16);
+    right = x + (game.zoom * 320 >> 16);
+    bottom = y + (game.zoom * 168 >> 16);
     if (right > 959)
-        x = 958 - (game_state.zoom * 320 >> 16);
+        x = 958 - (game.zoom * 320 >> 16);
     if (bottom > 399)
-        y = 398 - (game_state.zoom * 168 >> 16);
-    game_state.view_x = x;
-    game_state.view_y = y;
+        y = 398 - (game.zoom * 168 >> 16);
+    game.view_x = x;
+    game.view_y = y;
 }
 
 /* 0x117de8: draws the view. */
 void view_draw(void)
 {
-    if (game_state.zoom == 0x10000)
-        view_compose(game_state.view_x, game_state.view_y);
+    if (game.zoom == 0x10000)
+        view_compose(game.view_x, game.view_y);
     else
-        view_compose_zoomed(game_state.view_x, game_state.view_y,
-                   game_state.zoom);
+        view_compose_zoomed(game.view_x, game.view_y,
+                   game.zoom);
 }
 
 /* 0x117e20: moves the view's target with the mouse and the view towards it, by
@@ -429,55 +429,55 @@ void view_follow_target(void)
     int shift;
 
     if (menu_overlay_open != 0) {
-        if (game_state.round_running != 0)
+        if (game.round_running != 0)
             return;
-        game_state.view_target_qx = 0x500;
-        game_state.view_target_qy = 0x3a0;
+        game.view_target_qx = 0x500;
+        game.view_target_qy = 0x3a0;
     } else {
-        if (game_state.view_follow_mode == 0 && game_state.choosing_point == 0
+        if (game.view_follow_mode == 0 && game.choosing_point == 0
             && panel_open == 0) {
-            game_state.view_target_qx += (input_mouse_x - input_mouse_prev_x) * 8;
-            game_state.view_target_qy += (input_mouse_y - input_mouse_prev_y) * 8;
+            game.view_target_qx += (input_mouse_x - input_mouse_prev_x) * 8;
+            game.view_target_qy += (input_mouse_y - input_mouse_prev_y) * 8;
         }
-        if (abs(game_state.view_qx - game_state.view_target_qx)
-            + abs(game_state.view_qy - game_state.view_target_qy) < 32)
-            game_state.view_follow_mode = 0;
-        if (game_state.view_target_qx >= 0xa00)
-            game_state.view_target_qx = 0xa00;
-        if (game_state.view_target_qx < 0)
-            game_state.view_target_qx = 0;
-        if (game_state.view_target_qy >= 0x3a0)
-            game_state.view_target_qy = 0x3a0;
-        if (game_state.view_target_qy < 0)
-            game_state.view_target_qy = 0;
+        if (abs(game.view_qx - game.view_target_qx)
+            + abs(game.view_qy - game.view_target_qy) < 32)
+            game.view_follow_mode = 0;
+        if (game.view_target_qx >= 0xa00)
+            game.view_target_qx = 0xa00;
+        if (game.view_target_qx < 0)
+            game.view_target_qx = 0;
+        if (game.view_target_qy >= 0x3a0)
+            game.view_target_qy = 0x3a0;
+        if (game.view_target_qy < 0)
+            game.view_target_qy = 0;
     }
-    if (game_state.view_follow_mode == 0)
+    if (game.view_follow_mode == 0)
         shift = 3;
-    if (game_state.view_follow_mode == 1)
+    if (game.view_follow_mode == 1)
         shift = 2;
-    if (game_state.view_follow_mode == 2)
+    if (game.view_follow_mode == 2)
         shift = 6;
-    if (game_state.view_follow_mode == 3)
+    if (game.view_follow_mode == 3)
         shift = 4;
-    game_state.view_qx += (game_state.view_target_qx - game_state.view_qx) >> shift;
-    game_state.view_qy += (game_state.view_target_qy - game_state.view_qy) >> shift;
+    game.view_qx += (game.view_target_qx - game.view_qx) >> shift;
+    game.view_qy += (game.view_target_qy - game.view_qy) >> shift;
 }
 
 /* 0x117f9d: the screen shake: shake_size is its size, shake_phase its phase,
  * shake_dx and shake_dy the offsets of the view (inferred). */
 void view_shake_step(void)
 {
-    if (game_state.shake_size == 0)
+    if (game.shake_size == 0)
         return;
-    game_state.shake_phase = (game_state.shake_phase + 32) & 255;
-    game_state.shake_dy =
-        math_sines_256[game_state.shake_phase] * game_state.shake_size / 0x10000;
-    game_state.shake_dx = math_sines_256[(game_state.shake_phase + 80) & 255]
-                            * (game_state.shake_size / 2) / 0x10000;
-    if (game_state.shake_phase == 0) {
-        game_state.shake_size = game_state.shake_size * 160 / 256;
-        if (game_state.shake_size < 128)
-            game_state.shake_size = 0;
+    game.shake_phase = (game.shake_phase + 32) & 255;
+    game.shake_dy =
+        math_sines_256[game.shake_phase] * game.shake_size / 0x10000;
+    game.shake_dx = math_sines_256[(game.shake_phase + 80) & 255]
+                            * (game.shake_size / 2) / 0x10000;
+    if (game.shake_phase == 0) {
+        game.shake_size = game.shake_size * 160 / 256;
+        if (game.shake_size < 128)
+            game.shake_size = 0;
     }
 }
 
@@ -569,29 +569,29 @@ void gfx_blit_masked(const uint8_t *src, uint8_t *dst, int width, int height,
 /* 0x11825b: clears a group of the state's fields and three globals beside it. */
 void turn_clear_event_flags(void)
 {
-    game_state.worm_left_landscape = 0;
-    game_state.hurt_self = 0;
-    game_state.hurt_own_team = 0;
-    game_state.long_shot_hit = 0;
-    game_state.long_shot_wait = -1;
-    game_state.first_worm_out = 0;
-    game_state.full_damage_hit = 0;
-    game_state.near_miss_own = 0;
-    game_state.near_miss_other = 0;
-    game_state.hurt_enemy = 0;
-    game_state.nearby_cry_ticks = 0;
-    game_state.revenge_hit = 0;
+    game.worm_left_landscape = 0;
+    game.hurt_self = 0;
+    game.hurt_own_team = 0;
+    game.long_shot_hit = 0;
+    game.long_shot_wait = -1;
+    game.first_worm_out = 0;
+    game.full_damage_hit = 0;
+    game.near_miss_own = 0;
+    game.near_miss_other = 0;
+    game.hurt_enemy = 0;
+    game.nearby_cry_ticks = 0;
+    game.revenge_hit = 0;
     worm_hurt_most = 0;
     worm_hurt_most_amount = 0;
     worm_hurt_most_wait = -1;
-    game_state.same_victim_again = 0;
+    game.same_victim_again = 0;
 }
 
 /* 0x1182c7: sets the current worm's facing to -1 if it is 0. */
 void worm_default_facing(void)
 {
-    if (game_state.worms[game_state.current_worm].facing == 0)
-        game_state.worms[game_state.current_worm].facing = -1;
+    if (game.worms[game.current_worm].facing == 0)
+        game.worms[game.current_worm].facing = -1;
 }
 
 /* 0x1182e5: if replay_recorded is set, sets replay_state to 2, which 0x12acc2 acts
@@ -599,7 +599,7 @@ void worm_default_facing(void)
 void turn_replay_end_record(void)
 {
     if (replay_recorded != 0) {
-        game_state.settle_ticks = 50;
+        game.settle_ticks = 50;
         replay_state = 2;
         replay_worms_out_goal = replay_worms_out;
         replay_worms_out = 0;
@@ -625,7 +625,7 @@ int snd_pan_for_worm(int worm)
 {
     int x;
 
-    x = game_state.worms[worm].x / 512 - game_state.view_qx / 4;
+    x = game.worms[worm].x / 512 - game.view_qx / 4;
     if (x < 0)
         x = 0;
     if (x > 320)
