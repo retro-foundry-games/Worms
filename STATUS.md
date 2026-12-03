@@ -7,8 +7,8 @@
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
 | Byte-matched (identical to the original) | **815** | 185,512 | 97.5% | 78.2% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Same shape, only registers, copies and spills differ | **3** | 3,342 | 0.4% | 1.4% |
-| Reconstructed, not matched | **4** | 6,815 | 0.5% | 2.9% |
+| Same shape, only registers, copies and spills differ | **4** | 5,365 | 0.5% | 2.3% |
+| Reconstructed, not matched | **3** | 4,792 | 0.4% | 2.0% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -96,8 +96,8 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **3 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
-  Rules), an interim stage on the way to a match and not counted as one: `0x12bc9f`, `0x125821` (frame slots only differ) and `0x116d51` (the registers of one stepped product; it also uses the dead `prev2 = prev;` the user approved for it and `0x117290`). Their
+- **4 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
+  Rules), an interim stage on the way to a match and not counted as one: `0x12bc9f`, `0x125821` (frame slots only differ) `0x116d51` and `0x117290` (the registers of one stepped product; both use the dead `prev2 = prev;` the user approved for them). Their
   instructions agree with the original's in order, once copies between registers, spills to
   frame slots and `push`/`pop` of registers are left out; only registers and frame slots
   differ. No instruction is reordered.
