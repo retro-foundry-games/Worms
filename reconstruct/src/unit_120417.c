@@ -3663,21 +3663,22 @@ void sub_125821(void)
 {
     char name[17];
     text7_t kills;
-    int shot_value, k, best_worm, useless_value, v4, n, best_value,
-        useless_worm, v1, v3, v2, v5, last, ly, violent_value, c, unused_value,
-        i, j, violent_worm, shot_worm;
+    int last, useless_value, unused_value, v3, j, shot_value, k, useless_worm,
+        best_value, best_worm, count, v1, violent_value, v5, c, i, v2, v4,
+        violent_worm, shot_worm, n;
 
-    violent_value = 0;
     best_value = 0;
     shot_value = 0;
+    violent_value = 0;
     useless_value = 0x7fffffff;
     best_worm = 0;
     shot_worm = 0;
-    kills = dat_1203fd;
     violent_worm = 0;
-    useless_worm = 0;
     unused_value = 0;
-    for (i = 0; i < dat_16dcd3 * 4; i++) {
+    kills = dat_1203fd;
+    useless_worm = 0;
+    count = dat_16dcd3 * 4;
+    for (i = 0; i < count; i++) {
         if (dat_34369c[i].field_18 != 0 && dat_34369c[i].field_2c != 0) {
             v1 = ((dat_34369c[i].field_24 - dat_34369c[i].field_20) << 16)
                     + dat_34369c[i].field_24;
@@ -3715,9 +3716,10 @@ void sub_125821(void)
         }
     }
 
-    for (k = 0, n = 0; k < 4; k++) {
-        last = 0;
-        for (j = 0; j < 16; j++) {
+    n = 0;
+    k = 0;
+    for (; k < 4; k++) {
+        for (last = 0, j = 0; j < 16; j++) {
             switch (k) {
             case 0:
                 c = dat_16df3a[best_worm * 16 + j];
@@ -3789,9 +3791,8 @@ void sub_125821(void)
                 sub_1208f1(24 + n * 24 + n * 6, dat_161935);
                 break;
             }
-            ly = 36 + n * 24 + n * 6;
-            sub_12092c(90, ly, name);
-            sub_12092c(260, ly, kills.text);
+            sub_12092c(90, 36 + n * 24 + n * 6, name);
+            sub_12092c(260, 36 + n * 24 + n * 6, kills.text);
             n++;
         }
     }
