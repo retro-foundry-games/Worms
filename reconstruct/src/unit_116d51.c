@@ -53,12 +53,28 @@ void sub_1181f6(const uint8_t *src, uint8_t *dst, int width, int height,
  * layers behind it and the water in front of and behind it. Water rows scroll
  * 24/256 faster from strip to strip, except the fourth, and the frame advances
  * by 2. From the fifth strip on, the landscape is given the column of a water
- * strip, as in the original. Frame and register allocation differ. */
+ * strip, as in the original. `prev2 = prev;` ahead of the fourth strip is a
+ * dead store. The last loop's multiplier is computed in other registers. */
 void sub_116d51(int x, int y)
 {
-    uint8_t *land, *back, *far_layer, *dst, *water, *front;
-    int land_pitch, back_pitch, far_pitch, dst_pitch, water_pitch;
-    int rows, frame, scroll, prev, prev2, i;
+    int dst_pitch;
+    int land_pitch;
+    int back_pitch;
+    int prev2;
+    uint8_t *land;
+    uint8_t *behind;
+    int prev;
+    int frame;
+    int far_pitch;
+    int water_pitch;
+    uint8_t *far_layer;
+    uint8_t *back;
+    int rows;
+    int scroll;
+    int i;
+    int n;
+    uint8_t *water;
+    uint8_t *dst;
 
     land_pitch = 960;
     back_pitch = 324;
@@ -82,58 +98,62 @@ void sub_116d51(int x, int y)
     scroll = x * 184 / 256 & 127;
     water = dat_243fb0 + frame * WATER_FRAME;
     frame = (frame + 2) & 7;
+    n = rows > 7 ? 8 : rows;
     sub_1402cc(land, water, back, dst, land_pitch, water_pitch, back_pitch,
-               dst_pitch, rows >= 8 ? 8 : rows, x, scroll, x >> 1);
+               dst_pitch, n, x, scroll, x >> 1);
     land += land_pitch * 8;
-    dst += dst_pitch * 8;
     rows -= 8;
-    for (i = 1; i < 3; i++) {
+    i = 0;
+    dst += dst_pitch * 8;
+    for (; i < 2; i++) {
+        behind = water + water_pitch * 8;
         prev = scroll;
-        scroll = x * (184 + 24 * i) / 256 & 127;
-        front = dat_243fb0 + i * WATER_BANK + frame * WATER_FRAME;
+        scroll = x * (208 + 24 * i) / 256 & 127;
+        water = dat_243fb0 + frame * WATER_FRAME + (i + 1) * WATER_BANK;
         frame = (frame + 2) & 7;
-        sub_1402cc(land, front, water + water_pitch * 8, dst, land_pitch,
-                   water_pitch, water_pitch, dst_pitch, rows >= 8 ? 8 : rows,
-                   x, scroll, prev);
-        water = front;
-        rows -= 8;
+        n = rows > 7 ? 8 : rows;
+        sub_1402cc(land, water, behind, dst, land_pitch, water_pitch,
+                   water_pitch, dst_pitch, n, x, scroll, prev);
         land += land_pitch * 8;
+        rows -= 8;
         dst += dst_pitch * 8;
     }
+    prev2 = prev;
+    behind = water + water_pitch * 8;
     prev = scroll;
     scroll = x * 256 / 256 & 127;
-    front = dat_243fb0 + 3 * WATER_BANK + frame * WATER_FRAME;
+    water = dat_243fb0 + frame * WATER_FRAME + 3 * WATER_BANK;
     frame = (frame + 2) & 7;
-    sub_1402cc(front, land, water + water_pitch * 8, dst, water_pitch,
-               land_pitch, water_pitch, dst_pitch, rows >= 8 ? 8 : rows,
-               scroll, x, prev);
-    water = front;
+    n = rows > 7 ? 8 : rows;
+    sub_1402cc(water, land, behind, dst, water_pitch, land_pitch, water_pitch,
+               dst_pitch, n, scroll, x, prev);
     land += land_pitch * 8;
     dst += dst_pitch * 8;
+    behind = water + water_pitch * 8;
     prev = scroll;
-    scroll = x * 280 / 256 & 127;
-    front = dat_243fb0 + 3 * WATER_BANK + frame * WATER_FRAME;
-    frame = (frame + 2) & 7;
     rows -= 8;
-    sub_1402cc(front, water + water_pitch * 8, land, dst, water_pitch,
-               water_pitch, land_pitch, dst_pitch, rows >= 8 ? 8 : rows,
-               scroll, prev, x);
-    water = front;
+    scroll = x * 280 / 256 & 127;
+    water = dat_243fb0 + frame * WATER_FRAME + 3 * WATER_BANK;
+    frame = (frame + 2) & 7;
+    n = rows > 7 ? 8 : rows;
+    sub_1402cc(water, behind, land, dst, water_pitch, water_pitch, land_pitch,
+               dst_pitch, n, scroll, prev, x);
+    i = 2;
+    land += land_pitch * 8;
     rows -= 8;
     dst += dst_pitch * 8;
-    land += land_pitch * 8;
-    for (i = 48; rows > 0; i += 24) {
+    while (rows > 0) {
+        behind = water + water_pitch * 8;
         prev2 = prev;
         prev = scroll;
-        scroll = x * (i + 256) / 256 & 127;
-        front = dat_243fb0 + 4 * WATER_BANK + frame * WATER_FRAME;
+        scroll = x * (24 * i++ + 256) / 256 & 127;
+        water = dat_243fb0 + frame * WATER_FRAME + 4 * WATER_BANK;
         frame = (frame + 2) & 7;
-        sub_1402cc(front, water + water_pitch * 8, land, dst, water_pitch,
-                   water_pitch, land_pitch, dst_pitch, rows >= 8 ? 8 : rows,
-                   scroll, prev, prev2);
-        water = front;
-        rows -= 8;
+        n = rows > 7 ? 8 : rows;
+        sub_1402cc(water, behind, land, dst, water_pitch, water_pitch,
+                   land_pitch, dst_pitch, n, scroll, prev, prev2);
         land += land_pitch * 8;
+        rows -= 8;
         dst += dst_pitch * 8;
     }
 }
