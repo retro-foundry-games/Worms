@@ -1083,25 +1083,25 @@ void sub_12174c(void)
             i = 0;
             while (i < 16) {
                 if (i < 8)
-                    dat_16e03b[side][i] = dat_1709e0[team].name[0][i];
+                    dat_16e03b[side * 16 + i] = dat_1709e0[team].name[0][i];
                 else
-                    dat_16e03b[side][i] = ' ';
+                    dat_16e03b[side * 16 + i] = ' ';
                 for (worm = 0; worm < 4; worm++)
-                    (dat_16df3a + side * 4)[worm][i] =
+                    dat_16df3a[side * 64 + worm * 16 + i] =
                         dat_1709e0[team].name[worm + 1][i];
                 i++;
             }
-            for (i = 7; i > 0 && dat_16e03b[side][i] == ' '; i--)
+            for (i = 7; i > 0 && dat_16e03b[side * 16 + i] == ' '; i--)
                 ;
             dat_16e07c[side] = (i + 1) * 5;
         } else {
             dat_171d4c[side] = 3;
             for (i = 0; i < 16; i++) {
-                dat_16e03b[side][i] = ' ';
-                dat_16df3a[side * 4][i] = ' ';
-                dat_16df3a[side * 4 + 1][i] = ' ';
-                dat_16df3a[side * 4 + 2][i] = ' ';
-                dat_16df3a[side * 4 + 3][i] = ' ';
+                dat_16e03b[side * 16 + i] = ' ';
+                dat_16df3a[side * 64 + i] = ' ';
+                dat_16df3a[side * 64 + 16 + i] = ' ';
+                dat_16df3a[side * 64 + 32 + i] = ' ';
+                dat_16df3a[side * 64 + 48 + i] = ' ';
             }
             dat_16e07c[side] = 5;
         }
@@ -3720,22 +3720,22 @@ void sub_125821(void)
         for (j = 0; j < 16; j++) {
             switch (k) {
             case 0:
-                c = dat_16df3a[best_worm][j];
+                c = dat_16df3a[best_worm * 16 + j];
                 if (best_value == 0)
                     c = '-';
                 break;
             case 1:
-                c = dat_16df3a[shot_worm][j];
+                c = dat_16df3a[shot_worm * 16 + j];
                 if (shot_value == 0)
                     c = '-';
                 break;
             case 2:
-                c = dat_16df3a[violent_worm][j];
+                c = dat_16df3a[violent_worm * 16 + j];
                 if (violent_value == 0)
                     c = '-';
                 break;
             case 3:
-                c = dat_16df3a[useless_worm][j];
+                c = dat_16df3a[useless_worm * 16 + j];
                 if (useless_value == 0x7fffffff)
                     c = '-';
                 break;

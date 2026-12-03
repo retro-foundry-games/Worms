@@ -966,7 +966,7 @@ void sub_11147f(void)
 
     n = 0;
     while (n < 16) {
-        for (i = 15; dat_16df3a[n][i] == ' '; i--)
+        for (i = 15; dat_16df3a[n * 16 + i] == ' '; i--)
             ;
         dat_33706a.field_04d8[n].field_54 = i + 1;
         n++;
@@ -976,7 +976,7 @@ void sub_11147f(void)
     n = 0;
     while (n < 16) {
         for (i = 0; i < 16; i++) {
-            ch = dat_16df3a[n][i];
+            ch = dat_16df3a[n * 16 + i];
             sub_111245(ch, dat_1c8350 + n / 3 * 3840 + n % 3 * 100 + i * 5,
                 dat_2ac1f0 + n / 4 * 1776);
         }
@@ -998,7 +998,7 @@ void sub_11158f(void)
         dat_1cdd50[i++] = 0x80;
     for (team = 0; team < 4; team++) {
         for (i = 0; i < 16; i++) {
-            ch = dat_16e03b[team][i];
+            ch = dat_16e03b[team * 16 + i];
             sub_111245(ch, dat_1cdd50 + team * 80 + i * 5, dat_2ac1f0 + team * 1776);
         }
     }
@@ -1073,50 +1073,48 @@ void sub_111989(char *text, uint8_t *unused, int n, int time)
     dat_16f364.field_04++;
 }
 
-/* 0x1119dd: shows the oldest queued message. Differs: queue and rendering
- * locals use other registers and stack slots; ours has a frame of 16 bytes for
- * 20 and is 577 bytes for 639. */
+/* 0x1119dd: shows the oldest queued message. `row` is the name's offset in
+ * the names. */
 void sub_1119dd(void)
 {
+    int pos, row, i, time, n;
     char *text;
-    int n;
-    int time;
-    int pos;
-    int i;
 
-    text = dat_174f48[dat_16f364.field_08].text;
     n = dat_174f48[dat_16f364.field_08].n;
-    time = dat_174f48[dat_16f364.field_08].time;
-    dat_16f364.field_08++;
+    text = dat_174f48[dat_16f364.field_08].text;
+    time = dat_174f48[dat_16f364.field_08++].time;
     dat_16f364.field_08 %= 4;
     dat_16f364.field_0c++;
     if (text == dat_164175) {
+        row = n * 16;
         pos = (40 - (dat_33706a.field_04d8[n].field_54 + 8)) / 2;
         for (i = 0; i < 40; i++)
             text[i] = ' ';
         for (i = 0; i < 9; i++)
             text[pos + i] = dat_16427e[i];
         for (i = 0; i < dat_33706a.field_04d8[n].field_54; i++)
-            text[pos + 8 + i] = dat_16df3a[n][i];
+            text[pos + 8 + i] = dat_16df3a[row + i];
     }
     if (text == dat_16419e) {
+        row = n * 16;
         pos = (40 - (dat_33706a.field_04d8[n].field_54 + 14)) / 2;
         for (i = 0; i < 40; i++)
             text[i] = ' ';
         for (i = 0; i < dat_33706a.field_04d8[n].field_54; i++)
-            text[pos + i] = dat_16df3a[n][i];
+            text[pos + i] = dat_16df3a[row + i];
         for (i = 0; i < 14; i++)
-            text[pos + dat_33706a.field_04d8[n].field_54 + 1 + i] = dat_1642a7[i];
+            *(text + pos + 1 + i + dat_33706a.field_04d8[n].field_54) = dat_1642a7[i];
     }
     if (text == dat_1641c7) {
         /* dat_16e07c is a team name's width in pixels, 5 a character. */
+        row = n / 4 * 16;
         pos = (40 - (dat_16e07c[n / 4] / 5 + 22)) / 2;
         for (i = 0; i < 40; i++)
             text[i] = ' ';
         for (i = 0; i < dat_16e07c[n / 4] / 5; i++)
-            text[pos + i] = dat_16e03b[n / 4][i];
+            *(text + i + pos) = dat_16e03b[row + i];
         for (i = 0; i < 22; i++)
-            text[pos + dat_16e07c[n / 4] / 5 + i] = dat_1642d0[i];
+            *(text + i + pos + dat_16e07c[n / 4] / 5) = dat_1642d0[i];
     }
     sub_111915(text, dat_1c5150 + 20 * 320);
     dat_3354fc = time;
@@ -2293,7 +2291,7 @@ void sub_113daa(void)
                 i++;
             }
             for (i = 0; i < dat_33706a.field_04d8[dat_33706a.field_1876].field_54; i++)
-                dat_164101[i] = dat_16df3a[dat_33706a.field_1876][i];
+                dat_164101[i] = dat_16df3a[dat_33706a.field_1876 * 16 + i];
             for (i = 0; i < 10; i++)
                 dat_164117[i] = dat_164322[26 + i];
             sub_11a326(dat_1640fa);
@@ -2590,9 +2588,9 @@ void sub_1146e1(void)
     dat_16dd73 = 0;
 }
 
-/* 0x114737: opens the weapon panel, or closes it. Differs: store scheduling and
- * register allocation. It ends in a jump into an earlier routine, to 0x111478
- * in the original, at another distance in ours. */
+/* 0x114737: opens the weapon panel, or closes it. Differs (223 bytes for 224):
+ * ours stores five of the zeros from EDX, zero by the test, and ahead of the
+ * ones; the original takes only field_50's from it. */
 void sub_114737(void)
 {
     if (dat_16dd43 == 0) {
@@ -2631,21 +2629,19 @@ void sub_114817(void)
     dat_16dd4b = 176;
 }
 
-/* 0x114847: takes the entry under the cursor, if it may be taken. Differs: ours
- * saves ESI and EBP besides, has `icon` and `weapon` in other registers, and
- * ends in a jump back into 0x114737's end where the original has an epilogue of
- * its own. */
+/* 0x114847: takes the entry under the cursor, if it may be taken. The original
+ * tests the icon twice. */
 void sub_114847(void)
 {
-    int icon;
     int weapon;
 
-    icon = dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].icon;
     weapon = dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon;
-    if (icon < 0 && weapon != -1)
-        return;
-    if (icon < 0)
-        return;
+    if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].icon < 0) {
+        if (weapon != -1)
+            return;
+        if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].icon < 0)
+            return;
+    }
     if (weapon != -1 && dat_33706a.field_1208[dat_33706a.field_187a * 22 + weapon] == 0)
         return;
     if (dat_16f3b4[dat_16dd4f * 12 + dat_16dd63].weapon == 10

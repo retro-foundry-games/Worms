@@ -2128,7 +2128,7 @@ void sub_13f3e3(void)
         }
         if (dat_1728d8 < 4) {
             for (i = 0; i < 8; i++) {
-                dat_172830[i] = dat_16e03b[dat_1728d8][i];
+                dat_172830[i] = dat_16e03b[dat_1728d8 * 16 + i];
             }
         } else {
             dat_172830[0] = 'A';
@@ -2192,7 +2192,7 @@ void sub_13f3e3(void)
             dat_172830[dat_1728d4] = ' ';
             for (n = 0; n < 8; n++) {
                 dat_37fc98[2 + n] =
-                    dat_16e03b[dat_33706a.field_1876 / 4][n] | 0x80;
+                    dat_16e03b[dat_33706a.field_1876 / 4 * 16 + n] | 0x80;
             }
             for (i = 8; i < 40; i++) {
                 dat_37fc98[2 + i] = dat_172830[i] | 0x80;

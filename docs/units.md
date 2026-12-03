@@ -310,7 +310,8 @@ call and exits into 0x114737's, and the copy goes with that longer tail.
 
 0x114847 was compiled apart for a time, which put the copy back in 0x11138d
 and let 14 functions of the file match. Since later matches it stands in its
-place again with no match lost. It does not match.
+place again with no match lost. It matches now, with the original's four saves
+and an epilogue of its own.
 
 In `unit_1183b9.c` the copy to keep, in 0x118413, moved to 0x11a21b once
 0x11bafe or 0x11bd19 followed. The original's two functions do not save EDI

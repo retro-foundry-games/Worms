@@ -437,8 +437,9 @@ extern int32_t dat_16dccb;
 extern int32_t dat_16dcef[4];
 /* 0x16dcff */
 extern rec16dcff_t dat_16dcff[4];
-/* 0x16df3a: worm names, inferred */
-extern uint8_t dat_16df3a[16][16];
+/* 0x16df3a: the 16 worm names, 16 bytes each, indexed flat (0x1119dd holds a
+   name's offset apart from the array). */
+extern uint8_t dat_16df3a[16 * 16];
 /* 0x17278c */
 extern int32_t dat_17278c;
 /* 0x175390 */
@@ -1381,8 +1382,9 @@ extern int32_t dat_343c3c[16];
  * bit for each, and the page of 8 shown. */
 extern int32_t dat_3590a0, dat_3590a4, dat_3590a8;
 extern char dat_16161c[], dat_161625[];
-/* 0x16e03b: the four team names; 0x16e07c: each one's width in pixels. */
-extern uint8_t dat_16e03b[4][16];
+/* 0x16e03b: the four team names, 16 bytes each, indexed flat; 0x16e07c: each
+   one's width in pixels. */
+extern uint8_t dat_16e03b[4 * 16];
 extern int32_t dat_16e07c[4];
 /* 0x12128d */
 void sub_12128d(void);
