@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **815** | 185,512 | 97.5% | 78.2% |
+| Byte-matched (identical to the original) | **817** | 188,878 | 97.7% | 79.7% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
-| Same shape, only registers, copies and spills differ | **4** | 5,365 | 0.5% | 2.3% |
+| Same shape, only registers, copies and spills differ | **2** | 1,999 | 0.2% | 0.8% |
 | Reconstructed, not matched | **3** | 4,792 | 0.4% | 2.0% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
@@ -96,11 +96,11 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`unit_13b968.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **4 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
-  Rules), an interim stage on the way to a match and not counted as one: `0x12bc9f`, `0x125821` (frame slots only differ) `0x116d51` and `0x117290` (the registers of one stepped product; both use the dead `prev2 = prev;` the user approved for them). Their
-  instructions agree with the original's in order, once copies between registers, spills to
-  frame slots and `push`/`pop` of registers are left out; only registers and frame slots
-  differ. No instruction is reordered.
+- **2 functions are `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
+  Rules), an interim stage on the way to a match and not counted as one: `0x12bc9f` (six
+  instructions, registers only) and `0x125821` (frame slots only). Their instructions agree with
+  the original's in order, once copies between registers, spills to frame slots and `push`/`pop`
+  of registers are left out. No instruction is reordered.
 - **7 matches use short instruction macros, register pins or products written as shifts and adds, by the user's widening of 2026-12-02:** `0x13ba27` (both products written as the shifts and adds the original shows, by the user's decision of 2026-12-02, with four register pins), `0x116420` (the keyboard interrupt: one ten-instruction macro, `asm_kbd_read`, for its whole port read, by the user's decision of 2026-12-02; its logic stays C), `0x13cd7d` (six instruction-free register pins and nothing else; the user's 'pin the registers' of 2026-12-02), `0x13a900` (13 macro and pin uses in a 266-byte function: the closest to the Rules' limit on a function that is mostly macros; three of them are instruction-free pins, one on the value of `counter++`), `0x13adca`
   (nine kinds of macro, among them two instruction-free register pins, by the user's decision of 2026-12-02: they make 10.0a fold an `or ecx, [mem]`), `0x13cc00`
   with one (`and eax, 0Fh` for the checksum's low nibble, which gives the original's `cmp` order), and `0x1388df`,
@@ -108,12 +108,11 @@ wrong prototype.
   `xor eax, eax`). C gives a `mov` and a `sub` for the first two, and places the `xor` after a
   copy that the next statement makes. A function of five statements and three macros: the
   macros give its instruction order and the C gives the rest.
-- **9 matches rely on a jump's offset instead of its distance:** the jump
+- **6 matches rely on a jump's offset instead of its distance:** the jump
   lands at the original's offset in the original's function, but code in
   between still has another length, so the distance differs. Each counts only
   while the function it lands in matches (`docs/bytematching.md`):
-  `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`, `0x12feca`, `0x130989`,
-  `0x133007`, `0x1339da` and `0x1345ae`.
+  `0x12d03b`, `0x12feca`, `0x130989`, `0x133007`, `0x1339da` and `0x1345ae`.
 - **5 matches use a form the project allows for it** (`docs/bytematching.md`,
   Rules); no such form shows how the original was written. A comparison
   written negated: `0x126256`, `0x12b335` and `0x13ea65`. `switch` cases each
@@ -122,6 +121,9 @@ wrong prototype.
 - **6 matches need a conditional that does nothing,** `(i == 6 ? 6 : i)` in
   `0x12261c`: `0x12261c` itself, and `0x12128d`, `0x122aa6`, `0x1238e2`,
   `0x124127` and `0x124300`, which share its end.
+- **2 matches need a dead store,** `prev2 = prev;` (once in `0x116d51`, twice in
+  `0x117290`), by the user's approval for those two functions: it reads a column
+  nothing uses later and gives the original's frame.
 - **1 match needs a redundant store,** `found = 0;` in `0x131c49`: `found` is
   already 0 there; the statement gives `count` its register and compiles to
   nothing.

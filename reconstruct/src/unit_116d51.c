@@ -54,27 +54,27 @@ void sub_1181f6(const uint8_t *src, uint8_t *dst, int width, int height,
  * 24/256 faster from strip to strip, except the fourth, and the frame advances
  * by 2. From the fifth strip on, the landscape is given the column of a water
  * strip, as in the original. `prev2 = prev;` ahead of the fourth strip is a
- * dead store. The last loop's multiplier is computed in other registers. */
+ * dead store. */
 void sub_116d51(int x, int y)
 {
-    int dst_pitch;
-    int land_pitch;
-    int back_pitch;
-    int prev2;
-    uint8_t *land;
-    uint8_t *behind;
-    int prev;
-    int frame;
-    int far_pitch;
     int water_pitch;
-    uint8_t *far_layer;
-    uint8_t *back;
-    int rows;
-    int scroll;
+    int prev;
+    int prev2;
     int i;
-    int n;
+    uint8_t *behind;
+    int rows;
+    uint8_t *land;
+    int dst_pitch;
+    int far_pitch;
+    uint8_t *far_layer;
+    int land_pitch;
     uint8_t *water;
+    int frame;
+    uint8_t *back;
+    int scroll;
     uint8_t *dst;
+    int n;
+    int back_pitch;
 
     land_pitch = 960;
     back_pitch = 324;
@@ -98,7 +98,10 @@ void sub_116d51(int x, int y)
     scroll = x * 184 / 256 & 127;
     water = dat_243fb0 + frame * WATER_FRAME;
     frame = (frame + 2) & 7;
-    n = rows > 7 ? 8 : rows;
+    if (rows > 7)
+        n = 8;
+    else
+        n = rows;
     sub_1402cc(land, water, back, dst, land_pitch, water_pitch, back_pitch,
                dst_pitch, n, x, scroll, x >> 1);
     land += land_pitch * 8;
@@ -109,7 +112,8 @@ void sub_116d51(int x, int y)
         behind = water + water_pitch * 8;
         prev = scroll;
         scroll = x * (208 + 24 * i) / 256 & 127;
-        water = dat_243fb0 + frame * WATER_FRAME + (i + 1) * WATER_BANK;
+        water = dat_243fb0 + frame * WATER_FRAME;
+        water += (i + 1) * WATER_BANK;
         frame = (frame + 2) & 7;
         n = rows > 7 ? 8 : rows;
         sub_1402cc(land, water, behind, dst, land_pitch, water_pitch,
@@ -124,7 +128,10 @@ void sub_116d51(int x, int y)
     scroll = x * 256 / 256 & 127;
     water = dat_243fb0 + frame * WATER_FRAME + 3 * WATER_BANK;
     frame = (frame + 2) & 7;
-    n = rows > 7 ? 8 : rows;
+    if (rows > 7)
+        n = 8;
+    else
+        n = rows;
     sub_1402cc(water, land, behind, dst, water_pitch, land_pitch, water_pitch,
                dst_pitch, n, scroll, x, prev);
     land += land_pitch * 8;
@@ -135,7 +142,10 @@ void sub_116d51(int x, int y)
     scroll = x * 280 / 256 & 127;
     water = dat_243fb0 + frame * WATER_FRAME + 3 * WATER_BANK;
     frame = (frame + 2) & 7;
-    n = rows > 7 ? 8 : rows;
+    if (rows > 7)
+        n = 8;
+    else
+        n = rows;
     sub_1402cc(water, behind, land, dst, water_pitch, water_pitch, land_pitch,
                dst_pitch, n, scroll, prev, x);
     i = 2;
@@ -162,32 +172,31 @@ void sub_116d51(int x, int y)
  * layer, the layer behind the landscape repeats one row. Unlike 0x116d51 the
  * animation runs at 1/4 of the tick, and the fourth water strip scrolls like
  * the third. `prev2 = prev;` ahead of the fourth and fifth strips are dead
- * stores. Three frame slots differ, and the last loop's multiplier is computed
- * in other registers. */
+ * stores. */
 void sub_117290(int x, int y, int zoom)
 {
-    int land_pitch;
-    int prev;
-    int far_pitch;
-    int i;
-    int water_pitch;
     int frame;
-    int dst_pitch;
-    uint8_t *far_layer;
-    int strip;
-    uint8_t *back;
-    int near_out;
-    int src_rows;
-    uint8_t *water;
-    uint8_t *behind;
-    int near_rows;
     uint8_t *land;
+    uint8_t *back;
+    int water_pitch;
     int rows;
+    int near_out;
+    int land_pitch;
+    int strip;
+    uint8_t *far_layer;
+    int src_rows;
     int n;
-    int back_pitch;
+    int far_pitch;
     int scroll;
+    int i;
+    int near_rows;
+    int back_pitch;
+    uint8_t *behind;
     int prev2;
+    int prev;
+    uint8_t *water;
     uint8_t *dst;
+    int dst_pitch;
 
     land_pitch = 960;
     back_pitch = 324;
@@ -233,7 +242,10 @@ void sub_117290(int x, int y, int zoom)
     scroll = x * 184 / 256 & 127;
     water = dat_243fb0 + frame * WATER_FRAME;
     frame = (frame + 2) & 7;
-    n = rows >= strip ? strip : rows;
+    if (rows >= strip)
+        n = strip;
+    else
+        n = rows;
     rows -= strip;
     sub_142cf0(land, water, back, dst, land_pitch, water_pitch, back_pitch,
                dst_pitch, n, zoom, x, scroll, x >> 1);
@@ -244,9 +256,13 @@ void sub_117290(int x, int y, int zoom)
         behind = water + water_pitch * 8;
         prev = scroll;
         scroll = x * (208 + 24 * i) / 256 & 127;
-        water = dat_243fb0 + frame * WATER_FRAME + (i + 1) * WATER_BANK;
+        water = dat_243fb0 + frame * WATER_FRAME;
+        water += (i + 1) * WATER_BANK;
         frame = (frame + 2) & 7;
-        n = rows >= strip ? strip : rows;
+        if (rows >= strip)
+            n = strip;
+        else
+            n = rows;
         rows -= strip;
         sub_142cf0(land, water, behind, dst, land_pitch, water_pitch,
                    water_pitch, dst_pitch, n, zoom, x, scroll, prev);
@@ -259,7 +275,10 @@ void sub_117290(int x, int y, int zoom)
     scroll = x * 256 / 256 & 127;
     water = dat_243fb0 + frame * WATER_FRAME + 3 * WATER_BANK;
     frame = (frame + 2) & 7;
-    n = rows >= strip ? strip : rows;
+    if (rows >= strip)
+        n = strip;
+    else
+        n = rows;
     rows -= strip;
     sub_142cf0(water, land, behind, dst, water_pitch, land_pitch, water_pitch,
                dst_pitch, n, zoom, scroll, x, prev);
@@ -271,7 +290,10 @@ void sub_117290(int x, int y, int zoom)
     scroll = x * 256 / 256 & 127;
     water = dat_243fb0 + frame * WATER_FRAME + 3 * WATER_BANK;
     frame = (frame + 2) & 7;
-    n = rows >= strip ? strip : rows;
+    if (rows >= strip)
+        n = strip;
+    else
+        n = rows;
     rows -= strip;
     sub_142cf0(water, behind, land, dst, water_pitch, water_pitch, land_pitch,
                dst_pitch, n, zoom, scroll, prev, x);
@@ -285,7 +307,10 @@ void sub_117290(int x, int y, int zoom)
         scroll = x * (256 + 24 * i++) / 256 & 127;
         water = dat_243fb0 + frame * WATER_FRAME + 4 * WATER_BANK;
         frame = (frame + 2) & 7;
-        n = rows >= strip ? strip : rows;
+        if (rows >= strip)
+            n = strip;
+        else
+            n = rows;
         rows -= strip;
         sub_142cf0(water, behind, land, dst, water_pitch, water_pitch,
                    land_pitch, dst_pitch, n, zoom, scroll, prev, prev2);
