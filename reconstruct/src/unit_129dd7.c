@@ -4084,14 +4084,12 @@ int sub_132e09(void)
  * sound; the speed is damped; and the worm's picture follows the angle.
  * Whatever field_193a, a worm that has left the landscape gives the line up.
  * t is the angle a quarter turn on, then the line's length in steps, then the
- * new angle; u the old angle, then the speed. Differs in registers only: 1929
- * bytes for 1932. The original builds the sum for field_19a6 in the register
- * of the length where ours takes that of the sine, and holds the speed in EDX
- * around its limit of 8. Its exits jump to 0x12a0c2's `add esp, 0xc`, as the
- * original's, at another distance. */
+ * new angle, then the picture's frame; u the old angle, then the speed; angle
+ * the angle, then its step. Its exits jump to 0x12a0c2's `add esp, 0xc`, as
+ * the original's, at another distance. */
 void sub_133007(void)
 {
-    int length, angle, t, x, u, y, frame;
+    int angle, length, x, t, dy, y, lim, u;
 
     if (dat_172224 != 0)
         dat_172224--;
@@ -4125,9 +4123,9 @@ void sub_133007(void)
             dat_33706a.field_19a2 = dat_33706a.field_19aa
                 + (dat_165caf[t] << 9) / 65536
                 * (dat_33706a.field_1936 / 512);
-            dat_33706a.field_19a6 = (dat_165caf[angle] << 9) / 65536
-                * (dat_33706a.field_1936 / 512)
-                + dat_33706a.field_19ae;
+            dy = (dat_165caf[angle] << 9) / 65536
+                * (dat_33706a.field_1936 / 512);
+            dat_33706a.field_19a6 = dat_33706a.field_19ae + dy;
             WORM.field_10 = 1;
             WORM.field_14 = 1;
             WORM.field_18 = dat_33706a.field_19a2;
@@ -4156,7 +4154,8 @@ void sub_133007(void)
                 t = 4;
             else if (t > 50)
                 t = 50;
-            dat_172210 += dat_17221c * 25 / t;
+            angle = dat_17221c * 25 / t;
+            dat_172210 += angle;
             t = dat_172210 / 512 & 0xfff;
             u = dat_35b8f4 / 512 & 0xfff;
             if (abs(dat_17221c) > 0x200) {
@@ -4175,17 +4174,18 @@ void sub_133007(void)
                 }
             }
             u = abs(dat_17221c) / 256;
+            lim = u;
             if (u > 8)
-                u = 8;
-            dat_17221c = dat_17221c * dat_172694[u] / 65536;
-            frame = (dat_172210 & 0x1fffff) / 256 / 512 & 0xf;
+                lim = 8;
+            dat_17221c = dat_17221c * dat_172694[lim] / 65536;
+            t = (dat_172210 & 0x1fffff) / 256 / 512 & 0xf;
             WORM.field_9c = -4;
             if (WORM.field_30 > 0) {
                 WORM.field_9c = -3;
-                frame = (7 - frame) & 0xf;
+                t = (7 - t) & 0xf;
             }
-            frame *= 16;
-            WORM.field_00 = frame + 0x3840;
+            t *= 16;
+            WORM.field_00 = t + 0x3840;
             WORM.field_04 = 57;
             WORM.field_a0 = 6;
         }
@@ -4667,14 +4667,12 @@ extern int32_t dat_1726c4;
  * length swaying by a quarter of it, less and less; ground that the
  * landscape's picture shows there turns it back; gravity and the speed move
  * the angle; and with field_193e 3 0x134e5c gives it its picture. A worm that
- * has left the landscape gives the line up. Differs: 1405 bytes for 1406.
- * Ours keeps the two angles and other values in other registers, loads
- * field_1936 and dat_1726bc differently where the line grows, stores
- * field_19a6 and reads it back for y, and orders the stores of field_1864 and
- * field_18fa and some loads near them differently. */
+ * has left the landscape gives the line up. t is the angle a quarter turn on,
+ * then the line's length in steps; dy a quarter of the length, then the
+ * worm's height from the line's end. */
 void sub_134f12(void)
 {
-    int length, angle, side, sway, speed;
+    int t, length, sway, angle, speed, dy, dx;
 
     if (dat_33706a.field_193e < 2)
         return;
@@ -4700,30 +4698,31 @@ void sub_134f12(void)
             dat_1726c0 = 1;
         }
     }
+    t = (dat_172210 / 512 & 0xfff) + 0x400;
+    t &= 0xfff;
     angle = dat_172210 / 512 & 0xfff;
-    side = (angle + 0x400) & 0xfff;
     dat_33706a.field_199e = 1;
     if (dat_342bd8[57] != 0
         && !SOLID(dat_33706a.field_19a2 / 512,
                   dat_33706a.field_19a6 / 512)) {
         sub_134d25();
     } else {
-        sway = dat_33706a.field_1936 / 4;
-        if (sway == 0)
-            sway = 0x200;
-        sway = dat_165caf[dat_1726c4 / 512] * sway / 65536;
+        dy = dat_33706a.field_1936 / 4;
+        if (dy == 0)
+            dy = 0x200;
+        sway = dat_165caf[dat_1726c4 / 512] * dy / 65536;
         dat_1726c4 = (dat_1726c4 + 0x7000) & 0x1fffff;
         sway = (sway << 8) / dat_1726c8;
         if (dat_1726c8 < 0x800)
             dat_1726c8 += 2;
         dat_33706a.field_19ba = dat_33706a.field_19a2;
         dat_33706a.field_19be = dat_33706a.field_19a6;
-        dat_33706a.field_19a2 = dat_33706a.field_19aa
-            + (dat_165caf[side] << 9) / 65536
+        dx = ((dat_33706a.field_1936 + sway) / 512)
+            * ((dat_165caf[t] << 9) / 65536);
+        dat_33706a.field_19a2 = dat_33706a.field_19aa + dx;
+        dy = (dat_165caf[angle] << 9) / 65536
             * ((dat_33706a.field_1936 + sway) / 512);
-        dat_33706a.field_19a6 = (dat_165caf[angle] << 9) / 65536
-            * ((dat_33706a.field_1936 + sway) / 512)
-            + dat_33706a.field_19ae;
+        dat_33706a.field_19a6 = dat_33706a.field_19ae + dy;
         dat_33706a.field_1864 = 0;
         if (SOLID(dat_33706a.field_19a2 / 512,
                   dat_33706a.field_19a6 / 512)) {
@@ -4738,22 +4737,23 @@ void sub_134f12(void)
             if (dat_342bd8[57] != 0)
                 sub_134d25();
         }
+        dat_33706a.field_1864 = 0xffff;
         WORM.field_18 = dat_33706a.field_19a2;
         WORM.field_1c = dat_33706a.field_19a6;
         WORM.field_20 = dat_33706a.field_19a2;
         WORM.field_24 = dat_33706a.field_19a6;
-        dat_33706a.field_1864 = 0xffff;
         dat_33706a.field_18fa = 1;
-        dat_17221c += (dat_165caf[side] << 9) * dat_33706a.field_1952
+        dat_17221c += (dat_165caf[t] << 9) * dat_33706a.field_1952
                       / 65536 / 128;
         dat_35b8f4 = dat_172210;
-        length = dat_33706a.field_1936 / 2048;
-        if (length < 4)
-            length = 4;
-        else if (length > 50)
-            length = 50;
-        dat_172210 += dat_17221c * 25 / length;
-        speed = abs(dat_17221c) / 256;
+        t = dat_33706a.field_1936 / 2048;
+        if (t < 4)
+            t = 4;
+        else if (t > 50)
+            t = 50;
+        dat_172210 += dat_17221c * 25 / t;
+        speed = abs(dat_17221c);
+        speed /= 256;
         if (speed > 8)
             speed = 8;
         dat_17221c = dat_17221c * dat_172694[speed] / 65536;
