@@ -173,7 +173,7 @@ def spans():
     return found
 
 
-def same_table(module, seg_index, offset, start, end, addr, original, image, tables):
+def same_table(module, seg_index, offset, start, end, addr, original, image, tables, outside=None):
     """Why our jump table at `offset` is not the original's at `original`, or
     None: entry by entry, each must reach the same place in the function."""
     if original not in tables:
@@ -186,7 +186,8 @@ def same_table(module, seg_index, offset, start, end, addr, original, image, tab
             return f"our table ends after {i} of {tables[original]} entries"
         ours = struct.unpack_from("<i", seg.data, f.off)[0] + f.disp
         theirs = struct.unpack_from("<I", image, original + 4 * i)[0]
-        if not start <= ours < end or addr + ours - start != theirs:
+        if addr + ours - start != theirs or not (
+                start <= ours < end or (outside is not None and outside(ours, theirs))):
             return f"entry {i} reaches {addr + ours - start:#x}, original {theirs:#x}"
     after = entries.get(offset + 4 * tables[original])
     if after is not None and after.target[0] & 3 == 0 and after.target[1] == seg_index:
@@ -517,7 +518,7 @@ def shape_pair(ours, theirs, masked):
     return None, consistent, where, dropped
 
 
-def compare(module, seg_index, start, end, addr, span, image, table, tables, shared):
+def compare(module, seg_index, start, end, addr, span, image, table, tables, shared, publics=None, sizes=None):
     seg = module.segments[seg_index]
     if span is not None and data_follows(bytes(module.segments[seg_index].data[start:end]), addr, span, image):
         end = start + span
@@ -557,7 +558,9 @@ def compare(module, seg_index, start, end, addr, span, image, table, tables, sha
                     bad.append(f"+{at:#x}: {name}{field:+#x} is {base + field:#x}, original {points_at:#x}")
             elif method == 0 and f.target[1] == seg_index and not f.self_rel and not start <= field < end \
                     and points_at in tables:
-                why = same_table(module, seg_index, field, start, end, addr, points_at, image, tables)
+                outside = None if publics is None else (
+                    lambda o, t: same_code(module, seg_index, publics, o, t, image, table, sizes))
+                why = same_table(module, seg_index, field, start, end, addr, points_at, image, tables, outside)
                 if why:
                     bad.append(f"+{at:#x}: jump table at {points_at:#x}: {why}")
             elif method == 0 and f.target[1] == seg_index and start <= field < start + len(ours):
@@ -908,7 +911,7 @@ def check_unit(path, only, image, table, sizes):
                     relied = set()
                     shared = shared_jumps(module, si, publics, start, end, addr, sizes.get(addr), image, table, sizes,
                                           relied)
-                    r = compare(module, si, start, end, addr, sizes.get(addr), image, table, tables, shared)
+                    r = compare(module, si, start, end, addr, sizes.get(addr), image, table, tables, shared, publics, sizes)
                     if r["status"] in ("MATCH", "UNVERIFIED"):
                         wrong = wrong_reach(module, si, publics, start, start + r["size"], addr, image, table, sizes, shared)
                         if wrong:
