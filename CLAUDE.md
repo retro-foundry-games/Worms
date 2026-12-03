@@ -54,13 +54,13 @@ address (`docs/executable.md`). Every tool reaches the emulator through
 
 ## The runner
 
-`hybrid/game.c` and `hybrid/Makefile` are this project's. Everything else is
+`hybrid/run.c` and `hybrid/Makefile` are this project's. Everything else is
 `third_party/dos_emulator/runner` (its `README.md`).
 
 - **Never edit the vendored files.** A missing service or hook goes into
   dos_emulator (`../../dos_emulator`), is committed there and vendored again
   (`third_party/dos_emulator/README.md`).
-- Nothing about Worms goes into dos_emulator: it belongs in `game.c`.
+- Nothing about Worms goes into dos_emulator: it belongs in `run.c`.
 - No routine in the runner is a transcription of one in the binary.
 
 ## The tools
