@@ -725,54 +725,63 @@ void sub_12ae82(int x, int y, int dx, int dy)
  * before it in (*x, *y), and puts the solid point in (*out1, *out0) and
  * returns 1; else returns 0, or 1 with the destination in (*out1, *out0) if
  * that is solid. Returns 0 at once if the destination is above line 8 or below
- * line 400, or is the start. Differs: the original keeps the destination in
- * EBP and EAX where ours goes through the stack, puts dx and dy in each
- * other's slots, builds the step in its slot, not in EAX, and tests its loops
- * at the top, where ours rotates them, with the test at the bottom. It ends in
- * a jump to the pops of 0x12a65c. */
+ * line 400, or is the start. fx and fy hold the destination, then the other
+ * axis' position in 1/65536 pixel. It ends in a jump to the pops of
+ * 0x12a65c. */
 int sub_12b02a(int *x, int *y, int old_x, int old_y, int *out1, int *out0)
 {
-    int to_x, to_y, dx, dy, step, fixed;
+    int dy, to_x, to_y, dx, step_x, step_y, fx, fy, row;
 
-    to_x = *x;
-    to_y = *y;
+    fx = *x;
+    fy = *y;
     *x = old_x;
     *y = old_y;
-    *out1 = to_x;
-    *out0 = to_y;
-    if (to_y < 8 || to_y > 400)
+    to_x = fx;
+    to_y = fy;
+    *out1 = fx;
+    *out0 = fy;
+    if (fy < 8 || fy > 400)
         return 0;
-    dx = to_x - old_x;
-    dy = to_y - old_y;
+    dx = fx - old_x;
+    dy = fy - old_y;
     if (dx == 0 && dy == 0)
         return 0;
     if (abs(dx) > abs(dy)) {
+        fy = old_y << 16;
         dy = (dy << 16) / abs(dx);
-        fixed = old_y << 16;
-        step = dx > 0 ? 1 : -1;
-        for (; old_x != to_x + step; old_x += step) {
-            if (SOLID(old_x, fixed >> 16)) {
+        if (dx > 0)
+            step_x = 1;
+        else
+            step_x = -1;
+        while (old_x != to_x + step_x) {
+            if (SOLID(old_x, fy >> 16)) {
                 *out1 = old_x;
-                *out0 = fixed >> 16;
+                *out0 = fy >> 16;
                 return 1;
             }
             *x = old_x;
-            *y = fixed >> 16;
-            fixed += dy;
+            *y = fy >> 16;
+            old_x += step_x;
+            fy += dy;
         }
     } else {
+        fx = old_x << 16;
+        row = old_y;
         dx = (dx << 16) / abs(dy);
-        fixed = old_x << 16;
-        step = dy > 0 ? 1 : -1;
-        for (; old_y != to_y + step; old_y += step) {
-            if (SOLID(fixed >> 16, old_y)) {
-                *out1 = fixed >> 16;
-                *out0 = old_y;
+        if (dy > 0)
+            step_y = 1;
+        else
+            step_y = -1;
+        while (row != to_y + step_y) {
+            if (SOLID(fx >> 16, row)) {
+                *out1 = fx >> 16;
+                *out0 = row;
                 return 1;
             }
-            *x = fixed >> 16;
-            *y = old_y;
-            fixed += dx;
+            *x = fx >> 16;
+            *y = row;
+            fx += dx;
+            row += step_y;
         }
     }
     if (SOLID(to_x, to_y)) {
