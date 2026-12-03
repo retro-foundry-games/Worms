@@ -386,9 +386,7 @@ void sub_110456(void)
     }
 }
 
-/* 0x110477: stores the same values at the same addresses as the original.
- * Differs: the order of some stores and the registers that hold the constants;
- * 1322 bytes for 1319. */
+/* 0x110477: sets the state's starting values. */
 void sub_110477(void)
 {
     sub_110456();
@@ -398,6 +396,7 @@ void sub_110477(void)
     dat_33706a.field_185c = 0;
     dat_16dd6f = 0;
     dat_33706a.field_1860 = 0;
+    dat_33706a.field_1864 = 0xffff;
     dat_335510 = 0;
     dat_335514 = 0;
     dat_33706a.field_1b2a = 0;
@@ -419,11 +418,13 @@ void sub_110477(void)
     dat_33706a.field_186a = 0;
     dat_33706a.field_1b1a = 0;
     dat_33706a.field_186e = 0;
+    dat_33706a.field_1872 = 0x1356;
     dat_33706a.field_1876 = 0;
     dat_33706a.field_187a = 0;
     dat_33706a.field_187e = 150;
     dat_33706a.field_1882 = 0;
     dat_33706a.field_1886 = 0;
+    dat_33706a.field_188a = 16;
     dat_33706a.field_188e = 0;
     dat_33706a.field_1892 = 0;
     dat_33706a.field_1896 = 0;
@@ -434,56 +435,54 @@ void sub_110477(void)
     dat_33706a.field_18aa = 0;
     dat_33706a.field_18ae = 0;
     dat_33706a.field_18b2 = 0;
+    dat_33706a.field_18b6 = 16;
+    dat_33706a.field_18ba = 16;
     dat_33706a.field_18be = 0;
     dat_33706a.field_18c2 = 0;
+    dat_33706a.field_18c6 = 16;
+    dat_33706a.field_18ca = 16;
     dat_33706a.field_1b3a = 0;
     dat_33706a.field_1b12 = 0;
     dat_33706a.field_18ce = 0;
     dat_33706a.field_18d2 = 0x513;
+    dat_33706a.field_18d6 = 1;
     dat_33706a.field_18da = 0;
+    dat_33706a.field_18de = 0;
     dat_33706a.field_18e2 = 0;
     dat_33706a.field_18e6 = 0;
-    dat_33706a.field_18f6 = 0;
-    dat_33706a.field_18fe = 0;
-    dat_33706a.field_1902 = 0;
-    dat_33706a.field_1b22 = 0;
-    dat_33706a.field_190e = 0;
-    dat_33706a.field_1912 = 0;
-    dat_33706a.field_1864 = 0xffff;
-    dat_33706a.field_1872 = 0x1356;
-    dat_33706a.field_188a = 16;
-    dat_33706a.field_18b6 = 16;
-    dat_33706a.field_18ba = 16;
-    dat_33706a.field_18c6 = 16;
-    dat_33706a.field_18ca = 16;
-    dat_33706a.field_18d6 = 1;
-    dat_33706a.field_18de = 0;
     dat_33706a.field_18ea = 0;
     dat_33706a.field_18ee = 0;
     dat_33706a.field_18f2 = 0;
+    dat_33706a.field_18f6 = 0;
     dat_33706a.field_18fa = 0;
+    dat_33706a.field_18fe = 0;
+    dat_33706a.field_1902 = 0;
     dat_33706a.field_1906 = 0;
     dat_33706a.field_190a = 0;
-    dat_33706a.field_1b26 = 0;
-    dat_33706a.field_1916 = 0;
     dat_33706a.field_1b1e = 0x10000;
+    dat_33706a.field_1b22 = 0;
+    dat_33706a.field_1b26 = 0;
+    dat_33706a.field_190e = 0;
+    dat_33706a.field_1912 = 0;
+    dat_33706a.field_1916 = 0;
+    dat_33706a.field_191a = 0;
     dat_33706a.field_191e = 0;
     dat_33706a.field_1922 = 0;
     dat_33706a.field_1926 = 0;
     dat_33706a.field_192a = 0;
     dat_33706a.field_192e = 0;
     dat_33706a.field_1932 = 0;
+    dat_33706a.field_1936 = 150;
     dat_33706a.field_193a = 0;
     dat_33706a.field_193e = 0;
     dat_33706a.field_1942 = 0;
-    dat_33706a.field_191a = 0;
+    dat_33706a.field_1946 = 4;
     dat_33706a.field_194a = 64;
     dat_33706a.field_194e = 0;
+    dat_33706a.field_1952 = 61;
     dat_33706a.field_1956 = 230;
-    dat_33706a.field_195e = 0;
-    dat_33706a.field_1946 = 4;
-    dat_33706a.field_1936 = 150;
     dat_33706a.field_195a = 16;
+    dat_33706a.field_195e = 0;
     dat_33706a.field_1962 = 0;
     dat_33706a.field_1966 = 0;
     dat_33706a.field_196a = 0;
@@ -522,6 +521,7 @@ void sub_110477(void)
     dat_33706a.field_19f6 = 0;
     dat_33706a.field_19fa = 0;
     dat_33706a.field_19fe = 0;
+    dat_33706a.field_1a02 = 1;
     dat_33706a.field_1a06 = 0;
     dat_33706a.field_1a0a = 0;
     dat_33706a.field_1a0e = 0;
@@ -540,9 +540,7 @@ void sub_110477(void)
     dat_33706a.field_1a42 = 0;
     dat_33706a.field_1a46 = 0;
     dat_33706a.field_1a4a = 0;
-    dat_33706a.field_1952 = 61;
     dat_33706a.field_1a4e = 0;
-    dat_33706a.field_1a02 = 1;
     dat_33706a.field_1a52 = 0;
     dat_33706a.field_1a56 = 0;
     dat_33706a.field_1a5a = 0;
@@ -564,6 +562,7 @@ void sub_110477(void)
     dat_33706a.field_1a9a = 0;
     dat_33706a.field_1a9e = 0;
     dat_33706a.field_1aa2 = 0;
+    dat_33706a.field_1aa6 = -1;
     dat_33706a.field_1aaa = 0;
     dat_33706a.field_1aae = 0;
     dat_33706a.field_1ab2 = 0;
@@ -576,19 +575,18 @@ void sub_110477(void)
     dat_33706a.field_1ace = 0;
     dat_33706a.field_1ad2 = 0;
     dat_33706a.field_1ad6 = 0;
+    dat_33706a.field_1ada = 16;
     dat_33706a.field_1ade = 0;
     dat_33706a.field_1af2[0] = 0;
     dat_33706a.field_1af2[1] = 0;
     dat_33706a.field_1af2[2] = 0;
     dat_33706a.field_1af2[3] = 0;
-    dat_33706a.field_1aa6 = -1;
-    dat_33706a.field_1ada = 16;
-    dat_33706a.field_1b02 = 0;
-    dat_33706a.field_1b06 = 0;
     dat_33706a.field_19e2[0] = 3;
     dat_33706a.field_19e2[1] = 3;
     dat_33706a.field_19e2[2] = 3;
     dat_33706a.field_19e2[3] = 3;
+    dat_33706a.field_1b02 = 0;
+    dat_33706a.field_1b06 = 0;
     dat_33706a.field_1b0a = 0;
     dat_33706a.field_1b3e = 0;
     dat_33706a.field_1b42 = 0;
@@ -2588,29 +2586,27 @@ void sub_1146e1(void)
     dat_16dd73 = 0;
 }
 
-/* 0x114737: opens the weapon panel, or closes it. Differs (223 bytes for 224):
- * ours stores five of the zeros from EDX, zero by the test, and ahead of the
- * ones; the original takes only field_50's from it. */
+/* 0x114737: opens the weapon panel, or closes it. */
 void sub_114737(void)
 {
     if (dat_16dd43 == 0) {
         dat_16f60c = dat_33706a.field_1b1a;
         dat_33706a.field_1b4a = 1;
+        dat_33706a.field_04d8[dat_33706a.field_1876].field_50 = 0;
+        dat_33706a.field_1b16 = 1;
+        dat_16dd47 = -2;
         dat_16dd43 = 1;
         dat_16dd4f = 0;
         dat_16dd53 = 0;
+        dat_16dd63 = -1;
         dat_16dd5f = 0;
+        dat_33706a.field_197a = 0;
+        dat_33706a.field_18de = 0;
         dat_16dd67 = 1;
         dat_16dda7 = 0;
-        dat_3354e4 = 1;
-        dat_33706a.field_04d8[dat_33706a.field_1876].field_50 = 0;
-        dat_33706a.field_1b16 = 1;
-        dat_16dd63 = -1;
-        dat_33706a.field_197a = 0;
         dat_3354fc = -1;
-        dat_16dd47 = -2;
-        dat_33706a.field_18de = 0;
         dat_33550c = 0x1400;
+        dat_3354e4 = 1;
     } else {
         dat_16dd47 = 2;
         dat_16dd53 = 1;

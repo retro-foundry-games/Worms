@@ -5,10 +5,10 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **836** | 237,096 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **812** | 183,267 | 97.1% | 77.3% |
+| Byte-matched (identical to the original) | **814** | 184,810 | 97.4% | 77.9% |
 | Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
 | Same shape, only registers, copies and spills differ | **1** | 921 | 0.1% | 0.4% |
-| Reconstructed, not matched | **9** | 11,481 | 1.1% | 4.8% |
+| Reconstructed, not matched | **7** | 9,938 | 0.8% | 4.2% |
 | Not reconstructed yet | **14** | 41,427 | 1.7% | 17.5% |
 
 - A function's bytes are its span in the code map, up to any jump table of the function after it.
@@ -108,11 +108,11 @@ wrong prototype.
   `xor eax, eax`). C gives a `mov` and a `sub` for the first two, and places the `xor` after a
   copy that the next statement makes. A function of five statements and three macros: the
   macros give its instruction order and the C gives the rest.
-- **9 matches rely on a jump's offset instead of its distance:** the jump
+- **8 matches rely on a jump's offset instead of its distance:** the jump
   lands at the original's offset in the original's function, but code in
   between still has another length, so the distance differs. Each counts only
   while the function it lands in matches (`docs/bytematching.md`):
-  `0x114f76`, `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`,
+  `0x125370`, `0x125f35`, `0x125ff1`, `0x12d03b`,
   `0x12feca`, `0x130989`, `0x131f32` and `0x1345ae`.
 - **5 matches use a form the project allows for it** (`docs/bytematching.md`,
   Rules); no such form shows how the original was written. A comparison
