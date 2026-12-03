@@ -76,6 +76,7 @@ address (`docs/executable.md`). Every tool reaches the emulator through
 | `tools/kuna.sh ADDR` | decompile one function with kuna (the code object as a raw image) |
 | `tools/bytematch.py [UNIT] --diff` | compile reconstructed units (`.c`, `.cpp`, and `.S` assembled with GNU as) and compare each function with the binary |
 | `tools/matchq.py add\|worker\|status\|stop` | the queue for the one Kimi byte matcher |
+| `tools/rebuild.py [--pinned] [--write]` | rebuild the whole code object from `reconstruct/src` (linker fields resolved in this run's layout) and compare it with the original byte for byte |
 | `tools/omf.py` | Watcom's object files, for `bytematch.py` |
 | `tools/mscdex.py`, `tools/sb16.py` | what the reference adds to `dos_emulator` |
 | `tools/ref.sh LOG SHOTS EVERY` | a headless reference run with screenshots |

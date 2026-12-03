@@ -91,6 +91,21 @@ source. What does not match was reconstructed
 from the disassembly, so its behaviour is a reading. 0x112a53 matched with a
 wrong prototype.
 
+- **The whole code object, rebuilt** (`uv run python tools/rebuild.py`): every unit is built,
+  placed at the address of its first function and its linker fields resolved in that layout
+  (functions where their unit puts them, data by `symbols.txt`; the 24 bytes of constants of
+  `weapons.c` are found in the original's data by content). Of the code object's 276,743 bytes
+  the units make 237,997 (86.0%); 38,525 are the runtime library, not reconstructed, 119 the
+  padding between objects, and 102 the game's initial values at the start of `frontend.c`'s
+  object (read from the game's files, not kept). No field is unresolved and no units overlap. Nine
+  units are byte-identical: `system.c`, `view.c`, `random.c`, `sound.c`, `cd_audio.cpp`,
+  `sound_mixers.S`, `network.c`, `challenge.c` and `gfx.S`. The rest differ only where a function
+  that is not a match changes a length: `frontend.c` 10 bytes (`0x125821`), `weapons.c` from
+  `0x12bc9f` (2 bytes longer, so the rest of the unit and every reference to it moves) and
+  `computer_player.c` from `0x1365b1` (4 bytes shorter), and 51 bytes of `main.c`, `worm.c` and
+  `landscape.c` that call into the moved part. `--pinned` puts every function at its original
+  address instead: 1,073 bytes differ, 975 of them in `0x1365b1`, 90 in `0x12bc9f`, 13 in
+  `0x125821` and the rest the relative branches that cross `0x12bc9f`.
 - **Types** (`reconstruct/src/worms.h`, `docs/structures.md`): the 0x1b4e-byte
   game state at `0x33706a` is one packed struct. Most meanings are inferred.
 - **Compiler:** the matches come from Watcom 10.0a with `-zq -s -5r` and `-ox`

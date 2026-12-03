@@ -857,29 +857,40 @@ def compile_unit(path, text, flags, extra=""):
         return omf.load(obj), None
 
 
-def check_asm_unit(path, only, image, table, sizes):
-    """A hand-written assembly unit: bytes only. Its routines are its global
-    labels, placed where the table says; each is compared with the original
-    over the routine's length."""
+def assemble_unit(path, table):
+    """A hand-written assembly unit built: (names, base, code, placed) with the
+    global labels of symbols.txt as [(address, name)], the address the unit is
+    linked at, its bytes and where the linker put each label; or an error text."""
     with tempfile.TemporaryDirectory(prefix="bm") as tmp:
         obj, elf, flat = (str(Path(tmp) / n) for n in ("unit.o", "unit.elf", "unit.bin"))
         rc = subprocess.run(["as", "--32", "-msyntax=intel", "-mnaked-reg", "-mx86-used-note=no", "-o", obj, str(path)],
                             capture_output=True, text=True)
         if rc.returncode:
-            return [{"unit": str(path), "name": "*", "status": "ERROR", "why": rc.stderr.strip()}]
+            return rc.stderr.strip()
         names = [(table[n], n) for n in re.findall(r"^\s*\.globl\s+(\w+)", Path(path).read_text(), re.M) if n in table]
         if not names:
-            return [{"unit": str(path), "name": "*", "status": "ERROR", "why": "no global label is in symbols.txt"}]
+            return "no global label is in symbols.txt"
         names.sort()
         base = names[0][0]
         ld = ["ld", "-m", "elf_i386", "-e", "0", f"-Ttext={base:#x}"]
         for cmd in (ld + ["-o", elf, obj], ld + ["--oformat", "binary", "-o", flat, obj]):
             rc = subprocess.run(cmd, capture_output=True, text=True)
             if rc.returncode:
-                return [{"unit": str(path), "name": "*", "status": "ERROR", "why": rc.stderr.strip()}]
+                return rc.stderr.strip()
         code = Path(flat).read_bytes()
         nm = subprocess.run(["nm", elf], capture_output=True, text=True).stdout
         placed = {m.group(2): int(m.group(1), 16) for m in re.finditer(r"^([0-9a-f]+) [TtDd] (\S+)$", nm, re.M)}
+    return names, base, code, placed
+
+
+def check_asm_unit(path, only, image, table, sizes):
+    """A hand-written assembly unit: bytes only. Its routines are its global
+    labels, placed where the table says; each is compared with the original
+    over the routine's length."""
+    built = assemble_unit(path, table)
+    if isinstance(built, str):
+        return [{"unit": str(path), "name": "*", "status": "ERROR", "why": built}]
+    names, base, code, placed = built
     results = []
     for k, (addr, name) in enumerate(names):
         if placed.get(name) != addr:
