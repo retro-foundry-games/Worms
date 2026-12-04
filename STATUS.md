@@ -5,8 +5,8 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **838** | 237,080 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **837** | 235,575 | 99.9% | 99.4% |
-| Bytes agree, some references unchecked | **1** | 1,505 | 0.1% | 0.6% |
+| Byte-matched (identical to the original) | **838** | 237,080 | 100.0% | 100.0% |
+| Bytes agree, some references unchecked | **0** | 0 | 0.0% | 0.0% |
 | Same shape, only registers, copies and spills differ | **0** | 0 | 0.0% | 0.0% |
 | Reconstructed, not matched | **0** | 0 | 0.0% | 0.0% |
 | Not reconstructed yet | **0** | 0 | 0.0% | 0.0% |
@@ -99,8 +99,7 @@ wrong prototype.
   padding between objects, and 102 the game's initial values at the start of `frontend.c`'s
   object (read from the game's files, not kept). No field is unresolved and no units overlap.
   **All 15 units are byte-identical to the original**; no byte of the 237,999 differs. The
-  rebuilt object is not yet a binary that runs: the runtime library is the original's, and
-  one reference of `0x138ecc` (below) is unchecked.
+  rebuilt object is not yet a binary that runs: the runtime library is the original's.
 - **Types** (`reconstruct/src/worms.h`, `docs/structures.md`): the 0x1b4e-byte
   game state at `0x33706a` is one packed struct. Most meanings are inferred.
 - **Compiler:** the matches come from Watcom 10.0a with `-zq -s -5r` and `-ox`
@@ -115,9 +114,11 @@ wrong prototype.
   into one temporary per value): `0x1365b1` (`a` and `b`, and `d` and `ticks` for a second
   role each), `0x125821` (one `value` for the five award values) and `0x12bc9f` (`tx` and `ty`:
   the probed column and row, then the two differences; `x = tx;` copies, read afterwards).
-- **1 function is unverified:** `0x138ecc` (`ai_turn_step`). Its bytes and its jump table
-  agree with the original's; the judge leaves its reference to the table of words unchecked
-  (by hand 0x3948 + 0x1354cc = 0x138e14, the original's).
+- **`0x138ecc` (`ai_turn_step`) matches by a reference checked by distance:** its switch's table
+  of words is in the unit outside the function, so the judge cannot compare it by name. It
+  checks that the field lies at the function's own distance from the table (0x138e14, 0xb8
+  before the function) and counts the match only while `0x138d93`, the function before the table, matches. The rebuild resolves the same field in its own layout and
+  finds the table's bytes equal to the original's.
 - **7 matches use short instruction macros, register pins or products written as shifts and adds, by the user's widening of 2026-12-02:** `0x13ba27` (both products written as the shifts and adds the original shows, by the user's decision of 2026-12-02, with four register pins), `0x116420` (the keyboard interrupt: one ten-instruction macro, `asm_kbd_read`, for its whole port read, by the user's decision of 2026-12-02; its logic stays C), `0x13cd7d` (six instruction-free register pins and nothing else; the user's 'pin the registers' of 2026-12-02), `0x13a900` (13 macro and pin uses in a 266-byte function: the closest to the Rules' limit on a function that is mostly macros; three of them are instruction-free pins, one on the value of `counter++`), `0x13adca`
   (nine kinds of macro, among them two instruction-free register pins, by the user's decision of 2026-12-02: they make 10.0a fold an `or ecx, [mem]`), `0x13cc00`
   with one (`and eax, 0Fh` for the checksum's low nibble, which gives the original's `cmp` order), and `0x1388df`,

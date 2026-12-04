@@ -522,7 +522,8 @@ def shape_pair(ours, theirs, masked):
     return None, consistent, where, dropped
 
 
-def compare(module, seg_index, start, end, addr, span, image, table, tables, shared, publics=None, sizes=None):
+def compare(module, seg_index, start, end, addr, span, image, table, tables, shared, publics=None, sizes=None,
+            relied=None):
     seg = module.segments[seg_index]
     if span is not None and data_follows(bytes(module.segments[seg_index].data[start:end]), addr, span, image):
         end = start + span
@@ -577,6 +578,15 @@ def compare(module, seg_index, start, end, addr, span, image, table, tables, sha
                 original = bytes(image[points_at:points_at + width])
                 if len(mine) != width or mine != original:
                     bad.append(f"+{at:#x}: constant {mine.hex()}, original {original.hex()} at {points_at:#x}")
+            elif method == 0 and f.target[1] == seg_index and not f.self_rel and 0 <= field < len(seg.data) \
+                    and not start <= field < end and sizes is not None and relied is not None:
+                # A table or label of the unit outside this function: at the function's own distance
+                # from it, if the functions from the one holding it up to this one match.
+                if addr + field - start != points_at:
+                    bad.append(f"+{at:#x}: unit offset {field:#x} is {addr + field - start:#x}, original {points_at:#x}")
+                else:
+                    lo = max((a for a in sizes if a <= min(points_at, addr)), default=addr)
+                    relied.update(a for a in sizes if lo <= a < addr)
             else:
                 unchecked.append(f"+{at:#x}: {name}+{field:#x} (original: {points_at:#x})")
         return bad, unchecked
@@ -967,7 +977,7 @@ def check_unit(path, only, image, table, sizes):
                     relied = set()
                     shared = shared_jumps(module, si, publics, start, end, addr, sizes.get(addr), image, table, sizes,
                                           relied)
-                    r = compare(module, si, start, end, addr, sizes.get(addr), image, table, tables, shared, publics, sizes)
+                    r = compare(module, si, start, end, addr, sizes.get(addr), image, table, tables, shared, publics, sizes, relied)
                     if r["status"] in ("MATCH", "UNVERIFIED"):
                         wrong = wrong_reach(module, si, publics, start, start + r["size"], addr, image, table, sizes, shared)
                         if wrong:

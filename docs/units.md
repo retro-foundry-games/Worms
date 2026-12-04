@@ -515,13 +515,16 @@ Ahead of 0x138ecc lie 3 bytes of padding, the 30 words that its `repne scasw`
 searches (0x138e14) and its 31 dwords of targets (0x138e50). The code map has
 the second table and not the first, so `bytematch.py` ends 0x138d93 where the
 original's `DATA` follows it and ours runs on with the same bytes, and leaves
-0x138ecc's reference to the words unchecked. 0x138ecc has the original's length
+0x138ecc's reference to the words by distance (below). 0x138ecc has the original's length
 and code; entry 0 of its jump table reaches 0x1383eb's epilogue at the
 original's offset (0x1383eb matches). The table is aligned from the object's
 start, so the entry is the original's when the code ahead of it is the
 original's length or off by a multiple of 4: 0x1365b1 is 4 bytes short
-(0x137d29, 0x1388df and 0x1389af match). 0x138ecc reads `UNVERIFIED`: the
-reference to the words stays unchecked.
+(0x137d29, 0x1388df and 0x1389af match). The reference to the words is a
+reference to the unit outside the function: `bytematch.py` accepts it when it
+lies at the function's own distance from the table as the original's does,
+and counts the match only while the function holding the table's place in the
+layout, 0x138d93, matches. 0x138ecc is MATCH.
 
 `bytematch.py` has the 60 bytes in `DATA`, without which 0x134f12's length
 reads 1466 for 1406, and 0x1356bd, 0x13575a, 0x135887, 0x135974, 0x13615e and

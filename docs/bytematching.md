@@ -7,6 +7,12 @@ at its address. `tools/bytematch.py` is the judge:
 uv run python tools/bytematch.py reconstruct/src/UNIT.c --diff
 ```
 
+A reference to the unit outside the function being compared (a table of words
+ahead of it) is checked by distance: it must lie at the function's own distance
+from the target as the original's does, and the function before the target must
+match (`relies_on`). It was left unchecked until 0x138ecc, the one function
+whose reference it was.
+
 A hand-written routine is assembly, not C: a `.S` unit (GNU as, Intel syntax)
 is linked at its first routine's address and each global label is compared
 with the original (`reconstruct/src/gfx.S`). The source dictates the bytes, so

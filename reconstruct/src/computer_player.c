@@ -1731,8 +1731,8 @@ int ai_key_fire_at_pointer(void)
  * it) or 0x1389af with divisor 2 (110) may be used; else 0x137437 picks one
  * for 100, or 800 and then 500, at which it stays, choose weapon 0x3d and
  * press space. No byte differs. The jump table's first entry goes to 0x138449
- * in 0x1383eb. The judge leaves the
- * reference to the table of words unchecked, so this reads UNVERIFIED. */
+ * in 0x1383eb. The judge checks the reference to the table of words by its
+ * distance from the function, which holds while 0x138d93 matches. */
 void ai_turn_step(void)
 {
     switch (ai_state) {
