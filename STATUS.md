@@ -5,9 +5,9 @@
 | | Functions | Bytes | Share of functions | Share of bytes |
 |---|---:|---:|---:|---:|
 | Game functions in total (runtime library excluded) | **838** | 237,080 | 100.0% | 100.0% |
-| Byte-matched (identical to the original) | **836** | 234,654 | 99.8% | 99.0% |
+| Byte-matched (identical to the original) | **837** | 235,575 | 99.9% | 99.4% |
 | Bytes agree, some references unchecked | **1** | 1,505 | 0.1% | 0.6% |
-| Same shape, only registers, copies and spills differ | **1** | 921 | 0.1% | 0.4% |
+| Same shape, only registers, copies and spills differ | **0** | 0 | 0.0% | 0.0% |
 | Reconstructed, not matched | **0** | 0 | 0.0% | 0.0% |
 | Not reconstructed yet | **0** | 0 | 0.0% | 0.0% |
 
@@ -95,15 +95,12 @@ wrong prototype.
   placed at the address of its first function and its linker fields resolved in that layout
   (functions where their unit puts them, data by `symbols.txt`; the 24 bytes of constants of
   `weapons.c` are found in the original's data by content). Of the code object's 276,743 bytes
-  the units make 238,001 (86.0%); 38,525 are the runtime library, not reconstructed, 115 the
+  the units make 237,999 (86.0%); 38,525 are the runtime library, not reconstructed, 117 the
   padding between objects, and 102 the game's initial values at the start of `frontend.c`'s
   object (read from the game's files, not kept). No field is unresolved and no units overlap.
-  Twelve units are byte-identical: `system.c`, `view.c`, `frontend.c`, `random.c`,
-  `computer_player.c`, `sound.c`, `cd_audio.cpp`, `sound_mixers.S`, `network.c`, `challenge.c`
-  and `gfx.S`, and `landscape.c` but for one reference. The rest differ only through `0x12bc9f`,
-  the one function of the units that is not a match: it is 2 bytes longer, so the rest of
-  `weapons.c` (36,460 bytes) and every reference to it moves, among them 47 bytes of `main.c`,
-  `worm.c` and `landscape.c`. `--pinned` puts every function at its original address instead.
+  **All 15 units are byte-identical to the original**; no byte of the 237,999 differs. The
+  rebuilt object is not yet a binary that runs: the runtime library is the original's, and
+  one reference of `0x138ecc` (below) is unchecked.
 - **Types** (`reconstruct/src/worms.h`, `docs/structures.md`): the 0x1b4e-byte
   game state at `0x33706a` is one packed struct. Most meanings are inferred.
 - **Compiler:** the matches come from Watcom 10.0a with `-zq -s -5r` and `-ox`
@@ -114,14 +111,10 @@ wrong prototype.
   One unit is C++ (inferred), the CD audio from `0x13b968`
   (`cd_audio.cpp`, built by `WPP386`): 28 of its 29 functions match, 23 as
   C. No other unit gained a match as C++.
-- **1 function is `SHAPE`, by the relaxed rule the user asked for** (`docs/bytematching.md`,
-  Rules), an interim stage on the way to a match and not counted as one: `0x12bc9f` (six
-  instructions, registers only). Its instructions agree with the original's in order, once
-  copies between registers, spills to frame slots and `push`/`pop` of registers are left out.
-  No instruction is reordered.
-- **2 matches share locals across unrelated values** (plain C, the compiler splits such a local
+- **3 matches share locals across unrelated values** (plain C, the compiler splits such a local
   into one temporary per value): `0x1365b1` (`a` and `b`, and `d` and `ticks` for a second
-  role each) and `0x125821` (one `value` for the five award values).
+  role each), `0x125821` (one `value` for the five award values) and `0x12bc9f` (`tx` and `ty`:
+  the probed column and row, then the two differences; `x = tx;` copies, read afterwards).
 - **1 function is unverified:** `0x138ecc` (`ai_turn_step`). Its bytes and its jump table
   agree with the original's; the judge leaves its reference to the table of words unchecked
   (by hand 0x3948 + 0x1354cc = 0x138e14, the original's).

@@ -1103,54 +1103,61 @@ void weapon_fire_timed(int weapon)
 /* 0x12bc9f: from 3 columns to one side of (x, y), picked by whether (x + 3, y)
  * and (x, y - 3) are solid, goes up or down to the end of the solid pixels,
  * and leaves (x, y) less that point in (*out_x, *out_y). No caller is known.
- * Differs: in the last case's test ours keeps the cell's bits in EAX and the
- * pixel in EDX, the original the other way round, 2 bytes shorter; the jumps
- * past it differ with that. */
+ * tx and ty are scratch: the row probed and the column taken, then the two
+ * differences. */
 void landscape_find_surface_offset(int x, int y, int *out_x, int *out_y)
 {
-    int side, from_x, from_y;
+    int side, tx, ty, from_y, from_x;
 
     from_x = x;
     from_y = y;
     if (SOLID(x + 3, y)) {
-        if (SOLID(x, y - 3))
+        ty = y - 3;
+        if (SOLID(x, ty))
             side = 3;
         else
             side = 2;
     } else {
-        if (SOLID(x, y - 3))
+        ty = y - 3;
+        if (SOLID(x, ty))
             side = 4;
         else
             side = 1;
     }
     switch (side) {
     case 1:
-        x -= 3;
+        tx = x - 3;
+        x = tx;
         while (SOLID(x, y) && y > 0)
             y--;
         y++;
         break;
     case 2:
-        x += 3;
+        tx = x + 3;
+        x = tx;
         while (SOLID(x, y) && y > 0)
             y--;
         y++;
         break;
     case 3:
-        x += 3;
+        tx = x + 3;
+        x = tx;
         while (SOLID(x, y) && y < 400)
             y++;
         y--;
         break;
     case 4:
-        x -= 3;
+        tx = x - 3;
+        x = tx;
         while (SOLID(x, y) && y < 400)
             y++;
         y--;
         break;
     }
-    *out_y = from_y - y;
-    *out_x = from_x - x;
+    ty = from_y - y;
+    *out_y = ty;
+    tx = from_x - x;
+    *out_x = tx;
 }
 
 /* 0x12c038: bounces the speed of a thing at (x, y) off the landscape: turns
