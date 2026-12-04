@@ -98,8 +98,17 @@ wrong prototype.
   the units make 237,999 (86.0%); 38,525 are the runtime library, not reconstructed, 117 the
   padding between objects, and 102 the game's initial values at the start of `frontend.c`'s
   object (read from the game's files, not kept). No field is unresolved and no units overlap.
-  **All 15 units are byte-identical to the original**; no byte of the 237,999 differs. The
-  rebuilt object is not yet a binary that runs: the runtime library is the original's.
+  **All 15 units are byte-identical to the original**; no byte of the 237,999 differs.
+- **The binary** (`uv run python tools/build_exe.py`): the rebuilt code object is written into
+  a copy of the game's LE file, each of its 12,923 address fields from the value the units
+  resolved (turned back into the offset within the object it points into), and the whole file is
+  compared with `game/BIN/WRMS.EXE`: **493,309 bytes, 0 differ, equal sha256**; the loader's
+  flat image of it equals the game's. What is the original's: the DOS stub and LE header, the
+  data object (the game's content, not kept), the runtime library, and the fixup table, whose
+  locations were checked against the fields the units hold: all those of compiled code agree
+  (none only in the table or only in the units); the 52 only in the table are in
+  `sound_mixers.S`, which writes the data addresses it uses as constants. The rebuilt file
+  has not been run.
 - **Types** (`reconstruct/src/worms.h`, `docs/structures.md`): the 0x1b4e-byte
   game state at `0x33706a` is one packed struct. Most meanings are inferred.
 - **Compiler:** the matches come from Watcom 10.0a with `-zq -s -5r` and `-ox`

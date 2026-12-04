@@ -167,16 +167,13 @@ def resolve(units, table, image):
     return unresolved, skipped, fields
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--pinned", action="store_true")
-    ap.add_argument("--write", action="store_true")
-    ap.add_argument("--json", action="store_true")
-    args = ap.parse_args()
+def make(pinned=False):
+    """Build every unit and lay out the code object: (image, sizes, units, rebuilt,
+    ours, overlaps, gaps, unresolved, skipped, fields, original)."""
     image, table, sizes = worms.image(), B.symbols(), B.spans()
     units = [build_asm(u, table) if u.endswith(".S") else build_c(u, table, image) for u in B.all_units()]
     units.sort(key=lambda u: u.base)
-    if args.pinned:
+    if pinned:
         for u in units:
             u.pinned = True
             u.defined = {n: a for n, a in ((n, B.address_of(n, table)) for n in u.defined) if a is not None} \
@@ -213,6 +210,18 @@ def main():
         if not ours[k]:
             rebuilt[k] = original[k]
             gaps["runtime" if worms.CODE_BASE + k >= RUNTIME else "between"] += 1
+    return image, sizes, units, rebuilt, ours, overlaps, gaps, unresolved, skipped, fields, original
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--pinned", action="store_true")
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+    (image, sizes, units, rebuilt, ours, overlaps, gaps, unresolved, skipped, fields,
+     original) = make(args.pinned)
+    size = len(rebuilt)
     made = sum(1 for k in range(size) if ours[k] == 1)
     values = sum(1 for k in range(size) if ours[k] == 2)
     differ = [k for k in range(size) if ours[k] == 1 and rebuilt[k] != original[k]]
