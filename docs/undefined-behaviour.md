@@ -24,11 +24,28 @@ and `<direct.h>`; they have the warnings below only where gcc got far enough.
    copies 0x12d8 bytes from an array of 20 `team_t`; the rest are the following
    globals. A port needs them in one object (`saved_t` is the stand-in already).
    Fixed: the block is one object, `saved_settings`, every use is a member of it (`saved_settings.turn_seconds`).
-3. **Read before write.** `time` (computer_player.c:868, 894 `end_time`) when
-   both velocities are 0; `energy` (804); `best_x`, `best_y` (1643, 1644) when
-   no cell qualified; `sound` (worm.c:2005) when no case applies; `offset_x`,
-   `offset_y`, `picture`, `part` (worm.c:2706-2711) on a branch that sets none.
-   The original reads a register or stack slot; the value is indeterminate in C.
+3. **Read before write** (triaged 2026-12-04; each warning's reachability read
+   from the code):
+   - `best_x`, `best_y` (computer_player.c:1643): unreachable. `best` starts 0
+     and is raised only with both set; the test is `best > apart / divisor`,
+     with `apart` 65536, 16384 or 4096 in the data and divisor 1 or 2.
+   - `time` (868) and `end_time` (894): unreachable as warned. `vx` and `vy`
+     are both 0 only for `length` 0 or above 12000, and the larger of `dx`,
+     `dy` is at least `length / 2`. **But `length` 0 divides by zero** (line
+     ~857, `dx * 12000 / length`) when `ai_limits_lifted` skips the `length > 32`
+     test and the target is at the shot's origin: real, and the original's too.
+   - `energy` (804): read, never used. It is set whenever `ai_shot_miss` is
+     lowered, and `ai_shot_miss` starts 0x7fffffff, so `energy > 50 &&
+     ai_shot_miss < 0x1000` is false in either case. The read is formally
+     indeterminate, its result never matters.
+   - `sound` (worm.c:2005): `random_range(0, 2)` returns 0 to 2, so no case is
+     missed; gcc cannot know that.
+   - `offset_x`, `offset_y`, `picture`, `part` (worm.c:2706-2711): set by every
+     branch of `weapon_kamikaze_picture` but `dx == 0 && dy == 0`, whose caller
+     passes the aim vector scaled by 0x8800 / 256; `aim_dx` and `aim_dy` are 0
+     only at the reset (main.c:426). Not shown reachable; not shown unreachable.
+   Real: the division by zero, and possibly the kamikaze case. An initialiser
+   for any of them changes Watcom's bytes.
 4. **Strict aliasing, 26 sites.** `uint32_t`/`int32_t` loads and stores through
    byte arrays (`landscape_pixels`, `snd_next_buffer`, `input_keys`,
    `net_talk_strip`, `palette`, `dst` copies in landscape.c and view.c).
