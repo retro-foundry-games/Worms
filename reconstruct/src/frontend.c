@@ -84,7 +84,7 @@ extern char menu_text_display_custom[], menu_text_up[], menu_custom_gfx_glob[], 
     menu_text_speechpack_files[], menu_text_load_save_options[], menu_file_mode_read[];
 
 /* gfx_planar_mode as it was when the settings were last saved. */
-extern int32_t file_saved_double_buffer;
+#define file_saved_double_buffer (saved_settings.saved_double_buffer)
 /* Which of the three things the screen that asks was asked to do. The action
  * that is about to be done: 1 saves and 2 loads, in the low half, once the high
  * half, a countdown, is used up (0x1231b4 clears it). And ticks until the
@@ -2047,7 +2047,7 @@ int file_save_status(void)
 {
     file_saved_double_buffer = gfx_planar_mode;
     if (file_settings_path != 0)
-        file_save(file_settings_path, menu_teams, sizeof(saved_t));
+        file_save(file_settings_path, &saved_settings, sizeof(saved_t));
     return 0;
 }
 
@@ -2065,8 +2065,8 @@ int file_save_kept_status(void)
 int file_load_status(void)
 {
     if (file_settings_path != 0 && file_exists(file_settings_path) != 0) {
-        *(saved_t *)menu_teams = file_default_saves;
-        file_load(file_settings_path, menu_teams);
+        saved_settings = file_default_saves;
+        file_load(file_settings_path, &saved_settings);
         menu_apply_status();
     }
     return 0;
@@ -2075,7 +2075,7 @@ int file_load_status(void)
 /* 0x12307c: sets the defaults and puts them into effect. */
 void file_default_status(void)
 {
-    *(saved_t *)menu_teams = file_default_saves;
+    saved_settings = file_default_saves;
     menu_apply_status();
 }
 

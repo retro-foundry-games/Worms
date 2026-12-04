@@ -11,13 +11,13 @@
 /* 0x13fd79: puts the saved block away. */
 void challenge_save_settings(void)
 {
-    challenge_settings_backup = *(saved_t *)menu_teams;
+    challenge_settings_backup = saved_settings;
 }
 
 /* 0x13fd91: brings it back. */
 void challenge_restore_settings(void)
 {
-    *(saved_t *)menu_teams = challenge_settings_backup;
+    saved_settings = challenge_settings_backup;
 }
 
 /* 0x13fda5: names 0 to n of a team count; the others are blanked. */
@@ -195,10 +195,10 @@ void challenge_record_score(void)
             challenge_rankings[10].name[i] = menu_teams[match_side_teams[0]].name[0][i];
         challenge_sort_rankings();
         for (i = 0; i < 11; i++) {
-            challenge_settings_backup.ranking[i].score = challenge_rankings[i].score;
-            challenge_settings_backup.ranking[i].mission = challenge_rankings[i].mission;
+            challenge_settings_backup.rankings[i].score = challenge_rankings[i].score;
+            challenge_settings_backup.rankings[i].mission = challenge_rankings[i].mission;
             for (j = 0; j < 8; j++)
-                challenge_settings_backup.ranking[i].name[j] = challenge_rankings[i].name[j];
+                challenge_settings_backup.rankings[i].name[j] = challenge_rankings[i].name[j];
         }
         file_save_kept_status();
         challenge_points = 0;

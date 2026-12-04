@@ -321,9 +321,9 @@ pitches are inferred).
   `char *` 0x171f73, 0x123037 loads, and 0x123037 and 0x12307c first set to
   the copy at 0x16f708 (`mov ecx,0x4b6; rep movsd`). So `menu_teams`,
   0x171728, 0x171778, `menu_league_records`, 0x1719a8, 0x1719cc-0x1719e4 and
-  `menu_team_flags` are members of one object. They are still separate symbols;
-  `saved_t` in `worms.h` has only the rankings at its end typed. Typing the
-  rest means changing every unit that names one of them and rematching.
+  `menu_team_flags` are members of one object: `saved_t` in `worms.h`, `saved_settings`, with each old
+  global a macro for its member (the whole-block copies, loads and saves
+  are one defined object; `docs/undefined-behaviour.md`).
   0x12300b writes 0x12d8 bytes from 0x357dbc, the block's second copy, to the
   same file.
 - 0x171f77: which of three things 0x123146 asks about (0 to 2).

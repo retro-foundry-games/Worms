@@ -1333,6 +1333,7 @@ challenge_mode 0x16f6fc
 menu_cheat_on 0x16f700
 file_list_pos 0x16f704
 file_default_saves 0x16f708
+saved_settings 0x1709e0
 menu_teams 0x1709e0
 menu_team_controls 0x171728
 menu_team_energies 0x171778

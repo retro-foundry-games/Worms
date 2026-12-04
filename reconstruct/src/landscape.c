@@ -423,7 +423,7 @@ void landscape_add_bridge(void)
  * down to what is solid. */
 void landscape_pick_spot(int *px, int *py, int below)
 {
-    int x, y;
+    int x, y, cell1, cell2, cell3;
 
     game.cell_mask = 0;
     x = ai_rng_range(0, 0x380) + 32;
@@ -432,15 +432,24 @@ void landscape_pick_spot(int *px, int *py, int below)
     if (below != 0) {
         y = 366;
         if (!SOLID(x, y)) {
-            while (!SOLID(x, y--) && y > 16)
+            while (!(y-- > 0 && (uint32_t)x < 960 &&
+                     (cell1 = landscape_cells[y-- / 2][x / 2] & game.cell_mask,
+                      (landscape_pixels[y-- * 960 + x] != 128) | cell1)) &&
+                   y > 16)
                 ;
         }
-        while (SOLID(x, y--) && y > 16)
+        while ((y-- > 0 && (uint32_t)x < 960 &&
+                (cell2 = landscape_cells[y-- / 2][x / 2] & game.cell_mask,
+                 (landscape_pixels[y-- * 960 + x] != 128) | cell2)) &&
+               y > 16)
             ;
         y += 3;
         if (SOLID(x, y - 8)) {
             y = 0;
-            while (!SOLID(x, y++) && y < 400)
+            while (!(y++ > 0 && (uint32_t)x < 960 &&
+                     (cell3 = landscape_cells[y++ / 2][x / 2] & game.cell_mask,
+                      (landscape_pixels[y++ * 960 + x] != 128) | cell3)) &&
+                   y < 400)
                 ;
         }
     } else {

@@ -122,7 +122,7 @@ extern int32_t panel_last_tick;
 extern int32_t panel_blink_phase;
 extern int32_t panel_icons_due;
 extern int32_t panel_pointer_due;
-extern int32_t match_extra_stock;
+#define match_extra_stock (saved_settings.extra_stock)
 extern uint8_t panel_icons[];
 extern int32_t panel_pointer_y;
 extern int32_t panel_pointer_x;
@@ -203,7 +203,8 @@ extern char file_path_worms_sprites[], file_path_icons[], file_path_scorbutd[], 
 extern char file_path_kodata[], file_path_font1[], file_path_font2[], file_path_wlogo[];
 extern char file_path_frontfnt[], file_path_cross[], file_path_mars_layer2_caps[], file_path_mars_layer3_caps[];
 /* Two settings that 0x110ea5 clears. */
-extern int32_t match_spare_stock, menu_spare_setting;
+#define match_spare_stock (saved_settings.spare_stock)
+#define menu_spare_setting (saved_settings.spare_setting)
 /* The track cd_tunes was last asked to play, -1 for none (inferred). */
 extern int32_t cd_tune_playing;
 /* The films 0x1103a0 chooses among by cd_film_index. */
