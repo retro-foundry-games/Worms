@@ -495,7 +495,7 @@ int landscape_column_top(int x)
 }
 
 
-/* 0x1290fc: places the worms of the match's sides. With opt_random_placing set, each at
+/* 0x1290fc: places the worms of the match's sides. With saved_settings.random_placing set, each at
  * a place of 0x128cbe's, from above and from below by turns, that is clear of
  * the others, in 513 tries. Else each side's four, 24 columns apart and 128
  * between sides, from column 32, each at the first line 0x129062 gives from the
@@ -509,7 +509,7 @@ void landscape_place_worms(void)
     x = 0;
     y = 0;
     below = 0;
-    if (opt_random_placing != 0) {
+    if (saved_settings.random_placing != 0) {
         for (i = 0; i < match_team_count * 4; i++) {
             n = 0;
             do {
@@ -553,15 +553,15 @@ void landscape_place_worms(void)
     }
 }
 
-/* 0x1292a8: places the opt_max_mines objects of mines, each 2 lines above a
+/* 0x1292a8: places the saved_settings.max_mines objects of mines, each 2 lines above a
  * place of 0x128cbe's that is clear of the worms, of what 0x131b8c looks for
  * and of what is solid, in 513 tries; one that cannot be placed gets 0 as its
- * x. With opt_dud_mines set, one in five gets -1 in trigger_mode. */
+ * x. With saved_settings.dud_mines set, one in five gets -1 in trigger_mode. */
 void landscape_place_mines(void)
 {
     int x, y, i, n;
 
-    for (i = 0; i < opt_max_mines; i++) {
+    for (i = 0; i < saved_settings.max_mines; i++) {
         n = 0;
         do {
             landscape_pick_spot(&x, &y, 0);
@@ -575,7 +575,7 @@ void landscape_place_mines(void)
             game.mines[i].x = x << 9;
             game.mines[i].fuse = 0;
             game.mines[i].y = y << 9;
-            if (opt_dud_mines != 0 && random_range(0, 4) == 0)
+            if (saved_settings.dud_mines != 0 && random_range(0, 4) == 0)
                 game.mines[i].trigger_mode = -1;
             else
                 game.mines[i].trigger_mode = 0;
@@ -828,7 +828,7 @@ void landscape_load_file(void)
     landscape_place_worms();
     landscape_place_mines();
     landscape_from_file = 0;
-    if (landscape_failed != 0 && opt_same_landscape != 0)
+    if (landscape_failed != 0 && saved_settings.same_landscape != 0)
         landscape_reuse_state = 0;
 }
 
@@ -836,11 +836,11 @@ void landscape_load_file(void)
  * the table's entries. */
 void landscape_set_wind(void)
 {
-    game.wind_max = landscape_wind_maxima[opt_wind_strength];
+    game.wind_max = landscape_wind_maxima[saved_settings.wind_strength];
 }
 
 /* 0x129a13: makes the landscape of the number `seed`, which chooses its theme
- * too, of 10 or, without opt_level_compat, of 14; with landscape_forced_theme not below 0, only
+ * too, of 10 or, without saved_settings.level_compat, of 14; with landscape_forced_theme not below 0, only
  * that theme will do, and landscape_failed is set for another. Then, if the options
  * ask for it and a landscape has been loaded from a file (landscape_reuse_state, meaning
  * inferred), that one is kept: only its lines are noted again, and part of a
@@ -857,12 +857,12 @@ void landscape_generate(uint32_t seed)
     random_range(0, 3);
     random_range(0, 3);
     i = landscape_theme;
-    if (opt_level_compat != 0)
+    if (saved_settings.level_compat != 0)
         landscape_theme = random_range(0, 9);
     else
         landscape_theme = random_range(0, 13);
     if (landscape_forced_theme < 0 || (landscape_forced_theme >= 0 && landscape_forced_theme == landscape_theme)) {
-        if (opt_same_landscape == 0 || landscape_reuse_state == 0 || landscape_force_new != 0) {
+        if (saved_settings.same_landscape == 0 || landscape_reuse_state == 0 || landscape_force_new != 0) {
             landscape_force_new = 0;
             landscape_reuse_state = 0;
             landscape_load_theme();
@@ -947,7 +947,7 @@ void landscape_generate(uint32_t seed)
         landscape_place_worms();
         landscape_place_mines();
         landscape_set_wind();
-        if (landscape_failed != 0 && opt_same_landscape != 0)
+        if (landscape_failed != 0 && saved_settings.same_landscape != 0)
             landscape_reuse_state = 0;
     } else {
         landscape_failed = 1;

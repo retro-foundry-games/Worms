@@ -84,7 +84,6 @@ extern char menu_text_display_custom[], menu_text_up[], menu_custom_gfx_glob[], 
     menu_text_speechpack_files[], menu_text_load_save_options[], menu_file_mode_read[];
 
 /* gfx_planar_mode as it was when the settings were last saved. */
-#define file_saved_double_buffer (saved_settings.saved_double_buffer)
 /* Which of the three things the screen that asks was asked to do. The action
  * that is about to be done: 1 saves and 2 loads, in the low half, once the high
  * half, a countdown, is used up (0x1231b4 clears it). And ticks until the
@@ -95,7 +94,7 @@ extern char menu_text_save_status_ask[], menu_text_load_status_ask[], menu_text_
 /* The eight lines of the ranking. */
 extern char *menu_ranking_lines[8];
 
-/* The ranking: per worm of menu_teams, which it is (team in the high half,
+/* The ranking: per worm of saved_settings.teams, which it is (team in the high half,
  * name number in the low) and its score, kills of it in the low half and
  * in the high half kills as a percentage of matches (inferred). */
 typedef struct {
@@ -718,7 +717,7 @@ int menu_enough_teams(void)
 
     count = 0;
     for (i = 0; i < 16; i++) {
-        if (menu_teams[i].named[0] != 0)
+        if (saved_settings.teams[i].named[0] != 0)
             count++;
     }
     return count >= 2;
@@ -803,12 +802,12 @@ void menu_clear_league_stats(void)
     int i;
 
     for (i = 0; i < 16; i++) {
-        menu_league_records[i].played = 0;
-        menu_league_records[i].won = 0;
-        menu_league_records[i].lost = 0;
-        menu_league_records[i].worms_killed = 0;
-        menu_league_records[i].worms_lost = 0;
-        menu_league_records[i].points = 0;
+        saved_settings.league_records[i].played = 0;
+        saved_settings.league_records[i].won = 0;
+        saved_settings.league_records[i].lost = 0;
+        saved_settings.league_records[i].worms_killed = 0;
+        saved_settings.league_records[i].worms_lost = 0;
+        saved_settings.league_records[i].points = 0;
     }
 }
 
@@ -842,12 +841,12 @@ void menu_league_fill_lines(void)
     i = 0;
     while (i < 16) {
         for (j = 0; j < 8; j++)
-            menu_league_lines[i][j] = menu_teams[i].name[0][j];
-        menu_format_number(menu_league_lines[i] + 9, menu_league_records[i].played, 4);
-        menu_format_number(menu_league_lines[i] + 13, menu_league_records[i].won, 4);
-        menu_format_number(menu_league_lines[i] + 17, menu_league_records[i].worms_killed, 4);
-        menu_format_number(menu_league_lines[i] + 21, menu_league_records[i].worms_lost, 4);
-        difference = menu_league_records[i].worms_killed - menu_league_records[i].worms_lost;
+            menu_league_lines[i][j] = saved_settings.teams[i].name[0][j];
+        menu_format_number(menu_league_lines[i] + 9, saved_settings.league_records[i].played, 4);
+        menu_format_number(menu_league_lines[i] + 13, saved_settings.league_records[i].won, 4);
+        menu_format_number(menu_league_lines[i] + 17, saved_settings.league_records[i].worms_killed, 4);
+        menu_format_number(menu_league_lines[i] + 21, saved_settings.league_records[i].worms_lost, 4);
+        difference = saved_settings.league_records[i].worms_killed - saved_settings.league_records[i].worms_lost;
         menu_format_number(menu_league_lines[i] + 25, difference, 4);
         sign = 25;
         if (menu_league_lines[i][sign + 1] == ' ')
@@ -876,18 +875,18 @@ void menu_league_sort(void)
     while (again != 0 && ++passes < 256) {
         again = 0;
         for (i = 0; i < 15; i++) {
-            if ((menu_league_records[menu_team_order[i]].points
-                     < menu_league_records[menu_team_order[i + 1]].points
-                 && menu_league_records[menu_team_order[i + 1]].played != 0)
-                || (menu_league_records[menu_team_order[i]].played == 0
-                    && menu_league_records[menu_team_order[i + 1]].played != 0)
-                || (menu_league_records[menu_team_order[i]].points
-                        == menu_league_records[menu_team_order[i + 1]].points
-                    && menu_league_records[menu_team_order[i]].played
-                           > menu_league_records[menu_team_order[i + 1]].played
-                    && menu_league_records[menu_team_order[i + 1]].played != 0)
-                || menu_teams[menu_team_order[i]].named[0]
-                       < menu_teams[menu_team_order[i + 1]].named[0]) {
+            if ((saved_settings.league_records[menu_team_order[i]].points
+                     < saved_settings.league_records[menu_team_order[i + 1]].points
+                 && saved_settings.league_records[menu_team_order[i + 1]].played != 0)
+                || (saved_settings.league_records[menu_team_order[i]].played == 0
+                    && saved_settings.league_records[menu_team_order[i + 1]].played != 0)
+                || (saved_settings.league_records[menu_team_order[i]].points
+                        == saved_settings.league_records[menu_team_order[i + 1]].points
+                    && saved_settings.league_records[menu_team_order[i]].played
+                           > saved_settings.league_records[menu_team_order[i + 1]].played
+                    && saved_settings.league_records[menu_team_order[i + 1]].played != 0)
+                || saved_settings.teams[menu_team_order[i]].named[0]
+                       < saved_settings.teams[menu_team_order[i + 1]].named[0]) {
                 swap = menu_team_order[i];
                 again = 1;
                 menu_team_order[i] = menu_team_order[i + 1];
@@ -917,7 +916,7 @@ void menu_draw_team_select(void)
     while (i < 8) {
         team = menu_team_order[menu_teams_page * 8 + i];
         text = menu_league_lines[team];
-        if (menu_teams[team].named[0] == 0)
+        if (saved_settings.teams[team].named[0] == 0)
             screen_add_label_at(160, y, menu_text_blank);
         else
             screen_add_label_at(160, y, text);
@@ -938,7 +937,7 @@ void menu_draw_team_select(void)
     if (challenge_mode != 0) {
         screen_add_label_at(120, 150, menu_text_blank);
     } else {
-        switch (match_friendly) {
+        switch (saved_settings.friendly) {
         case 0:
             screen_add_label_at(120, 150, menu_text_league);
             break;
@@ -981,9 +980,9 @@ void menu_tick_team_select(void)
     int direction, elapsed, i, team, mask, chosen;
 
     if (challenge_mode != 0)
-        menu_team_limit = 1;
+        saved_settings.team_limit = 1;
     else
-        menu_team_limit = 4;
+        saved_settings.team_limit = 4;
     if (input_mouse_left != 0 || input_mouse_right != 0) {
         if (input_mouse_left != 0)
             direction = 1;
@@ -995,17 +994,17 @@ void menu_tick_team_select(void)
             for (i = 0; i < 8; i++) {
                 if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     team = menu_team_order[menu_teams_page * 8 + i];
-                    if (menu_teams[team].named[0] != 0) {
+                    if (saved_settings.teams[team].named[0] != 0) {
                         if (menu_teams_chosen_mask == 0)
                             menu_first_team = team;
-                        if (menu_team_controls[menu_first_team] == 3 || challenge_mode == 0) {
+                        if (saved_settings.team_controls[menu_first_team] == 3 || challenge_mode == 0) {
                             mask = 1 << team;
                             chosen = menu_teams_chosen_mask ^ mask;
                             if (menu_teams_chosen_mask & mask) {
                                 menu_teams_chosen_mask = chosen;
                                 menu_teams_chosen--;
                                 screen_label_highlight(i + 1, 0);
-                            } else if (menu_teams_chosen < menu_team_limit) {
+                            } else if (menu_teams_chosen < saved_settings.team_limit) {
                                 menu_teams_chosen++;
                                 menu_teams_chosen_mask = chosen;
                                 screen_label_highlight(i + 1, 1);
@@ -1040,12 +1039,12 @@ void menu_tick_team_select(void)
         }
         if (elapsed > 35 && screen_label_at_point(menu_pointer_x, menu_pointer_y) == 11
             && challenge_mode == 0) {
-            match_friendly += direction;
-            if (match_friendly > 1)
-                match_friendly = 0;
-            if (match_friendly < 0)
-                match_friendly = 1;
-            switch (match_friendly) {
+            saved_settings.friendly += direction;
+            if (saved_settings.friendly > 1)
+                saved_settings.friendly = 0;
+            if (saved_settings.friendly < 0)
+                saved_settings.friendly = 1;
+            switch (saved_settings.friendly) {
             case 0:
                 menu_labels[11].text = menu_text_league;
                 break;
@@ -1078,17 +1077,17 @@ void match_copy_team_sides(void)
             if (demo_running != 0)
                 match_side_controls[side] = 0;
             else
-                match_side_controls[side] = menu_team_controls[team];
-            match_side_energies[side] = menu_team_energies[team];
+                match_side_controls[side] = saved_settings.team_controls[team];
+            match_side_energies[side] = saved_settings.team_energies[team];
             i = 0;
             while (i < 16) {
                 if (i < 8)
-                    team_names[side * 16 + i] = menu_teams[team].name[0][i];
+                    team_names[side * 16 + i] = saved_settings.teams[team].name[0][i];
                 else
                     team_names[side * 16 + i] = ' ';
                 for (worm = 0; worm < 4; worm++)
                     worm_names[side * 64 + worm * 16 + i] =
-                        menu_teams[team].name[worm + 1][i];
+                        saved_settings.teams[team].name[worm + 1][i];
                 i++;
             }
             for (i = 7; i > 0 && team_names[side * 16 + i] == ' '; i--)
@@ -1158,7 +1157,7 @@ int menu_name_taken(const char *name, int team, int entry)
             first = 0;
             end = 1;
         }
-        for (i = 0, record = menu_teams; i < 16; record++, i++) {
+        for (i = 0, record = saved_settings.teams; i < 16; record++, i++) {
             for (j = first; j < end; j++) {
                 if ((i != team || j != entry)
                     && menu_names_equal(name, record->name[j], length))
@@ -1181,7 +1180,7 @@ void menu_team_names_to_lines(void)
         else
             length = 8;
         for (j = 0; j < length; j++)
-            menu_team_name_lines[i][j + 13] = menu_teams[menu_edited_team].name[i][j];
+            menu_team_name_lines[i][j + 13] = saved_settings.teams[menu_edited_team].name[i][j];
     }
 }
 
@@ -1201,22 +1200,22 @@ void menu_team_names_from_lines(void)
         else
             length = 8;
         for (j = 0; j < length; j++)
-            menu_teams[menu_edited_team].name[i][j] = menu_team_name_lines[i][j + 13];
-        if (menu_name_is_blank(menu_teams[menu_edited_team].name[i], length) == 0)
-            menu_teams[menu_edited_team].named[i] = 1;
+            saved_settings.teams[menu_edited_team].name[i][j] = menu_team_name_lines[i][j + 13];
+        if (menu_name_is_blank(saved_settings.teams[menu_edited_team].name[i], length) == 0)
+            saved_settings.teams[menu_edited_team].named[i] = 1;
         else
-            menu_teams[menu_edited_team].named[i] = 0;
-        if (menu_teams[menu_edited_team].named[i] == 0) {
-            menu_teams[menu_edited_team].matches[i] = 0;
-            menu_teams[menu_edited_team].kills[i] = 0;
-            menu_teams[menu_edited_team].deaths[i] = 0;
+            saved_settings.teams[menu_edited_team].named[i] = 0;
+        if (saved_settings.teams[menu_edited_team].named[i] == 0) {
+            saved_settings.teams[menu_edited_team].matches[i] = 0;
+            saved_settings.teams[menu_edited_team].kills[i] = 0;
+            saved_settings.teams[menu_edited_team].deaths[i] = 0;
             blank++;
         }
     }
     if (blank >= 4)
-        menu_teams[menu_edited_team].named[0] = 0;
-    else if (!menu_name_is_blank(menu_teams[menu_edited_team].name[0], 8))
-        menu_teams[menu_edited_team].named[0] = 1;
+        saved_settings.teams[menu_edited_team].named[0] = 0;
+    else if (!menu_name_is_blank(saved_settings.teams[menu_edited_team].name[0], 8))
+        saved_settings.teams[menu_edited_team].named[0] = 1;
 }
 
 /* 0x121be1: shows the line at 0x161638 at line 156 of the view, once. */
@@ -1276,17 +1275,17 @@ void menu_draw_team_edit(void)
     menu_draw_background();
     menu_last_label = 0;
     screen_add_label_at(160, 6, menu_team_name_lines[0]);
-    menu_right_align_name(menu_team_flags[menu_edited_team].name, menu_sample_set_line + 16);
+    menu_right_align_name(saved_settings.team_flags[menu_edited_team].name, menu_sample_set_line + 16);
     y = 42;
     for (i = 1; i < 5; i++) {
         screen_add_label_at(160, y, menu_team_name_lines[i]);
         y += 12;
     }
-    screen_add_label_at(55, 24, menu_control_names[menu_team_controls[menu_edited_team]]);
+    screen_add_label_at(55, 24, menu_control_names[saved_settings.team_controls[menu_edited_team]]);
     screen_add_label_at(55, 138, menu_text_last);
     screen_add_label_at(55, 126, menu_text_next);
     screen_add_label_at(265, 132, menu_text_exit);
-    menu_format_number(menu_energy_line + 7, menu_team_energies[menu_edited_team], 3);
+    menu_format_number(menu_energy_line + 7, saved_settings.team_energies[menu_edited_team], 3);
     screen_add_label_at(232, 24, menu_energy_line);
     screen_add_label_at(160, 132, menu_text_clear);
     screen_add_label_at(160, 96, menu_gravestone_line);
@@ -1295,7 +1294,7 @@ void menu_draw_team_edit(void)
 }
 
 /* 0x121df5: blanks the names of team menu_edited_team and clears what is kept for
- * it, and sets its menu_team_controls to 3 and its menu_team_energies to 100. */
+ * it, and sets its saved_settings.team_controls to 3 and its saved_settings.team_energies to 100. */
 void menu_clear_team(void)
 {
     int i, j;
@@ -1303,22 +1302,22 @@ void menu_clear_team(void)
     for (i = 0; i < 5; i++) {
         j = 0;
         while (j < 16) {
-            menu_teams[menu_edited_team].name[i][j] = ' ';
+            saved_settings.teams[menu_edited_team].name[i][j] = ' ';
             j++;
         }
-        menu_teams[menu_edited_team].matches[i] = 0;
-        menu_teams[menu_edited_team].kills[i] = 0;
-        menu_teams[menu_edited_team].deaths[i] = 0;
-        menu_teams[menu_edited_team].named[i] = 0;
+        saved_settings.teams[menu_edited_team].matches[i] = 0;
+        saved_settings.teams[menu_edited_team].kills[i] = 0;
+        saved_settings.teams[menu_edited_team].deaths[i] = 0;
+        saved_settings.teams[menu_edited_team].named[i] = 0;
     }
-    menu_league_records[menu_edited_team].played = 0;
-    menu_league_records[menu_edited_team].won = 0;
-    menu_league_records[menu_edited_team].lost = 0;
-    menu_league_records[menu_edited_team].worms_killed = 0;
-    menu_league_records[menu_edited_team].worms_lost = 0;
-    menu_league_records[menu_edited_team].points = 0;
-    menu_team_controls[menu_edited_team] = 3;
-    menu_team_energies[menu_edited_team] = 100;
+    saved_settings.league_records[menu_edited_team].played = 0;
+    saved_settings.league_records[menu_edited_team].won = 0;
+    saved_settings.league_records[menu_edited_team].lost = 0;
+    saved_settings.league_records[menu_edited_team].worms_killed = 0;
+    saved_settings.league_records[menu_edited_team].worms_lost = 0;
+    saved_settings.league_records[menu_edited_team].points = 0;
+    saved_settings.team_controls[menu_edited_team] = 3;
+    saved_settings.team_energies[menu_edited_team] = 100;
 }
 
 /* 0x121ead: opens the screen of team menu_edited_team. */
@@ -1409,7 +1408,7 @@ void menu_weapon_line_stock(int n)
         }
     }
     if (n < 18)
-        menu_format_stock(menu_weapon_lines[n] + 11, match_weapon_stocks[stock]);
+        menu_format_stock(menu_weapon_lines[n] + 11, saved_settings.weapon_stocks[stock]);
 }
 
 /* 0x1220a0: draws the screen: 18 lines in two columns. */
@@ -1452,9 +1451,9 @@ void weapon_set_cheat_stocks(void)
     int team;
 
     for (team = 0; team < 4; team++) {
-        game.stock[team * 22 + 20] = match_weapon_stocks[20];
-        game.stock[team * 22 + 18] = match_weapon_stocks[18];
-        game.stock[team * 22 + 19] = match_weapon_stocks[19];
+        game.stock[team * 22 + 20] = saved_settings.weapon_stocks[20];
+        game.stock[team * 22 + 18] = saved_settings.weapon_stocks[18];
+        game.stock[team * 22 + 19] = saved_settings.weapon_stocks[19];
     }
 }
 
@@ -1471,9 +1470,9 @@ void menu_set_cheat(int on)
         menu_cheat_on = on;
         if (on != 0) {
             match_cheat_on();
-            match_weapon_stocks[20] = menu_kept_banana_stock;
-            match_weapon_stocks[18] = menu_kept_minigun_stock;
-            match_weapon_stocks[19] = menu_kept_sheep_stock;
+            saved_settings.weapon_stocks[20] = menu_kept_banana_stock;
+            saved_settings.weapon_stocks[18] = menu_kept_minigun_stock;
+            saved_settings.weapon_stocks[19] = menu_kept_sheep_stock;
             weapon_set_cheat_stocks();
             for (i = 0; i < 11; i++) {
                 menu_weapon_lines[3][i] = menu_text_banana[i];
@@ -1482,12 +1481,12 @@ void menu_set_cheat(int on)
             }
         } else {
             match_cheat_off();
-            menu_kept_banana_stock = match_weapon_stocks[20];
-            match_weapon_stocks[20] = 0;
-            menu_kept_minigun_stock = match_weapon_stocks[18];
-            match_weapon_stocks[18] = 0;
-            menu_kept_sheep_stock = match_weapon_stocks[19];
-            match_weapon_stocks[19] = 0;
+            menu_kept_banana_stock = saved_settings.weapon_stocks[20];
+            saved_settings.weapon_stocks[20] = 0;
+            menu_kept_minigun_stock = saved_settings.weapon_stocks[18];
+            saved_settings.weapon_stocks[18] = 0;
+            menu_kept_sheep_stock = saved_settings.weapon_stocks[19];
+            saved_settings.weapon_stocks[19] = 0;
             weapon_set_cheat_stocks();
             for (i = 0; i < 11; i++) {
                 menu_weapon_lines[3][i] = menu_text_cluster[i];
@@ -1592,11 +1591,11 @@ void menu_tick_weapon_options(void)
                             break;
                         }
                     }
-                    match_weapon_stocks[stock] += step;
-                    if (match_weapon_stocks[stock] < -1)
-                        match_weapon_stocks[stock] = 9;
-                    if (match_weapon_stocks[stock] > 9)
-                        match_weapon_stocks[stock] = -1;
+                    saved_settings.weapon_stocks[stock] += step;
+                    if (saved_settings.weapon_stocks[stock] < -1)
+                        saved_settings.weapon_stocks[stock] = 9;
+                    if (saved_settings.weapon_stocks[stock] > 9)
+                        saved_settings.weapon_stocks[stock] = -1;
                     menu_weapon_line_stock(i);
                     screen_redraw_label(i + 1);
                 }
@@ -1618,10 +1617,10 @@ void menu_audio_line_value(int line)
 
     switch (line) {
     case 0:
-        menu_format_number(menu_audio_lines[line] + 22, opt_music_volume, 2);
+        menu_format_number(menu_audio_lines[line] + 22, saved_settings.music_volume, 2);
         break;
     case 1:
-        menu_format_number(menu_audio_lines[line] + 22, opt_effects_volume, 2);
+        menu_format_number(menu_audio_lines[line] + 22, saved_settings.effects_volume, 2);
         break;
     case 2:
         menu_format_number(menu_audio_lines[line] + 22, menu_test_effect, 2);
@@ -1632,12 +1631,12 @@ void menu_audio_line_value(int line)
         menu_format_number(menu_audio_lines[line] + 18, 16, 2);
         break;
     case 4:
-        menu_format_number(menu_audio_lines[line] + 22, opt_audio_quality, 2);
+        menu_format_number(menu_audio_lines[line] + 22, saved_settings.audio_quality, 2);
         break;
     case 6:
         name = landscape_names[file_list_pos];
         if (menu_sample_set_browsed == 0)
-            menu_right_align_name(menu_team_flags[match_side_teams[0]].name, menu_audio_lines[line] + 16);
+            menu_right_align_name(saved_settings.team_flags[match_side_teams[0]].name, menu_audio_lines[line] + 16);
         else
             menu_right_align_name(name, menu_audio_lines[line] + 16);
         break;
@@ -1701,21 +1700,21 @@ void menu_tick_audio_options(void)
                 if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     switch (i) {
                     case 0:
-                        opt_music_volume += step;
-                        if (opt_music_volume < 0)
-                            opt_music_volume = 10;
-                        if (opt_music_volume > 10)
-                            opt_music_volume = 0;
+                        saved_settings.music_volume += step;
+                        if (saved_settings.music_volume < 0)
+                            saved_settings.music_volume = 10;
+                        if (saved_settings.music_volume > 10)
+                            saved_settings.music_volume = 0;
                         input_tick_save();
-                        cd_set_volume(opt_music_volume * 255 / 10);
+                        cd_set_volume(saved_settings.music_volume * 255 / 10);
                         input_tick_restore();
                         break;
                     case 1:
-                        opt_effects_volume += step;
-                        if (opt_effects_volume < 0)
-                            opt_effects_volume = 10;
-                        if (opt_effects_volume > 10)
-                            opt_effects_volume = 0;
+                        saved_settings.effects_volume += step;
+                        if (saved_settings.effects_volume < 0)
+                            saved_settings.effects_volume = 10;
+                        if (saved_settings.effects_volume > 10)
+                            saved_settings.effects_volume = 0;
                         menu_overlay_open = 0;
                         snd_play(random_range(0, 2) + 3, 128, 255, 0);
                         menu_overlay_open = 1;
@@ -1741,20 +1740,20 @@ void menu_tick_audio_options(void)
                             menu_test_music = 0;
                         input_tick_save();
                         cd_change_track(menu_track_numbers[menu_test_music],
-                                   opt_music_volume * 255 / 10);
+                                   saved_settings.music_volume * 255 / 10);
                         input_tick_restore();
                         break;
                     case 4:
-                        opt_audio_quality += step;
-                        if (opt_audio_quality < 0)
-                            opt_audio_quality = 10;
-                        if (opt_audio_quality > 10)
-                            opt_audio_quality = 0;
-                        snd_set_output_rate(opt_audio_quality * 1000 + 5000);
+                        saved_settings.audio_quality += step;
+                        if (saved_settings.audio_quality < 0)
+                            saved_settings.audio_quality = 10;
+                        if (saved_settings.audio_quality > 10)
+                            saved_settings.audio_quality = 0;
+                        snd_set_output_rate(saved_settings.audio_quality * 1000 + 5000);
                         break;
                     case 5:
                         input_tick_save();
-                        cd_change_track(menu_track_numbers[16], opt_music_volume * 255 / 10);
+                        cd_change_track(menu_track_numbers[16], saved_settings.music_volume * 255 / 10);
                         input_tick_restore();
                         break;
                     case 6:
@@ -1775,7 +1774,7 @@ void menu_tick_audio_options(void)
         }
         if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 8) {
             input_tick_save();
-            cd_change_track(menu_track_numbers[0], opt_music_volume * 255 / 10);
+            cd_change_track(menu_track_numbers[0], saved_settings.music_volume * 255 / 10);
             input_tick_restore();
             menu_screen_shown = 0;
             menu_screen = 4;
@@ -1790,7 +1789,7 @@ void menu_video_line_value(int line)
 {
     switch (line) {
     case 0:
-        if (opt_full_motion_video != 0) {
+        if (saved_settings.full_motion_video != 0) {
             menu_video_lines[line][24] = ' ';
             menu_video_lines[line][25] = 'O';
             menu_video_lines[line][26] = 'N';
@@ -1812,7 +1811,7 @@ void menu_video_line_value(int line)
         }
         break;
     case 2:
-        if (opt_zoom_between_turns != 0) {
+        if (saved_settings.zoom_between_turns != 0) {
             menu_video_lines[line][24] = ' ';
             menu_video_lines[line][25] = 'O';
             menu_video_lines[line][26] = 'N';
@@ -1870,7 +1869,7 @@ void menu_tick_video_options(void)
                 if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     switch (i) {
                     case 0:
-                        opt_full_motion_video ^= 1;
+                        saved_settings.full_motion_video ^= 1;
                         break;
                     case 1:
                         gfx_planar_mode ^= 1;
@@ -1880,7 +1879,7 @@ void menu_tick_video_options(void)
                         pal_fade_in_steps();
                         break;
                     case 2:
-                        opt_zoom_between_turns ^= 1;
+                        saved_settings.zoom_between_turns ^= 1;
                         break;
                     }
                     menu_video_line_value(i);
@@ -2030,10 +2029,10 @@ int file_exists(const char *name)
 void menu_apply_status(void)
 {
     input_tick_save();
-    cd_set_volume(opt_music_volume * 255 / 10);
+    cd_set_volume(saved_settings.music_volume * 255 / 10);
     input_tick_restore();
-    snd_set_output_rate(opt_audio_quality * 1000 + 5000);
-    if (file_saved_double_buffer != gfx_planar_mode) {
+    snd_set_output_rate(saved_settings.audio_quality * 1000 + 5000);
+    if (saved_settings.saved_double_buffer != gfx_planar_mode) {
         gfx_planar_mode ^= 1;
         pal_fade_out_steps();
         gfx_video_mode_set = 0;
@@ -2045,7 +2044,7 @@ void menu_apply_status(void)
 /* 0x122fdf: saves the settings. Returns 0. */
 int file_save_status(void)
 {
-    file_saved_double_buffer = gfx_planar_mode;
+    saved_settings.saved_double_buffer = gfx_planar_mode;
     if (file_settings_path != 0)
         file_save(file_settings_path, &saved_settings, sizeof(saved_t));
     return 0;
@@ -2054,7 +2053,7 @@ int file_save_status(void)
 /* 0x12300b: saves the second block to the same file. Returns 0. */
 int file_save_kept_status(void)
 {
-    file_saved_double_buffer = gfx_planar_mode;
+    saved_settings.saved_double_buffer = gfx_planar_mode;
     if (file_settings_path != 0)
         file_save(file_settings_path, &challenge_settings_backup, sizeof(saved_t));
     return 0;
@@ -2188,7 +2187,7 @@ void menu_tick_status_confirm(void)
     }
 }
 
-/* 0x12334b: ranks the 80 worms of menu_teams, those with matches at 0 last,
+/* 0x12334b: ranks the 80 worms of saved_settings.teams, those with matches at 0 last,
  * and writes the first eight into the lines: the worm's name, the team's and
  * the points, with a '-' before them if the score is negative. */
 void menu_rank_worms(void)
@@ -2201,14 +2200,14 @@ void menu_rank_worms(void)
     while (team < 20) {
         for (worm = 1; worm < 5; worm++) {
             menu_worm_ranking[n].worm = team << 16 | worm;
-            if (menu_teams[team].matches[worm] != 0) {
+            if (saved_settings.teams[team].matches[worm] != 0) {
                 menu_worm_ranking[n].score =
-                    (menu_teams[team].kills[worm] * 100
-                     / menu_teams[team].matches[worm]) << 16
-                    | menu_teams[team].kills[worm];
+                    (saved_settings.teams[team].kills[worm] * 100
+                     / saved_settings.teams[team].matches[worm]) << 16
+                    | saved_settings.teams[team].kills[worm];
                 if (menu_worm_ranking[n].score > 9999 << 16)
                     menu_worm_ranking[n].score =
-                        menu_teams[team].kills[worm] | 9999 << 16;
+                        saved_settings.teams[team].kills[worm] | 9999 << 16;
             } else {
                 menu_worm_ranking[n].score = 0xf0000001;
             }
@@ -2234,9 +2233,9 @@ void menu_rank_worms(void)
             worm = menu_worm_ranking[i].worm & 0xffff;
             j = 0;
             while (j < 16) {
-                menu_ranking_lines[i][j] = menu_teams[team].name[worm][j];
+                menu_ranking_lines[i][j] = saved_settings.teams[team].name[worm][j];
                 if (j < 8)
-                    menu_ranking_lines[i][17 + j] = menu_teams[team].name[0][j];
+                    menu_ranking_lines[i][17 + j] = saved_settings.teams[team].name[0][j];
                 j++;
             }
             menu_format_number(menu_ranking_lines[i] + 25, menu_worm_ranking[i].score >> 16, 5);
@@ -2340,11 +2339,11 @@ void menu_game_option_value(int line)
 {
     switch (line) {
     case 0:
-        menu_format_number(menu_game_lines_1[line] + 27, opt_rounds_to_win, 3);
+        menu_format_number(menu_game_lines_1[line] + 27, saved_settings.rounds_to_win, 3);
         break;
     case 1:
-        if (opt_round_minutes < 35) {
-            menu_format_number(menu_game_lines_1[line] + 27, opt_round_minutes, 3);
+        if (saved_settings.round_minutes < 35) {
+            menu_format_number(menu_game_lines_1[line] + 27, saved_settings.round_minutes, 3);
         } else {
             menu_game_lines_1[line][27] = 'O';
             menu_game_lines_1[line][28] = 'F';
@@ -2352,8 +2351,8 @@ void menu_game_option_value(int line)
         }
         break;
     case 2:
-        if (opt_turn_seconds < 70) {
-            menu_format_number(menu_game_lines_1[line] + 27, opt_turn_seconds, 3);
+        if (saved_settings.turn_seconds < 70) {
+            menu_format_number(menu_game_lines_1[line] + 27, saved_settings.turn_seconds, 3);
         } else {
             menu_game_lines_1[line][27] = 'O';
             menu_game_lines_1[line][28] = 'F';
@@ -2361,7 +2360,7 @@ void menu_game_option_value(int line)
         }
         break;
     case 3:
-        if (opt_random_placing != 0) {
+        if (saved_settings.random_placing != 0) {
             menu_game_lines_1[line][24] = 'R';
             menu_game_lines_1[line][25] = 'A';
             menu_game_lines_1[line][26] = 'N';
@@ -2378,8 +2377,8 @@ void menu_game_option_value(int line)
         }
         break;
     case 4:
-        if (opt_max_mines != 0) {
-            menu_format_number(menu_game_lines_1[line] + 27, opt_max_mines, 3);
+        if (saved_settings.max_mines != 0) {
+            menu_format_number(menu_game_lines_1[line] + 27, saved_settings.max_mines, 3);
         } else {
             menu_game_lines_1[line][27] = 'O';
             menu_game_lines_1[line][28] = 'F';
@@ -2387,7 +2386,7 @@ void menu_game_option_value(int line)
         }
         break;
     case 5:
-        if (opt_action_replay != 0) {
+        if (saved_settings.action_replay != 0) {
             menu_game_lines_1[line][27] = ' ';
             menu_game_lines_1[line][28] = 'O';
             menu_game_lines_1[line][29] = 'N';
@@ -2398,7 +2397,7 @@ void menu_game_option_value(int line)
         }
         break;
     case 6:
-        if (opt_round_time_shown != 0) {
+        if (saved_settings.round_time_shown != 0) {
             menu_game_lines_1[line][27] = ' ';
             menu_game_lines_1[line][28] = 'O';
             menu_game_lines_1[line][29] = 'N';
@@ -2409,7 +2408,7 @@ void menu_game_option_value(int line)
         }
         break;
     case 7:
-        if (opt_sudden_death != 0) {
+        if (saved_settings.sudden_death != 0) {
             menu_game_lines_1[line][27] = ' ';
             menu_game_lines_1[line][28] = 'O';
             menu_game_lines_1[line][29] = 'N';
@@ -2422,7 +2421,7 @@ void menu_game_option_value(int line)
     case 8:
         break;
     case 9:
-        if (opt_banzai != 0) {
+        if (saved_settings.banzai != 0) {
             menu_game_lines_1[line][27] = ' ';
             menu_game_lines_1[line][28] = 'O';
             menu_game_lines_1[line][29] = 'N';
@@ -2433,7 +2432,7 @@ void menu_game_option_value(int line)
         }
         break;
     case 10:
-        if (opt_action_tracking != 0) {
+        if (saved_settings.action_tracking != 0) {
             menu_game_lines_1[line][27] = ' ';
             menu_game_lines_1[line][28] = 'O';
             menu_game_lines_1[line][29] = 'N';
@@ -2506,55 +2505,55 @@ void menu_game_options_tick(void)
                 if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     switch (i) {
                     case 0:
-                        opt_rounds_to_win += step;
-                        if (opt_rounds_to_win < 1)
-                            opt_rounds_to_win = 9;
-                        if (opt_rounds_to_win > 9)
-                            opt_rounds_to_win = 1;
+                        saved_settings.rounds_to_win += step;
+                        if (saved_settings.rounds_to_win < 1)
+                            saved_settings.rounds_to_win = 9;
+                        if (saved_settings.rounds_to_win > 9)
+                            saved_settings.rounds_to_win = 1;
                         break;
                     case 1:
-                        opt_round_minutes += step * 5;
-                        if (opt_round_minutes < 5)
-                            opt_round_minutes = 35;
-                        if (opt_round_minutes > 35)
-                            opt_round_minutes = 5;
+                        saved_settings.round_minutes += step * 5;
+                        if (saved_settings.round_minutes < 5)
+                            saved_settings.round_minutes = 35;
+                        if (saved_settings.round_minutes > 35)
+                            saved_settings.round_minutes = 5;
                         break;
                     case 2:
-                        opt_turn_seconds += step * 10;
-                        if (opt_turn_seconds < 10)
-                            opt_turn_seconds = 70;
-                        if (opt_turn_seconds > 70)
-                            opt_turn_seconds = 10;
-                        game.turn_ticks = opt_turn_seconds * 50;
+                        saved_settings.turn_seconds += step * 10;
+                        if (saved_settings.turn_seconds < 10)
+                            saved_settings.turn_seconds = 70;
+                        if (saved_settings.turn_seconds > 70)
+                            saved_settings.turn_seconds = 10;
+                        game.turn_ticks = saved_settings.turn_seconds * 50;
                         break;
                     case 3:
-                        opt_random_placing ^= 1;
+                        saved_settings.random_placing ^= 1;
                         break;
                     case 4:
-                        opt_max_mines += step;
-                        if (opt_max_mines < 0)
-                            opt_max_mines = 8;
-                        if (opt_max_mines > 8)
-                            opt_max_mines = 0;
+                        saved_settings.max_mines += step;
+                        if (saved_settings.max_mines < 0)
+                            saved_settings.max_mines = 8;
+                        if (saved_settings.max_mines > 8)
+                            saved_settings.max_mines = 0;
                         break;
                     case 5:
-                        opt_action_replay ^= 1;
+                        saved_settings.action_replay ^= 1;
                         break;
                     case 6:
-                        opt_round_time_shown ^= 1;
+                        saved_settings.round_time_shown ^= 1;
                         break;
                     case 7:
-                        opt_sudden_death ^= 1;
+                        saved_settings.sudden_death ^= 1;
                         break;
                     case 8:
                         menu_screen_shown = 0;
                         menu_screen = 8;
                         break;
                     case 9:
-                        opt_banzai ^= 1;
+                        saved_settings.banzai ^= 1;
                         break;
                     case 10:
-                        opt_action_tracking ^= 1;
+                        saved_settings.action_tracking ^= 1;
                         break;
                     }
                     menu_game_option_value(i);
@@ -2635,37 +2634,37 @@ void menu_game_options2_format_line(int line)
 {
     switch (line) {
     case 0:
-        menu_option_write_digit(menu_game_lines_2, opt_teleport_delay, line);
+        menu_option_write_digit(menu_game_lines_2, saved_settings.teleport_delay, line);
         break;
     case 1:
-        menu_option_write_digit(menu_game_lines_2, opt_airstrike_delay, line);
+        menu_option_write_digit(menu_game_lines_2, saved_settings.airstrike_delay, line);
         break;
     case 2:
-        menu_option_write_digit(menu_game_lines_2, opt_homing_delay, line);
+        menu_option_write_digit(menu_game_lines_2, saved_settings.homing_delay, line);
         break;
     case 3:
-        menu_option_write_level(menu_game_lines_2, opt_crate_drops, line);
+        menu_option_write_level(menu_game_lines_2, saved_settings.crate_drops, line);
         break;
     case 4:
-        menu_option_write_level(menu_game_lines_2, opt_wind_strength, line);
+        menu_option_write_level(menu_game_lines_2, saved_settings.wind_strength, line);
         break;
     case 5:
-        menu_option_write_on_off(menu_game_lines_2, opt_worm_select, line);
+        menu_option_write_on_off(menu_game_lines_2, saved_settings.worm_select, line);
         break;
     case 6:
-        menu_option_write_digit(menu_game_lines_2, opt_worm_retreat, line);
+        menu_option_write_digit(menu_game_lines_2, saved_settings.worm_retreat, line);
         break;
     case 7:
-        menu_option_write_on_off(menu_game_lines_2, opt_girder_restrict, line);
+        menu_option_write_on_off(menu_game_lines_2, saved_settings.girder_restrict, line);
         break;
     case 8:
-        menu_option_write_on_off(menu_game_lines_2, opt_flamelets, line);
+        menu_option_write_on_off(menu_game_lines_2, saved_settings.flamelets, line);
         break;
     case 9:
-        menu_option_write_on_off(menu_game_lines_2, opt_fall_damage, line);
+        menu_option_write_on_off(menu_game_lines_2, saved_settings.fall_damage, line);
         break;
     case 10:
-        menu_option_write_on_off(menu_game_lines_2, opt_stockpiling, line);
+        menu_option_write_on_off(menu_game_lines_2, saved_settings.stockpiling, line);
         break;
     }
 }
@@ -2718,37 +2717,37 @@ void menu_game_options2_tick(void)
                 if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     switch (i) {
                     case 0:
-                        opt_teleport_delay = (opt_teleport_delay + step) & 3;
+                        saved_settings.teleport_delay = (saved_settings.teleport_delay + step) & 3;
                         break;
                     case 1:
-                        opt_airstrike_delay = (opt_airstrike_delay + step) & 3;
+                        saved_settings.airstrike_delay = (saved_settings.airstrike_delay + step) & 3;
                         break;
                     case 2:
-                        opt_homing_delay = (opt_homing_delay + step) & 3;
+                        saved_settings.homing_delay = (saved_settings.homing_delay + step) & 3;
                         break;
                     case 3:
-                        opt_crate_drops = (opt_crate_drops + step) & 3;
+                        saved_settings.crate_drops = (saved_settings.crate_drops + step) & 3;
                         break;
                     case 4:
-                        opt_wind_strength = (opt_wind_strength + step) & 3;
+                        saved_settings.wind_strength = (saved_settings.wind_strength + step) & 3;
                         break;
                     case 5:
-                        opt_worm_select ^= 1;
+                        saved_settings.worm_select ^= 1;
                         break;
                     case 6:
-                        opt_worm_retreat = (opt_worm_retreat + step) & 3;
+                        saved_settings.worm_retreat = (saved_settings.worm_retreat + step) & 3;
                         break;
                     case 7:
-                        opt_girder_restrict ^= 1;
+                        saved_settings.girder_restrict ^= 1;
                         break;
                     case 8:
-                        opt_flamelets ^= 1;
+                        saved_settings.flamelets ^= 1;
                         break;
                     case 9:
-                        opt_fall_damage ^= 1;
+                        saved_settings.fall_damage ^= 1;
                         break;
                     case 10:
-                        opt_stockpiling ^= 1;
+                        saved_settings.stockpiling ^= 1;
                         break;
                     }
                     menu_game_options2_format_line(i);
@@ -2775,13 +2774,13 @@ void menu_game_options3_format_line(int line)
 {
     switch (line) {
     case 0:
-        menu_option_write_level(menu_game_lines_3, opt_booby_traps, line);
+        menu_option_write_level(menu_game_lines_3, saved_settings.booby_traps, line);
         break;
     case 1:
-        menu_option_write_on_off(menu_game_lines_3, opt_dud_mines, line);
+        menu_option_write_on_off(menu_game_lines_3, saved_settings.dud_mines, line);
         break;
     case 2:
-        switch (opt_mine_delay) {
+        switch (saved_settings.mine_delay) {
         case 0:
             menu_game_lines_3[line][27] = 'O';
             menu_game_lines_3[line][28] = 'F';
@@ -2810,10 +2809,10 @@ void menu_game_options3_format_line(int line)
         }
         break;
     case 3:
-        menu_option_write_on_off(menu_game_lines_3, opt_same_landscape, line);
+        menu_option_write_on_off(menu_game_lines_3, saved_settings.same_landscape, line);
         break;
     case 4:
-        menu_option_write_on_off(menu_game_lines_3, opt_level_compat, line);
+        menu_option_write_on_off(menu_game_lines_3, saved_settings.level_compat, line);
         break;
     }
 }
@@ -2866,22 +2865,22 @@ void menu_game_options3_tick(void)
                 if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == i + 1) {
                     switch (i) {
                     case 0:
-                        opt_booby_traps = (opt_booby_traps + step) & 3;
+                        saved_settings.booby_traps = (saved_settings.booby_traps + step) & 3;
                         break;
                     case 1:
-                        opt_dud_mines ^= 1;
+                        saved_settings.dud_mines ^= 1;
                         break;
                     case 2:
-                        opt_mine_delay += step;
-                        if (opt_mine_delay < 0)
-                            opt_mine_delay = 4;
-                        opt_mine_delay %= 5;
+                        saved_settings.mine_delay += step;
+                        if (saved_settings.mine_delay < 0)
+                            saved_settings.mine_delay = 4;
+                        saved_settings.mine_delay %= 5;
                         break;
                     case 3:
-                        opt_same_landscape ^= 1;
+                        saved_settings.same_landscape ^= 1;
                         break;
                     case 4:
-                        opt_level_compat ^= 1;
+                        saved_settings.level_compat ^= 1;
                         break;
                     }
                     menu_game_options3_format_line(i);
@@ -3025,9 +3024,9 @@ void menu_challenge_rankings_format(void)
     i = 0;
     while (i < 10) {
         for (j = 0; j < 8; j++)
-            menu_record_lines[i][j] = challenge_rankings[i].name[j];
-        menu_format_number(menu_record_lines[i] + 12, challenge_rankings[i].score, 5);
-        menu_format_number(menu_record_lines[i] + 22, challenge_rankings[i].mission * 100 / 25, 2);
+            menu_record_lines[i][j] = saved_settings.rankings[i].name[j];
+        menu_format_number(menu_record_lines[i] + 12, saved_settings.rankings[i].score, 5);
+        menu_format_number(menu_record_lines[i] + 22, saved_settings.rankings[i].mission * 100 / 25, 2);
         i++;
     }
 }
@@ -3101,7 +3100,7 @@ void menu_challenge_complete_open(void)
     menu_screen_shown = 1;
     menu_screen_opened_tick = game.tick_count;
     input_tick_save();
-    cd_change_track(menu_track_numbers[14], opt_music_volume * 255 / 10);
+    cd_change_track(menu_track_numbers[14], saved_settings.music_volume * 255 / 10);
     input_tick_restore();
 }
 
@@ -3184,7 +3183,7 @@ void match_clock_tick(void)
 {
     if (menu_overlay_open == 0 && match_preview_ticks == 0 && game_paused == 0
         && game.round_running != 0 && match_round_time_left >= 0) {
-        if (opt_round_minutes < 35 && match_round_time_left != 0)
+        if (saved_settings.round_minutes < 35 && match_round_time_left != 0)
             match_round_time_left--;
         match_round_ticks++;
         match_ticks++;
@@ -3203,7 +3202,7 @@ void match_round_time_reset(void)
             demo_long_round = 1;
         }
     } else {
-        match_round_time_left = opt_round_minutes * 3000;
+        match_round_time_left = saved_settings.round_minutes * 3000;
     }
     if (match_sudden_death != 0)
         match_round_time_left = 15000;
@@ -3288,7 +3287,7 @@ void menu_round_drawn_draw(void)
     if (match_round_timed_out != 0)
         screen_draw_text_centred(60, menu_text_after_time_out);
     menu_draw_round_time(84);
-    if (opt_sudden_death != 0 && match_sudden_death == 0)
+    if (saved_settings.sudden_death != 0 && match_sudden_death == 0)
         screen_add_label_at(160, 144, menu_text_sudden_death);
     else
         screen_add_label_at(160, 144, menu_text_continue_match);
@@ -3319,7 +3318,7 @@ void menu_round_drawn_tick(void)
 
     if (input_mouse_left != 0) {
         if (screen_label_at_point(menu_pointer_x, menu_pointer_y) == 1) {
-            if (opt_sudden_death != 0 && match_sudden_death == 0) {
+            if (saved_settings.sudden_death != 0 && match_sudden_death == 0) {
                 match_sudden_death_pending = 1;
                 match_sudden_death = 1;
                 game.round_running = 1;
@@ -3493,7 +3492,7 @@ int menu_draw_winning_teams(int mask, int y)
     while (i < 4) {
         if ((mask & 1 << i) != 0 && (team = match_side_teams[i]) >= 0) {
             for (j = 0; j < 8; j++)
-                line[j] = menu_teams[team].name[0][j];
+                line[j] = saved_settings.teams[team].name[0][j];
             screen_draw_text_centred(y, line);
             y += 12;
         }
@@ -3575,7 +3574,7 @@ void menu_round_result_open(int mask)
         menu_screen_shown = 1;
         menu_screen_opened_tick = game.tick_count;
         input_tick_save();
-        level = opt_music_volume * 255 / 10;
+        level = saved_settings.music_volume * 255 / 10;
         if (challenge_mode == 0 || match_team_tallies[0].rounds_won != 0)
             cd_change_track(menu_track_numbers[13], level);
         else
@@ -3625,7 +3624,7 @@ void menu_match_result_draw(int mask)
     menu_draw_winning_teams(mask, 72);
     screen_add_label_at(160, 144, menu_text_match_statistics);
     input_tick_save();
-    cd_change_track(menu_track_numbers[14], opt_music_volume * 255 / 10);
+    cd_change_track(menu_track_numbers[14], saved_settings.music_volume * 255 / 10);
     input_tick_restore();
 }
 
@@ -3705,12 +3704,12 @@ void menu_match_awards_draw(void)
             value += 0xffff - match_worm_stats[i].damage_dealt;
             if (value >= unused_value)
                 unused_value = value;
-            if (match_friendly == 0 && demo_running == 0) {
-                menu_teams[match_side_teams[i / 4]].deaths[i % 4 + 1] +=
+            if (saved_settings.friendly == 0 && demo_running == 0) {
+                saved_settings.teams[match_side_teams[i / 4]].deaths[i % 4 + 1] +=
                     match_worm_stats[i].deaths;
-                menu_teams[match_side_teams[i / 4]].kills[i % 4 + 1] +=
+                saved_settings.teams[match_side_teams[i / 4]].kills[i % 4 + 1] +=
                     match_worm_stats[i].kills;
-                menu_teams[match_side_teams[i / 4]].matches[i % 4 + 1]++;
+                saved_settings.teams[match_side_teams[i / 4]].matches[i % 4 + 1]++;
             }
         }
     }
@@ -3825,7 +3824,7 @@ void menu_match_stats_open(void)
     menu_screen_shown = 1;
     menu_screen_opened_tick = game.tick_count;
     input_tick_save();
-    cd_change_track(menu_track_numbers[12], opt_music_volume * 255 / 10);
+    cd_change_track(menu_track_numbers[12], saved_settings.music_volume * 255 / 10);
     input_tick_restore();
 }
 
@@ -4122,14 +4121,14 @@ void menu_team_edit_clear_f_m_keys(void)
 }
 
 /* 0x1263bd: draws the flag of team menu_edited_team on the view, at (268, 94). The
- * number of the flag is in the team's record in menu_team_flags. */
+ * number of the flag is in the team's record in saved_settings.team_flags. */
 void menu_team_edit_draw_flag(void)
 {
     int x, y;
     const uint8_t *src;
     uint8_t *dst;
 
-    src = menu_flag_pictures + menu_team_flags[menu_edited_team].flag * 16;
+    src = menu_flag_pictures + saved_settings.team_flags[menu_edited_team].flag * 16;
     dst = menu_text_view + 94 * 320 + 268;
     for (y = 0; y < 14; y++) {
         for (x = 0; x < 13; x++)
@@ -4169,12 +4168,12 @@ void menu_team_edit_tick(void)
                 }
             }
             if (line == 6) {
-                menu_team_controls[menu_edited_team] += step;
-                if (menu_team_controls[menu_edited_team] > 3)
-                    menu_team_controls[menu_edited_team] = 0;
-                if (menu_team_controls[menu_edited_team] < 0)
-                    menu_team_controls[menu_edited_team] = 3;
-                screen_set_label(6, -1, -1, menu_control_names[menu_team_controls[menu_edited_team]]);
+                saved_settings.team_controls[menu_edited_team] += step;
+                if (saved_settings.team_controls[menu_edited_team] > 3)
+                    saved_settings.team_controls[menu_edited_team] = 0;
+                if (saved_settings.team_controls[menu_edited_team] < 0)
+                    saved_settings.team_controls[menu_edited_team] = 3;
+                screen_set_label(6, -1, -1, menu_control_names[saved_settings.team_controls[menu_edited_team]]);
                 screen_redraw_label(6);
                 menu_repeat_tick = game.tick_count;
             }
@@ -4195,12 +4194,12 @@ void menu_team_edit_tick(void)
                 }
             }
             if (line == 10) {
-                menu_team_energies[menu_edited_team] += step * 25;
-                if (menu_team_energies[menu_edited_team] > 500)
-                    menu_team_energies[menu_edited_team] = 75;
-                if (menu_team_energies[menu_edited_team] < 75)
-                    menu_team_energies[menu_edited_team] = 500;
-                menu_format_number(menu_energy_line + 7, menu_team_energies[menu_edited_team], 3);
+                saved_settings.team_energies[menu_edited_team] += step * 25;
+                if (saved_settings.team_energies[menu_edited_team] > 500)
+                    saved_settings.team_energies[menu_edited_team] = 75;
+                if (saved_settings.team_energies[menu_edited_team] < 75)
+                    saved_settings.team_energies[menu_edited_team] = 500;
+                menu_format_number(menu_energy_line + 7, saved_settings.team_energies[menu_edited_team], 3);
                 screen_redraw_label(10);
                 menu_repeat_tick = game.tick_count;
             }
@@ -4211,10 +4210,10 @@ void menu_team_edit_tick(void)
                 menu_repeat_tick = game.tick_count;
             }
             if (line == 12) {
-                menu_team_flags[menu_edited_team].flag += step;
-                if (menu_team_flags[menu_edited_team].flag < 0)
-                    menu_team_flags[menu_edited_team].flag = 7;
-                menu_team_flags[menu_edited_team].flag %= 8;
+                saved_settings.team_flags[menu_edited_team].flag += step;
+                if (saved_settings.team_flags[menu_edited_team].flag < 0)
+                    saved_settings.team_flags[menu_edited_team].flag = 7;
+                saved_settings.team_flags[menu_edited_team].flag %= 8;
                 menu_team_edit_draw_flag();
                 menu_repeat_tick = game.tick_count;
             }
@@ -4228,7 +4227,7 @@ void menu_team_edit_tick(void)
                 name = landscape_names[file_list_pos];
                 menu_right_align_name(name, menu_sample_set_line + 16);
                 for (i = 0; i < 8; i++)
-                    menu_team_flags[menu_edited_team].name[i] = name[i];
+                    saved_settings.team_flags[menu_edited_team].name[i] = name[i];
                 screen_redraw_label(13);
                 menu_repeat_tick = game.tick_count;
             }
@@ -4489,7 +4488,7 @@ void match_setup_sides(void)
             }
         } else {
             for (j = 0; j < 4; j++) {
-                if (menu_teams[match_side_teams[i]].named[j + 1] != 0) {
+                if (saved_settings.teams[match_side_teams[i]].named[j + 1] != 0) {
                     match_worm_stats[i * 4 + j].status = 1;
                     match_worm_stats[i * 4 + j].last_energy =
                         game.worms[i * 4 + j].energy;
@@ -4523,9 +4522,9 @@ void match_round_start(void)
     game.turns_played = 0;
     if (match_redo_round_flag != 0) {
         match_redo_round_flag = 0;
-        if (opt_stockpiling == 0)
+        if (saved_settings.stockpiling == 0)
             weapon_stock_fill();
-    } else if (opt_stockpiling != 0) {
+    } else if (saved_settings.stockpiling != 0) {
         weapon_stock_add();
     } else {
         weapon_stock_fill();
@@ -4533,7 +4532,7 @@ void match_round_start(void)
     match_copy_team_sides();
     match_round_result = 0;
     match_sudden_death = 0;
-    game.turn_ticks = opt_turn_seconds * 50;
+    game.turn_ticks = saved_settings.turn_seconds * 50;
     for (i = 0; i < ai_rng_range(5, 10); i++)
         landscape_seed += ai_rng_range(0, 0x7fff);
     game.round_running = 1;
@@ -4652,7 +4651,7 @@ void match_start(void)
 
 /* 0x12721c: unless replay_state is 2 or 3: after menu_demo_delay seconds on a screen
  * of the front end with nothing pressed, starts a demonstration between 2 to
- * menu_team_limit teams. */
+ * saved_settings.team_limit teams. */
 void menu_demo_idle_tick(void)
 {
     int past, i, delay;
@@ -4668,7 +4667,7 @@ void menu_demo_idle_tick(void)
     if (delay * 50 + menu_idle_since < (int32_t)game.tick_count
         && menu_screen > 0) {
         demo_running = 1;
-        menu_teams_chosen = ai_rng_range(2, menu_team_limit);
+        menu_teams_chosen = ai_rng_range(2, saved_settings.team_limit);
         menu_teams_chosen_mask = 0;
         for (i = 0; i < menu_teams_chosen; i++)
             menu_teams_chosen_mask |= 1 << i;
@@ -4728,9 +4727,9 @@ int turn_track_change(void)
 
 /* 0x127483: orders the sides: those with a worm left by their worms' energy
  * (2000 added for each), the rest by what others lost in their turns; with
- * opt_sudden_death set, only whether a worm is left counts. match_leader_count takes the
+ * saved_settings.sudden_death set, only whether a worm is left counts. match_leader_count takes the
  * number that share the first place. While 4 less that is more than 0 and not
- * ruled out by opt_sudden_death, returns their bits; else 0. */
+ * ruled out by saved_settings.sudden_death, returns their bits; else 0. */
 int match_find_winners(void)
 {
     int order[4];
@@ -4739,7 +4738,7 @@ int match_find_winners(void)
     i = 0;
     while (i < 4) {
         if (match_side_teams[i] >= 0) {
-            if (opt_sudden_death != 0)
+            if (saved_settings.sudden_death != 0)
                 order[i] = i;
             else
                 order[i] = ((match_worms_killed[i] << 4) | i) & 0xff;
@@ -4752,7 +4751,7 @@ int match_find_winners(void)
         if (game.worms[i].x != 0
             && game.worms[i].surrendered == 0) {
             team = i / 4;
-            if (opt_sudden_death != 0)
+            if (saved_settings.sudden_death != 0)
                 order[team] = team + 0x10000;
             else
                 order[team] += (game.worms[i].energy + 2000) << 8;
@@ -4782,7 +4781,7 @@ int match_find_winners(void)
         }
     }
     match_sides_behind = match_team_count - match_leader_count;
-    if (opt_sudden_death != 0 && match_leader_count > 1)
+    if (saved_settings.sudden_death != 0 && match_leader_count > 1)
         match_sides_behind = 0;
     if (match_sides_behind > 0)
         return winners;
@@ -4806,31 +4805,31 @@ int match_count_gone_worms(int team)
 
 /* 0x127616: adds a round to what is counted for the teams that played it, with
  * the sides of the bits of `winners` first: nothing for a demonstration, or
- * with match_friendly set. */
+ * with saved_settings.friendly set. */
 void match_record_league(int winners)
 {
     int i, team;
 
-    if (match_friendly != 0 || demo_running != 0)
+    if (saved_settings.friendly != 0 || demo_running != 0)
         return;
     for (i = 0; i < 4; i++) {
         team = match_side_teams[i];
         if (team >= 0) {
             if ((winners & (1 << i)) != 0)
-                menu_league_records[team].won++;
+                saved_settings.league_records[team].won++;
             else
-                menu_league_records[team].lost++;
-            menu_league_records[team].played++;
-            menu_league_records[team].worms_killed += match_worms_killed[i];
-            menu_league_records[team].worms_lost += match_worms_lost[i];
-            menu_league_records[team].points = menu_league_records[team].won << 16;
-            menu_league_records[team].points +=
-                menu_league_records[team].worms_killed - menu_league_records[team].worms_lost;
+                saved_settings.league_records[team].lost++;
+            saved_settings.league_records[team].played++;
+            saved_settings.league_records[team].worms_killed += match_worms_killed[i];
+            saved_settings.league_records[team].worms_lost += match_worms_lost[i];
+            saved_settings.league_records[team].points = saved_settings.league_records[team].won << 16;
+            saved_settings.league_records[team].points +=
+                saved_settings.league_records[team].worms_killed - saved_settings.league_records[team].worms_lost;
         }
     }
 }
 
-/* 0x1276dd: with opt_round_time_shown set and opt_round_minutes not 35, takes the round's time
+/* 0x1276dd: with saved_settings.round_time_shown set and saved_settings.round_minutes not 35, takes the round's time
  * left as minutes, or from 59 down as seconds, to two digits; and draws the
  * two characters at the top of the view, y lines down or cut off above it.
  * Seconds are drawn for the first half of each second only. */
@@ -4842,7 +4841,7 @@ void view_draw_round_timer(int y)
 
     left = match_round_seconds_left();
     seconds = 0;
-    if (opt_round_time_shown != 0 && opt_round_minutes != 35) {
+    if (saved_settings.round_time_shown != 0 && saved_settings.round_minutes != 35) {
         value = left;
         if (value < 0)
             value = 0;
@@ -4914,7 +4913,7 @@ int match_check_round_over(void)
         while (i < 4) {
             if ((winners & (1 << i)) != 0) {
                 match_rounds_won[i]++;
-                if (match_rounds_won[i] >= opt_rounds_to_win || demo_running != 0)
+                if (match_rounds_won[i] >= saved_settings.rounds_to_win || demo_running != 0)
                     match_round_result = 3;
             }
             i++;
@@ -4976,7 +4975,7 @@ void menu_game_tick(void)
 
     menu_name_changed = 0;
     turn_track_change();
-    opt_action_replay = game_action_replay_on != 0;
+    saved_settings.action_replay = game_action_replay_on != 0;
     if (demo_running != 0 && (key = input_get_key()) != 0) {
         menu_demo_delay = 30;
         input_keys[1] = 1;
@@ -5032,7 +5031,7 @@ void menu_game_tick(void)
     if (menu_overlay_open != 0)
         menu_slide_tick();
     menu_check_cheat_codes();
-    game_action_replay_on = opt_action_replay != 0;
+    game_action_replay_on = saved_settings.action_replay != 0;
     menu_demo_idle_tick();
 }
 

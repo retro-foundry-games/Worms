@@ -23,7 +23,7 @@ and `<direct.h>`; they have the warnings below only where gcc got far enough.
 2. **Access past an object (challenge.c:14, 20).** `*(saved_t *)menu_teams`
    copies 0x12d8 bytes from an array of 20 `team_t`; the rest are the following
    globals. A port needs them in one object (`saved_t` is the stand-in already).
-   Fixed: the block is one object, `saved_settings`, its globals macros for its members.
+   Fixed: the block is one object, `saved_settings`, every use is a member of it (`saved_settings.turn_seconds`).
 3. **Read before write.** `time` (computer_player.c:868, 894 `end_time`) when
    both velocities are 0; `energy` (804); `best_x`, `best_y` (1643, 1644) when
    no cell qualified; `sound` (worm.c:2005) when no case applies; `offset_x`,

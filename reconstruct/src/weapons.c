@@ -795,7 +795,7 @@ int landscape_trace_line(int *x, int *y, int old_x, int old_y, int *out1, int *o
 
 /* 0x12b335: takes the first free entry of blasts for (x, y, strength,
  * arg3, arg4), x and y in 1/512 pixel, plays sound 55 and adds to shake_size.
- * With opt_banzai set the strength is half as much again, at most 90. Outside
+ * With saved_settings.banzai set the strength is half as much again, at most 90. Outside
  * the lines -32 to 381, only a point at y 0 or less, or one right of pixel
  * 960, does anything. With the eight entries taken, the original reads the 4
  * bytes after them (gap_1854). */
@@ -813,7 +813,7 @@ void weapon_blast_add(int x, int y, int strength, int arg3, int arg4)
             game.blasts[i].x = x;
             game.blasts[i].y = y;
             game.blasts[i].age = 0;
-            if (opt_banzai != 0) {
+            if (saved_settings.banzai != 0) {
                 strength = strength * 3 / 2;
                 if (strength > 90)
                     strength = 90;
@@ -2537,13 +2537,13 @@ void weapon_particles_pick_colours(int x, int y, int set, int height)
     }
 }
 
-/* 0x12f6c3: with opt_flamelets set, takes a set of weapon_debris into use and makes
+/* 0x12f6c3: with saved_settings.flamelets set, takes a set of weapon_debris into use and makes
  * the first count of its 16 at (x, y), each with a random speed upwards. */
 void weapon_debris_start(int x, int y, int set, int count)
 {
     int i, end;
 
-    if (opt_flamelets != 0) {
+    if (saved_settings.flamelets != 0) {
         weapon_debris_sets[set] = 1;
         end = set * 16 + count;
         for (i = set * 16; i < end; i++) {
@@ -2558,7 +2558,7 @@ void weapon_debris_start(int x, int y, int set, int count)
     }
 }
 
-/* 0x12f760: with opt_flamelets set, moves the 16 pieces from first on, gravity
+/* 0x12f760: with saved_settings.flamelets set, moves the 16 pieces from first on, gravity
  * pulling them down; one that hits something solid goes back at a third of its
  * speed, and each ends after 32 steps. While one is in use settle_ticks is put
  * back to 50. Returns settle_ticks. */
@@ -2566,7 +2566,7 @@ int weapon_debris_tick(int first)
 {
     int i, wait;
 
-    if (opt_flamelets == 0)
+    if (saved_settings.flamelets == 0)
         return game.settle_ticks;
     wait = game.settle_ticks;
     for (i = first; i < first + 16; i++) {
@@ -2588,13 +2588,13 @@ int weapon_debris_tick(int first)
     return game.settle_ticks;
 }
 
-/* 0x12f8e5: with opt_flamelets set, draws every piece in use, 8 by 8, by its age
+/* 0x12f8e5: with saved_settings.flamelets set, draws every piece in use, 8 by 8, by its age
  * from sheet 753, the mirrored one if it does not move right. */
 void weapon_debris_draw(void)
 {
     int i;
 
-    if (opt_flamelets != 0) {
+    if (saved_settings.flamelets != 0) {
         for (i = 0; i < 128; i++) {
             if (weapon_debris[i].x != 0) {
                 if (weapon_debris[i].speed_x > 0)
@@ -2740,9 +2740,9 @@ void weapon_blasts_tick(void)
                 int size;
 
                 size = game.blasts[i].radius;
-                if ((opt_banzai == 0 && size != 23 && size != 56
+                if ((saved_settings.banzai == 0 && size != 23 && size != 56
                      && game.airstrike_started == 0)
-                    || (opt_banzai != 0 && size != 34 && size != 84
+                    || (saved_settings.banzai != 0 && size != 34 && size != 84
                         && game.airstrike_started == 0))
                     weapon_push_bomblets(game.blasts[i].x,
                                game.blasts[i].y, size);
@@ -2910,8 +2910,8 @@ void weapon_mine_place(int x, int y)
  * picture with its speed across, bounces off the landscape (0x12a406,
  * 0x12c038), with a sound for a fast bounce, and ends off the bottom or the
  * sides. One in a box with a worm that 0x12d987 finds goes off at once, or,
- * with opt_mine_delay set and trigger_mode 0, after a delay in fuse of 50 for
- * each step of opt_mine_delay (at 4, a random one from 2 to 150), with a sound
+ * with saved_settings.mine_delay set and trigger_mode 0, after a delay in fuse of 50 for
+ * each step of saved_settings.mine_delay (at 4, a random one from 2 to 150), with a sound
  * every 16; either way the worm of found_worm is first put back by its speed.
  * It ends in the end of 0x12df80. */
 void weapon_mines_tick(void)
@@ -2968,15 +2968,15 @@ void weapon_mines_tick(void)
                     || (game.mines[i].trigger_mode == 0
                         && game.mine_drop_ticks != 0))
                 && game.mines[i].trigger_mode != -1) {
-                if (opt_mine_delay != 0
+                if (saved_settings.mine_delay != 0
                     && game.mines[i].trigger_mode == 0) {
                     if (game.mines[i].fuse == 0) {
-                        if (opt_mine_delay == 4)
+                        if (saved_settings.mine_delay == 4)
                             game.mines[i].fuse =
                                 random_range(2, 150) & ~1;
                         else
                             game.mines[i].fuse =
-                                opt_mine_delay * 50;
+                                saved_settings.mine_delay * 50;
                     }
                 } else {
                     game.mines[i].x = 0;
@@ -3167,7 +3167,7 @@ void worm_death_debris_add(int x, int y, int worm)
     game.death_debris[i].speed_x = random_range(-0x100, 0x100);
     game.death_debris[i].speed_y = random_range(-0x200, -0x100);
     game.death_debris[i].picture_offset =
-        menu_team_flags[match_side_teams[worm / 4]].flag << 4;
+        saved_settings.team_flags[match_side_teams[worm / 4]].flag << 4;
 }
 
 /* 0x130fef: the tick of death_debris, with cell_mask 0 while it runs, so that
@@ -3260,7 +3260,7 @@ void worm_death_debris_draw(void)
     }
 }
 
-/* 0x13131b: with opt_girder_restrict set, returns 1 for an (x, y) over 200 pixels from
+/* 0x13131b: with saved_settings.girder_restrict set, returns 1 for an (x, y) over 200 pixels from
  * the current worm. Otherwise sets cell_mask to 0xffff and goes through the
  * width by height picture from the byte picture of sheet 736 on, put at
  * (x, y): 1 if a pixel of it that is not 128 lies, below line 0 and within the
@@ -3271,7 +3271,7 @@ int landscape_piece_overlaps(int width, int height, int picture, int x, int y)
     int row, column, count;
 
     count = 0;
-    if (opt_girder_restrict != 0) {
+    if (saved_settings.girder_restrict != 0) {
         int dx, dy;
 
         dx = WORM.x / 512 - x;
@@ -3547,13 +3547,13 @@ int crate_near(int x, int y)
 }
 
 /* The names and the contents of a drop's 24 places, in four pairs, of which
- * opt_booby_traps, net_game and net_serial choose one (0x131f32); crate_kinds_net is
+ * saved_settings.booby_traps, net_game and net_serial choose one (0x131f32); crate_kinds_net is
  * in worms.h. */
 extern char *crate_names_net[24], *crate_names_net_traps[24], *crate_names[24],
     *crate_names_traps[24];
 extern int32_t crate_kinds_net_traps[24], crate_kinds[24], crate_kinds_traps[24];
 /* The times between drops by crate_drop_count, one table for each setting of
- * opt_crate_drops from 1 to 3. Each table lies 10 entries ahead of the next, and
+ * saved_settings.crate_drops from 1 to 3. Each table lies 10 entries ahead of the next, and
  * crate_drop_count goes on to 40: from 10 on the original reads past its table. */
 extern int32_t crate_drop_times_min[], crate_drop_times_med[], crate_drop_times_max[];
 /* The place in the landscape of the last drop, in pixels, which the view
@@ -3562,10 +3562,10 @@ extern int32_t crate_drop_x, crate_drop_y;
 /* The message of a drop. */
 extern char msg_weapon_drop[];
 
-/* 0x131c49: once time has come to crate_next_drop_time, with opt_crate_drops set: looks in
+/* 0x131c49: once time has come to crate_next_drop_time, with saved_settings.crate_drops set: looks in
  * up to 16 columns for a place where there is something solid below with none
  * of a worm (0x128fcb), mines or crates near, and, if one of the
- * first 3 of crates is free (5 with opt_crate_drops 3), drops one of a random
+ * first 3 of crates is free (5 with saved_settings.crate_drops 3), drops one of a random
  * kind there from 128 higher, no higher than line 8, or from line 8 with
  * zoom other than 0x10000. Sets the time of the next drop either way.
  * With all of those in use the search reads one entry further, which with 5
@@ -3576,7 +3576,7 @@ void crate_drop(int time)
     int32_t *times;
 
     found = 0;
-    if (opt_crate_drops != 0 && time >= crate_next_drop_time) {
+    if (saved_settings.crate_drops != 0 && time >= crate_next_drop_time) {
         game.shotgun_shots = 0;
         for (tries = 0; tries < 16 && !found; tries++) {
             x = random_range(0x40, 0x380);
@@ -3592,7 +3592,7 @@ void crate_drop(int time)
             found = 0;
         if (found) {
             i = 0;
-            if (opt_crate_drops == 3)
+            if (saved_settings.crate_drops == 3)
                 count = 5;
             else
                 count = 3;
@@ -3625,10 +3625,10 @@ void crate_drop(int time)
                 view_follow_point(crate_drop_x, crate_drop_y, 0x78000, 0);
             }
         }
-        if (opt_crate_drops == 1) {
+        if (saved_settings.crate_drops == 1) {
             times = crate_drop_times_min;
             spread = 5;
-        } else if (opt_crate_drops == 2) {
+        } else if (saved_settings.crate_drops == 2) {
             times = crate_drop_times_med;
             spread = 5;
         } else {
@@ -3693,7 +3693,7 @@ void crate_tick(void)
                 view_follow_point(crate_drop_x, crate_drop_y, 0x78000, 0);
                 game.self_move_weapon_used = 1;
             }
-            if (opt_booby_traps != 0) {
+            if (saved_settings.booby_traps != 0) {
                 if (net_game == 0 && net_serial == 0) {
                     names = crate_names_traps;
                     holds = crate_kinds_traps;
@@ -3739,9 +3739,9 @@ void crate_tick(void)
                     == 0) {
                     weapon = game.found_worm / 4 * 22 + kind;
                     if (kind == 0) {
-                        if (opt_booby_traps == 1)
+                        if (saved_settings.booby_traps == 1)
                             power = 5;
-                        else if (opt_booby_traps == 2)
+                        else if (saved_settings.booby_traps == 2)
                             power = 15;
                         else
                             power = 25;
@@ -3829,7 +3829,7 @@ void crate_tick(void)
 /* 0x132537: draws crates: one waiting to move not at all, one with
  * parachute_ticks set as the 23 lines falling, any other still moving as the 12
  * lines below them; one at rest is part of the landscape. The picture is one
- * for kinds 30 and 31 and another for the rest, by the tables that opt_booby_traps
+ * for kinds 30 and 31 and another for the rest, by the tables that saved_settings.booby_traps
  * chooses, not 0x131f32's choice of four. */
 void crate_draw(void)
 {
@@ -3837,7 +3837,7 @@ void crate_draw(void)
     const int32_t *holds;
     const uint8_t *picture;
 
-    if (opt_booby_traps != 0)
+    if (saved_settings.booby_traps != 0)
         holds = crate_kinds_net_traps;
     else
         holds = crate_kinds_net;

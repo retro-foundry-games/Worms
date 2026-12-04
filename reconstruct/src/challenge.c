@@ -29,12 +29,12 @@ void challenge_set_team_size(int team, int n)
         if (i > n) {
             j = 0;
             while (j < 16) {
-                menu_teams[team].name[i][j] = ' ';
+                saved_settings.teams[team].name[i][j] = ' ';
                 j++;
             }
-            menu_teams[team].named[i] = 0;
+            saved_settings.teams[team].named[i] = 0;
         } else {
-            menu_teams[team].named[i] = 1;
+            saved_settings.teams[team].named[i] = 1;
         }
     }
 }
@@ -44,17 +44,17 @@ void challenge_set_alt_weapons(void)
 {
     int i;
 
-    if (match_weapon_stocks[20] != 0) {
+    if (saved_settings.weapon_stocks[20] != 0) {
         for (i = 0; i < 16; i++)
             game.worms[i].alt_weapon_3 = 1;
         panel_set_entry3_variant();
     }
-    if (match_weapon_stocks[19] != 0) {
+    if (saved_settings.weapon_stocks[19] != 0) {
         for (i = 0; i < 16; i++)
             game.worms[i].alt_weapon_9 = 1;
         panel_set_entry9_variant();
     }
-    if (match_weapon_stocks[18] != 0) {
+    if (saved_settings.weapon_stocks[18] != 0) {
         for (i = 0; i < 16; i++)
             game.worms[i].alt_weapon_5 = 1;
         panel_set_entry5_variant();
@@ -74,61 +74,61 @@ void challenge_setup_mission(int mission)
     }
     challenge_restore_settings();
     menu_clear_league_stats();
-    opt_airstrike_delay = challenge_missions[mission].options[0];
-    opt_homing_delay = challenge_missions[mission].options[1];
-    opt_teleport_delay = challenge_missions[mission].options[2];
-    opt_crate_drops = challenge_missions[mission].options[3];
-    opt_wind_strength = challenge_missions[mission].options[4];
-    opt_worm_select = challenge_missions[mission].options[5];
-    opt_fall_damage = challenge_missions[mission].options[6];
-    opt_stockpiling = challenge_missions[mission].options[7];
-    opt_booby_traps = challenge_missions[mission].options[8];
-    opt_dud_mines = challenge_missions[mission].options[9];
-    opt_mine_delay = challenge_missions[mission].options[10];
-    match_weapon_stocks[0] = challenge_missions[mission].stocks[0];
-    match_weapon_stocks[4] = challenge_missions[mission].stocks[1];
-    match_weapon_stocks[10] = challenge_missions[mission].stocks[2];
-    match_weapon_stocks[15] = challenge_missions[mission].stocks[3];
-    match_weapon_stocks[1] = challenge_missions[mission].stocks[4];
-    match_weapon_stocks[9] = challenge_missions[mission].stocks[5];
-    match_weapon_stocks[12] = challenge_missions[mission].stocks[6];
-    match_weapon_stocks[19] = challenge_missions[mission].stocks[7];
-    match_weapon_stocks[2] = challenge_missions[mission].stocks[8];
-    match_weapon_stocks[8] = challenge_missions[mission].stocks[9];
-    match_weapon_stocks[13] = challenge_missions[mission].stocks[10];
-    opt_girder_restrict = 1;
-    opt_level_compat = 0;
-    match_weapon_stocks[16] = challenge_missions[mission].stocks[11];
-    opt_same_landscape = 0;
-    match_weapon_stocks[3] = challenge_missions[mission].stocks[12];
-    opt_random_placing = 1;
-    match_weapon_stocks[11] = challenge_missions[mission].stocks[13];
-    opt_banzai = 0;
-    match_weapon_stocks[14] = challenge_missions[mission].stocks[14];
-    match_weapon_stocks[15] = challenge_missions[mission].stocks[3];
-    match_weapon_stocks[20] = challenge_missions[mission].stocks[16];
-    match_weapon_stocks[18] = challenge_missions[mission].stocks[17];
-    opt_max_mines = challenge_missions[mission].stocks[15];
-    opt_rounds_to_win = 2;
-    match_weapon_stocks[5] = -1;
-    match_weapon_stocks[6] = -1;
-    match_weapon_stocks[7] = -1;
-    match_weapon_stocks[17] = -1;
-    opt_turn_seconds = challenge_missions[mission].turn_time;
-    menu_team_controls[19] = challenge_missions[mission].enemy_control;
-    menu_team_energies[19] = challenge_missions[mission].enemy_energy;
-    menu_team_flags[19].flag = challenge_missions[mission].flag;
+    saved_settings.airstrike_delay = challenge_missions[mission].options[0];
+    saved_settings.homing_delay = challenge_missions[mission].options[1];
+    saved_settings.teleport_delay = challenge_missions[mission].options[2];
+    saved_settings.crate_drops = challenge_missions[mission].options[3];
+    saved_settings.wind_strength = challenge_missions[mission].options[4];
+    saved_settings.worm_select = challenge_missions[mission].options[5];
+    saved_settings.fall_damage = challenge_missions[mission].options[6];
+    saved_settings.stockpiling = challenge_missions[mission].options[7];
+    saved_settings.booby_traps = challenge_missions[mission].options[8];
+    saved_settings.dud_mines = challenge_missions[mission].options[9];
+    saved_settings.mine_delay = challenge_missions[mission].options[10];
+    saved_settings.weapon_stocks[0] = challenge_missions[mission].stocks[0];
+    saved_settings.weapon_stocks[4] = challenge_missions[mission].stocks[1];
+    saved_settings.weapon_stocks[10] = challenge_missions[mission].stocks[2];
+    saved_settings.weapon_stocks[15] = challenge_missions[mission].stocks[3];
+    saved_settings.weapon_stocks[1] = challenge_missions[mission].stocks[4];
+    saved_settings.weapon_stocks[9] = challenge_missions[mission].stocks[5];
+    saved_settings.weapon_stocks[12] = challenge_missions[mission].stocks[6];
+    saved_settings.weapon_stocks[19] = challenge_missions[mission].stocks[7];
+    saved_settings.weapon_stocks[2] = challenge_missions[mission].stocks[8];
+    saved_settings.weapon_stocks[8] = challenge_missions[mission].stocks[9];
+    saved_settings.weapon_stocks[13] = challenge_missions[mission].stocks[10];
+    saved_settings.girder_restrict = 1;
+    saved_settings.level_compat = 0;
+    saved_settings.weapon_stocks[16] = challenge_missions[mission].stocks[11];
+    saved_settings.same_landscape = 0;
+    saved_settings.weapon_stocks[3] = challenge_missions[mission].stocks[12];
+    saved_settings.random_placing = 1;
+    saved_settings.weapon_stocks[11] = challenge_missions[mission].stocks[13];
+    saved_settings.banzai = 0;
+    saved_settings.weapon_stocks[14] = challenge_missions[mission].stocks[14];
+    saved_settings.weapon_stocks[15] = challenge_missions[mission].stocks[3];
+    saved_settings.weapon_stocks[20] = challenge_missions[mission].stocks[16];
+    saved_settings.weapon_stocks[18] = challenge_missions[mission].stocks[17];
+    saved_settings.max_mines = challenge_missions[mission].stocks[15];
+    saved_settings.rounds_to_win = 2;
+    saved_settings.weapon_stocks[5] = -1;
+    saved_settings.weapon_stocks[6] = -1;
+    saved_settings.weapon_stocks[7] = -1;
+    saved_settings.weapon_stocks[17] = -1;
+    saved_settings.turn_seconds = challenge_missions[mission].turn_time;
+    saved_settings.team_controls[19] = challenge_missions[mission].enemy_control;
+    saved_settings.team_energies[19] = challenge_missions[mission].enemy_energy;
+    saved_settings.team_flags[19].flag = challenge_missions[mission].flag;
     for (i = 0; i < 8; i++)
-        menu_team_flags[19].name[i] = challenge_missions[mission].flag_name[i];
+        saved_settings.team_flags[19].name[i] = challenge_missions[mission].flag_name[i];
     for (i = 0; i < 16; i++) {
-        menu_teams[19].name[0][i] = challenge_missions[mission].team_name[0][i];
-        menu_teams[19].name[1][i] = challenge_missions[mission].team_name[1][i];
-        menu_teams[19].name[2][i] = challenge_missions[mission].team_name[2][i];
-        menu_teams[19].name[3][i] = challenge_missions[mission].team_name[3][i];
-        menu_teams[19].name[4][i] = challenge_missions[mission].team_name[4][i];
+        saved_settings.teams[19].name[0][i] = challenge_missions[mission].team_name[0][i];
+        saved_settings.teams[19].name[1][i] = challenge_missions[mission].team_name[1][i];
+        saved_settings.teams[19].name[2][i] = challenge_missions[mission].team_name[2][i];
+        saved_settings.teams[19].name[3][i] = challenge_missions[mission].team_name[3][i];
+        saved_settings.teams[19].name[4][i] = challenge_missions[mission].team_name[4][i];
     }
     count = challenge_missions[mission].player_worms;
-    menu_team_energies[match_side_teams[0]] = challenge_missions[mission].player_energy;
+    saved_settings.team_energies[match_side_teams[0]] = challenge_missions[mission].player_energy;
     challenge_set_team_size(match_side_teams[0], count);
     challenge_set_team_size(19, challenge_missions[mission].enemy_worms);
     match_team_count = 2;
@@ -144,19 +144,19 @@ void challenge_sort_rankings(void)
 
     for (i = 0; i < 11; i++) {
         for (j = 0; j < 11; j++) {
-            if (challenge_rankings[j].score < challenge_rankings[i].score) {
-                score = challenge_rankings[j].score;
-                challenge_rankings[j].score = challenge_rankings[i].score;
-                challenge_rankings[i].score = score;
-                score = challenge_rankings[i].mission;
-                other = challenge_rankings[j].mission;
-                challenge_rankings[j].mission = score;
-                challenge_rankings[i].mission = other;
+            if (saved_settings.rankings[j].score < saved_settings.rankings[i].score) {
+                score = saved_settings.rankings[j].score;
+                saved_settings.rankings[j].score = saved_settings.rankings[i].score;
+                saved_settings.rankings[i].score = score;
+                score = saved_settings.rankings[i].mission;
+                other = saved_settings.rankings[j].mission;
+                saved_settings.rankings[j].mission = score;
+                saved_settings.rankings[i].mission = other;
                 for (k = 0; k < 8; k++) {
-                    c = challenge_rankings[j].name[k];
-                    d = challenge_rankings[i].name[k];
-                    challenge_rankings[j].name[k] = d;
-                    challenge_rankings[i].name[k] = c;
+                    c = saved_settings.rankings[j].name[k];
+                    d = saved_settings.rankings[i].name[k];
+                    saved_settings.rankings[j].name[k] = d;
+                    saved_settings.rankings[i].name[k] = c;
                 }
             }
         }
@@ -189,16 +189,16 @@ void challenge_record_score(void)
     int i, j;
 
     if (challenge_mode != 0) {
-        challenge_rankings[10].mission = challenge_mission + 1;
-        challenge_rankings[10].score = challenge_points;
+        saved_settings.rankings[10].mission = challenge_mission + 1;
+        saved_settings.rankings[10].score = challenge_points;
         for (i = 0; i < 8; i++)
-            challenge_rankings[10].name[i] = menu_teams[match_side_teams[0]].name[0][i];
+            saved_settings.rankings[10].name[i] = saved_settings.teams[match_side_teams[0]].name[0][i];
         challenge_sort_rankings();
         for (i = 0; i < 11; i++) {
-            challenge_settings_backup.rankings[i].score = challenge_rankings[i].score;
-            challenge_settings_backup.rankings[i].mission = challenge_rankings[i].mission;
+            challenge_settings_backup.rankings[i].score = saved_settings.rankings[i].score;
+            challenge_settings_backup.rankings[i].mission = saved_settings.rankings[i].mission;
             for (j = 0; j < 8; j++)
-                challenge_settings_backup.rankings[i].name[j] = challenge_rankings[i].name[j];
+                challenge_settings_backup.rankings[i].name[j] = saved_settings.rankings[i].name[j];
         }
         file_save_kept_status();
         challenge_points = 0;

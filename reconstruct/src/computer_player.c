@@ -1504,7 +1504,7 @@ int ai_plan_air_drop(void)
     int i, x, y, value, half;
     int best = 0, target = -1;
 
-    if (opt_airstrike_delay * match_team_count > game.turns_played
+    if (saved_settings.airstrike_delay * match_team_count > game.turns_played
         || game.stock[ai_worm / 4 * 22 + 10] == 0)
         return 0;
     i = 0;
@@ -1600,7 +1600,7 @@ int ai_find_safe_spot(int divisor)
     int best;
     uint8_t *q;
 
-    if (opt_teleport_delay * match_team_count > game.turns_played)
+    if (saved_settings.teleport_delay * match_team_count > game.turns_played)
         return 0;
     if (game.stock[ai_worm / 4 * 22 + 11] == 0)
         return 0;
@@ -1661,7 +1661,7 @@ int ai_plan_open_sky_target(void)
     int i;
     int best = 0, target = -1;
 
-    if (opt_homing_delay * match_team_count > game.turns_played
+    if (saved_settings.homing_delay * match_team_count > game.turns_played
         || game.stock[ai_worm / 4 * 22 + 1] == 0)
         return 0;
     if (!ai_open_sky_above(game.worms[ai_worm].x / 512,

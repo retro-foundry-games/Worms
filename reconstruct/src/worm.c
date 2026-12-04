@@ -441,11 +441,11 @@ void turn_start_next(void)
     }
     turn_reset_state();
     game.turns_played++;
-    if ((opt_airstrike_delay * match_team_count == game.turns_played
+    if ((saved_settings.airstrike_delay * match_team_count == game.turns_played
          && game.stock[10] != 0)
-        || (opt_teleport_delay * match_team_count == game.turns_played
+        || (saved_settings.teleport_delay * match_team_count == game.turns_played
             && game.stock[11] != 0)
-        || (opt_homing_delay * match_team_count == game.turns_played
+        || (saved_settings.homing_delay * match_team_count == game.turns_played
             && game.stock[1] != 0)) {
         msg_queue(msg_reinforcement, game.current_worm, 75);
         snd_play(66, snd_pan_for_worm(game.current_worm), 64, turn_next_worm());
@@ -589,7 +589,7 @@ void turn_tick(void)
             dist = dx * dx;
             dist += dy * dy;
             if (dist <= 0x10000
-                || game.zoom != 0x10000 || opt_zoom_between_turns == 0)
+                || game.zoom != 0x10000 || saved_settings.zoom_between_turns == 0)
                 turn_start_next();
             else
                 game.pan_zooming = 1;
@@ -1002,11 +1002,11 @@ void weapon_line_write_stock(char *text)
         *text++ = '(';
         count = game.stock[row + game.stock_index];
         if ((game.stock_index == 10
-             && opt_airstrike_delay * match_team_count > game.turns_played)
+             && saved_settings.airstrike_delay * match_team_count > game.turns_played)
             || (game.stock_index == 11
-                && opt_teleport_delay * match_team_count > game.turns_played)
+                && saved_settings.teleport_delay * match_team_count > game.turns_played)
             || (game.stock_index == 1
-                && opt_homing_delay * match_team_count > game.turns_played))
+                && saved_settings.homing_delay * match_team_count > game.turns_played))
             *text++ = '-';
         else if (count > 9)
             *text++ = '+';
@@ -1165,10 +1165,10 @@ void weapon_choose_drill(void)
     weapon_choose(15, 20, 13, panel_weapon_lines[5]);
 }
 
-/* 0x11a638: not before turns_played has reached opt_teleport_delay times match_team_count. */
+/* 0x11a638: not before turns_played has reached saved_settings.teleport_delay times match_team_count. */
 void weapon_choose_teleport(void)
 {
-    if (opt_teleport_delay * match_team_count <= game.turns_played) {
+    if (saved_settings.teleport_delay * match_team_count <= game.turns_played) {
         weapon_choose(0, 22, 11, panel_weapon_lines[6]);
         game.choosing_point = 1;
         game.teleport_pointer = 1;
@@ -1228,10 +1228,10 @@ void weapon_choose_mole_bomb(void)
     weapon_choose(50, 67, 21, panel_weapon_lines[12]);
 }
 
-/* 0x11a7ec: not before turns_played has reached opt_airstrike_delay times match_team_count. */
+/* 0x11a7ec: not before turns_played has reached saved_settings.airstrike_delay times match_team_count. */
 void weapon_choose_airstrike(void)
 {
-    if (opt_airstrike_delay * match_team_count <= game.turns_played) {
+    if (saved_settings.airstrike_delay * match_team_count <= game.turns_played) {
         weapon_choose(30, 38, 10, panel_weapon_lines[13]);
         game.pointer_qx = game.view_qx + 640;
         game.choosing_point = 1;
@@ -1257,10 +1257,10 @@ void weapon_choose_minigun(void)
     game.burst_hit_x = 0;
 }
 
-/* 0x11a8b2: not before turns_played has reached opt_homing_delay times match_team_count. */
+/* 0x11a8b2: not before turns_played has reached saved_settings.homing_delay times match_team_count. */
 void weapon_choose_homing_missile(void)
 {
-    if (opt_homing_delay * match_team_count <= game.turns_played) {
+    if (saved_settings.homing_delay * match_team_count <= game.turns_played) {
         weapon_choose(50, 43, 1, panel_weapon_lines[16]);
         game.choosing_point = 1;
         game.homing_target_x = 0;
@@ -1926,7 +1926,7 @@ void turn_player_tick(void)
             snd_play(45, snd_pan_for_worm(game.current_worm), 255,
                        game.current_worm);
         }
-        if (opt_turn_seconds == 70)
+        if (saved_settings.turn_seconds == 70)
             game.turn_ticks_left = 3549;
         weapon_dig_stop();
         weapon_teleport_tick();
@@ -2071,7 +2071,7 @@ void turn_player_tick(void)
                 }
                 game.cell_mask = 0xffff;
             }
-            if (opt_worm_select != 0 && game.acted_this_turn == 0
+            if (saved_settings.worm_select != 0 && game.acted_this_turn == 0
                 && input_keys[0x38] != 0 && input_keys[0x32] != 0
                 && worm_select_wait == 0 && ai_playing == 0) {
                 team = game.current_team;
@@ -2398,7 +2398,7 @@ void worm_move_all(void)
                     if (worm == game.current_worm
                         && game.released_from_line == 0) {
                         game.turn_actions_left = 0;
-                        if (opt_fall_damage != 0 && game.fall_damage_done == 0) {
+                        if (saved_settings.fall_damage != 0 && game.fall_damage_done == 0) {
                             game.fall_damage_done = 1;
                             worm_add_damage(worm,
                                        game.worms[worm].speed_y
@@ -2424,7 +2424,7 @@ void worm_move_all(void)
 
 /* 0x11d67a: puts a worm's picture back when a move ends, and returns a number
  * the cases leave in one local. With animation at 10 the worm is first drawn
- * out and its position cleared. With opt_worm_retreat set, a weapon whose picture
+ * out and its position cleared. With saved_settings.worm_retreat set, a weapon whose picture
  * was in its last stage starts retreat_ticks. */
 int worm_animation_end(int worm)
 {
@@ -2480,7 +2480,7 @@ int worm_animation_end(int worm)
         game.worms[worm].picture_dx = worm_animations[n].offset_x;
         game.worms[worm].picture_dy = worm_animations[n].offset_y;
         game.worms[worm].anim_frame = worm_animations[n].first_frame << 4;
-        if (opt_worm_retreat != 0) {
+        if (saved_settings.worm_retreat != 0) {
             found = 0;
             switch ((unsigned)n) {
             case 0:
@@ -2522,7 +2522,7 @@ int worm_animation_end(int worm)
             }
             if (found != 0) {
                 game.settle_ticks = 50;
-                game.retreat_ticks = opt_worm_retreat * 50;
+                game.retreat_ticks = saved_settings.worm_retreat * 50;
             }
         }
     }

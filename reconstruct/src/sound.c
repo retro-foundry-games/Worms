@@ -1169,7 +1169,7 @@ void snd_play(int sound, int pan, int volume, int worm)
         snd_voice_play(snd_next_voice,
                    (uint8_t *)(snd_current_bank + 1) + snd_current_bank->start[sound],
                    (uint8_t *)(snd_current_bank + 1) + snd_current_bank->end[sound],
-                   snd_play_rate, 0, volume * opt_effects_volume / 10, pan);
+                   snd_play_rate, 0, volume * saved_settings.effects_volume / 10, pan);
     }
 }
 
@@ -1214,14 +1214,14 @@ void snd_reload_team_banks(void)
         side = 0;
         hash = 0;
         for (i = 0;
-             i < 8 && menu_team_flags[team].name[i] != ' '
-             && menu_team_flags[team].name[i];
+             i < 8 && saved_settings.team_flags[team].name[i] != ' '
+             && saved_settings.team_flags[team].name[i];
              i++) {
-            hash = (hash ^ menu_team_flags[team].name[i]) * 2;
+            hash = (hash ^ saved_settings.team_flags[team].name[i]) * 2;
         }
         if (hash != snd_bank_hashes[side]) {
             snd_bank_hashes[side] = hash;
-            snd_bank_load_team(side, menu_team_flags[team].name);
+            snd_bank_load_team(side, saved_settings.team_flags[team].name);
         }
     }
     if (snd_sb_present) {
@@ -1229,14 +1229,14 @@ void snd_reload_team_banks(void)
             team = match_side_teams[side];
             hash = 0;
             for (i = 0;
-                 i < 8 && menu_team_flags[team].name[i] != ' '
-                 && menu_team_flags[team].name[i];
+                 i < 8 && saved_settings.team_flags[team].name[i] != ' '
+                 && saved_settings.team_flags[team].name[i];
                  i++) {
-                hash = (hash ^ menu_team_flags[team].name[i]) * 2;
+                hash = (hash ^ saved_settings.team_flags[team].name[i]) * 2;
             }
             if (hash != snd_bank_hashes[side]) {
                 snd_bank_hashes[side] = hash;
-                snd_bank_load_team(side, menu_team_flags[team].name);
+                snd_bank_load_team(side, saved_settings.team_flags[team].name);
             }
         }
     }
@@ -1314,10 +1314,10 @@ int snd_init(int rate)
     }
     if (!snd_banks_loaded) {
         if (snd_gus_memory_kb)
-            snd_bank_load_team(0, menu_team_flags[0].name);
+            snd_bank_load_team(0, saved_settings.team_flags[0].name);
         if (snd_sb_present) {
             for (i = 0; i < 4; i++)
-                snd_bank_load_team(i, menu_team_flags[i].name);
+                snd_bank_load_team(i, saved_settings.team_flags[i].name);
         }
         snd_banks_loaded = 1;
     }

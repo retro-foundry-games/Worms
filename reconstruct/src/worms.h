@@ -482,7 +482,6 @@ extern int32_t game_paused;
 /* 0x16f3a8 */
 extern int32_t landscape_forced_theme;
 /* 0x1719cc */
-#define opt_music_volume (saved_settings.music_volume)
 /* 0x201db0: 320-wide graphics */
 extern uint8_t gfx_sprite_sheet[784][320];
 /* 0x26edf0: the same with every 16 pixels mirrored. */
@@ -531,8 +530,7 @@ extern int32_t panel_page;
 /* 0x16dd63 */
 extern int32_t panel_chosen_column;
 /* 0x1719dc: 0x1103a0 plays no film while this is 0. The first of the three
- * switches of 0x122a31; the others are gfx_planar_mode and opt_zoom_between_turns. */
-#define opt_full_motion_video (saved_settings.full_motion_video)
+ * switches of 0x122a31; the others are gfx_planar_mode and saved_settings.zoom_between_turns. */
 /* 0x16f6fc */
 extern int32_t challenge_mode;
 /* 0x3354b8 */
@@ -582,7 +580,6 @@ extern int32_t gfx_video_mode_set;
 /* 0x16f628: the CD's path from the environment */
 extern char *cd_path;
 /* 0x1719c0 */
-#define opt_turn_seconds (saved_settings.turn_seconds)
 /* 0x1727f8 */
 extern int32_t net_game;
 /* 0x1727fc: set when NETINFO has a serial port's setting (0x13df69). */
@@ -616,13 +613,7 @@ extern int32_t game_action_replay_on, panel_hover_refresh_ticks, landscape_undo_
 /* 0x16f6b0-0x16f6cc */
 extern int32_t match_last_team, replay_worms_out, replay_recorded, replay_worms_out_goal, ai_owns_turn;
 /* 0x171b68, 0x171b6c, 0x171b70 */
-#define opt_teleport_delay (saved_settings.teleport_delay)
-#define opt_airstrike_delay (saved_settings.airstrike_delay)
-#define opt_homing_delay (saved_settings.homing_delay)
 /* 0x171b7c, 0x171b80, 0x171b8c: more of the second page of the options. */
-#define opt_worm_select (saved_settings.worm_select)
-#define opt_worm_retreat (saved_settings.worm_retreat)
-#define opt_fall_damage (saved_settings.fall_damage)
 /* 0x335518 */
 extern int32_t cd_track_ticks_left;
 
@@ -1044,7 +1035,6 @@ extern debris_t weapon_debris[128];
 extern int32_t weapon_debris_sets[8];
 /* 0x171b88: with it 0, 0x12f6c3, 0x12f760 and 0x12f8e5 do nothing; an option
  * page turns it over. */
-#define opt_flamelets (saved_settings.flamelets)
 /* 0x17220c */
 extern int32_t crate_blast_sound_wait;
 /* 0x12f9ca: makes the first count particles of a set at (x, y). */
@@ -1084,10 +1074,8 @@ void landscape_blit_sheet_clipped(const uint8_t *src, int sx, int sy, int width,
                 uint8_t *dst, int x, int y);
 /* 0x171b84: an option an option page turns over; with it set, 0x13131b
  * counts a place over 200 pixels from the current worm as touching. */
-#define opt_girder_restrict (saved_settings.girder_restrict)
 /* 0x171b9c: an option, 0 to 4; with it set, 0x1304ea gives what a worm
  * touches a delay. */
-#define opt_mine_delay (saved_settings.mine_delay)
 /* 0x13009b and 0x13020c: a shot's end; solid is whether the landscape is, at
  * the pixel hit. */
 void weapon_shotgun_hit(int x, int y, int speed_x, int speed_y, int solid);
@@ -1274,14 +1262,10 @@ typedef struct {
 typedef char team_t_size[sizeof(team_t) == 0xaa ? 1 : -1];
 typedef char team_t_named[offsetof(team_t, named) == 0x82 ? 1 : -1];
 /* 0x1709e0 */
-#define menu_teams (saved_settings.teams)
 
-/* 0x171728 and 0x171778: an int32_t per team of menu_teams each. */
-#define menu_team_controls (saved_settings.team_controls)
-#define menu_team_energies (saved_settings.team_energies)
+/* 0x171728 and 0x171778: an int32_t per team of saved_settings.teams each. */
 /* 0x1719e4: the starting stock of each weapon, which every team's row of
  * game.stock is set up from. */
-#define match_weapon_stocks (saved_settings.weapon_stocks)
 /* 0x1145d4, 0x1146e1: turn the cheat on and off. */
 void match_cheat_on(void);
 void match_cheat_off(void);
@@ -1291,10 +1275,9 @@ extern int32_t menu_cheat_on;
  * 2-byte boundary. */
 extern char *menu_weapon_lines[18];
 /* 0x13c425: sets a volume, 0 to 255 (inferred: 0x11041d's units and the
- * audio screen scale opt_music_volume to it). */
+ * audio screen scale saved_settings.music_volume to it). */
 void cd_set_volume(int arg);
 /* 0x171bac: a switch of the audio screen, inferred. */
-#define opt_zoom_between_turns (saved_settings.zoom_between_turns)
 /* 0x16f704: a number into the names of landscape_names. */
 extern int32_t file_list_pos;
 /* 0x121013: writes a number right aligned into `width` characters. */
@@ -1321,7 +1304,6 @@ typedef struct {
 #pragma pack()
 STATIC_ASSERT(team_flag_voice_t_size, sizeof(team_flag_voice_t) == 14);
 STATIC_ASSERT(team_flag_voice_t_name, offsetof(team_flag_voice_t, name) == 4);
-#define menu_team_flags (saved_settings.team_flags)
 /* 0x172794: per side, a hash of the team name whose sound effects are loaded
  * (0x13b5d4). */
 extern int32_t snd_bank_hashes[4];
@@ -1338,11 +1320,9 @@ typedef struct {
 } challenge_rank_t;
 STATIC_ASSERT(challenge_rank_t_size, sizeof(challenge_rank_t) == 0x18);
 /* 0x171bb0: the last 11 records of the saved block. */
-#define challenge_rankings (saved_settings.rankings)
 
 /* 0x1719d4: a setting of 0 to 10 that 0x13af91 takes as 1000 a step above
  * 5000. */
-#define opt_audio_quality (saved_settings.audio_quality)
 /* 0x1717c8: counts kept for the teams, which 0x121069 prints and 0x121194
  * sorts by. */
 typedef struct {
@@ -1354,7 +1334,6 @@ typedef struct {
     int32_t points;
 } team_league_t;
 typedef char team_league_t_size[sizeof(team_league_t) == 0x18 ? 1 : -1];
-#define menu_league_records (saved_settings.league_records)
 /* 0x1709e0: the 0x12d8 bytes that are saved to a file, loaded from one and set
  * to defaults as one block (docs/structures.md). The names of its members as
  * globals are macros for them. */
@@ -1428,14 +1407,13 @@ extern saved_t challenge_settings_backup;
 extern saved_t file_default_saves;
 /* 0x171d7c: the table's line for each team. */
 extern char *menu_league_lines[16];
-/* 0x171d3c, 0x171d4c, 0x171d5c: per side of a game, the team of menu_teams
+/* 0x171d3c, 0x171d4c, 0x171d5c: per side of a game, the team of saved_settings.teams
  * that plays it, or a negative number, and what 0x12174c copies from
- * menu_team_controls and menu_team_energies for that team. */
+ * saved_settings.team_controls and saved_settings.team_energies for that team. */
 extern int32_t match_side_teams[4], match_side_controls[4], match_side_energies[4];
 /* 0x1615bb, 0x1615bf, 0x161611: lines of text the screens show. */
 extern char menu_text_yes[], menu_text_no[], menu_text_exit[];
 /* 0x1719a8: 0 or 1, chosen on the screen 0x12128d draws (inferred). */
-#define match_friendly (saved_settings.friendly)
 /* 0x343c3c: the teams in the order 0x12128d shows them. */
 extern int32_t menu_team_order[16];
 /* 0x3590a0, 0x3590a4, 0x3590a8: on that screen, how many teams are chosen, a
@@ -1449,7 +1427,7 @@ extern int32_t team_name_widths[4];
 /* 0x12128d */
 void menu_draw_team_select(void);
 
-/* 0x171d21: the team of menu_teams whose names the lines of 0x171dc4 show. */
+/* 0x171d21: the team of saved_settings.teams whose names the lines of 0x171dc4 show. */
 extern int32_t menu_edited_team;
 extern char *menu_team_name_lines[5];
 /* 0x121a2b */
@@ -1470,28 +1448,27 @@ extern uint8_t pal_fixed_colours[0x400];
 extern uint8_t gfx_cross_pictures[];
 
 /* 0x171a44: a switch of the options (the last of the first page). */
-#define opt_action_tracking (saved_settings.action_tracking)
 
 /* The 25 challenge missions. 0x13fe80 takes a mission's options and the
- * team it brings, which becomes team 19 of menu_teams. */
+ * team it brings, which becomes team 19 of saved_settings.teams. */
 #pragma pack(1)
 typedef struct {
     int32_t number;
     char *title;
     char *text[8];
     char *name;
-    int32_t turn_time;          /* opt_turn_seconds */
+    int32_t turn_time;          /* saved_settings.turn_seconds */
     int32_t player_worms;       /* 0x13fda5's n for the first side's team */
     int32_t enemy_worms;        /* the same for team 19 */
-    int32_t flag;               /* menu_team_flags[19] */
+    int32_t flag;               /* saved_settings.team_flags[19] */
     char flag_name[8];
-    char team_name[5][0x12];    /* menu_teams[19].name */
-    int32_t enemy_energy;       /* menu_team_energies[19] */
-    int32_t player_energy;      /* menu_team_energies of the first side's team */
-    int32_t enemy_control;      /* menu_team_controls[19] */
+    char team_name[5][0x12];    /* saved_settings.teams[19].name */
+    int32_t enemy_energy;       /* saved_settings.team_energies[19] */
+    int32_t player_energy;      /* saved_settings.team_energies of the first side's team */
+    int32_t enemy_control;      /* saved_settings.team_controls[19] */
     int32_t options[11];        /* options of the second page */
     char *password;
-    int32_t stocks[18];         /* the stocks of weapons, and opt_max_mines */
+    int32_t stocks[18];         /* the stocks of weapons, and saved_settings.max_mines */
     int32_t points;             /* the points, which the round's seconds
                                    lessen (0x1401ba) */
 } mission_t;
@@ -1555,7 +1532,6 @@ extern int32_t cd_film_index, cd_film_due;
 
 /* 0x1719bc: the options' time of a round, 5 to 35; 35 is none (it shows as
  * "OFF" and the time does not run). */
-#define opt_round_minutes (saved_settings.round_minutes)
 
 /* 0x160b55: a blank line of the screens. */
 extern char menu_text_blank[];
@@ -1565,7 +1541,6 @@ extern int32_t match_sudden_death_pending;
 extern int32_t panel_flip_page;
 /* 0x1719c8: the option of sudden death. 0x171dbc: whether it has begun
  * (inferred). */
-#define opt_sudden_death (saved_settings.sudden_death)
 extern int32_t match_sudden_death;
 /* 0x172067: ticks of the whole match. 0x17206f: of this round. 0x172073:
  * whether the round's time was out when 0x124b89 was last asked. */
@@ -1670,7 +1645,7 @@ void menu_match_stats_tick(void);
 void menu_credits_tick(void);
 void menu_artists_tick(void);
 /* 0x171d31, 0x171dd8: lines of the screen of a team's names (and 0x171df1).
- * 0x171d6c: four lines of text, one per value of menu_team_controls. */
+ * 0x171d6c: four lines of text, one per value of saved_settings.team_controls. */
 extern char menu_energy_line[], menu_sample_set_line[], menu_gravestone_line[];
 extern char *menu_control_names[4];
 /* 0x161687: a pattern of file names (inferred from 0x116cd4). */
@@ -1697,7 +1672,6 @@ int ai_score_blast_at_worm(int worm, int range);
 extern int32_t landscape_reuse_state;
 extern int32_t match_redo_round_flag, landscape_force_new;
 /* 0x171b90: a setting of the second page of the options. */
-#define opt_stockpiling (saved_settings.stockpiling)
 /* The screens' openers that 0x126bac calls, and 0x122122. */
 void menu_open_main(void);
 void menu_open_exit_to_dos(void);
@@ -1732,7 +1706,6 @@ extern int32_t match_leader_count;
 /* The line of a team's names being edited has changed (0x125ff1's typing). */
 extern int32_t menu_name_changed;
 /* How many teams the screen lets be chosen. */
-#define menu_team_limit (saved_settings.team_limit)
 void weapon_stock_keep_infinite(void);
 void match_clock_start(void);
 /* Sets up a round; starts what is counted per worm. */
@@ -1742,13 +1715,10 @@ void match_stats_reset(void);
 /* Per side, in a match: how many worms it has lost, and what other sides lost
  * in its turns (0x127338). */
 extern int32_t match_worms_lost[4], match_worms_killed[4];
-/* Per side: the rounds of the match it has won (0x12789e); opt_rounds_to_win of them
+/* Per side: the rounds of the match it has won (0x12789e); saved_settings.rounds_to_win of them
  * win the match. */
 extern int32_t match_rounds_won[4];
 /* The settings of the options that more than one unit reads. */
-#define opt_action_replay (saved_settings.action_replay)
-#define opt_round_time_shown (saved_settings.round_time_shown)
-#define opt_rounds_to_win (saved_settings.rounds_to_win)
 /* Cleared by 0x127a63. */
 extern int32_t replay_recording, replay_pos;
 /* choosing_point as the menu of a round found it. */
@@ -1798,9 +1768,6 @@ extern uint8_t landscape_object_sheet[];
 /* More settings of the options that more than one unit reads: worms placed at
  * random, not 0; the number of the objects at 0x337182; and an option of
  * theirs. */
-#define opt_random_placing (saved_settings.random_placing)
-#define opt_max_mines (saved_settings.max_mines)
-#define opt_dud_mines (saved_settings.dud_mines)
 /* The landscape's routines from 0x12808b on that another file calls. */
 void gfx_blit_behind(const uint8_t *src, int sx, int sy, int width, int height,
                 uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
@@ -1836,8 +1803,6 @@ extern char file_name_buffer[];
 /* The value 0x110b94 saw last. */
 extern int32_t landscape_theme_loaded;
 /* Settings of the options that more than one unit reads. */
-#define opt_wind_strength (saved_settings.wind_strength)
-#define opt_same_landscape (saved_settings.same_landscape)
 void landscape_load_theme(void);
 void worm_cellmap_clear(void);
 /* 0x129753: loads the landscape of the name in file_name_buffer and places on it. */
@@ -1880,7 +1845,6 @@ extern uint8_t *gfx_drawn_over_top;
 /* Cleared by 0x129dd7. */
 extern int32_t landscape_undo_count;
 /* A setting of the options. */
-#define opt_level_compat (saved_settings.level_compat)
 
 /* The steps of making a landscape (landscape.c). */
 void landscape_scatter_objects(int skip, int chance, int range, int first);
@@ -1932,7 +1896,6 @@ void weapon_impact_tick(void);
 extern int32_t math_sines_256[256];
 /* 0x171a40: the first page of the game options has it as a setting
  * (frontend.c). */
-#define opt_banzai (saved_settings.banzai)
 /* 0x172228 */
 extern int32_t weapon_airstrike_bombs;
 
@@ -1959,10 +1922,8 @@ void landscape_blit_clipped(const uint8_t *src, int sx, int sy, int width, int h
                 uint8_t *dst, int x, int y, int src_pitch, int dst_pitch,
                 int bottom);
 /* 0x171b74, 0x171b94: settings of the options' second and third pages.
- * 0x131c49 drops nothing with opt_crate_drops 0 and takes the times of its drops
+ * 0x131c49 drops nothing with saved_settings.crate_drops 0 and takes the times of its drops
  * by it. */
-#define opt_crate_drops (saved_settings.crate_drops)
-#define opt_booby_traps (saved_settings.booby_traps)
 /* 0x172308: how many drops there have been, 40 at most; unsigned: 0x131c49
  * compares it with jae. 0x35b8fc: when the next is. */
 extern uint32_t crate_drop_count;
@@ -2294,8 +2255,7 @@ int snd_gus_detect(void);
 extern sfxbank_t *snd_banks[4];
 extern int32_t snd_card_present, snd_sample_space, snd_next_voice, snd_banks_loaded;
 /* 0x1719d0: a setting that scales every sound's volume, in tenths.
- * 0x171dc0: a team, an index of menu_team_flags (0x120417). */
-#define opt_effects_volume (saved_settings.effects_volume)
+ * 0x171dc0: a team, an index of saved_settings.team_flags (0x120417). */
 extern int32_t menu_first_team;
 /* 0x338bd8: a buffer for reading files. */
 extern uint8_t file_read_buffer[0xa000];

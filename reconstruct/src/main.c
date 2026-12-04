@@ -122,7 +122,6 @@ extern int32_t panel_last_tick;
 extern int32_t panel_blink_phase;
 extern int32_t panel_icons_due;
 extern int32_t panel_pointer_due;
-#define match_extra_stock (saved_settings.extra_stock)
 extern uint8_t panel_icons[];
 extern int32_t panel_pointer_y;
 extern int32_t panel_pointer_x;
@@ -203,8 +202,6 @@ extern char file_path_worms_sprites[], file_path_icons[], file_path_scorbutd[], 
 extern char file_path_kodata[], file_path_font1[], file_path_font2[], file_path_wlogo[];
 extern char file_path_frontfnt[], file_path_cross[], file_path_mars_layer2_caps[], file_path_mars_layer3_caps[];
 /* Two settings that 0x110ea5 clears. */
-#define match_spare_stock (saved_settings.spare_stock)
-#define menu_spare_setting (saved_settings.spare_setting)
 /* The track cd_tunes was last asked to play, -1 for none (inferred). */
 extern int32_t cd_tune_playing;
 /* The films 0x1103a0 chooses among by cd_film_index. */
@@ -246,7 +243,7 @@ void cd_restart_track(void)
 }
 
 /* 0x110096: unless it is playing already, fades the CD out, plays entry
- * `track` of cd_tunes and fades in to `level` times opt_music_volume tenths. An
+ * `track` of cd_tunes and fades in to `level` times saved_settings.music_volume tenths. An
  * entry without a track only gets the first calls. */
 void cd_change_track(int track, int level)
 {
@@ -261,7 +258,7 @@ void cd_change_track(int track, int level)
         cd_play_track(cd_tunes[track].track);
         cd_tune_playing = track;
         cd_track_ticks_left = cd_tunes[track].ticks;
-        cd_fade_volume(0, opt_music_volume * level / 10);
+        cd_fade_volume(0, saved_settings.music_volume * level / 10);
     } else {
         return;
     }
@@ -311,7 +308,7 @@ void cd_play_film(const char *name, int fade)
     pal_load_vga(NULL);
     input_install_timer();
     input_install_keyboard();
-    snd_init(opt_audio_quality * 1000 + 5000);
+    snd_init(saved_settings.audio_quality * 1000 + 5000);
     match_preview_ticks = 1;
     view_top_bar_slide = 40;
     menu_overlay_open = 1;
@@ -350,7 +347,7 @@ void cd_play_cinadd_film(void)
 /* 0x1103a0: if one is due, plays the next of the films. */
 void cd_play_next_film(void)
 {
-    if (cd_film_due && opt_full_motion_video) {
+    if (cd_film_due && saved_settings.full_motion_video) {
         if (demo_running)
             cd_film_index = (cd_film_index + 1) % 12;
         else
@@ -783,7 +780,7 @@ void landscape_load_theme(void)
     } else {
         game_after_film_flag = 0;
         cd_change_track(16, 0);
-        cd_fade_volume(0, opt_music_volume * 255 / 10);
+        cd_fade_volume(0, saved_settings.music_volume * 255 / 10);
     }
     input_tick_restore();
 }
@@ -819,12 +816,12 @@ void file_load_resident_data(void)
     file_load(file_path_mars_coltab, pal_fixed_colours);
     file_load(file_path_mars_layer2_caps, landscape_near_layer);
     file_load(file_path_mars_layer3_caps, landscape_far_layer);
-    opt_audio_quality = 7;
-    opt_max_mines = 8;
-    opt_banzai = 0;
-    opt_action_tracking = 1;
-    menu_spare_setting = 0;
-    match_spare_stock = 0;
+    saved_settings.audio_quality = 7;
+    saved_settings.max_mines = 8;
+    saved_settings.banzai = 0;
+    saved_settings.action_tracking = 1;
+    saved_settings.spare_setting = 0;
+    saved_settings.spare_stock = 0;
     file_load_status();
     pal_base[0] = 0;
     pal_base[1] = 0;
@@ -884,7 +881,7 @@ void view_draw_turn_timer(void)
     value = game.turn_ticks_left / 50;
     if (value < 0)
         value = 0;
-    if ((opt_turn_seconds != 70 || match_preview_ticks != 0) && (match_preview_ticks & 15) < 8) {
+    if ((saved_settings.turn_seconds != 70 || match_preview_ticks != 0) && (match_preview_ticks & 15) < 8) {
         row = (panel_y - 40) * 320;
         gfx_blit_sprite(gfx_sprite_sheet[0] + 240 + value / 10 * 8, gfx_screen_buffer + 16 + row, 8, 15);
         gfx_blit_sprite(gfx_sprite_sheet[0] + 240 + value % 10 * 8, gfx_screen_buffer + 24 + row, 8, 15);
@@ -1899,7 +1896,7 @@ void landscape_code_key(void)
             landscape_forced_theme = 3;
             landscape_code_666_flag = 1;
             landscape_blank_shown_code();
-        } else if (opt_level_compat == 0) {
+        } else if (saved_settings.level_compat == 0) {
             if (!rt_strcmp(landscape_code_money, landscape_code_prompt_line + 26)) {
                 landscape_forced_theme = 10;
                 landscape_blank_shown_code();
@@ -1922,7 +1919,7 @@ void landscape_code_key(void)
             for (i = 0; i < 14; i++)
                 landscape_code_shown_line[26 + i] = landscape_code_prompt_line[26 + i] = landscape_last_code[i];
             landscape_seed = rng_hash_code(landscape_code_prompt_line + 26);
-        } else if (opt_level_compat == 0) {
+        } else if (saved_settings.level_compat == 0) {
             landscape_find_custom_picture(landscape_code_prompt_line + 26);
         }
         if (landscape_forced_theme == -1) {
@@ -2015,15 +2012,15 @@ void weapon_stock_fill(void)
     int i;
 
     for (i = 0; i < 21; i++) {
-        game.stock[i] = match_weapon_stocks[i];
-        game.stock[22 + i] = match_weapon_stocks[i];
-        game.stock[44 + i] = match_weapon_stocks[i];
-        game.stock[66 + i] = match_weapon_stocks[i];
+        game.stock[i] = saved_settings.weapon_stocks[i];
+        game.stock[22 + i] = saved_settings.weapon_stocks[i];
+        game.stock[44 + i] = saved_settings.weapon_stocks[i];
+        game.stock[66 + i] = saved_settings.weapon_stocks[i];
     }
-    game.stock[21] = match_extra_stock;
-    game.stock[43] = match_extra_stock;
-    game.stock[65] = match_extra_stock;
-    game.stock[87] = match_extra_stock;
+    game.stock[21] = saved_settings.extra_stock;
+    game.stock[43] = saved_settings.extra_stock;
+    game.stock[65] = saved_settings.extra_stock;
+    game.stock[87] = saved_settings.extra_stock;
 }
 
 /* 0x11383f: keeps the counts that are -1 and zeroes the rest. */
@@ -2034,7 +2031,7 @@ void weapon_stock_keep_infinite(void)
 
     i = 0;
     while (i < 21) {
-        n = match_weapon_stocks[i];
+        n = saved_settings.weapon_stocks[i];
         if (n != -1)
             n = 0;
         game.stock[i] = n;
@@ -2043,7 +2040,7 @@ void weapon_stock_keep_infinite(void)
         game.stock[66 + i] = n;
         i++;
     }
-    n = match_extra_stock;
+    n = saved_settings.extra_stock;
     if (n != -1)
         n = 0;
     game.stock[21] = n;
@@ -2060,7 +2057,7 @@ void weapon_stock_add(void)
 
     i = 0;
     while (i < 21) {
-        n = match_weapon_stocks[i];
+        n = saved_settings.weapon_stocks[i];
         if (n != -1) {
             game.stock[i] += n;
             game.stock[22 + i] += n;
@@ -2069,7 +2066,7 @@ void weapon_stock_add(void)
         }
         i++;
     }
-    n = match_extra_stock;
+    n = saved_settings.extra_stock;
     if (n != -1) {
         game.stock[21] += n;
         game.stock[43] += n;
@@ -2235,8 +2232,8 @@ void cd_volume_fade_step(void)
     if (cd_volume_fade != 0)
         cd_volume_fade--;
     if (cd_volume_fade != 0) {
-        if (opt_music_volume * 255 / 10 > cd_volume_fade)
-            cd_set_volume(opt_music_volume * 255 / 10 - cd_volume_fade);
+        if (saved_settings.music_volume * 255 / 10 > cd_volume_fade)
+            cd_set_volume(saved_settings.music_volume * 255 / 10 - cd_volume_fade);
     }
 }
 
@@ -2244,7 +2241,7 @@ void cd_volume_fade_step(void)
 void cd_volume_restore(void)
 {
     cd_volume_fade = 0;
-    cd_fade_volume(0, opt_music_volume * 255 / 10);
+    cd_fade_volume(0, saved_settings.music_volume * 255 / 10);
 }
 
 /* 0x113daa: times the weapon message and handles the pause key. */
@@ -2407,7 +2404,7 @@ void match_intermission_tick(int seed)
     if (landscape_change_locked == 0 && (input_keys[77] != 0 || input_mouse_right != 0 || landscape_regen_pending != 0)
         && game.typing_code == 0) {
         landscape_request_wait = 10;
-        if (input_mouse_right != 0 && opt_same_landscape != 0 && landscape_reuse_state == 2)
+        if (input_mouse_right != 0 && saved_settings.same_landscape != 0 && landscape_reuse_state == 2)
             landscape_reuse_state = 0;
         for (i = 0; i < 14; i++)
             landscape_code_saved_line[26 + i] = landscape_code_prompt_line[26 + i];
@@ -2643,13 +2640,13 @@ void panel_take_entry(void)
     if (weapon != -1 && game.stock[game.current_team * 22 + weapon] == 0)
         return;
     if (panel_entries[panel_page * 12 + panel_chosen_column].weapon == 10
-        && opt_airstrike_delay * match_team_count > game.turns_played)
+        && saved_settings.airstrike_delay * match_team_count > game.turns_played)
         return;
     if (panel_entries[panel_page * 12 + panel_chosen_column].weapon == 11
-        && opt_teleport_delay * match_team_count > game.turns_played)
+        && saved_settings.teleport_delay * match_team_count > game.turns_played)
         return;
     if (panel_entries[panel_page * 12 + panel_chosen_column].weapon == 1
-        && opt_homing_delay * match_team_count > game.turns_played)
+        && saved_settings.homing_delay * match_team_count > game.turns_played)
         return;
     msg_weapon_line_wait = 0;
     panel_slide_speed = 2;
@@ -3083,7 +3080,7 @@ void view_follow_moving(void)
         view_hold_ticks = 100;
     if (view_hold_ticks != 0)
         view_hold_ticks--;
-    if (opt_action_tracking == 0 || view_hold_ticks != 0)
+    if (saved_settings.action_tracking == 0 || view_hold_ticks != 0)
         return;
     for (i = 0; i < 16; i++) {
         moving = game.worms[i].speed_x != 0
@@ -3197,10 +3194,10 @@ void game_tick(void)
         if (game.settle_ticks != 0)
             game.settle_ticks--;
         if (game.turn_ticks_left != 0 && game.turn_clock_stopped == 0
-            && game.pan_phase == 0 && menu_overlay_open == 0 && opt_turn_seconds != 70
+            && game.pan_phase == 0 && menu_overlay_open == 0 && saved_settings.turn_seconds != 70
             && game.unlock_wait == 0)
             game.turn_ticks_left--;
-        if (opt_turn_seconds == 70 && match_preview_ticks != 0 && menu_overlay_open == 0)
+        if (saved_settings.turn_seconds == 70 && match_preview_ticks != 0 && menu_overlay_open == 0)
             game.turn_ticks_left--;
         if (game.arrow_wait != 0)
             game.arrow_wait--;
@@ -3307,7 +3304,7 @@ void game_main(void)
     rng_seed_from_clock();
     cd_init();
     file_load_status();
-    opt_audio_quality = 10;
+    saved_settings.audio_quality = 10;
     snd_init(15000);
     gfx_set_bios_mode(0x13);
     pal_load_vga(0);
