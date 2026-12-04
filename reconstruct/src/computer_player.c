@@ -674,11 +674,10 @@ void ai_spoil_fuse(void)
  * the target then, flown over the landscape with 0x12b02a, weapon 0 with the
  * wind. The one that comes nearest is kept, or of two as near the one at the
  * target of more value. Returns its time, 0 for none. energy is read unset if
- * no shot is kept, here as in the original. a and b hold every short-lived
- * value in turn. Differs in the sum of the two speeds' squares only: ours
- * squares vy from EAX and vx in EDX, the original reloads vy and squares it in
- * EDX after vx in EAX, 4 bytes more; it ends in a jump to the epilogue at
- * 0x138449, in a later routine. */
+ * no shot is kept, here as in the original. b and a hold the two differences
+ * and the two distances after the flight; d first holds the distance of the
+ * nudge and ticks the power. It ends in a jump to the epilogue at 0x138449,
+ * in a later routine. */
 int ai_find_ballistic_shot(int weapon)
 {
     int time, i, tx, ty, vx, vy, a, b, margin, energy;
@@ -717,8 +716,8 @@ int ai_find_ballistic_shot(int weapon)
                     tx = game.worms[i].x;
                     ty = game.worms[i].y;
                     ai_spoil_aim_point(&tx, &ty);
-                    a = (tx - ai_shot_x) / 512;
-                    if (a * a < 0x900) {
+                    d = (tx - ai_shot_x) / 512;
+                    if (d * d < 0x900) {
                         if (tx < ai_shot_x)
                             tx += 0x200;
                         else
@@ -732,8 +731,9 @@ int ai_find_ballistic_shot(int weapon)
                     a = ty - ai_shot_y;
                     vx = (b * 2 - ai_shot_accel_x * time * time) / (time * 2);
                     vy = (a * 2 - ai_shot_accel_y * time * time) / (time * 2);
-                    b = (ai_int_sqrt(vx * vx + vy * vy) << 3) / 349 + 15;
-                    if (b > 17 && b < 142) {
+                    ticks = vx * vx;
+                    ticks = (ai_int_sqrt(ticks + vy * vy) << 3) / 349 + 15;
+                    if (ticks > 17 && ticks < 142) {
                         dx = vx;
                         dy = vy;
                         x = ai_shot_x;
@@ -1731,8 +1731,7 @@ int ai_key_fire_at_pointer(void)
  * it) or 0x1389af with divisor 2 (110) may be used; else 0x137437 picks one
  * for 100, or 800 and then 500, at which it stays, choose weapon 0x3d and
  * press space. No byte differs. The jump table's first entry goes to 0x138449
- * in 0x1383eb: the table is aligned from the object's start, and with
- * 0x1365b1 4 bytes short the entry is the original's. The judge leaves the
+ * in 0x1383eb. The judge leaves the
  * reference to the table of words unchecked, so this reads UNVERIFIED. */
 void ai_turn_step(void)
 {

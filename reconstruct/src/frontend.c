@@ -3657,17 +3657,14 @@ void menu_match_result_tick(void)
  * has one: its name and a number. A tie goes to the later worm. Unless a
  * switch of the table's screen or demo_running is set, the match's counts are
  * added to the teams' records. A fifth value is looked for and never used.
- * Differs: five of the eight products hoisted out of the second loop (a
- * worm's index times 16 and times 48) are in each other's frame slots. It
- * ends in a jump to the epilogue at 0x12118d. */
+ * It ends in a jump to the epilogue at 0x12118d. */
 void menu_match_awards_draw(void)
 {
-    int count, best_value, useless_worm, violent_worm, violent_value;
+    int last;
     text7_t kills;
-    int n;
     char name[17];
-    int v2, v5, shot_value, best_worm, k, v1, useless_value, i, last, j,
-        shot_worm, v4, c, unused_value, v3;
+    int violent_worm, shot_value, best_worm, k, violent_value, shot_worm, value,
+        useless_worm, c, n, unused_value, best_value, count, useless_value, i;
 
     best_value = 0;
     shot_value = 0;
@@ -3682,33 +3679,32 @@ void menu_match_awards_draw(void)
     unused_value = 0;
     for (i = 0; i < count; i++) {
         if (match_worm_stats[i].status != 0 && match_worm_stats[i].turns != 0) {
-            v1 = ((match_worm_stats[i].damage_dealt - match_worm_stats[i].damage_taken) << 16)
+            value = ((match_worm_stats[i].damage_dealt - match_worm_stats[i].damage_taken) << 16)
                     + match_worm_stats[i].damage_dealt;
-            if (v1 >= best_value) {
+            if (value >= best_value) {
                 best_worm = i;
-                best_value = v1;
+                best_value = value;
             }
-            v2 = (1 - game.worms[i].surrendered)
+            value = (1 - game.worms[i].surrendered)
                     | match_worm_stats[i].damage_dealt << 8;
-            if (v2 <= useless_value) {
+            if (value <= useless_value) {
                 useless_worm = i;
-                useless_value = v2;
+                useless_value = value;
             }
-            v3 = (match_worm_stats[i].most_kills_in_turn << 16) + match_worm_stats[i].damage_dealt;
-            if (v3 >= shot_value) {
+            value = (match_worm_stats[i].most_kills_in_turn << 16) + match_worm_stats[i].damage_dealt;
+            if (value >= shot_value) {
                 shot_worm = i;
-                shot_value = v3;
+                shot_value = value;
             }
-            v4 = match_worm_stats[i].kills;
-            v4 = (v4 << 16) + match_worm_stats[i].damage_dealt;
-            if (v4 >= violent_value) {
+            value = (match_worm_stats[i].kills << 16) + match_worm_stats[i].damage_dealt;
+            if (value >= violent_value) {
                 violent_worm = i;
-                violent_value = v4;
+                violent_value = value;
             }
-            v5 = match_worm_stats[i].times_hurt << 16;
-            v5 += 0xffff - match_worm_stats[i].damage_dealt;
-            if (v5 >= unused_value)
-                unused_value = v5;
+            value = match_worm_stats[i].times_hurt << 16;
+            value += 0xffff - match_worm_stats[i].damage_dealt;
+            if (value >= unused_value)
+                unused_value = value;
             if (match_friendly == 0 && demo_running == 0) {
                 menu_teams[match_side_teams[i / 4]].deaths[i % 4 + 1] +=
                     match_worm_stats[i].deaths;
@@ -3722,32 +3718,32 @@ void menu_match_awards_draw(void)
     n = 0;
     k = 0;
     for (; k < 4; k++) {
-        for (last = 0, j = 0; j < 16; j++) {
+        for (last = 0, i = 0; i < 16; i++) {
             switch (k) {
             case 0:
-                c = worm_names[best_worm * 16 + j];
+                c = worm_names[best_worm * 16 + i];
                 if (best_value == 0)
                     c = '-';
                 break;
             case 1:
-                c = worm_names[shot_worm * 16 + j];
+                c = worm_names[shot_worm * 16 + i];
                 if (shot_value == 0)
                     c = '-';
                 break;
             case 2:
-                c = worm_names[violent_worm * 16 + j];
+                c = worm_names[violent_worm * 16 + i];
                 if (violent_value == 0)
                     c = '-';
                 break;
             case 3:
-                c = worm_names[useless_worm * 16 + j];
+                c = worm_names[useless_worm * 16 + i];
                 if (useless_value == 0x7fffffff)
                     c = '-';
                 break;
             }
             if (c != ' ')
-                last = j;
-            name[j] = c;
+                last = i;
+            name[i] = c;
         }
         name[last + 1] = 0;
         last = 0;
