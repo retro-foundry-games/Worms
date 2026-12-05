@@ -34,3 +34,23 @@ So: the assembler is of the MASM/TASM kind (load-form moves, 32-bit forward
 displacements), not WASM or GNU as. Which one is not shown: no MASM or TASM
 binary is here. The `align` filler and the prefix `2e` on a register move are
 the things to compare against a real one.
+
+## Turbo Assembler, tried
+
+TASM 1.0, 1.01, 2.0, 2.01, 2.51 and 3.0 (from `~/git/turboc/dos-c`, run under
+`dos_emulator`'s `DosMachine` with the host's files read-only and the OBJ read
+from its overlay) assemble a probe of the same instructions. All six agree:
+
+- register to register is the load form (`8b fb`, `0b d2`, `33 c0`, `3b f8`):
+  consistent with the original;
+- `add esi, 66h` is `83 c6 66`, imm8, as with UASM;
+- a displacement known only later (`[edi + FWD]`, `FWD equ 2`) is assembled
+  as `66 89 47 02` (disp8) followed by **three `nop`s**: sized large in the first
+  pass, shrunk in the second, the difference filled with `90`. The original has
+  `66 89 87 02 00 00 00`, a real disp32, and no `nop`s;
+- `align 4` pads 3 bytes with `xchg ebx, ebx; nop` (`87 db 90`, from 1.01),
+  not `2e 8b c0`.
+
+None of the six gives the original's disp32 or its three-byte filler. So the
+assembler is not one of these TASMs: MASM 6.x (which keeps a forward
+reference's disp32 and does not pad), or a later TASM, are what is left.
