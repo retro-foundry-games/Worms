@@ -54,3 +54,27 @@ from its overlay) assemble a probe of the same instructions. All six agree:
 None of the six gives the original's disp32 or its three-byte filler. So the
 assembler is not one of these TASMs: MASM 6.x (which keeps a forward
 reference's disp32 and does not pad), or a later TASM, are what is left.
+
+## MASM 6.11, tried
+
+`ML.EXE` 6.11 (`~/git/compilers/dos-c/MASM611`) is a protected-mode program
+(it brings its own DOS extender), which `dos_emulator`'s 16-bit machine cannot
+run (it asks for 0xffff paragraphs in a loop), so it ran under DOSBox, headless
+(`SDL_VIDEODRIVER=offscreen`, `[sdl] output = surface`, an `[autoexec]` with
+`mount c .` and `ML /c /nologo /Fo X.OBJ X.ASM`), and the OBJ was read with
+`tools/omf.py`. On the same probe, with `/Zm` too:
+
+- load-form register moves, as the original;
+- `add esi, 66h` is `83 c6 66`; `[edi + FWD]` with `FWD equ 2` defined later is
+  `66 89 47 02`, disp8, and unlike TASM with no `nop`s; `[edi + n]` from a
+  `REPT` with `n = n + 2` is disp8 in MASM 6.11 and in TASM 3.0; a label
+  difference and an offset difference are disp8; `align 4` pads with `90`.
+
+So neither the original's disp32 nor its `add esi, 0x66` with a 4-byte immediate
+nor `2e 8b c0` comes from MASM 6.11, TASM 1.0 to 3.0, UASM or WASM by
+any spelling tried. What the LE does show: 53 of its fixups lie in the two
+assembly ranges (the mixers' `mov dword ptr [label+2], ecx` are relocations, so
+the source named labels and data and the linker resolved them; our `.S` writes
+those as constants). The three odd encodings and the 65 disp32 stores are
+therefore best taken as written with `db` and `dd` where the author needed a
+field of a given width, which is what `gfx.S` has for the three.
