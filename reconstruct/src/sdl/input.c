@@ -50,6 +50,22 @@ static int key_byte;
 
 int irq_key_read(void) { return key_byte; }
 
+/* Keys pressed while no handler takes them, and presses that end a film. */
+static int typed, presses, seen;
+
+int input_kbhit(void) { return __atomic_load_n(&typed, __ATOMIC_SEQ_CST) > 0; }
+
+int input_getch(void)
+{
+    if (!input_kbhit())
+        return 0;
+    __atomic_sub_fetch(&typed, 1, __ATOMIC_SEQ_CST);
+    return ' ';
+}
+
+void input_skip_clear(void) { seen = __atomic_load_n(&presses, __ATOMIC_SEQ_CST); }
+int input_skip_pressed(void) { return __atomic_load_n(&presses, __ATOMIC_SEQ_CST) != seen; }
+
 static void key_send(int byte)
 {
     irq_lock();
@@ -61,6 +77,11 @@ static void key_send(int byte)
 
 void irq_key(int scancode, int extended, int down)
 {
+    if (down) {
+        __atomic_add_fetch(&presses, 1, __ATOMIC_SEQ_CST);
+        if (!vectors[9])
+            __atomic_add_fetch(&typed, 1, __ATOMIC_SEQ_CST);
+    }
     if (extended)
         key_send(0xe0);
     key_send(down ? scancode : scancode | 0x80);
@@ -88,9 +109,10 @@ void mouse_motion(float dx, float dy)
 void mouse_button(int button, int down)
 {
     irq_lock();
-    if (down)
+    if (down) {
         mouse_buttons |= 1 << button;
-    else
+        __atomic_add_fetch(&presses, 1, __ATOMIC_SEQ_CST);
+    } else
         mouse_buttons &= ~(1 << button);
     irq_unlock();
 }

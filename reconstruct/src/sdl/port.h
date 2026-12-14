@@ -50,4 +50,17 @@ void mouse_button(int button, int down);
 void mouse_place(int x, int y);
 void mouse_service(uint16_t *ax, uint16_t *bx, uint16_t *cx, uint16_t *dx);
 
+/* input.c: keys for a program with no keyboard handler, and for the films */
+int input_kbhit(void);
+int input_getch(void);
+void input_skip_clear(void);
+int input_skip_pressed(void);
+
+/* video.c */
+void video_film_begin(void);
+void video_film_end(void);
+
+void film_play(const char *path);
+void net_pump(void);
+
 #endif

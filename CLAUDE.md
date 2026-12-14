@@ -29,7 +29,9 @@ The C runner is dos_emulator's, vendored in `third_party/dos_emulator`.
 
 `reconstruct/src/sdl/` is the port of the reconstructed units themselves: gcc
 builds them over an SDL3 IO layer (its `README.md`). The units are not edited
-for it: what differs from Watcom or DOS is answered in that directory.
+for it: what differs from Watcom or DOS is answered in that directory. It
+replaces drivers at high level (sound, CD, films, IPX, serial), never by
+emulating their hardware; only there is FFmpeg linked.
 `tools/bytematch.py` does not read it.
 
 ## Addresses

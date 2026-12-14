@@ -203,9 +203,20 @@ wrong prototype.
 - the main menu against `hybrid/wormsn` with `net_seed_or` made to return one
   seed in both: every pixel outside the animated water rows is equal.
 
-Open: no sound, music, films or serial and network play; a real window, mouse
-and keyboard are untried; no whole match has been played; where the game
-reads through a null pointer only `snd_play`'s case is covered.
+Sound, music, films, IPX and serial play are replaced at high level (its
+`README.md`). Checked headless:
+
+- sound effects on a match's events, with music off under gdb, and music and
+  effects together, from SDL's disk audio driver (not listened to);
+- the four intro films and a film between rounds, by screenshot;
+- two instances over IPX on loopback: lobby, one seed, a team picked by each,
+  and both in the same match;
+- two instances over the serial link: lobby, one seed, team select.
+
+Open: a real window, mouse, keyboard and speakers are untried for the new
+parts; no whole match, and no network turn passed between machines, has been
+played; serial play has not reached a match; two real machines are untried;
+where the game reads through a null pointer only the cases met are covered.
 
 ## Open
 

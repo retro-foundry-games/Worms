@@ -17,8 +17,6 @@ void asm_out_w(int value, int port)
 
 uint8_t asm_in(int port) { return inp(port); }
 void asm_out_20(uint8_t value) { (void)value; }
-void asm_dsp_write(uint8_t value) { (void)value; }
-void asm_dsp_wait(void) { }
 uint8_t asm_rolb(uint8_t value) { return value << 1 | value >> 7; }
 uint8_t asm_xor_ah_1(uint8_t value) { return value ^ 1; }
 int asm_shl_cl(int value, int count) { return (uint32_t)value << (count & 31); }
@@ -49,5 +47,3 @@ WATCOM(gfx_blit_sprite);
 WATCOM(gfx_overlay_msg_line);
 WATCOM(gfx_overlay_rows);
 WATCOM(gfx_blit_glyph10);
-WATCOM(snd_mix_voice_stereo);
-WATCOM(snd_mix_voice_mono);

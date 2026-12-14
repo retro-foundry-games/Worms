@@ -96,6 +96,29 @@ void gfx_copy_screen_planar(const uint8_t *src, uint8_t *dst)
     gfx_copy_rows_planar(src, dst, 8000);
 }
 
+/* The films are another program's mode 13h: the game's mode, page and palette
+ * are as they were afterwards. */
+static int film_planar;
+static uint32_t film_start;
+static uint8_t film_dac[256][3];
+
+void video_film_begin(void)
+{
+    film_planar = planar;
+    film_start = start_address;
+    memcpy(film_dac, dac, sizeof dac);
+    memset(dac, 0, sizeof dac);
+    video_bios_mode(0x13);
+}
+
+void video_film_end(void)
+{
+    memset((void *)(uintptr_t)VGA_BASE, 0, VGA_SIZE);
+    memcpy(dac, film_dac, sizeof dac);
+    planar = film_planar;
+    start_address = film_start;
+}
+
 void video_render(uint32_t *out)
 {
     uint32_t colour[256];

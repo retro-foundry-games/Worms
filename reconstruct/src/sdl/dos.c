@@ -65,22 +65,33 @@ FILE *__wrap_fopen(const char *path, const char *mode)
 {
     char host[1024];
 
+    if (!path)                              /* no net configuration file named */
+        return NULL;
     if (strpbrk(mode, "wa+") && __real_getenv("WORMS_READONLY"))
         return tmpfile();
     return __real_fopen(port_path(path, host, sizeof host), mode);
 }
 
-/* The environment WORMS.BAT set up, less the sound card, which is not ported. */
+/* The environment WORMS.BAT set up, and the game's own NETINFO: the host's,
+ * with a serial port added when WORMS_SERIAL names the other end. */
 char *__wrap_getenv(const char *name)
 {
-    static char cd[] = "D:", config[] = "C:\\WORMS.CFG", none[] = "";
+    static char cd[] = "D:", config[] = "C:\\WORMS.CFG", netinfo[512];
 
     if (!strcmp(name, "WORMSCD"))
         return cd;
     if (!strcmp(name, "WORMSCFG"))
         return config;
-    if (!strcmp(name, "BLASTER") || !strcmp(name, "ULTRASND"))
-        return none;                        /* the game does not test for NULL */
+    if (!strcmp(name, "NETINFO")) {
+        const char *given = __real_getenv("NETINFO");
+        int serial = __real_getenv("WORMS_SERIAL") != NULL && !(given && strstr(given, "-M_"));
+
+        if (!given && !serial)
+            return NULL;
+        snprintf(netinfo, sizeof netinfo, "%s%s", given ? given : "",
+                 serial ? " -M_P3F8 -M_I4" : "");
+        return netinfo;
+    }
     return NULL;
 }
 
@@ -252,18 +263,25 @@ unsigned int outpw(int port, unsigned int value)
     return value;
 }
 
-int kbhit(void) { return 0; }
-int getch(void) { return 0; }
+int kbhit(void) { return input_kbhit(); }
+int getch(void) { return input_getch(); }
 
 void delay(unsigned int milliseconds) { usleep(milliseconds * 1000); }
 
-/* No other program is started: the films are not played. */
+/* The one program the game starts is the disc's film player, the film last. */
 int spawnlp(int mode, const char *path, const char *arg0, ...)
 {
+    const char *last = arg0, *next;
+    va_list ap;
+
     (void)mode;
     (void)path;
-    (void)arg0;
-    return -1;
+    va_start(ap, arg0);
+    while ((next = va_arg(ap, const char *)))
+        last = next;
+    va_end(ap);
+    film_play(last);
+    return 0;
 }
 
 /* The game leaves from its own thread while the window's is still running: no

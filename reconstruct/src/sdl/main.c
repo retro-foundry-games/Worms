@@ -7,6 +7,7 @@
  *   WORMS_STOP      seconds to run for
  *   WORMS_SHOT      a PPM of the last frame, written on stopping
  *   WORMS_READONLY  files the game writes are thrown away
+ *   WORMS_NOINTRO   start at the game, not at WORMS.BAT's four films
  *   WORMS_INPUT     a file of "SECONDS COMMAND" lines in time order:
  *                   pos X Y, click, key SCANCODE, shot FILE
  */
@@ -23,7 +24,6 @@
 #include "port.h"
 
 void game_main(void);
-extern void *snd_banks[4];
 char *__real_getenv(const char *name);
 
 /* The assembly units store into their own instructions. */
@@ -43,6 +43,14 @@ static void text_writable(void)
 static void *game_thread(void *unused)
 {
     (void)unused;
+    if (!__real_getenv("WORMS_NOINTRO")) {
+        static const char *const intro[] = { "LOGO2", "LOGO1", "CINADD", "ARMUP" };
+        for (int i = 0; i < 4; i++) {
+            char path[32];
+            snprintf(path, sizeof path, "D:\\FMV\\%s.AVI", intro[i]);
+            film_play(path);
+        }
+    }
     game_main();
     exit(0);
 }
@@ -163,15 +171,13 @@ int main(void)
         return 1;
     }
     text_writable();
-    /* With no card the game loads no banks and snd_play still reads them; in
-       DOS that read is of page zero. */
-    static uint8_t silent_bank[0x10000];
-    for (int i = 0; i < 4; i++)
-        snd_banks[i] = silent_bank;
-
+    /* Headless, there is a sound device only if one is named. */
+    if ((!headless || __real_getenv("SDL_AUDIO_DRIVER")) && !SDL_InitSubSystem(SDL_INIT_AUDIO))
+        fprintf(stderr, "SDL: %s\n", SDL_GetError());
     if (!headless) {
-        if (!SDL_Init(SDL_INIT_VIDEO)
-            || !SDL_CreateWindowAndRenderer("Worms", 960, 720, SDL_WINDOW_RESIZABLE, &window, &renderer)
+        /* A fixed size: a tiling window manager floats such a window. */
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO)
+            || !SDL_CreateWindowAndRenderer("Worms", 960, 720, 0, &window, &renderer)
             || !(texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888,
                                              SDL_TEXTUREACCESS_STREAMING, 320, 200))) {
             fprintf(stderr, "SDL: %s\n", SDL_GetError());
@@ -194,6 +200,7 @@ int main(void)
         irq_timer_run(now - last);
         last = now;
         script_run((now - start) / 1e9);
+        net_pump();
 
         SDL_Event e;
         while (!headless && SDL_PollEvent(&e)) {
