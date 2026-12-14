@@ -191,6 +191,22 @@ wrong prototype.
   unexplained, 462 of them at `0x152b78`. The scripts that measured this are
   not in the repository.
 
+## SDL port
+
+`reconstruct/src/sdl/` builds the reconstructed units with gcc over SDL3
+(its `README.md`). Checked headless with `WORMS_INPUT`:
+
+- main menu, team select, landscape preview, a match in which the turn clock
+  runs and an arrow key moves the worm, in mode 13h and in mode X
+  (`gfx_planar_mode` set under gdb);
+- *Exit to DOS* ends the program;
+- the main menu against `hybrid/wormsn` with `net_seed_or` made to return one
+  seed in both: every pixel outside the animated water rows is equal.
+
+Open: no sound, music, films or serial and network play; a real window, mouse
+and keyboard are untried; no whole match has been played; where the game
+reads through a null pointer only `snd_play`'s case is covered.
+
 ## Open
 
 - **No whole-frame pixel match with the reference.** The theme (one of 14)

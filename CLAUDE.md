@@ -27,6 +27,11 @@ Destruction Derby's (`../DestructionDerby`), in three stages:
 
 The C runner is dos_emulator's, vendored in `third_party/dos_emulator`.
 
+`reconstruct/src/sdl/` is the port of the reconstructed units themselves: gcc
+builds them over an SDL3 IO layer (its `README.md`). The units are not edited
+for it: what differs from Watcom or DOS is answered in that directory.
+`tools/bytematch.py` does not read it.
+
 ## Addresses
 
 LE objects load at their LE base **plus 0x100000**: code at 0x110000, data at

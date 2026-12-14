@@ -1,8 +1,9 @@
 # Worms, reconstructed
 
 C, and one file of C++, for functions of `WRMS.EXE` from Team17's Worms (1995,
-DOS), written to compile with Watcom C/C++32 10.0a to the original's bytes. It is at an early
-stage: a few functions, and nothing here builds into the game yet.
+DOS), written to compile with Watcom C/C++32 10.0a to the original's bytes,
+and two files of assembly. `src/sdl/` builds them with gcc into a game that
+runs over SDL3, from the player's own copy ([src/sdl/README.md](src/sdl/README.md)).
 
 - `src/`: functions in address order, each under the linear address it has when
   the executable is loaded (LE base plus 0x100000). Each file is one object
